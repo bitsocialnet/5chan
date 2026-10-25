@@ -9,6 +9,7 @@ import { BoardStaffRole, buildCreateBoardOptions, CreateBoardFormValues } from '
 import { getBoardPath, getSettingsSectionPath } from '../../lib/utils/route-utils';
 import { isRpcUrlBlockedAsMixedContent } from '../../lib/utils/url-utils';
 import { useDirectories } from '../../hooks/use-directories';
+import { useForgeHosting } from '../../hooks/use-forge-hosting';
 import useCreateBoardModalStore from '../../stores/use-create-board-modal-store';
 import LoadingEllipsis from '../loading-ellipsis';
 import styles from './create-board-modal.module.css';
@@ -18,7 +19,8 @@ type CreateCommunityAction = (createCommunityOptions: Record<string, unknown>, a
 type SubscribeAction = (communityAddress: string, accountName?: string) => Promise<void>;
 
 type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string };
-type CreatedBoardResult = { address: string; startError?: string };
+type CreatedBoardResult = { address: string; startError?: string; hostedOnForge?: boolean };
+type ForgeHosting = ReturnType<typeof useForgeHosting>;
 
 type RuleRow = { id: number; text: string };
 type ModeratorRow = { id: number; address: string; role: BoardStaffRole };
@@ -45,10 +47,11 @@ const BoardManagerNotice = () => (
   />
 );
 
-const NodeRequiredNotice = ({ isRpcBlockedAsMixedContent }: { isRpcBlockedAsMixedContent: boolean }) => {
+const NodeRequiredNotice = ({ isRpcBlockedAsMixedContent, forgeHosting }: { isRpcBlockedAsMixedContent: boolean; forgeHosting: ForgeHosting }) => {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
   const settingsPath = getSettingsSectionPath(`${pathname.replace(/\/$/, '')}/settings`, 'advanced-settings', search);
+  const { forgeRpcUrl, state, connect } = forgeHosting;
 
   return (
     <div className={styles.section}>
@@ -56,11 +59,25 @@ const NodeRequiredNotice = ({ isRpcBlockedAsMixedContent }: { isRpcBlockedAsMixe
         <Trans i18nKey='create_board_requires_node' components={{ 1: <Link to={settingsPath} /> }} />
       </p>
       {isRpcBlockedAsMixedContent && <p className={styles.error}>{t('rpc_mixed_content_warning')}</p>}
+      {forgeRpcUrl && (
+        <>
+          <p>{t('create_board_forge_offer')}</p>
+          <div className={styles.submitRow}>
+            <button type='button' onClick={connect} disabled={state.status === 'connecting'}>
+              {t('create_board_host_on_forge')}
+            </button>
+            {state.status === 'connecting' && <LoadingEllipsis string={t('create_board_forge_connecting')} />}
+            {state.status === 'failed' && (
+              <span className={styles.error}>{t('create_board_forge_failed', { error: state.error, interpolation: { escapeValue: false } })}</span>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };
 
-const CreatedBoard = ({ address, startError }: CreatedBoardResult) => {
+const CreatedBoard = ({ address, startError, hostedOnForge }: CreatedBoardResult) => {
   const { t } = useTranslation();
   const directories = useDirectories();
 
@@ -70,12 +87,18 @@ const CreatedBoard = ({ address, startError }: CreatedBoardResult) => {
         <strong>{t('create_board_created')}</strong> <span className={styles.address}>{address}</span>
       </p>
       {startError && <p className={styles.error}>{t('create_board_start_failed', { error: startError, interpolation: { escapeValue: false } })}</p>}
-      <p>{t('create_board_keep_online')}</p>
-      <p>
-        <BoardManagerNotice />
-      </p>
-      {/* The app already applied (or the user declined) the 5chan defaults; without a defaults flag `board add` fails outside a TTY. */}
-      <pre className={styles.command}>5chan board add {address} --skip-apply-defaults</pre>
+      {hostedOnForge ? (
+        <p>{t('create_board_forge_hosted')}</p>
+      ) : (
+        <>
+          <p>{t('create_board_keep_online')}</p>
+          <p>
+            <BoardManagerNotice />
+          </p>
+          {/* The app already applied (or the user declined) the 5chan defaults; without a defaults flag `board add` fails outside a TTY. */}
+          <pre className={styles.command}>5chan board add {address} --skip-apply-defaults</pre>
+        </>
+      )}
       <p>
         [<Link to={`/${getBoardPath(address, directories)}`}>{t('go_to_board')}</Link>]
       </p>
@@ -117,15 +140,19 @@ const CreateBoardForm = ({
   availableChallenges,
   onCreated,
   onCreatingChange,
+  createOnForge,
 }: {
   availableChallenges: Record<string, PkcRpcChallengeSettings>;
   onCreated: (result: CreatedBoardResult) => void;
   onCreatingChange: (isCreating: boolean) => void;
+  /** Creates the board on Forge RPC instead of the connected node. */
+  createOnForge?: CreateCommunityAction;
 }) => {
   const { t } = useTranslation();
   const account = useAccount();
   const accountAddress: string | undefined = account?.author?.address;
-  const createCommunity = useAccountsStore((state) => state.accountsActions.createCommunity) as CreateCommunityAction;
+  const createOnNode = useAccountsStore((state) => state.accountsActions.createCommunity) as CreateCommunityAction;
+  const createCommunity = createOnForge ?? createOnNode;
   const subscribe = useAccountsStore((state) => state.accountsActions.subscribe) as SubscribeAction;
   const challengeNames = Object.keys(availableChallenges);
 
@@ -190,7 +217,7 @@ const CreateBoardForm = ({
       }
       // Subscribe so the new board shows in the subscriptions feed; a failure here must not hide the new board.
       await subscribe(community.address).catch((error: unknown) => console.warn('Failed to subscribe to the new board:', error));
-      onCreated({ address: community.address, startError });
+      onCreated({ address: community.address, startError, hostedOnForge: Boolean(createOnForge) });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setStatus({ type: 'error', message: t('create_board_failed', { error: message, interpolation: { escapeValue: false } }) });
@@ -345,14 +372,16 @@ const CreateBoardForm = ({
                 <input type='checkbox' checked={form.useBoardDefaults} onChange={(e) => setField('useBoardDefaults', e.target.checked)} />
                 {t('create_board_defaults_label')}
               </label>
-              <div className={styles.fieldTip}>{t('create_board_defaults_tip')}</div>
+              <div className={styles.fieldTip}>{t(createOnForge ? 'create_board_defaults_tip_forge' : 'create_board_defaults_tip')}</div>
             </td>
           </tr>
         </tbody>
       </table>
-      <p>
-        <BoardManagerNotice />
-      </p>
+      {!createOnForge && (
+        <p>
+          <BoardManagerNotice />
+        </p>
+      )}
       <div className={styles.submitRow}>
         <button type='submit' disabled={isCreating}>
           {t('create_board')}
@@ -376,6 +405,7 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
   const isRpcBlockedAsMixedContent = rpcUrls.some((rpcUrl) => isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const hasUsableNodeRpc = rpcUrls.some((rpcUrl) => !isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const isConnectingToNode = hasUsableNodeRpc && !isConnectedToNode && rpcState !== 'failed';
+  const forgeHosting = useForgeHosting();
   const [createdBoard, setCreatedBoard] = useState<CreatedBoardResult>();
   // Creation can't be cancelled, so the dialog stays open until it reports the new board's address or an error.
   const [isCreating, setIsCreating] = useState(false);
@@ -397,8 +427,15 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
             <div className={styles.section}>
               <LoadingEllipsis string={t('create_board_connecting_node')} />
             </div>
+          ) : forgeHosting.state.status === 'connected' ? (
+            <CreateBoardForm
+              availableChallenges={forgeHosting.state.challenges}
+              onCreated={setCreatedBoard}
+              onCreatingChange={setIsCreating}
+              createOnForge={forgeHosting.createBoard}
+            />
           ) : (
-            <NodeRequiredNotice isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent} />
+            <NodeRequiredNotice isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent} forgeHosting={forgeHosting} />
           )}
 
           <div className={styles.section}>

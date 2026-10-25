@@ -1,0 +1,104 @@
+import { createPublicKey, generateKeyPairSync, verify } from 'node:crypto';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { forgeCredentialMessage, getForgeHttpOrigin, hostBoardOnForge, readForgeHosting, requestForgeCredential } from '../forge-hosting';
+import type { ForgePkc } from '../forge-hosting';
+
+// pkc-js signs the record itself (covered by its tests and Forge's real-node check); here only what 5chan hands it matters.
+const { createAnchorIpnsRecordMock } = vi.hoisted(() => ({ createAnchorIpnsRecordMock: vi.fn(async () => new Uint8Array([7, 7, 7])) }));
+vi.mock('@pkcprotocol/pkc-js', () => ({ default: vi.fn(), createAnchorIpnsRecord: createAnchorIpnsRecordMock }));
+
+/** A pkc-js style account key: the base64 32-byte ed25519 seed, with its base64 raw public key. */
+const pkcAccountKey = () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const seed = privateKey.export({ format: 'der', type: 'pkcs8' }).subarray(-32);
+  const { x } = publicKey.export({ format: 'jwk' });
+  return { privateKey: seed.toString('base64'), publicKey: Buffer.from(String(x), 'base64url').toString('base64') };
+};
+
+const jsonResponse = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+describe('forge hosting', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('maps the RPC websocket URL to the HTTP origin the signature names', () => {
+    expect(getForgeHttpOrigin('ws://127.0.0.1:9876')).toBe('http://127.0.0.1:9876');
+    expect(getForgeHttpOrigin('wss://rpc.example.com/')).toBe('https://rpc.example.com');
+  });
+
+  it('gets a credential by signing the service-bound challenge with the account key', async () => {
+    const account = pkcAccountKey();
+    const requests: { url: string; body?: Record<string, string> }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        requests.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+        return url.endsWith('/auth/key-challenge') ? jsonResponse(200, { challenge: 'kc.test.mac', expiresAt: 0 }) : jsonResponse(201, { authKey: 'fk_issued' });
+      }),
+    );
+
+    await expect(requestForgeCredential('ws://127.0.0.1:9876', account.privateKey)).resolves.toBe('fk_issued');
+
+    expect(requests.map(({ url }) => url)).toEqual(['http://127.0.0.1:9876/auth/key-challenge', 'http://127.0.0.1:9876/auth/key-credential']);
+    const body = requests[1].body ?? {};
+    expect(body).toMatchObject({ publicKey: account.publicKey, challenge: 'kc.test.mac', label: '5chan' });
+    const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(account.publicKey, 'base64').toString('base64url') }, format: 'jwk' });
+    const message = Buffer.from(forgeCredentialMessage('http://127.0.0.1:9876', 'kc.test.mac'));
+    expect(verify(null, message, key, Buffer.from(body.signature, 'base64'))).toBe(true);
+  });
+
+  it("reports Forge's reason when it refuses a credential", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('/auth/key-challenge')
+          ? jsonResponse(200, { challenge: 'kc.test.mac' })
+          : jsonResponse(403, { error: 'Anti-spam check failed', code: 'antispam_failed' }),
+      ),
+    );
+    await expect(requestForgeCredential('ws://127.0.0.1:9876', pkcAccountKey().privateKey)).rejects.toThrow('Anti-spam check failed');
+  });
+
+  it('creates the board under the anchor and hands Forge an anchor record it signed for the minter', async () => {
+    const anchorSigner = { address: '12D3KooWAnchor', privateKey: pkcAccountKey().privateKey };
+    const minterAddress = '12D3KooWMinter';
+    const publishAnchorRecord = vi.fn(async () => ({}));
+    const start = vi.fn(async () => Promise.reject({ code: -32004, message: 'Conflict' }));
+    const community = { address: anchorSigner.address, signer: { address: minterAddress }, publishAnchorRecord, start, delete: vi.fn() };
+    const createCommunity = vi.fn(async () => community);
+    const pkc = { createCommunity } as unknown as ForgePkc;
+
+    const hosted = await hostBoardOnForge(pkc, { title: 'Tech', settings: { fetchThumbnailUrls: true, challenges: [] } }, anchorSigner);
+
+    expect(hosted.address).toBe(anchorSigner.address);
+    expect(createCommunity).toHaveBeenCalledWith({ title: 'Tech', settings: { fetchThumbnailUrls: false, challenges: [] }, anchor: { publicKey: anchorSigner.address } });
+    // A new board's first record is sequence 0: pkc-js refuses prepareAnchorPublish before any record exists.
+    expect(createAnchorIpnsRecordMock).toHaveBeenCalledWith({ anchorSigner, minterIpnsName: minterAddress, sequence: 0 });
+    expect(publishAnchorRecord).toHaveBeenCalledWith(new Uint8Array([7, 7, 7]));
+    expect(community.delete).not.toHaveBeenCalled();
+    await expect(hosted.start()).rejects.toThrow('Conflict');
+  });
+
+  it('drops the claim and reports a readable error when Forge refuses the anchor record', async () => {
+    const community = {
+      address: '12D3KooWAnchor',
+      signer: { address: '12D3KooWMinter' },
+      publishAnchorRecord: vi.fn(async () => Promise.reject({ code: -32602, message: 'record is not signed by the anchor' })),
+      delete: vi.fn(async () => {}),
+    };
+    const pkc = { createCommunity: vi.fn(async () => community) } as unknown as ForgePkc;
+    await expect(hostBoardOnForge(pkc, {}, { address: '12D3KooWAnchor', privateKey: pkcAccountKey().privateKey })).rejects.toThrow('record is not signed by the anchor');
+    expect(community.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a community Forge does not host', async () => {
+    const pkc = { createCommunity: vi.fn(async () => ({ address: '12D3KooWAnchor' })) } as unknown as ForgePkc;
+    await expect(hostBoardOnForge(pkc, {}, { address: '12D3KooWAnchor', privateKey: pkcAccountKey().privateKey })).rejects.toThrow(
+      'Forge did not create a board it hosts',
+    );
+  });
+
+  it('reads an account without Forge data as empty', () => {
+    expect(readForgeHosting({})).toEqual({ authKeys: {}, boards: {} });
+    expect(readForgeHosting(undefined)).toEqual({ authKeys: {}, boards: {} });
+  });
+});

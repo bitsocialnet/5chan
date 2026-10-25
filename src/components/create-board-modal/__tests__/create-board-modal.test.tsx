@@ -15,7 +15,15 @@ const testState = vi.hoisted(() => ({
   rpcChallenges: {} as Record<string, unknown>,
   createCommunityMock: vi.fn(),
   subscribeMock: vi.fn(),
+  forgeHosting: {
+    forgeRpcUrl: undefined as string | undefined,
+    state: { status: 'idle' } as { status: string; challenges?: Record<string, unknown>; error?: string },
+    connect: vi.fn(),
+    createBoard: vi.fn(),
+  },
 }));
+
+vi.mock('../../../hooks/use-forge-hosting', () => ({ useForgeHosting: () => testState.forgeHosting }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -98,6 +106,7 @@ describe('CreateBoardModal', () => {
     testState.createCommunityMock.mockReset();
     testState.subscribeMock.mockReset();
     testState.subscribeMock.mockResolvedValue(undefined);
+    testState.forgeHosting = { forgeRpcUrl: undefined, state: { status: 'idle' }, connect: vi.fn(), createBoard: vi.fn() };
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -154,6 +163,49 @@ describe('CreateBoardModal', () => {
     expect(container.textContent).toContain('5chan board add new-board-address --skip-apply-defaults');
     expect(container.textContent).toContain('board_manager_notice');
     expect(container.querySelector('form')).toBeNull();
+  });
+
+  it('offers Host on Forge only when no node is connected and a Forge RPC is configured', async () => {
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    await render();
+    expect(container.textContent).not.toContain('create_board_host_on_forge');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    testState.forgeHosting.forgeRpcUrl = 'ws://127.0.0.1:9876';
+    await render();
+    expect(container.textContent).toContain('create_board_requires_node');
+    await clickButtonWithText('create_board_host_on_forge');
+    expect(testState.forgeHosting.connect).toHaveBeenCalledTimes(1);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    testState.forgeHosting.state = { status: 'failed', error: 'Anti-spam check failed' };
+    await render();
+    expect(container.textContent).toContain('create_board_forge_failed:Anti-spam check failed');
+  });
+
+  it('creates the board on Forge, not the account node, and says Forge hosts it', async () => {
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    testState.forgeHosting.forgeRpcUrl = 'ws://127.0.0.1:9876';
+    testState.forgeHosting.state = { status: 'connected', challenges: { [SPAM_BLOCKER]: { description: 'spam blocker' } } };
+    testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
+    await render();
+
+    expect(container.textContent).not.toContain('board_manager_notice');
+    expect(container.textContent).toContain('create_board_defaults_tip_forge');
+    await setInputValue(container.querySelector<HTMLInputElement>('#create-board-title'), 'Tech');
+    await submitForm();
+
+    expect(testState.createCommunityMock).not.toHaveBeenCalled();
+    expect(testState.forgeHosting.createBoard).toHaveBeenCalledTimes(1);
+    expect(testState.forgeHosting.createBoard.mock.calls[0][0]).toMatchObject({ title: 'Tech', roles: { 'creator-address': { role: 'owner' } } });
+    expect(testState.startMock).toHaveBeenCalledTimes(1);
+    expect(testState.subscribeMock).toHaveBeenCalledWith('12D3KooWForgeBoard');
+    expect(container.textContent).toContain('create_board_forge_hosted');
+    expect(container.textContent).not.toContain('5chan board add');
   });
 
   it('keeps the form and shows the error when creation fails', async () => {
