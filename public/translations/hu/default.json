@@ -606,5 +606,5 @@
   "directory_banner_headline": "Nem tetszenek a /{{boardIdentifier}}/ moderátorai?",
   "directory_banner_cta": "Hozz létre egy saját /{{boardIdentifier}}/ táblát.",
   "directory_banner_body": "Minden táblát a tulajdonosa üzemeltet, globális adminok nélkül. A könyvtárban a legtöbb pontot elérő tábla kapja meg a /{{boardIdentifier}}/ címet.",
-  "directory_banner_compete": "Versenyezz a /{{boardIdentifier}}/ címért"
+  "directory_banner_vote": "Szavazz a kedvenc /{{boardIdentifier}}/ tábládra"
 }

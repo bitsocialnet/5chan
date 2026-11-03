@@ -606,5 +606,5 @@
   "directory_banner_headline": "Tidak suka dengan moderator /{{boardIdentifier}}/?",
   "directory_banner_cta": "Buat /{{boardIdentifier}}/ milik Anda sendiri.",
   "directory_banner_body": "Setiap papan dijalankan oleh pemiliknya, tanpa admin global. Papan dengan skor tertinggi di direktori mendapatkan /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Bersainglah untuk /{{boardIdentifier}}/"
+  "directory_banner_vote": "Beri suara untuk /{{boardIdentifier}}/ favorit Anda"
 }

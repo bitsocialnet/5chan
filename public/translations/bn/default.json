@@ -606,5 +606,5 @@
   "directory_banner_headline": "/{{boardIdentifier}}/-এর মডারেটরদের পছন্দ হচ্ছে না?",
   "directory_banner_cta": "নিজের /{{boardIdentifier}}/ তৈরি করুন।",
   "directory_banner_body": "প্রতিটি বোর্ড চালান তার মালিক, কোনো গ্লোবাল অ্যাডমিন নেই। ডিরেক্টরিতে সর্বোচ্চ স্কোরের বোর্ডটি /{{boardIdentifier}}/ পায়।",
-  "directory_banner_compete": "/{{boardIdentifier}}/-এর জন্য প্রতিযোগিতা করুন"
+  "directory_banner_vote": "আপনার প্রিয় /{{boardIdentifier}}/-কে ভোট দিন"
 }

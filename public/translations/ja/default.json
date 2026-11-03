@@ -606,5 +606,5 @@
   "directory_banner_headline": "/{{boardIdentifier}}/ のモデレーターが気に入らない？",
   "directory_banner_cta": "自分の /{{boardIdentifier}}/ を作ろう。",
   "directory_banner_body": "各ボードはその所有者が運営しており、グローバル管理者はいません。ディレクトリで最高スコアのボードが /{{boardIdentifier}}/ を獲得します。",
-  "directory_banner_compete": "/{{boardIdentifier}}/ を争う"
+  "directory_banner_vote": "お気に入りの /{{boardIdentifier}}/ に投票しよう"
 }

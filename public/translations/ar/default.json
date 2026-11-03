@@ -606,5 +606,5 @@
   "directory_banner_headline": "لا يعجبك مشرفو /{{boardIdentifier}}/؟",
   "directory_banner_cta": "أنشئ /{{boardIdentifier}}/ الخاص بك.",
   "directory_banner_body": "كل لوحة يديرها مالكها، ولا يوجد مسؤولون عامّون. اللوحة صاحبة أعلى نقاط في الدليل تحصل على /{{boardIdentifier}}/.",
-  "directory_banner_compete": "نافس على /{{boardIdentifier}}/"
+  "directory_banner_vote": "صوّت لـ /{{boardIdentifier}}/ المفضل لديك"
 }

@@ -626,5 +626,5 @@
   "directory_banner_headline": "Don't like /{{boardIdentifier}}/ mods?",
   "directory_banner_cta": "Create your own /{{boardIdentifier}}/.",
   "directory_banner_body": "Every board is run by its owner, with no global admins. The highest-scoring board in the directory gets /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Compete for /{{boardIdentifier}}/"
+  "directory_banner_vote": "Vote for your favorite /{{boardIdentifier}}/"
 }

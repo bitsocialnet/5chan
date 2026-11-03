@@ -606,5 +606,5 @@
   "directory_banner_headline": "Vous n'aimez pas les modos de /{{boardIdentifier}}/ ?",
   "directory_banner_cta": "Créez votre propre /{{boardIdentifier}}/.",
   "directory_banner_body": "Chaque tableau est géré par son propriétaire, sans administrateurs globaux. Le tableau qui a le meilleur score dans le répertoire obtient /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Concourez pour /{{boardIdentifier}}/"
+  "directory_banner_vote": "Votez pour votre /{{boardIdentifier}}/ préféré"
 }

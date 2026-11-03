@@ -606,5 +606,5 @@
   "directory_banner_headline": "Liker du ikke moderatorene på /{{boardIdentifier}}/?",
   "directory_banner_cta": "Lag din egen /{{boardIdentifier}}/.",
   "directory_banner_body": "Hver tavle drives av eieren sin, uten globale administratorer. Tavlen med høyest poengsum i katalogen får /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Konkurrer om /{{boardIdentifier}}/"
+  "directory_banner_vote": "Stem på favoritten din til /{{boardIdentifier}}/"
 }

@@ -606,5 +606,5 @@
   "directory_banner_headline": "ไม่ชอบผู้ดูแลของ /{{boardIdentifier}}/ ใช่ไหม?",
   "directory_banner_cta": "สร้าง /{{boardIdentifier}}/ ของคุณเอง",
   "directory_banner_body": "ทุกกระดานดำเนินการโดยเจ้าของ ไม่มีแอดมินส่วนกลาง กระดานที่ได้คะแนนสูงสุดในไดเรกทอรีจะได้ /{{boardIdentifier}}/ ไป",
-  "directory_banner_compete": "แข่งชิง /{{boardIdentifier}}/"
+  "directory_banner_vote": "โหวตให้ /{{boardIdentifier}}/ ที่คุณชอบ"
 }

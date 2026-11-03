@@ -606,5 +606,5 @@
   "directory_banner_headline": "Ayaw mo sa mga mod ng /{{boardIdentifier}}/?",
   "directory_banner_cta": "Gumawa ng sarili mong /{{boardIdentifier}}/.",
   "directory_banner_body": "Bawat board ay pinapatakbo ng may-ari nito, at walang global admin. Ang board na may pinakamataas na score sa directory ang nakakakuha ng /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Makipagkumpitensya para sa /{{boardIdentifier}}/"
+  "directory_banner_vote": "Iboto ang paborito mong /{{boardIdentifier}}/"
 }

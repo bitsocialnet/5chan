@@ -606,5 +606,5 @@
   "directory_banner_headline": "/{{boardIdentifier}}/ کے ماڈریٹرز پسند نہیں؟",
   "directory_banner_cta": "اپنا خود کا /{{boardIdentifier}}/ بنائیں۔",
   "directory_banner_body": "ہر بورڈ اس کا مالک چلاتا ہے، کوئی گلوبل ایڈمن نہیں ہے۔ ڈائریکٹری میں سب سے زیادہ اسکور والے بورڈ کو /{{boardIdentifier}}/ ملتا ہے۔",
-  "directory_banner_compete": "/{{boardIdentifier}}/ کے لیے مقابلہ کریں"
+  "directory_banner_vote": "اپنے پسندیدہ /{{boardIdentifier}}/ کو ووٹ دیں"
 }

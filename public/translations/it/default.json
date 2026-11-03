@@ -606,5 +606,5 @@
   "directory_banner_headline": "Non ti piacciono i mod di /{{boardIdentifier}}/?",
   "directory_banner_cta": "Crea il tuo /{{boardIdentifier}}/.",
   "directory_banner_body": "Ogni board è gestita dal suo proprietario, senza amministratori globali. La board con il punteggio più alto nella directory ottiene /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Competi per /{{boardIdentifier}}/"
+  "directory_banner_vote": "Vota la tua board /{{boardIdentifier}}/ preferita"
 }

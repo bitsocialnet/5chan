@@ -606,5 +606,5 @@
   "directory_banner_headline": "Δεν σας αρέσουν οι συντονιστές του /{{boardIdentifier}}/;",
   "directory_banner_cta": "Δημιουργήστε το δικό σας /{{boardIdentifier}}/.",
   "directory_banner_body": "Κάθε πίνακα τον διαχειρίζεται ο ιδιοκτήτης του, χωρίς καθολικούς διαχειριστές. Ο πίνακας με την υψηλότερη βαθμολογία στον κατάλογο παίρνει το /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Διεκδικήστε το /{{boardIdentifier}}/"
+  "directory_banner_vote": "Ψηφίστε το αγαπημένο σας /{{boardIdentifier}}/"
 }

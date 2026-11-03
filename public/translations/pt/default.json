@@ -606,5 +606,5 @@
   "directory_banner_headline": "Não gosta dos mods do /{{boardIdentifier}}/?",
   "directory_banner_cta": "Crie o seu próprio /{{boardIdentifier}}/.",
   "directory_banner_body": "Cada quadro é administrado pelo seu dono, sem administradores globais. O quadro com a maior pontuação no diretório fica com o /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Dispute o /{{boardIdentifier}}/"
+  "directory_banner_vote": "Vote no seu /{{boardIdentifier}}/ favorito"
 }

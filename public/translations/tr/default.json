@@ -606,5 +606,5 @@
   "directory_banner_headline": "/{{boardIdentifier}}/ moderatörlerini sevmiyor musunuz?",
   "directory_banner_cta": "Kendi /{{boardIdentifier}}/ tahtanızı oluşturun.",
   "directory_banner_body": "Her tahtayı sahibi yönetir; küresel yönetici yoktur. Directory'de en yüksek puanı alan tahta /{{boardIdentifier}}/ adresini alır.",
-  "directory_banner_compete": "/{{boardIdentifier}}/ için yarışın"
+  "directory_banner_vote": "Favori /{{boardIdentifier}}/ tahtanıza oy verin"
 }

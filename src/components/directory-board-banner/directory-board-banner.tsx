@@ -36,7 +36,7 @@ const DirectoryBoardBanner = memo(() => {
       <div className={styles.adl}>
         [
         <Link to={`/${boardIdentifier}/directory`} className={styles.adlLink}>
-          {t('directory_banner_compete', { boardIdentifier })}
+          {t('directory_banner_vote', { boardIdentifier })}
         </Link>
         ]
       </div>

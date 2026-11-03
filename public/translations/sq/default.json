@@ -606,5 +606,5 @@
   "directory_banner_headline": "Nuk të pëlqejnë moderatorët e /{{boardIdentifier}}/?",
   "directory_banner_cta": "Krijo bordin tënd /{{boardIdentifier}}/.",
   "directory_banner_body": "Çdo bord drejtohet nga pronari i tij, pa administratorë globalë. Bordi me pikët më të larta në directory merr /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Garo për /{{boardIdentifier}}/"
+  "directory_banner_vote": "Voto për bordin tënd të preferuar /{{boardIdentifier}}/"
 }

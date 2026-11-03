@@ -606,5 +606,5 @@
   "directory_banner_headline": "Geen fan van de mods van /{{boardIdentifier}}/?",
   "directory_banner_cta": "Maak je eigen /{{boardIdentifier}}/.",
   "directory_banner_body": "Elk bord wordt beheerd door de eigenaar, zonder globale admins. Het bord met de hoogste score in de directory krijgt /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Ding mee naar /{{boardIdentifier}}/"
+  "directory_banner_vote": "Stem op je favoriete /{{boardIdentifier}}/"
 }

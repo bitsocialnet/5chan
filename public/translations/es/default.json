@@ -606,5 +606,5 @@
   "directory_banner_headline": "¿No te gustan los mods de /{{boardIdentifier}}/?",
   "directory_banner_cta": "Crea tu propio /{{boardIdentifier}}/.",
   "directory_banner_body": "Cada tablero lo gestiona su propietario, sin administradores globales. El tablero con la puntuación más alta del directorio se queda con /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Compite por /{{boardIdentifier}}/"
+  "directory_banner_vote": "Vota por tu /{{boardIdentifier}}/ favorito"
 }

@@ -606,5 +606,5 @@
   "directory_banner_headline": "/{{boardIdentifier}}/ चे मॉडरेटर आवडत नाहीत?",
   "directory_banner_cta": "तुमचा स्वतःचा /{{boardIdentifier}}/ तयार करा.",
   "directory_banner_body": "प्रत्येक बोर्ड त्याचा मालक चालवतो, कोणताही ग्लोबल अ‍ॅडमिन नाही. डिरेक्टरीतील सर्वाधिक स्कोअर असलेल्या बोर्डला /{{boardIdentifier}}/ मिळतो.",
-  "directory_banner_compete": "/{{boardIdentifier}}/ साठी स्पर्धा करा"
+  "directory_banner_vote": "तुमच्या आवडत्या /{{boardIdentifier}}/ ला मत द्या"
 }

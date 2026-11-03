@@ -606,5 +606,5 @@
   "directory_banner_headline": "不喜欢 /{{boardIdentifier}}/ 的版主？",
   "directory_banner_cta": "创建你自己的 /{{boardIdentifier}}/。",
   "directory_banner_body": "每个板块都由其所有者运营，没有全局管理员。目录中得分最高的板块将获得 /{{boardIdentifier}}/。",
-  "directory_banner_compete": "争夺 /{{boardIdentifier}}/"
+  "directory_banner_vote": "为你最喜欢的 /{{boardIdentifier}}/ 投票"
 }

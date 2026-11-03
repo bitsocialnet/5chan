@@ -606,5 +606,5 @@
   "directory_banner_headline": "Du magst die Mods von /{{boardIdentifier}}/ nicht?",
   "directory_banner_cta": "Erstelle dein eigenes /{{boardIdentifier}}/.",
   "directory_banner_body": "Jedes Board wird von seinem Inhaber betrieben, ohne globale Admins. Das Board mit der höchsten Punktzahl im Verzeichnis bekommt /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Um /{{boardIdentifier}}/ konkurrieren"
+  "directory_banner_vote": "Stimme für dein Lieblings-/{{boardIdentifier}}/"
 }

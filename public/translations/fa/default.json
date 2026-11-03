@@ -606,5 +606,5 @@
   "directory_banner_headline": "از مدیران /{{boardIdentifier}}/ راضی نیستید؟",
   "directory_banner_cta": "/{{boardIdentifier}}/ خودتان را بسازید.",
   "directory_banner_body": "هر تابلو را مالکش اداره می‌کند و هیچ ادمین سراسری وجود ندارد. تابلویی که بالاترین امتیاز را در دایرکتوری دارد /{{boardIdentifier}}/ را می‌گیرد.",
-  "directory_banner_compete": "برای /{{boardIdentifier}}/ رقابت کنید"
+  "directory_banner_vote": "به /{{boardIdentifier}}/ موردعلاقه‌تان رأی دهید"
 }

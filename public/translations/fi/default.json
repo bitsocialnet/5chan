@@ -606,5 +606,5 @@
   "directory_banner_headline": "Etkö pidä /{{boardIdentifier}}/:n moderaattoreista?",
   "directory_banner_cta": "Luo oma /{{boardIdentifier}}/.",
   "directory_banner_body": "Jokaista taulua ylläpitää sen omistaja, eikä globaaleja ylläpitäjiä ole. Hakemiston eniten pisteitä saanut taulu saa /{{boardIdentifier}}/:n.",
-  "directory_banner_compete": "Kilpaile /{{boardIdentifier}}/:stä"
+  "directory_banner_vote": "Äänestä suosikkiasi /{{boardIdentifier}}/:ksi"
 }

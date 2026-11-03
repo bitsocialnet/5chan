@@ -606,5 +606,5 @@
   "directory_banner_headline": "Gillar du inte moderatorerna på /{{boardIdentifier}}/?",
   "directory_banner_cta": "Skapa din egen /{{boardIdentifier}}/.",
   "directory_banner_body": "Varje tavla drivs av sin ägare, utan globala administratörer. Tavlan med högst poäng i katalogen får /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Tävla om /{{boardIdentifier}}/"
+  "directory_banner_vote": "Rösta på din favorit till /{{boardIdentifier}}/"
 }

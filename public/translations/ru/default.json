@@ -606,5 +606,5 @@
   "directory_banner_headline": "Не нравятся модераторы /{{boardIdentifier}}/?",
   "directory_banner_cta": "Создайте свою доску /{{boardIdentifier}}/.",
   "directory_banner_body": "Каждой доской управляет её владелец, глобальных администраторов нет. Доска с наивысшим рейтингом в каталоге получает /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Поборитесь за /{{boardIdentifier}}/"
+  "directory_banner_vote": "Голосуйте за любимую доску /{{boardIdentifier}}/"
 }

@@ -606,5 +606,5 @@
   "directory_banner_headline": "לא אוהב את המנהלים של /{{boardIdentifier}}/?",
   "directory_banner_cta": "צור /{{boardIdentifier}}/ משלך.",
   "directory_banner_body": "כל לוח מנוהל על ידי הבעלים שלו, בלי אדמינים גלובליים. הלוח עם הניקוד הגבוה ביותר בדירקטורי מקבל את /{{boardIdentifier}}/.",
-  "directory_banner_compete": "התחרה על /{{boardIdentifier}}/"
+  "directory_banner_vote": "הצבע ל-/{{boardIdentifier}}/ האהוב עליך"
 }

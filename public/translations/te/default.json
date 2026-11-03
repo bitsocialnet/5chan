@@ -606,5 +606,5 @@
   "directory_banner_headline": "/{{boardIdentifier}}/ మోడరేటర్లు నచ్చలేదా?",
   "directory_banner_cta": "మీ సొంత /{{boardIdentifier}}/ ని రూపొందించండి.",
   "directory_banner_body": "ప్రతి బోర్డ్‌ను దాని యజమాని నడుపుతారు, గ్లోబల్ అడ్మిన్‌లు ఎవరూ లేరు. డైరెక్టరీలో అత్యధిక స్కోర్ ఉన్న బోర్డ్‌కు /{{boardIdentifier}}/ దక్కుతుంది.",
-  "directory_banner_compete": "/{{boardIdentifier}}/ కోసం పోటీ పడండి"
+  "directory_banner_vote": "మీకు ఇష్టమైన /{{boardIdentifier}}/ కి ఓటు వేయండి"
 }

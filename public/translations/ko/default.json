@@ -606,5 +606,5 @@
   "directory_banner_headline": "/{{boardIdentifier}}/ 모더레이터가 마음에 안 드나요?",
   "directory_banner_cta": "직접 /{{boardIdentifier}}/ 보드를 만드세요.",
   "directory_banner_body": "각 보드는 소유자가 운영하며, 글로벌 관리자는 없습니다. 디렉터리에서 점수가 가장 높은 보드가 /{{boardIdentifier}}/ 자리를 차지합니다.",
-  "directory_banner_compete": "/{{boardIdentifier}}/ 자리에 도전하기"
+  "directory_banner_vote": "좋아하는 /{{boardIdentifier}}/ 보드에 투표하세요"
 }

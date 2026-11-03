@@ -606,5 +606,5 @@
   "directory_banner_headline": "Nu-ți plac moderatorii de pe /{{boardIdentifier}}/?",
   "directory_banner_cta": "Creează-ți propriul /{{boardIdentifier}}/.",
   "directory_banner_body": "Fiecare tablou este administrat de proprietarul său, fără administratori globali. Tabloul cu cel mai mare scor din director primește /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Concurează pentru /{{boardIdentifier}}/"
+  "directory_banner_vote": "Votează tabloul tău preferat pentru /{{boardIdentifier}}/"
 }

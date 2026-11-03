@@ -606,5 +606,5 @@
   "directory_banner_headline": "Không thích các mod của /{{boardIdentifier}}/?",
   "directory_banner_cta": "Hãy tạo /{{boardIdentifier}}/ của riêng bạn.",
   "directory_banner_body": "Mỗi bảng do chủ sở hữu điều hành, không có quản trị viên toàn cục. Bảng có điểm cao nhất trong thư mục sẽ nhận /{{boardIdentifier}}/.",
-  "directory_banner_compete": "Tranh giành /{{boardIdentifier}}/"
+  "directory_banner_vote": "Bình chọn /{{boardIdentifier}}/ yêu thích của bạn"
 }
