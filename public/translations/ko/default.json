@@ -602,5 +602,9 @@
   "too_many_files_alert": "파일이 너무 많습니다. 이 보드는 게시물당 최대 {{count}}개까지 허용합니다.",
   "gallery_file_not_image_or_video_alert": "이미지와 동영상만 함께 게시할 수 있습니다.",
   "directory_requirement_no_galleries": "게시물당 파일 하나, 갤러리 없음",
-  "show_filter_image_md5_in_post_menu": "게시물 메뉴에 '이미지 MD5 필터링' 표시"
+  "show_filter_image_md5_in_post_menu": "게시물 메뉴에 '이미지 MD5 필터링' 표시",
+  "directory_banner_headline": "/{{boardIdentifier}}/ 모더레이터가 마음에 안 드나요?",
+  "directory_banner_cta": "직접 /{{boardIdentifier}}/ 보드를 만드세요.",
+  "directory_banner_body": "각 보드는 소유자가 운영하며, 글로벌 관리자는 없습니다. 디렉터리에서 점수가 가장 높은 보드가 /{{boardIdentifier}}/ 자리를 차지합니다.",
+  "directory_banner_compete": "/{{boardIdentifier}}/ 자리에 도전하기"
 }

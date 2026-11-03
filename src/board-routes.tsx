@@ -44,6 +44,7 @@ import FeedCacheContainer from './components/feed-cache-container';
 import PostForm from './components/post-form';
 import BoardBlotter from './components/board-blotter';
 import BoardsBar from './components/boards-bar';
+import DirectoryBoardBanner from './components/directory-board-banner';
 import ImportErrorBoundary from './components/import-error-boundary';
 import SpookySkeleton from './components/spooky-skeleton';
 
@@ -169,12 +170,14 @@ export const BoardLayout = () => {
           (isInCatalogView ? (
             <>
               <PostForm key={key} />
+              <DirectoryBoardBanner />
               <MobileBoardButtons />
             </>
           ) : (
             <>
               <MobileBoardButtons />
               <PostForm key={key} />
+              {!isOnModQueueRoute && <DirectoryBoardBanner />}
               {isInAllView && <MobileAllFeedFilter />}
             </>
           ))
@@ -184,6 +187,7 @@ export const BoardLayout = () => {
             <>
               <PostForm key={key} />
               {shouldRenderBoardBlotter ? <BoardBlotter /> : null}
+              {!isOnModQueueRoute && <DirectoryBoardBanner />}
               <DesktopBoardButtons />
             </>
           )}
