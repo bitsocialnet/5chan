@@ -1,0 +1,149 @@
+/* 4chan's top ad slot: a short rule, a full rule, a 728x90 banner, then a 10px bracketed link. */
+.aboveMidAd {
+  width: 468px;
+  max-width: 100%;
+}
+
+.slot {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 728px;
+  max-width: 100%;
+  /* 4chan's banner is exactly 90px tall; longer translations grow the box instead of clipping. */
+  min-height: 90px;
+  margin: 10px auto;
+  padding: 0;
+  background: var(--reply-desktop-background-color);
+  border: var(--reply-desktop-border);
+  color: var(--body-font-color);
+  font:
+    13px Arial,
+    Helvetica,
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.slot:focus-visible {
+  outline: 1px dotted currentcolor;
+  outline-offset: 1px;
+}
+
+.logo {
+  flex: none;
+  width: auto;
+  height: 70px;
+  margin: 0 10px 0 8px;
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 10px 4px 0;
+}
+
+.headline,
+.cta,
+.body {
+  display: block;
+}
+
+.headline {
+  font-family: var(--board-title-font-family);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--board-title-text-color);
+}
+
+.cta {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+}
+
+.body {
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.action {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 130px;
+  padding: 0 6px;
+  border-left: var(--reply-desktop-border);
+  color: var(--button-desktop-text-color);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+}
+
+.slot:hover .action {
+  color: var(--button-desktop-text-color-hover);
+}
+
+.adl {
+  font-size: 10px;
+  text-align: center;
+}
+
+.adlLink {
+  color: var(--button-desktop-text-color);
+  text-decoration: var(--button-text-decoration);
+}
+
+.adlLink:hover {
+  color: var(--button-desktop-text-color-hover);
+}
+
+/* 4chan's phone layout swaps the leaderboard for a 300x250 rectangle. */
+@media (max-width: 640px) {
+  .slot {
+    flex-direction: column;
+    width: 300px;
+    min-height: 250px;
+    text-align: center;
+  }
+
+  .logo {
+    height: 50px;
+    margin: 12px 0 0;
+  }
+
+  .message {
+    flex: none;
+    padding: 8px 10px;
+  }
+
+  .headline {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .cta {
+    font-size: 16px;
+    line-height: 20px;
+    margin-top: 4px;
+  }
+
+  .body {
+    font-size: 13px;
+    line-height: 17px;
+    margin-top: 6px;
+  }
+
+  .action {
+    width: auto;
+    min-height: 38px;
+    margin-top: auto;
+    border-left: 0;
+    border-top: var(--reply-desktop-border);
+    font-size: 18px;
+  }
+}

@@ -21,6 +21,7 @@ import { preservePublishedUserID } from '../../lib/utils/comment-user-id-utils';
 import useThreadUpdater from '../../hooks/use-thread-updater';
 import useMarkPinnedThreadRead from '../../hooks/use-mark-pinned-thread-read';
 import useThreadLiveUpdatesStore, { type RefreshThread } from '../../stores/use-thread-live-updates-store';
+import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import type { QueuedCommentRouteState } from '../../lib/utils/mod-queue-utils';
 import styles from '../../components/post-styles';
 
@@ -317,7 +318,8 @@ const PostPage = () => {
         return true;
       } catch (error) {
         console.error('Failed to refresh thread comments:', error);
-        return false;
+        // The thread updater keeps the error for its Connection Error label to copy.
+        throw error;
       }
     };
   }, [postCidForRefresh, postRefresh]);
@@ -326,7 +328,8 @@ const PostPage = () => {
   useMarkPinnedThreadRead(post?.cid ? post : undefined);
 
   return (
-    <div className={styles.content}>
+    // 4chan's Christmas garland hangs over the thread (#delform), as over the board index.
+    <div className={`${styles.content} ${shouldShowSnow() ? styles.garland : ''}`}>
       {shouldShowPostError && (
         <div className={styles.error}>
           <ErrorDisplay error={error} />

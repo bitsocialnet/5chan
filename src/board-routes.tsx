@@ -6,6 +6,7 @@ import { Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import { useAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import { lazyImport } from './lib/import-failures';
 import { initSnow, removeSnow } from './lib/snow';
+import { getActiveSpecialTheme } from './lib/utils/time-utils';
 import { isAllView, isCatalogView, isModView, isSubscriptionsView } from './lib/utils/view-utils';
 import useCreateBoardModalStore from './stores/use-create-board-modal-store';
 import usePendingPostNavigationStore from './stores/use-pending-post-navigation-store';
@@ -43,7 +44,9 @@ import FeedCacheContainer from './components/feed-cache-container';
 import PostForm from './components/post-form';
 import BoardBlotter from './components/board-blotter';
 import BoardsBar from './components/boards-bar';
+import DirectoryBoardBanner from './components/directory-board-banner';
 import ImportErrorBoundary from './components/import-error-boundary';
+import SpookySkeleton from './components/spooky-skeleton';
 
 export { Post } from './components/post';
 export { default as PendingPostView } from './views/pending-post';
@@ -90,12 +93,15 @@ export const BoardLayout = () => {
   const { isEnabled: isSpecialEnabled } = useSpecialThemeStore();
   useEffect(() => {
     if (isSpecialEnabled && shouldShowSnow() && !isMobile) {
-      initSnow({ flakeCount: 150 });
+      // 4chan's count: 50 to 99 flakes, picked on each page load.
+      initSnow({ flakeCount: Math.floor(Math.random() * 50) + 50 });
     }
     return () => {
       removeSnow();
     };
   }, [isSpecialEnabled, isMobile]);
+  // 4chan's board pages all show its Halloween skeleton on desktop, except the catalog.
+  const showSpookySkeleton = isSpecialEnabled === true && getActiveSpecialTheme() === 'halloween' && !isMobile && !isInCatalogView;
 
   // Close create board modal when navigating to a different page
   useEffect(() => {
@@ -142,6 +148,8 @@ export const BoardLayout = () => {
 
   return (
     <div className={styles.boardLayout}>
+      {/* Keyed by page, so each page picks its own skeleton as each 4chan page load does; settings opens over the page. */}
+      {showSpookySkeleton && <SpookySkeleton key={getPostFormRouteKeyPath(pathname)} />}
       <DirectoryCandidateRecords boardIdentifier={boardIdentifier} />
       <BoardsBar persistable />
       <ImportErrorBoundary floating>
@@ -162,12 +170,14 @@ export const BoardLayout = () => {
           (isInCatalogView ? (
             <>
               <PostForm key={key} />
+              <DirectoryBoardBanner />
               <MobileBoardButtons />
             </>
           ) : (
             <>
               <MobileBoardButtons />
               <PostForm key={key} />
+              {!isOnModQueueRoute && <DirectoryBoardBanner />}
               {isInAllView && <MobileAllFeedFilter />}
             </>
           ))
@@ -177,6 +187,7 @@ export const BoardLayout = () => {
             <>
               <PostForm key={key} />
               {shouldRenderBoardBlotter ? <BoardBlotter /> : null}
+              {!isOnModQueueRoute && <DirectoryBoardBanner />}
               <DesktopBoardButtons />
             </>
           )}

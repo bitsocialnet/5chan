@@ -246,3 +246,34 @@
 .threadMobileFooterContent .mobileFooterStats {
   padding-top: 15px;
 }
+
+/* 4chan's Halloween stylesheet hides the brackets in the thread's bottom navigation and colors the rest
+   of the row like its links; its catalog keeps the brackets dark. */
+@media (min-width: 640px) {
+  :global(body.spooky) .threadRow {
+    color: var(--button-desktop-text-color);
+  }
+
+  :global(body.spooky) .bracketed {
+    color: transparent;
+  }
+
+  :global(body.spooky) .bracketed > label {
+    color: var(--button-desktop-text-color);
+  }
+
+  :global(body.spooky) .footerLeft .bracketed {
+    color: #321f28;
+  }
+}
+
+/* 4chan's Christmas garland over the thread's bottom navigation (.navLinksBot). */
+.garland {
+  border-image-slice: 50 0 50 0;
+  border-image-width: 40px 0px 0px 0px;
+  border-image-outset: 0px 0px 0px 0px;
+  border-image-repeat: repeat repeat;
+  border-image-source: url('/assets/garland.png');
+  border-style: solid;
+  padding-top: 50px;
+}

@@ -7,6 +7,7 @@ import PostForm, { LinkTypePreviewer } from '../post-form';
 import { OEKAKI_WEB_WARNING_TEXT } from '../../../lib/oekaki/oekaki-copy';
 import { POST_OPTIONS_VALIDATION_DELAY_MS } from '../../../lib/utils/post-options-utils';
 import usePendingPostNavigationStore from '../../../stores/use-pending-post-navigation-store';
+import usePendingUploadPostStore from '../../../stores/use-pending-upload-post-store';
 import usePostFormDraftsStore from '../../../stores/use-post-form-drafts-store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,8 +37,12 @@ const testState = vi.hoisted(() => ({
   >,
   editedComment: undefined as { commentModeration?: { archived?: boolean }; deleted?: boolean; locked?: boolean; postCid?: string; removed?: boolean } | undefined,
   gifFrameStatus: 'idle' as 'idle' | 'ready',
+  analyticsMock: vi.fn(),
   chooseFileMock: vi.fn(),
+  chooseFilesMock: vi.fn(),
   uploadAttachmentMock: vi.fn(),
+  precheckMock: vi.fn(),
+  precheckHookOptions: undefined as { communityAddress?: string } | undefined,
   isOffline: false,
   isOnlineStatusLoading: false,
   uploadPhase: null as 'uploading' | 'checking' | null,
@@ -74,6 +79,8 @@ const testState = vi.hoisted(() => ({
   uploadMode: 'always',
 }));
 
+vi.mock('../../../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
+
 vi.mock('react-i18next', async () => {
   const React = await vi.importActual<typeof import('react')>('react');
 
@@ -90,16 +97,6 @@ vi.mock('react-i18next', async () => {
           ' before posting.',
         );
       }
-      if (i18nKey === 'post_form_flash_upload_prompt') {
-        return React.createElement(
-          React.Fragment,
-          {},
-          'Recommended SWF host: ',
-          components?.catbox ? React.cloneElement(components.catbox, {}, 'Catbox') : 'Catbox',
-          '. Upload a .swf, then paste the direct https://files.catbox.moe/...swf link in Link.',
-        );
-      }
-
       return i18nKey;
     },
     useTranslation: () => ({
@@ -251,7 +248,7 @@ vi.mock('../../../hooks/use-publish-post', async () => {
         [communityAddress],
       );
       const publishPost = React.useCallback(
-        (options?: Record<string, unknown>) => {
+        (options?: Record<string, unknown>, attempt?: unknown) => {
           const sanitizedOptions = Object.entries(options || {}).reduce(
             (acc, [key, value]) => {
               acc[key] = value === '' ? undefined : value;
@@ -264,7 +261,7 @@ vi.mock('../../../hooks/use-publish-post', async () => {
             ...sanitizedOptions,
           };
           testState.publishedPostOptions = testState.publishPostOptions;
-          const result = testState.publishPostMock(options);
+          const result = testState.publishPostMock(options, attempt);
           forceUpdate();
           return result;
         },
@@ -316,12 +313,12 @@ vi.mock('../../../hooks/use-publish-reply', async () => {
         postCid: postCid ?? cid,
         communityAddress,
       });
-      const publishReply = React.useCallback((options?: Record<string, unknown>) => {
+      const publishReply = React.useCallback((options?: Record<string, unknown>, attempt?: unknown) => {
         if (options) {
           testState.setPublishReplyOptionsMock(options);
           setPublishReplyOptionsState((previous) => ({ ...previous, ...options }));
         }
-        return testState.publishReplyMock(options);
+        return testState.publishReplyMock(options, attempt);
       }, []);
       const resetPublishReplyOptions = React.useCallback(() => testState.resetPublishReplyOptionsMock(), []);
       const setPublishReplyOptions = React.useCallback((options: Record<string, unknown>) => {
@@ -343,9 +340,17 @@ vi.mock('../../../hooks/use-publish-reply', async () => {
   };
 });
 
+vi.mock('../../../hooks/use-spam-blocker-precheck', () => ({
+  default: (options: { communityAddress?: string }) => {
+    testState.precheckHookOptions = options;
+    return testState.precheckMock;
+  },
+}));
+
 vi.mock('../../../hooks/use-file-upload', () => ({
   useFileUpload: () => ({
     chooseFile: testState.chooseFileMock,
+    chooseFiles: testState.chooseFilesMock,
     uploadAttachment: testState.uploadAttachmentMock,
     isUploading: testState.uploadPhase !== null,
     uploadPhase: testState.uploadPhase,
@@ -372,6 +377,7 @@ vi.mock('../../../lib/utils/media-utils', () => {
   };
 
   return {
+    MAX_GALLERY_FILES: 20,
     getDisplayMediaInfoType: (type: string, t: (key: string) => string) => t(type),
     getLinkMediaInfo: (link: string) => {
       const path = (() => {
@@ -643,7 +649,12 @@ describe('PostForm', () => {
     };
     testState.chooseFileMock.mockReset();
     testState.chooseFileMock.mockResolvedValue(null);
+    testState.chooseFilesMock.mockReset();
+    testState.chooseFilesMock.mockResolvedValue([]);
     testState.uploadAttachmentMock.mockReset();
+    testState.precheckMock.mockReset();
+    testState.precheckMock.mockResolvedValue({ status: 'skipped' });
+    usePendingUploadPostStore.setState({ pendingUploadPosts: [] });
     testState.navigateMock.mockReset();
     testState.publishPostMock.mockReset();
     testState.publishReplyMock.mockReset();
@@ -667,6 +678,21 @@ describe('PostForm', () => {
     act(() => root.unmount());
     container.remove();
     usePendingPostNavigationStore.getState().clearPendingPostNavigation();
+    vi.unstubAllGlobals();
+  });
+
+  it('records validation failure without draft contents and sends nothing for composing', async () => {
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+    await clickByText(container.querySelector('table') as HTMLTableElement, 'post');
+    await dispatchInput(container.querySelector('textarea') as HTMLTextAreaElement, 'private draft');
+    await act(async () => {
+      root.render(null);
+    });
+    await renderPostForm('/mu');
+    await dispatchInput(container.querySelector('textarea') as HTMLTextAreaElement, 'private draft edited');
+    expect(testState.analyticsMock.mock.calls).toEqual([['post_validation_failed', { kind: 'thread' }]]);
   });
 
   it('shows the closed-thread notice when the current post can no longer receive replies', async () => {
@@ -799,7 +825,10 @@ describe('PostForm', () => {
     await dispatchInput(textarea, 'Account switch regression');
     await clickByText(table, 'post');
 
-    expect(testState.publishPostMock).toHaveBeenCalledWith(expect.objectContaining({ displayName: undefined }));
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      expect.objectContaining({ displayName: undefined }),
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('converts YouTube links to thumbnail file links on media-only post forms', async () => {
@@ -1112,13 +1141,16 @@ describe('PostForm', () => {
 
     expect(linkInput.value).toBe(twimgLink);
     expect(testState.publishPostMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      challengeRequest: undefined,
-      content: 'Twimg thread',
-      displayName: 'Alice',
-      flairs: undefined,
-      link: publishLink,
-    });
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        challengeRequest: undefined,
+        content: 'Twimg thread',
+        displayName: 'Alice',
+        flairs: undefined,
+        link: publishLink,
+      },
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
     expect(testState.publishedPostOptions?.link).toBe(publishLink);
   });
 
@@ -1260,15 +1292,18 @@ describe('PostForm', () => {
     expect(table?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(true);
 
     await clickByText(table as HTMLTableElement, 'post');
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      challengeRequest: undefined,
-      content: 'saved board draft',
-      displayName: 'Alice',
-      flairs: undefined,
-      link: 'https://example.com/saved.png',
-      spoiler: true,
-      title: 'Saved subject',
-    });
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        challengeRequest: undefined,
+        content: 'saved board draft',
+        displayName: 'Alice',
+        flairs: undefined,
+        link: 'https://example.com/saved.png',
+        spoiler: true,
+        title: 'Saved subject',
+      },
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('restores the correct post draft when only the location search changes', async () => {
@@ -1309,14 +1344,17 @@ describe('PostForm', () => {
     await dispatchInput(textarea as HTMLTextAreaElement, 'flagged post');
     await clickByText(table as HTMLTableElement, 'post');
 
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      content: 'flagged post',
-      displayName: 'Alice',
-      challengeRequest: {
-        challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        content: 'flagged post',
+        displayName: 'Alice',
+        challengeRequest: {
+          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+        },
+        flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
       },
-      flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
-    });
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('shows the /pol/ flag field when a non-primary directory candidate is hosting /pol/', async () => {
@@ -1341,14 +1379,17 @@ describe('PostForm', () => {
     await dispatchInput(textarea as HTMLTextAreaElement, 'candidate board flag post');
     await clickByText(table as HTMLTableElement, 'post');
 
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      content: 'candidate board flag post',
-      displayName: 'Alice',
-      challengeRequest: {
-        challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        content: 'candidate board flag post',
+        displayName: 'Alice',
+        challengeRequest: {
+          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+        },
+        flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
       },
-      flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
-    });
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('publishes geographic location on /sp/ without showing a flag field', async () => {
@@ -1366,14 +1407,17 @@ describe('PostForm', () => {
     await dispatchInput(textarea as HTMLTextAreaElement, 'sports post');
     await clickByText(table as HTMLTableElement, 'post');
 
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      content: 'sports post',
-      displayName: 'Alice',
-      challengeRequest: {
-        challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        content: 'sports post',
+        displayName: 'Alice',
+        challengeRequest: {
+          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+        },
+        flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
       },
-      flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
-    });
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('publishes selected political flags from the post form', async () => {
@@ -1390,12 +1434,15 @@ describe('PostForm', () => {
     await dispatchInput(textarea as HTMLTextAreaElement, 'memeflag post');
     await clickByText(table as HTMLTableElement, 'post');
 
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      challengeRequest: undefined,
-      content: 'memeflag post',
-      displayName: 'Alice',
-      flairs: [{ type: 'pol', code: 'AC', text: 'flag:pol:AC' }],
-    });
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        challengeRequest: undefined,
+        content: 'memeflag post',
+        displayName: 'Alice',
+        flairs: [{ type: 'pol', code: 'AC', text: 'flag:pol:AC' }],
+      },
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('shows /f/ upload guidance and publishes the selected flash tag as a post flair', async () => {
@@ -1408,7 +1455,6 @@ describe('PostForm', () => {
     const flashTagSelect = table?.querySelector<HTMLSelectElement>('select[name="flashTag"]');
     const linkInput = Array.from(table?.querySelectorAll<HTMLInputElement>('input[type="text"]') || []).find((input) => input.getAttribute('aria-label') === 'link');
     const textarea = table?.querySelector<HTMLTextAreaElement>('textarea');
-    const catboxLink = table?.querySelector<HTMLAnchorElement>('a[href="https://catbox.moe/"]');
 
     expect(flashTagSelect).toBeTruthy();
     expect(flashTagSelect?.value).toBe('');
@@ -1422,20 +1468,22 @@ describe('PostForm', () => {
       'Loop',
       'Other',
     ]);
-    expect(catboxLink?.textContent).toBe('Catbox');
-    expect(container.textContent).toContain('Recommended SWF host: Catbox');
+    expect(container.textContent).toContain('post_form_flash_upload_prompt');
 
     await dispatchChange(flashTagSelect as HTMLSelectElement, 'loop');
     await dispatchInput(linkInput as HTMLInputElement, 'https://files.catbox.moe/movie.swf');
     await dispatchInput(textarea as HTMLTextAreaElement, 'flash thread');
     await clickByText(table as HTMLTableElement, 'post');
 
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      challengeRequest: undefined,
-      content: 'flash thread',
-      displayName: 'Alice',
-      flairs: [{ text: 'flash:loop' }],
-    });
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        challengeRequest: undefined,
+        content: 'flash thread',
+        displayName: 'Alice',
+        flairs: [{ text: 'flash:loop' }],
+      },
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('does not publish a flash flair until a tag is selected', async () => {
@@ -1452,12 +1500,15 @@ describe('PostForm', () => {
     await dispatchInput(textarea as HTMLTextAreaElement, 'flash thread');
     await clickByText(table as HTMLTableElement, 'post');
 
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      challengeRequest: undefined,
-      content: 'flash thread',
-      displayName: 'Alice',
-      flairs: undefined,
-    });
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        challengeRequest: undefined,
+        content: 'flash thread',
+        displayName: 'Alice',
+        flairs: undefined,
+      },
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('validates unsupported options and keeps fortune output out of preview state until post publish', async () => {
@@ -1497,12 +1548,15 @@ describe('PostForm', () => {
     await clickByText(table as HTMLTableElement, 'post');
 
     expect(testState.publishPostMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishPostMock).toHaveBeenCalledWith({
-      challengeRequest: undefined,
-      content: 'fortune body[fortune color=#fd4d32]Excellent Luck[/fortune]',
-      displayName: 'Alice',
-      flairs: undefined,
-    });
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      {
+        challengeRequest: undefined,
+        content: 'fortune body[fortune color=#fd4d32]Excellent Luck[/fortune]',
+        displayName: 'Alice',
+        flairs: undefined,
+      },
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
     randomSpy.mockRestore();
   });
 
@@ -1758,17 +1812,15 @@ describe('PostForm', () => {
     expect(container.textContent).toContain('warning: posting as 5chan dev');
   });
 
-  it('only uploads a chosen file once the post is submitted, then publishes its link', async () => {
+  it('shows a thread with a chosen file as pending at once, leaving the spam check and the upload to the publisher', async () => {
     const file = new File(['png'], 'chosen.png', { type: 'image/png' });
     const attachment = { kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' };
+    const challenges = [{ type: 'url/iframe', challenge: 'https://spamblocker.example/api/v1/precheck' }];
     testState.uploadMode = 'random';
     testState.directories[0] = { address: 'music-posting.eth', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' };
     testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', challenges };
     testState.chooseFileMock.mockResolvedValue(attachment);
-    testState.uploadAttachmentMock.mockImplementation(async () => {
-      expect(testState.publishPostMock).not.toHaveBeenCalled();
-      return { url: 'https://forgeimg.net/abc/uploaded.png', fileName: 'chosen.png' };
-    });
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -1784,17 +1836,265 @@ describe('PostForm', () => {
     await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'uploaded body');
     await clickByText(table, 'post');
 
-    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment);
-    expect(testState.publishPostMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishedPostOptions?.link).toBe('https://forgeimg.net/abc/uploaded.png');
-    expect(linkInput.value).toBe('https://forgeimg.net/abc/uploaded.png');
+    expect(testState.precheckMock).not.toHaveBeenCalled();
+    expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
+    expect(testState.publishPostMock).not.toHaveBeenCalled();
+    const pendingUploadPost = usePendingUploadPostStore.getState().pendingUploadPosts[0];
+    expect(pendingUploadPost).toMatchObject({
+      attachment,
+      boardChallenges: challenges,
+      boardPath: 'mu',
+      nonokoRedirectPath: null,
+      phase: 'spam_check',
+      post: { communityAddress: 'music-posting.eth', content: 'uploaded body' },
+      publishOptions: { communityAddress: 'music-posting.eth', content: 'uploaded body' },
+    });
+    expect(pendingUploadPost?.publishOptions.link).toBeUndefined();
+    expect(testState.navigateMock).toHaveBeenCalledWith('/pending/upload', {
+      flushSync: true,
+      state: { boardPath: 'mu', pendingPost: pendingUploadPost?.post, pendingUploadId: pendingUploadPost?.id },
+    });
+    // The draft keeps the file, so a stopped check or a failed upload returns to the form with it.
+    expect(usePostFormDraftsStore.getState().forms[pendingUploadPost?.draftKey ?? '']?.draft.attachment).toEqual(attachment);
   });
 
-  it('attaches a file dropped on the form, then uploads it once the post is submitted', async () => {
+  it('posts several chosen files as a new thread on a board that takes a gallery, the first as its link', async () => {
+    const files = ['first.png', 'second.png', 'third.webm'].map((name) => ({
+      kind: 'file',
+      file: new File(['x'], name, { type: name.endsWith('.png') ? 'image/png' : 'video/webm' }),
+      name,
+      mimeType: name.endsWith('.png') ? 'image/png' : 'video/webm',
+    }));
+    testState.uploadMode = 'random';
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxPostGalleryItems: 2 } };
+    testState.chooseFilesMock.mockResolvedValue(files);
+
+    await renderPostForm('/music-posting.eth');
+    await clickByText(container, 'start_new_thread');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await clickByText(table, 'choose_file');
+
+    expect(testState.chooseFileMock).not.toHaveBeenCalled();
+    const fileLabel = Array.from(table.querySelectorAll('span')).find((span) => span.textContent === 'files_chosen:3');
+    expect(fileLabel?.title).toBe('first.png\nsecond.png\nthird.webm');
+
+    await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'gallery thread');
+    await clickByText(table, 'post');
+
+    const [pendingUploadPost] = usePendingUploadPostStore.getState().pendingUploadPosts;
+    expect(pendingUploadPost).toMatchObject({ attachment: files[0], galleryAttachments: files.slice(1) });
+    expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the files chosen before when more are chosen than the board takes', async () => {
+    const file = (name: string) => ({ kind: 'file', file: new File(['x'], name, { type: 'image/png' }), name, mimeType: 'image/png' });
+    testState.uploadMode = 'random';
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxPostGalleryItems: 1 } };
+    testState.chooseFilesMock.mockResolvedValueOnce([file('kept.png')]).mockResolvedValueOnce([file('a.png'), file('b.png'), file('c.png')]);
+
+    await renderPostForm('/music-posting.eth');
+    await clickByText(container, 'start_new_thread');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await clickByText(table, 'choose_file');
+    await clickByText(table, 'choose_file');
+
+    expect(container.textContent).toContain('error: too_many_files_alert:2');
+    expect(table.textContent).toContain('kept.png');
+    expect(usePostFormDraftsStore.getState().forms['/music-posting.eth']?.draft).toMatchObject({ attachment: { name: 'kept.png' }, galleryAttachments: undefined });
+  });
+
+  it('offers one file on a directory route even when the board hosting it takes a gallery', async () => {
+    const attachment = { kind: 'file', file: new File(['x'], 'only.png', { type: 'image/png' }), name: 'only.png', mimeType: 'image/png' };
+    testState.uploadMode = 'random';
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxPostGalleryItems: 2 } };
+    testState.chooseFileMock.mockResolvedValue(attachment);
+
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+    await clickByText(container.querySelector('table') as HTMLTableElement, 'choose_file');
+
+    expect(testState.chooseFileMock).toHaveBeenCalledTimes(1);
+    expect(testState.chooseFilesMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses a kept gallery on a board that takes fewer files, and posts it on one that takes them', async () => {
+    // jsdom never loads images, so the kept link's image loads as soon as it gets a source.
+    class LoadingImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_url: string) {
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+    vi.stubGlobal('Image', LoadingImage);
+    const link = 'https://forgeimg.net/abc/first.png';
+    const gallery = [
+      { url: 'https://forgeimg.net/abc/second.png', htmlTagName: 'img' as const },
+      { url: 'https://forgeimg.net/abc/third.png', htmlTagName: 'img' as const },
+    ];
+    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: {} };
+    testState.communities['mod.eth'] = { address: 'mod.eth', features: { maxPostGalleryItems: 2 } };
+    // The form keeps the uploaded files after the board it posted to did not take the thread.
+    usePostFormDraftsStore.getState().updateDraft('/all', { communityAddress: 'mod.eth', link, gallery });
+
+    await renderPostForm('/all');
+    await clickByText(container, 'start_new_thread');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'music-posting.eth');
+    await clickByText(table, 'post');
+
+    expect(container.textContent).toContain('error: too_many_files_alert:1');
+    expect(testState.publishPostMock).not.toHaveBeenCalled();
+
+    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'mod.eth');
+    await clickByText(table, 'post');
+
+    expect(testState.publishPostMock).toHaveBeenCalledWith(expect.objectContaining({ link, gallery }), expect.objectContaining({ finish: expect.any(Function) }));
+  });
+
+  it('uploads every file of an inline reply and publishes the rest as its gallery', async () => {
+    // jsdom never loads images, so this one reports its size as soon as it gets a source.
+    class SizedImage {
+      naturalWidth = 800;
+      naturalHeight = 600;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_url: string) {
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+    vi.stubGlobal('Image', SizedImage);
+    const files = ['reply.png', 'extra.png'].map((name) => ({ kind: 'file', file: new File(['x'], name, { type: 'image/png' }), name, mimeType: 'image/png' }));
+    testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxReplyGalleryItems: 1 } };
+    testState.chooseFilesMock.mockResolvedValue(files);
+    testState.uploadAttachmentMock.mockImplementation(async (media: { name: string }) => ({ url: `https://forgeimg.net/abc/${media.name}`, fileName: media.name }));
+
+    await renderPostForm('/music-posting.eth/thread/thread-cid');
+    await clickByText(container, 'post_a_reply');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await clickByText(table, 'choose_file');
+    await clickByText(table, 'post');
+
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        link: 'https://forgeimg.net/abc/reply.png',
+        gallery: [{ url: 'https://forgeimg.net/abc/extra.png', htmlTagName: 'img', width: 800, height: 600 }],
+      }),
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
+  });
+
+  describe('reply gallery files', () => {
+    // jsdom never loads images, so this one reports its size as soon as it gets a source.
+    class SizedImage {
+      naturalWidth = 800;
+      naturalHeight = 600;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_url: string) {
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+    const files = ['reply.png', 'extra.png'].map((name) => ({ kind: 'file', file: new File(['x'], name, { type: 'image/png' }), name, mimeType: 'image/png' }));
+    const gallery = [{ url: 'https://forgeimg.net/abc/extra.png', htmlTagName: 'img', width: 800, height: 600 }];
+
+    const openReplyWithFiles = async () => {
+      vi.stubGlobal('Image', SizedImage);
+      testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
+      testState.resolvedCommunityAddress = 'music-posting.eth';
+      testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxReplyGalleryItems: 1 } };
+      testState.chooseFilesMock.mockResolvedValue(files);
+      await renderPostForm('/music-posting.eth/thread/thread-cid');
+      await clickByText(container, 'post_a_reply');
+      const table = container.querySelector('table') as HTMLTableElement;
+      await clickByText(table, 'choose_file');
+      await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'reply body');
+      return table;
+    };
+
+    it('posts the uploaded files again without uploading them after the board did not take the reply, and not once the link is cleared', async () => {
+      testState.uploadAttachmentMock.mockImplementation(async (media: { name: string }) => ({ url: `https://forgeimg.net/abc/${media.name}`, fileName: media.name }));
+      const table = await openReplyWithFiles();
+
+      await clickByText(table, 'post');
+      await clickByText(table, 'post');
+
+      expect(testState.uploadAttachmentMock).toHaveBeenCalledTimes(2);
+      expect(testState.publishReplyMock).toHaveBeenCalledTimes(2);
+      expect(testState.publishReplyMock).toHaveBeenLastCalledWith(expect.objectContaining({ gallery }), expect.objectContaining({ finish: expect.any(Function) }));
+      expect(table.textContent).toContain('files_chosen:2');
+
+      // The gallery goes only with the link its first file became.
+      await dispatchInput(table.querySelector<HTMLInputElement>('input[aria-label="link"]') as HTMLInputElement, '');
+      await clickByText(table, 'post');
+      expect(testState.publishReplyMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ gallery: undefined }),
+        expect.objectContaining({ finish: expect.any(Function) }),
+      );
+      expect(table.textContent).not.toContain('files_chosen');
+    });
+
+    it('keeps the form locked between the uploads of its files', async () => {
+      testState.uploadAttachmentMock
+        .mockResolvedValueOnce({ url: 'https://forgeimg.net/abc/reply.png', fileName: 'reply.png' })
+        .mockReturnValueOnce(new Promise(() => {}));
+      const table = await openReplyWithFiles();
+
+      await clickByText(table, 'post');
+
+      expect(testState.uploadAttachmentMock).toHaveBeenCalledTimes(2);
+      expect((container.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+    });
+
+    it('drops the chosen files when a link is typed', async () => {
+      const table = await openReplyWithFiles();
+
+      await dispatchInput(table.querySelector<HTMLInputElement>('input[aria-label="link"]') as HTMLInputElement, 'https://example.com/page');
+
+      expect(usePostFormDraftsStore.getState().forms['/music-posting.eth/thread/thread-cid']?.draft).toMatchObject({
+        attachment: undefined,
+        galleryAttachments: undefined,
+        gallery: undefined,
+      });
+      expect(table.textContent).not.toContain('files_chosen');
+    });
+  });
+
+  it('opens the upload page of a new thread still uploading when its form posts it again', async () => {
+    const file = new File(['png'], 'chosen.png', { type: 'image/png' });
+    const attachment = { kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' };
+    testState.uploadMode = 'random';
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.chooseFileMock.mockResolvedValue(attachment);
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await clickByText(table, 'choose_file');
+    await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'uploaded body');
+    await clickByText(table, 'post');
+    const [pendingUploadPost] = usePendingUploadPostStore.getState().pendingUploadPosts;
+
+    // The author goes back to the board while it uploads and posts the same draft again.
+    await clickByText(container, 'start_new_thread');
+    await clickByText(container.querySelector('table') as HTMLTableElement, 'post');
+
+    expect(usePendingUploadPostStore.getState().pendingUploadPosts).toEqual([pendingUploadPost]);
+    expect(testState.analyticsMock).not.toHaveBeenCalled();
+    expect(testState.navigateMock).toHaveBeenLastCalledWith('/pending/upload', {
+      flushSync: true,
+      state: { boardPath: 'mu', pendingPost: pendingUploadPost?.post, pendingUploadId: pendingUploadPost?.id },
+    });
+  });
+
+  it('attaches a file dropped on the form, then hands it to the pending post once the post is submitted', async () => {
     const file = new File(['png'], 'dropped.png', { type: 'image/png' });
     testState.uploadMode = 'random';
     testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.uploadAttachmentMock.mockResolvedValue({ url: 'https://forgeimg.net/abc/dropped.png', fileName: 'dropped.png' });
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -1814,8 +2114,8 @@ describe('PostForm', () => {
     await dispatchInput(textarea, 'dropped body');
     await clickByText(table, 'post');
 
-    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith({ kind: 'file', file, name: 'dropped.png', mimeType: 'image/png' });
-    expect(testState.publishedPostOptions?.link).toBe('https://forgeimg.net/abc/dropped.png');
+    expect(usePendingUploadPostStore.getState().pendingUploadPosts[0]?.attachment).toEqual({ kind: 'file', file, name: 'dropped.png', mimeType: 'image/png' });
+    expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
   });
 
   it('reports a dropped file of an unsupported type until a supported one is attached', async () => {
@@ -1840,6 +2140,25 @@ describe('PostForm', () => {
     await dropFile(new File(['png'], 'dropped.png', { type: 'image/png' }));
     expect(table.textContent).not.toContain('unsupported_file_type_alert');
     expect(table.textContent).toContain('dropped.png');
+  });
+
+  it('attaches a file pasted into the comment field instead of pasting its name', async () => {
+    const file = new File(['png'], 'pasted.png', { type: 'image/png' });
+    testState.uploadMode = 'random';
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+
+    const table = container.querySelector('table') as HTMLTableElement;
+    const textarea = table.querySelector('textarea') as HTMLTextAreaElement;
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [file], getData: () => 'pasted.png' } });
+    await act(async () => {
+      textarea.dispatchEvent(paste);
+    });
+
+    expect(paste.defaultPrevented).toBe(true);
+    expect(table.textContent).toContain('pasted.png');
+    expect(testState.chooseFileMock).not.toHaveBeenCalled();
   });
 
   it('clears a visible link field when a file is attached, and a typed link replaces the file', async () => {
@@ -1877,7 +2196,6 @@ describe('PostForm', () => {
     const second = { kind: 'file', file: new File(['gif'], 'second.gif', { type: 'image/gif' }), name: 'second.gif', mimeType: 'image/gif' };
     testState.uploadMode = 'random';
     testState.chooseFileMock.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
-    testState.uploadAttachmentMock.mockResolvedValue({ url: 'https://forgeimg.net/abc/second.gif', fileName: 'second.gif' });
     testState.resolvedCommunityAddress = 'music-posting.eth';
 
     await renderPostForm('/mu');
@@ -1891,33 +2209,34 @@ describe('PostForm', () => {
     expect(table.querySelector('button[aria-label="remove"]')).toBeNull();
 
     await clickByText(table, 'post');
-    expect(testState.uploadAttachmentMock).toHaveBeenCalledTimes(1);
-    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(second);
+    expect(usePendingUploadPostStore.getState().pendingUploadPosts[0]?.attachment).toBe(second);
   });
 
-  it('keeps the attachment and does not publish when its upload fails', async () => {
+  it('keeps the attachment and does not publish a reply when its upload fails', async () => {
     const file = new File(['png'], 'chosen.png', { type: 'image/png' });
     const attachment = { kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' };
     testState.uploadMode = 'random';
+    testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
     testState.resolvedCommunityAddress = 'music-posting.eth';
     testState.chooseFileMock.mockResolvedValue(attachment);
     testState.uploadAttachmentMock.mockResolvedValue(null);
 
-    await renderPostForm('/mu');
-    await clickByText(container, 'start_new_thread');
+    await renderPostForm('/mu/thread/thread-cid');
+    await clickByText(container, 'post_a_reply');
     const table = container.querySelector('table') as HTMLTableElement;
     await clickByText(table, 'choose_file');
     await clickByText(table, 'post');
 
     expect(testState.uploadAttachmentMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishPostMock).not.toHaveBeenCalled();
+    expect(testState.publishReplyMock).not.toHaveBeenCalled();
     expect(table.textContent).toContain('chosen.png');
   });
 
-  it('does not publish an upload that finishes after the form closed', async () => {
+  it('does not publish a reply whose upload finishes after the form closed', async () => {
     const file = new File(['png'], 'chosen.png', { type: 'image/png' });
     let finishUpload: (value: { url: string; fileName: string }) => void = () => undefined;
     testState.uploadMode = 'random';
+    testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
     testState.resolvedCommunityAddress = 'music-posting.eth';
     testState.chooseFileMock.mockResolvedValue({ kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' });
     testState.uploadAttachmentMock.mockImplementation(
@@ -1927,22 +2246,77 @@ describe('PostForm', () => {
         }),
     );
 
-    await renderPostForm('/mu');
-    await clickByText(container, 'start_new_thread');
+    await renderPostForm('/mu/thread/thread-cid');
+    await clickByText(container, 'post_a_reply');
     const table = container.querySelector('table') as HTMLTableElement;
     await clickByText(table, 'choose_file');
     await clickByText(table, 'post');
+    expect(testState.uploadAttachmentMock).toHaveBeenCalledTimes(1);
     // Navigating away unmounts the form while the upload is still running.
     act(() => root.unmount());
     root = createRoot(container);
 
-    testState.setPublishPostOptionsMock.mockClear();
+    testState.setPublishReplyOptionsMock.mockClear();
     await act(async () => {
       finishUpload({ url: 'https://forgeimg.net/abc/late.png', fileName: 'chosen.png' });
     });
 
-    expect(testState.publishPostMock).not.toHaveBeenCalled();
-    expect(testState.setPublishPostOptionsMock).not.toHaveBeenCalled();
+    expect(testState.publishReplyMock).not.toHaveBeenCalled();
+    expect(testState.setPublishReplyOptionsMock).not.toHaveBeenCalled();
+  });
+
+  it('runs the spam blocker check before uploading a reply file, then publishes the reply with the pass', async () => {
+    const file = new File(['png'], 'reply.png', { type: 'image/png' });
+    const attachment = { kind: 'file', file, name: 'reply.png', mimeType: 'image/png' };
+    const challenges = [{ type: 'url/iframe', challenge: 'https://spamblocker.example/api/v1/precheck' }];
+    testState.uploadMode = 'random';
+    testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', challenges };
+    testState.chooseFileMock.mockResolvedValue(attachment);
+    testState.precheckMock.mockImplementation(async () => {
+      expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
+      return { status: 'passed', challengeAnswers: ['precheck-pass'] };
+    });
+    testState.uploadAttachmentMock.mockResolvedValue({ url: 'https://forgeimg.net/abc/reply.png', fileName: 'reply.png' });
+
+    await renderPostForm('/mu/thread/thread-cid');
+    await clickByText(container, 'post_a_reply');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await clickByText(table, 'choose_file');
+    await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'checked reply');
+    await clickByText(table, 'post');
+
+    expect(testState.precheckHookOptions).toEqual({ communityAddress: 'music-posting.eth' });
+    expect(testState.precheckMock).toHaveBeenCalledWith({
+      challenges,
+      publication: expect.objectContaining({ content: 'checked reply', parentCid: 'thread-cid' }),
+    });
+    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment);
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ link: 'https://forgeimg.net/abc/reply.png', challengeRequest: { challengeAnswers: ['precheck-pass'] } }),
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
+  });
+
+  it('neither uploads nor publishes a reply the spam blocker check stops', async () => {
+    const file = new File(['png'], 'reply.png', { type: 'image/png' });
+    testState.uploadMode = 'random';
+    testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.chooseFileMock.mockResolvedValue({ kind: 'file', file, name: 'reply.png', mimeType: 'image/png' });
+    testState.precheckMock.mockResolvedValue({ status: 'stopped', message: 'You are blocked from posting' });
+
+    await renderPostForm('/mu/thread/thread-cid');
+    await clickByText(container, 'post_a_reply');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await clickByText(table, 'choose_file');
+    await clickByText(table, 'post');
+
+    expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
+    expect(testState.publishReplyMock).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('error: You are blocked from posting');
+    expect(table.textContent).toContain('reply.png');
   });
 
   it('locks the form fields while the attachment uploads', async () => {
@@ -2460,7 +2834,7 @@ describe('PostForm', () => {
 
     expect(testState.publishReplyMock).toHaveBeenCalledTimes(1);
     expect(testState.resetPublishReplyOptionsMock).toHaveBeenCalledTimes(1);
-    expect(testState.navigateMock).toHaveBeenCalledWith('/mu');
+    expect(testState.navigateMock).toHaveBeenCalledWith('/mu', { state: { nonokoReply: true } });
     expect(container.querySelector('table')).toBeNull();
   });
 
@@ -2519,7 +2893,10 @@ describe('PostForm', () => {
     await clickByText(table, 'post');
 
     expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment);
-    expect(testState.publishReplyMock).toHaveBeenCalledWith(expect.objectContaining({ link: 'https://forgeimg.net/abc/reply.png' }));
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ link: 'https://forgeimg.net/abc/reply.png' }),
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('does not require an inline reply link when only post links are required', async () => {
@@ -2577,7 +2954,10 @@ describe('PostForm', () => {
 
     expect(testState.setPublishReplyOptionsMock).toHaveBeenCalledWith({ link: 'https://example.com/reply' });
     expect(testState.publishReplyMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishReplyMock).toHaveBeenCalledWith(expect.objectContaining({ content: 'Reply body' }));
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ content: 'Reply body' }),
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 
   it('rejects inline reply links when reply links are disabled', async () => {
@@ -2661,13 +3041,16 @@ describe('PostForm', () => {
 
     expect(linkInput.value).toBe(twimgLink);
     expect(testState.publishReplyMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishReplyMock).toHaveBeenCalledWith({
-      challengeRequest: undefined,
-      content: 'Twimg reply',
-      displayName: 'Alice',
-      flairs: undefined,
-      link: publishLink,
-    });
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      {
+        challengeRequest: undefined,
+        content: 'Twimg reply',
+        displayName: 'Alice',
+        flairs: undefined,
+        link: publishLink,
+      },
+      expect.objectContaining({ finish: expect.any(Function) }),
+    );
   });
 });
 

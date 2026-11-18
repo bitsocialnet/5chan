@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChallengeVerification, Comment, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
 import { useShallow } from 'zustand/react/shallow';
-import usePublishPostStore from '../stores/use-publish-post-store';
+import usePublishPostStore, { type PublishPostStore } from '../stores/use-publish-post-store';
 import useChallengesStore from '../stores/use-challenges-store';
 import usePublishAuthorDomainGuard, { getPublishAuthorDomainErrorMessage } from './use-publish-author-domain-guard';
 import usePendingPublishRequest from './use-pending-publish-request';
 import { getDuplicateMediaChallengeError } from '../lib/utils/challenge-utils';
+import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 
 type UsePublishPostOptions = {
   communityAddress?: string;
@@ -14,34 +15,47 @@ type UsePublishPostOptions = {
   onPublishAccepted?: () => void;
   onPublishError?: (error: Error) => void;
   onPendingPost?: (accountCommentIndex: number, pendingPost: Comment) => void;
+  /** The post form's shared store unless given; a publish apart from the form must not leave options in it. */
+  publishPostStore?: PublishPostStore;
 };
 
-const usePublishPost = ({ communityAddress, onAbandonPost, onDuplicateMediaRejected, onPublishAccepted, onPublishError, onPendingPost }: UsePublishPostOptions) => {
-  const { author, title, content, link, flairs, spoiler, publishCommentOptions } = usePublishPostStore(
+const usePublishPost = ({
+  communityAddress,
+  onAbandonPost,
+  onDuplicateMediaRejected,
+  onPublishAccepted,
+  onPublishError,
+  onPendingPost,
+  publishPostStore: useStore = usePublishPostStore,
+}: UsePublishPostOptions) => {
+  const { author, title, content, link, gallery, flairs, spoiler, publishCommentOptions } = useStore(
     useShallow((state) => ({
       author: state.author,
       title: state.title || undefined,
       content: state.content || undefined,
       link: state.link || undefined,
+      gallery: state.gallery,
       flairs: state.flairs,
       spoiler: state.spoiler || false,
       publishCommentOptions: state.publishCommentOptions,
     })),
   );
 
-  const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
-  const resetPublishPostStore = usePublishPostStore((state) => state.resetPublishPostStore);
+  const setPublishPostStore = useStore((state) => state.setPublishPostStore);
+  const resetPublishPostStore = useStore((state) => state.resetPublishPostStore);
   const addChallenge = useChallengesStore((state) => state.addChallenge);
   const abandonPublishRef = useRef<(() => Promise<void>) | undefined>(undefined);
   const [publishPostError, setPublishPostError] = useState<string | null>(null);
   const [pendingPublishRequestId, setPendingPublishRequestId] = useState(0);
+  const [analyticsAttempt, setAnalyticsAttempt] = useState<PostingAnalyticsAttempt>();
   const startedPublishRequestIdRef = useRef(0);
   const { blockedReason } = usePublishAuthorDomainGuard();
   const { finishPendingPublishRequest, startPendingPublishRequest } = usePendingPublishRequest();
   const abandonCurrentPublish = useCallback(async () => {
+    analyticsAttempt?.finish('post_cancelled');
     onAbandonPost?.();
     await abandonPublishRef.current?.();
-  }, [onAbandonPost]);
+  }, [analyticsAttempt, onAbandonPost]);
 
   const createBaseOptions = useCallback(() => {
     const baseOptions: Comment = {
@@ -49,6 +63,7 @@ const usePublishPost = ({ communityAddress, onAbandonPost, onDuplicateMediaRejec
       title,
       content,
       link,
+      gallery,
       flairs,
       spoiler,
       ...(publishCommentOptions.challengeRequest ? { challengeRequest: publishCommentOptions.challengeRequest } : {}),
@@ -60,7 +75,7 @@ const usePublishPost = ({ communityAddress, onAbandonPost, onDuplicateMediaRejec
     }
 
     return baseOptions;
-  }, [author, content, flairs, link, spoiler, communityAddress, title, publishCommentOptions.challengeRequest]);
+  }, [author, content, flairs, gallery, link, spoiler, communityAddress, title, publishCommentOptions.challengeRequest]);
 
   const setPublishPostOptions = useCallback(
     (options: Partial<Comment>) => {
@@ -89,10 +104,12 @@ const usePublishPost = ({ communityAddress, onAbandonPost, onDuplicateMediaRejec
       ...publishCommentOptions,
       onPendingComment: onPendingPost,
       onError: (error: Error) => {
+        analyticsAttempt?.finish('post_publish_failed');
         onPublishError?.(error);
         publishCommentOptions.onError?.(error);
       },
       onChallengeVerification: async (challengeVerification: ChallengeVerification, comment: Comment) => {
+        analyticsAttempt?.verify(challengeVerification);
         const duplicateMediaError = getDuplicateMediaChallengeError(challengeVerification);
         if (duplicateMediaError) {
           onDuplicateMediaRejected?.(duplicateMediaError);
@@ -105,28 +122,42 @@ const usePublishPost = ({ communityAddress, onAbandonPost, onDuplicateMediaRejec
         publishCommentOptions.onChallengeVerification?.(challengeVerification, comment);
       },
       onChallenge: async (...args: any[]) => {
+        analyticsAttempt?.challenge();
         addChallenge(args, abandonCurrentPublish);
       },
     }),
-    [abandonCurrentPublish, addChallenge, onDuplicateMediaRejected, onPendingPost, onPublishAccepted, onPublishError, publishCommentOptions],
+    [abandonCurrentPublish, addChallenge, analyticsAttempt, onDuplicateMediaRejected, onPendingPost, onPublishAccepted, onPublishError, publishCommentOptions],
   );
 
   const { index, publishComment, abandonPublish } = usePublishComment(publishOptionsWithAbandon);
   abandonPublishRef.current = abandonPublish;
 
-  useEffect(() => {
+  // A publish error describes the inputs it was raised for; clear it as soon as any of them changes.
+  const publishPostErrorInputs = [author?.displayName, blockedReason, communityAddress, content, flairs, gallery, link, spoiler, title];
+  const [publishPostErrorInputsSnapshot, setPublishPostErrorInputsSnapshot] = useState(publishPostErrorInputs);
+  if (publishPostErrorInputs.some((value, index) => !Object.is(value, publishPostErrorInputsSnapshot[index]))) {
+    setPublishPostErrorInputsSnapshot(publishPostErrorInputs);
     setPublishPostError(null);
-  }, [author?.displayName, blockedReason, communityAddress, content, flairs, link, spoiler, title]);
+  }
 
   const startPublishPost = useCallback(async () => {
     if (blockedReason) {
-      setPublishPostError(getPublishAuthorDomainErrorMessage(blockedReason));
+      analyticsAttempt?.finish('post_validation_failed');
+      const message = getPublishAuthorDomainErrorMessage(blockedReason);
+      setPublishPostError(message);
+      // A caller that is not showing this hook's error (the pending upload publisher) still hears it.
+      onPublishError?.(new Error(message));
       return;
     }
 
     setPublishPostError(null);
-    await publishComment();
-  }, [blockedReason, publishComment]);
+    try {
+      await publishComment();
+    } catch (error) {
+      analyticsAttempt?.finish('post_publish_failed');
+      throw error;
+    }
+  }, [analyticsAttempt, blockedReason, onPublishError, publishComment]);
 
   useEffect(() => {
     if (pendingPublishRequestId === 0 || pendingPublishRequestId === startedPublishRequestIdRef.current) {
@@ -141,14 +172,15 @@ const usePublishPost = ({ communityAddress, onAbandonPost, onDuplicateMediaRejec
   }, [finishPendingPublishRequest, pendingPublishRequestId, startPublishPost]);
 
   const publishPost = useCallback(
-    (options?: Partial<Comment>) => {
+    (options?: Partial<Comment>, attempt?: PostingAnalyticsAttempt) => {
       const pendingRequest = startPendingPublishRequest();
       if (!pendingRequest.started) {
         return pendingRequest.request.promise;
       }
 
-      if (options) {
-        setPublishPostOptions(options);
+      if (options || attempt || analyticsAttempt) {
+        setAnalyticsAttempt(attempt);
+        if (options) setPublishPostOptions(options);
         setPendingPublishRequestId(pendingRequest.request.id);
         return pendingRequest.request.promise;
       }
@@ -158,7 +190,7 @@ const usePublishPost = ({ communityAddress, onAbandonPost, onDuplicateMediaRejec
         .finally(() => finishPendingPublishRequest(pendingRequest.request.id));
       return pendingRequest.request.promise;
     },
-    [finishPendingPublishRequest, setPublishPostOptions, startPendingPublishRequest, startPublishPost],
+    [analyticsAttempt, finishPendingPublishRequest, setPublishPostOptions, startPendingPublishRequest, startPublishPost],
   );
 
   return {

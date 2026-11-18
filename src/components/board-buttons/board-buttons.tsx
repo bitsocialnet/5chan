@@ -34,6 +34,7 @@ import useIsMobile from '../../hooks/use-is-mobile';
 import useTimeFilter from '../../hooks/use-time-filter';
 import CatalogFilters from '../catalog-filters';
 import CatalogSearch from '../catalog-search';
+import CopyErrorLabel from '../copy-error-label';
 import Tooltip from '../tooltip';
 import { ModQueueButton } from '../mod-queue-button';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
@@ -350,7 +351,13 @@ export const ThreadUpdateStatus = ({ isMobile = false }: { isMobile?: boolean })
   // Mobile reserves the line so the controls do not jump while the status changes; a dead thread has no controls.
   if (!text && (!isMobile || isThreadDead)) return null;
 
-  const content = status.type === 'error' ? <span className={styles.threadUpdateError}>{text}</span> : text;
+  let content: React.ReactNode = text;
+  if (status.type === 'error' && status.reason === 'connection') {
+    const { error } = status;
+    content = <CopyErrorLabel label={text} getError={() => error} />;
+  } else if (status.type === 'error') {
+    content = <span className={styles.threadUpdateError}>{text}</span>;
+  }
   if (isMobile)
     return (
       <div className={`${styles.threadUpdateStatus} ${styles.mobileThreadUpdateStatus}`} data-testid='thread-update-status'>
@@ -402,7 +409,7 @@ const SortOptions = ({ address }: { address?: string }) => {
   };
   return (
     <>
-      <span>{t('sort_by')}</span>:&nbsp;
+      <span>{t('sort_by')}:</span>&nbsp;
       <select className='capitalize' value={sortType} onChange={handleSortChange}>
         <option value='active'>{boardSortType === BUMP_ORDER_SORT_TYPE ? t('bump_order') : boardSortType}</option>
         <option value='lastReply'>{t('last_reply')}</option>
@@ -557,7 +564,7 @@ const TimeFilter = ({ isInAllView, isInCatalogView, isInSubscriptionsView, isInM
     <>
       {!isTopbar && (
         <>
-          <span>{t('filter')}</span>:&nbsp;
+          <span>{t('filter')}:</span>&nbsp;
         </>
       )}
       <select onChange={changeTimeFilter} className={[styles.feedName, styles.menuItem, 'capitalize'].join(' ')} value={timeFilterValue}>
@@ -577,7 +584,7 @@ const AllFeedFilter = () => {
 
   return (
     <>
-      <span>{t('show')}</span>:&nbsp;
+      <span>{t('show')}:</span>&nbsp;
       <select className='capitalize' value={filter} onChange={(e) => setFilter(e.target.value as 'all' | 'nsfw' | 'sfw')}>
         <option value='all'>{t('all_boards')}</option>
         <option value='nsfw'>{t('nsfw_boards_only')}</option>
@@ -829,7 +836,7 @@ export const DesktopBoardButtons = () => {
   return (
     <>
       <hr />
-      <div className={styles.desktopBoardButtons}>
+      <div className={`${styles.desktopBoardButtons} ${isInCatalogView ? styles.catalogBoardButtons : ''}`}>
         {isInPostView || isInPendingPostPage ? (
           <>
             [<ReturnButton address={communityAddress} isInAllView={isInAllView} isInSubscriptionsView={isInSubscriptionsView} isInModView={isInModView} />]

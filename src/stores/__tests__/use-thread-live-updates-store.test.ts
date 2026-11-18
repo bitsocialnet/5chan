@@ -111,6 +111,22 @@ describe('useThreadLiveUpdatesStore', () => {
     expect(getState().status).toEqual({ type: 'countdown', seconds: 10 });
   });
 
+  it('counts each finished update that brought new posts once, when 4chan dispatches 4chanThreadUpdated', async () => {
+    openThreadWithRefresh();
+    getState().setEnabled(true);
+
+    await runCountdownToUpdate(10);
+    await settleUpdate();
+    expect(getState().updatesWithNewPosts).toBe(0);
+
+    await runCountdownToUpdate(15);
+    getState().recordNewReplies({ count: 1, lastReadReplyCid: 'reply-1', quotesOwnPost: false });
+    getState().recordNewReplies({ count: 2, lastReadReplyCid: 'reply-2', quotesOwnPost: false });
+    expect(getState().updatesWithNewPosts).toBe(0);
+    await settleUpdate();
+    expect(getState().updatesWithNewPosts).toBe(1);
+  });
+
   it('stops escalating at five minutes', async () => {
     openThreadWithRefresh();
     getState().setEnabled(true);
@@ -200,18 +216,39 @@ describe('useThreadLiveUpdatesStore', () => {
     expect(getState().status).toEqual({ type: 'countdown', seconds: 10 });
   });
 
-  it('shows a connection error when the refresh fails or never settles', async () => {
+  it('shows a connection error that keeps why the refresh failed or never settled', async () => {
     openThreadWithRefresh(vi.fn(async () => false));
     getState().forceUpdate();
     await flushPromises();
-    expect(getState()).toMatchObject({ isUpdating: false, status: { type: 'error', reason: 'connection' } });
+    expect(getState()).toMatchObject({
+      isUpdating: false,
+      status: { type: 'error', reason: 'connection', error: expect.objectContaining({ message: 'Thread refresh failed' }) },
+    });
 
+    const refreshError = new Error('All gateways failed');
+    getState().setRefreshThread(vi.fn(async () => Promise.reject(refreshError)));
+    getState().forceUpdate();
+    await flushPromises();
+    expect(getState().status).toEqual({ type: 'error', reason: 'connection', error: refreshError });
+
+    getState().setThreadPost({ cid: 'thread-1', communityAddress: 'board.bso', updatingState: 'fetching-ipfs' });
     getState().setRefreshThread(vi.fn(() => new Promise<boolean>(() => undefined)));
     getState().forceUpdate();
     await vi.advanceTimersByTimeAsync(THREAD_UPDATE_TIMEOUT_MS - 1);
     expect(getState().status).toEqual({ type: 'updating' });
     await vi.advanceTimersByTimeAsync(1);
-    expect(getState()).toMatchObject({ isUpdating: false, status: { type: 'error', reason: 'connection' } });
+    expect(getState()).toMatchObject({
+      isUpdating: false,
+      status: {
+        type: 'error',
+        reason: 'connection',
+        error: expect.objectContaining({
+          message: 'Thread update timed out after 60 seconds',
+          // Unknown fields such as the post's state are left out rather than copied as "[undefined]"
+          details: { threadCid: 'thread-1', communityAddress: 'board.bso', updatingState: 'fetching-ipfs' },
+        }),
+      },
+    });
   });
 
   it('checks a hidden tab 10 seconds after it hides, then backs off from the one-minute step like 4chan', async () => {
