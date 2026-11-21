@@ -6,12 +6,13 @@ import fetch from 'node-fetch';
 
 const dirname = path.join(path.dirname(fileURLToPath(import.meta.url)));
 const conventionalChangelog = path.join(dirname, '..', 'node_modules', '.bin', 'conventional-changelog');
+const changelogConfig = path.join(dirname, 'conventional-changelog.config.mjs');
 const version = JSON.parse(readFileSync(path.join(dirname, '..', 'package.json'), 'utf8')).version;
 
 // changelog (use last non-empty)
 let releaseChangelog =
-  execSync(`${conventionalChangelog} --preset angular --release-count 1`).toString() ||
-  execSync(`${conventionalChangelog} --preset angular --release-count 2`).toString();
+  execSync(`${conventionalChangelog} --preset angular --config ${changelogConfig} --release-count 1`).toString() ||
+  execSync(`${conventionalChangelog} --preset angular --config ${changelogConfig} --release-count 2`).toString();
 releaseChangelog = releaseChangelog.trim().replace(/\n\n+/g, '\n\n');
 
 // discover artifacts
@@ -103,13 +104,13 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  "This version updates the Halloween and Christmas themes to match 4chan's current ones, adds a 4chan X MD5 image filter and file sizes in file rows, plays Flash files in a sandbox that cannot reach the network after Forge Images scans them, runs the spam blocker before uploads, includes NSFW boards in archive search results, and lets replies sit beside the OP thumbnail like 4chan.";
+  "This version switches to the updated Bitsocial anti-spam challenge format, so desktop and Android users must update to keep posting on boards that have upgraded, and it adds category multiboards under /all, a 5chan Pass login page, a warning before posting on boards that do not hide your identity, and board-specific spoiler thumbnails, shows retry countdowns when posting fails, and fixes directory voting, reply counts and desktop app startup.";
 
 const releaseBody = `${oneLinerDescription}
 
 - Web app: https://5chan.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [5chan.eth.limo](https://5chan.eth.limo), [5chan.eth.link](https://5chan.eth.link), [5chan-eth.ipns.dweb.link](https://5chan-eth.ipns.dweb.link)
-- Decentralized web app via IPFS node you run: https://5chan.eth (works on [Brave Browser](https://brave.com/) or use [IPFS Companion](https://docs.ipfs.tech/install/ipfs-companion/#prerequisites))
+- Decentralized web app via IPFS node you run: https://5chan.eth (works on [Freedom Browser](https://freedom.baby/) or [Brave Browser](https://brave.com/), or use [IPFS Companion](https://docs.ipfs.tech/install/ipfs-companion/#prerequisites))
 
 ## Downloads
 

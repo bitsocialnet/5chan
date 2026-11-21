@@ -7,14 +7,13 @@ The only automatic lifecycle action is formatting edited JavaScript and TypeScri
 | Harness | Entry point | Event |
 |---|---|---|
 | Claude Code | `hooks` in `.claude/settings.json` | `PostToolUse`, matcher `Edit\|Write\|MultiEdit` |
-| Cursor | `.cursor/hooks.json`, version 1 | `afterFileEdit` |
 | Codex | `.codex/hooks.json` | `PostToolUse`, matcher `apply_patch` |
 
 Keep these application-specific schemas separate. Codex hooks also need to be trusted in the contributor's Codex settings before they run; a committed configuration does not establish that trust.
 
 ## Formatting behavior
 
-- Claude sends `tool_input.file_path`; Cursor sends `file_path`.
+- Claude sends `tool_input.file_path`.
 - Codex sends `apply_patch` text in `tool_input.command`. The formatter collects added and updated files, uses the destination of a move, and ignores deleted files.
 - Relative paths use the payload's working directory when supplied, falling back to the repository root.
 - Known read-only tool calls, non-edit events, reported tool failures, malformed input, missing paths, and unsupported extensions are skipped.
@@ -31,7 +30,7 @@ Use `corepack yarn agent:verify` when the change needs the full pass described i
 
 The command does not remove, restore, or stage generated artifacts. The build itself can update output and generated files; inspect the resulting diff and clean up only output created by your own run. Tests and browser verification remain explicit checks selected for the change.
 
-All checkouts share an atomic lock directory named `5chan-agent-verify.lock` in the operating system's temporary directory. A busy slot exits immediately with status 75 and owner details. Wait for the owning run to finish before retrying. Normal completion and handled SIGINT/SIGTERM release the lock; on Unix, interruption is forwarded to the active command's process group, and on Windows it terminates the command tree through `taskkill /T /F`. A force-killed process can leave a lock behind. Inspect `owner.json` and verify that the recorded run and its child workloads have stopped before manually removing that stale lock. Unreadable metadata is never treated as permission to steal the slot.
+All checkouts share an atomic lock directory named `5chan-agent-verify.lock` in the operating system's temporary directory. A busy slot exits immediately with status 75 and owner details. Wait for the owning run to finish before retrying. Normal completion and handled SIGINT/SIGTERM/SIGHUP release the lock; on Unix, interruption is forwarded to the active command's process group, and on Windows it terminates the command tree through `taskkill /T /F`. A force-killed process leaves its lock behind. The next run reclaims it once the PID in `owner.json` and the process group recorded in `command.pid` (the run's latest command) have both exited; until then the slot stays busy. Unreadable metadata or a missing `command.pid` is never treated as permission to steal the slot: inspect `owner.json` and verify that the recorded run and its child workloads have stopped before manually removing that lock.
 
 The lock coordinates invocations of this command. Other heavyweight work, such as installs, tests, browsers, and builds launched directly, still needs the repository's workload coordination rules.
 

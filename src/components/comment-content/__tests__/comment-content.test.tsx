@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { createInstance } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CommentContent from '../comment-content';
+import { getPostOptionResults } from '../../../lib/utils/post-options-utils';
 import { CompleteThreadCidsContext } from '../../../hooks/use-complete-thread-cids';
 import englishTranslations from '../../../../public/translations/en/default.json';
 
@@ -27,6 +28,7 @@ type TestComment = {
   content?: string;
   deleted?: boolean;
   edit?: {
+    content?: string;
     timestamp: number;
   };
   error?: unknown;
@@ -40,10 +42,16 @@ type TestComment = {
   publishingState?: string;
   postCid?: string;
   quotedCids?: string[];
+  raw?: {
+    comment?: {
+      content?: string;
+    };
+  };
   reason?: string;
   removed?: boolean;
   state?: string;
   communityAddress?: string;
+  timestamp?: number;
 };
 
 const testState = vi.hoisted(() => ({
@@ -326,6 +334,21 @@ describe('CommentContent', () => {
 
     await renderContent({ cid: 'post-1', communityAddress: 'music-posting.eth', content: 'thread\nsage', postCid: 'post-1' });
     expect(queryMarkdownText()).toEqual(['thread\nsage']);
+  });
+
+  it('drops blank lines around a comment, including those left by a hidden marker', async () => {
+    await renderContent({ cid: 'post-1', communityAddress: 'music-posting.eth', content: '\n\n  some text\n\nmore\n\n\n\n \n', postCid: 'post-1' });
+    expect(queryMarkdownText()).toEqual(['some text\n\nmore']);
+
+    await renderContent({ cid: 'post-2', communityAddress: 'music-posting.eth', content: '\u3000\u3000∧＿∧\n\u3000（´∀｀）\n\n', postCid: 'post-2' });
+    expect(queryMarkdownText()).toEqual(['\u3000\u3000∧＿∧\n\u3000（´∀｀）']);
+
+    testState.boardRecord = {
+      pageSorts: { posts: { active: { name: '@pkcprotocol/active-page-sort', publicOptions: { noBumpKeywords: 'sage' } } } },
+      posts: { pages: { active: { comments: [{ cid: 'post-1' }], nextCid: 'next' } }, pageCids: { active: 'first' } },
+    };
+    await renderContent({ cid: 'reply-1', communityAddress: 'music-posting.eth', content: 'quiet reply\n\n\n\nsage', parentCid: 'post-1', postCid: 'post-1' });
+    expect(queryMarkdownText()).toEqual(['quiet reply']);
   });
 
   it('marks quotes of purged same-thread replies once the thread is completely loaded', async () => {
@@ -746,25 +769,84 @@ describe('CommentContent', () => {
     expect(testState.useCommunity).toHaveBeenLastCalledWith(undefined);
   });
 
-  it('hides generated fortune output from unpublished comment content', async () => {
-    const content = 'body[fortune color=#fd4d32]Excellent Luck[/fortune]';
+  it('shows the fortune derived from the post CID instead of a result stored in the comment', async () => {
+    testState.pathname = '/b/thread/post-1';
+    const timestamp = 1800000000;
+    const content = 'body[fortune color=#d302a7]Godly Luck[/fortune]';
+    const expectedFortune = getPostOptionResults({ content: '[fortune]', cid: 'post-1', timestamp, directoryCode: 'b', isEdited: false }).fortune;
 
-    await renderContent({
-      content,
-      postCid: 'post-1',
-      state: 'publishing',
-    });
+    await renderContent({ content, postCid: 'post-1', state: 'publishing', timestamp });
 
     expect(queryMarkdownText()).toEqual(['body']);
-    expect(container.textContent).not.toContain('Excellent Luck');
+    expect(container.querySelector('.fortune')).toBeNull();
 
-    await renderContent({
-      cid: 'post-1',
-      content,
-      postCid: 'post-1',
-    });
+    await renderContent({ cid: 'post-1', content, postCid: 'post-1', timestamp });
 
-    expect(queryMarkdownText()).toEqual([content]);
+    expect(queryMarkdownText()).toEqual(['body']);
+    expect(container.querySelector('.fortune')?.textContent).toBe(`Your fortune: ${expectedFortune?.text}`);
+
+    await renderContent({ cid: 'post-1', content, edit: { content, timestamp }, postCid: 'post-1', timestamp });
+
+    expect(queryMarkdownText()).toEqual(['body']);
+    expect(container.querySelector('.fortune')).toBeNull();
+
+    // A mod's edit of their own post resends the same text with a delete or undelete; it keeps the result.
+    const raw = { comment: { content } };
+    await renderContent({ cid: 'post-1', content, edit: { content, timestamp }, postCid: 'post-1', raw, timestamp });
+
+    expect(container.querySelector('.fortune')?.textContent).toBe(`Your fortune: ${expectedFortune?.text}`);
+
+    const editedContent = 'edited body[fortune]';
+    await renderContent({ cid: 'post-1', content: editedContent, edit: { content: editedContent, timestamp }, postCid: 'post-1', raw, timestamp });
+
+    expect(queryMarkdownText()).toEqual(['edited body']);
+    expect(container.querySelector('.fortune')).toBeNull();
+  });
+
+  it('shows the dice roll derived from the post CID before the comment on dice boards', async () => {
+    testState.pathname = '/tg/thread/post-1';
+    const timestamp = 1800000000;
+    const expectedDice = getPostOptionResults({ content: '[dice=2d6]', cid: 'post-1', timestamp, directoryCode: 'tg', isEdited: false }).diceText;
+
+    await renderContent({ cid: 'post-1', content: '[dice=2d6]dice body', postCid: 'post-1', timestamp });
+
+    expect(queryMarkdownText()).toEqual(['dice body']);
+    expect(container.querySelector('blockquote > strong')?.textContent).toBe(expectedDice);
+  });
+
+  it('reads only the post board options in a cross-board preview on a dice board', async () => {
+    const { directories } = testState;
+    testState.pathname = '/tg/thread/post-1';
+    testState.directories = [...directories, { address: 'random.bso', directoryCode: 'b', title: '/b/ - Random' }];
+    const expectedFortune = getPostOptionResults({ content: '[fortune]', cid: 'b-post', timestamp: 1800000000, directoryCode: 'b', isEdited: false }).fortune;
+
+    try {
+      // /b/ has no dice, so the dice marker stays text on the /tg/ route too, as it reads on /b/ itself.
+      await renderContent({ cid: 'b-post', communityAddress: 'random.bso', content: '[dice=1d6]body[fortune]', postCid: 'b-post', timestamp: 1800000000 });
+
+      expect(queryMarkdownText()).toEqual(['[dice=1d6]body']);
+      expect(container.querySelector('blockquote > strong')).toBeNull();
+      expect(container.querySelector('.fortune')?.textContent).toBe(`Your fortune: ${expectedFortune?.text}`);
+    } finally {
+      testState.directories = directories;
+    }
+  });
+
+  it('keeps the fortune stored by a post from before the CID derivation', async () => {
+    testState.pathname = '/s5s/thread/post-1';
+
+    await renderContent({ cid: 'post-1', content: 'we remain positive[fortune color=#7fec11]Bad Luck[/fortune]', postCid: 'post-1', timestamp: 1793496024 });
+
+    expect(queryMarkdownText()).toEqual(['we remain positive']);
+    expect(container.querySelector<HTMLElement>('.fortune')?.textContent).toBe('Your fortune: Bad Luck');
+    expect(container.querySelector<HTMLElement>('.fortune')?.style.color).toBe('rgb(127, 236, 17)');
+  });
+
+  it('leaves fortune and dice markers as comment text outside their boards', async () => {
+    await renderContent({ cid: 'post-1', content: '[dice=2d6]body[fortune]', postCid: 'post-1', timestamp: 1800000000 });
+
+    expect(queryMarkdownText()).toEqual(['[dice=2d6]body[fortune]']);
+    expect(container.querySelector('.fortune')).toBeNull();
   });
 
   it('renders failed unpublished comment errors through ErrorDisplay', async () => {

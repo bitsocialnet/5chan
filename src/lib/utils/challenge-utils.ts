@@ -1,8 +1,8 @@
-import type { ChallengeVerification, Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { ChallengeAnswersByIndex, ChallengeVerification, Comment, PublishChallengeAnswersInput } from '@bitsocial/bitsocial-react-hooks';
 import { getFallbackDirectoriesData } from './directories';
 import { getCommentCommunityAddress } from './comment-utils';
 import { getBoardPath } from './route-utils';
-import { stripGeneratedFortuneMarkup } from './post-options-utils';
+import { stripPostOptionMarkers } from './post-option-markers';
 
 const resolveBoardIdentifier = (communityAddress: unknown): string => {
   if (typeof communityAddress !== 'string' || !communityAddress) {
@@ -13,7 +13,12 @@ const resolveBoardIdentifier = (communityAddress: unknown): string => {
   return boardPath === communityAddress ? communityAddress : `/${boardPath}/`;
 };
 
-type ChallengeAnswersInput = string[] | { challengeAnswers?: string[] };
+/**
+ * The challenges a CHALLENGE message asks for, in challenge index order. pkc-js sends them as a record keyed
+ * by challenge index holding only the challenges still pending, so the keys can skip indexes.
+ */
+export const getChallengeEntries = <T>(challenges: Record<string, T> | undefined): Array<[challengeIndex: string, challenge: T]> =>
+  challenges && typeof challenges === 'object' ? Object.entries(challenges).sort(([a], [b]) => Number(a) - Number(b)) : [];
 
 // Optional integration contract with @bitsocial/ai-moderation-challenge. Providers that do not
 // return this exact failure continue through 5chan's generic challenge-error handling.
@@ -27,60 +32,16 @@ export type ChallengePublication = Partial<Omit<Comment, 'publishChallengeAnswer
   content?: string;
   link?: string;
   parentCid?: string;
-  publishChallengeAnswers?: (challengeAnswers?: ChallengeAnswersInput) => Promise<void> | void;
+  publishChallengeAnswers?: (challengeAnswers: PublishChallengeAnswersInput) => Promise<void> | void;
   shortCommunityAddress?: string;
   title?: string;
   vote?: number;
 };
 
-export const publishPublicationChallengeAnswers = async (publication: ChallengePublication | undefined, challengeAnswers: string[]) => {
+export const publishPublicationChallengeAnswers = async (publication: ChallengePublication | undefined, challengeAnswers: ChallengeAnswersByIndex) => {
   const publishChallengeAnswers = publication?.publishChallengeAnswers;
   if (typeof publishChallengeAnswers !== 'function') return;
   await publishChallengeAnswers.call(publication, { challengeAnswers });
-};
-
-export const redactGeneratedFortuneFromPublication = <T>(publication: T): T => {
-  if (!publication || typeof publication !== 'object') {
-    return publication;
-  }
-
-  const content = (publication as { content?: unknown }).content;
-  if (typeof content !== 'string') {
-    return publication;
-  }
-
-  const redactedContent = stripGeneratedFortuneMarkup(content);
-  if (redactedContent === content) {
-    return publication;
-  }
-
-  const redactedPublication = Object.create(Object.getPrototypeOf(publication)) as T & { content?: string; publishChallengeAnswers?: unknown };
-  Object.assign(redactedPublication, publication, { content: redactedContent || undefined });
-
-  const publishChallengeAnswers = (publication as { publishChallengeAnswers?: unknown }).publishChallengeAnswers;
-  if (typeof publishChallengeAnswers === 'function') {
-    Object.defineProperty(redactedPublication, 'publishChallengeAnswers', {
-      configurable: true,
-      value: publishChallengeAnswers.bind(publication),
-    });
-  }
-
-  return redactedPublication as T;
-};
-
-export const redactGeneratedFortuneFromChallenge = <T>(challenge: T): T => {
-  if (!Array.isArray(challenge)) {
-    return challenge;
-  }
-
-  const redactedChallenge = [...challenge];
-  if (redactedChallenge.length > 1) {
-    redactedChallenge[1] = redactGeneratedFortuneFromPublication(redactedChallenge[1]);
-  }
-  if (redactedChallenge.length > 2) {
-    redactedChallenge[2] = redactGeneratedFortuneFromPublication(redactedChallenge[2]);
-  }
-  return redactedChallenge as T;
 };
 
 export const getChallengeVerificationErrorMessages = (challengeVerification: ChallengeVerification): string[] => {
@@ -110,7 +71,7 @@ export const getDuplicateMediaChallengeError = (challengeVerification: Challenge
 
 export const alertChallengeVerificationFailed = (challengeVerification: ChallengeVerification, publication: ChallengePublication | undefined) => {
   if (challengeVerification?.challengeSuccess === false) {
-    console.warn('Challenge Verification Failed:', challengeVerification, 'Publication:', redactGeneratedFortuneFromPublication(publication));
+    console.warn('Challenge Verification Failed:', challengeVerification, 'Publication:', publication);
 
     const errorMessages = getChallengeVerificationErrorMessages(challengeVerification);
     if (challengeVerification?.challengeErrors) {
@@ -167,7 +128,8 @@ export const getVotePreview = (publication: ChallengePublication | undefined) =>
   return votePreview;
 };
 
-export const getPublicationPreview = (publication: ChallengePublication | undefined) => {
+/** directoryCode is the publication's board, whose fortune and dice markers the preview hides. */
+export const getPublicationPreview = (publication: ChallengePublication | undefined, directoryCode?: string) => {
   if (!publication) {
     return '';
   }
@@ -175,7 +137,7 @@ export const getPublicationPreview = (publication: ChallengePublication | undefi
   if (publication.title) {
     publicationPreview += publication.title;
   }
-  const content = publication.content ? stripGeneratedFortuneMarkup(publication.content) : '';
+  const content = publication.content ? stripPostOptionMarkers(publication.content, { directoryCode }) : '';
   if (content) {
     if (publicationPreview) {
       publicationPreview += ': ';

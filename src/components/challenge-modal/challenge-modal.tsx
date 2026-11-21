@@ -1,9 +1,14 @@
 import { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Challenge as ChallengeType, useAccount, useComment } from '@bitsocial/bitsocial-react-hooks';
-import { getPublicationPreview, getPublicationType, getVotePreview, publishPublicationChallengeAnswers } from '../../lib/utils/challenge-utils';
-import { isSageSupportedByBoard, stripGeneratedFortuneMarkup, stripSageMarker } from '../../lib/utils/post-options-utils';
+import { Challenge as ChallengeType, type ChallengeAnswersByIndex, useAccount, useComment } from '@bitsocial/bitsocial-react-hooks';
+import { getChallengeEntries, getPublicationPreview, getPublicationType, getVotePreview, publishPublicationChallengeAnswers } from '../../lib/utils/challenge-utils';
+import { isSageSupportedByBoard, stripSageMarker } from '../../lib/utils/post-options-utils';
+import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
+import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
+import { getDirectoryCodeForIdentifier } from '../../lib/code-tags';
+import { useDirectories } from '../../hooks/use-directories';
 import useIsMobile from '../../hooks/use-is-mobile';
+import useModalStackZIndex from '../../hooks/use-modal-stack-z-index';
 import { useCommunityField } from '../../hooks/use-stable-community';
 import useChallengesStore from '../../stores/use-challenges-store';
 import useTrustedBoardUrlPermissionsStore from '../../stores/use-trusted-board-url-permissions-store';
@@ -23,6 +28,16 @@ interface ChallengeProps {
   closeModal: () => void;
   abandonModal: () => void;
 }
+
+/** One entry of a CHALLENGE message's `challenges`. */
+type PendingChallenge = { challenge?: string; type?: string };
+
+/**
+ * One answer per pending challenge, under its challenge index; the board fails a challenge left out with
+ * "No answer.". `answers` holds them by position in `challengeEntries`.
+ */
+const getAnswersByIndex = (challengeEntries: Array<[challengeIndex: string, challenge: PendingChallenge]>, answers: string[]): ChallengeAnswersByIndex =>
+  Object.fromEntries(challengeEntries.map(([challengeIndex], position) => [challengeIndex, answers[position] ?? '']));
 
 const getDisplayCommunityAddress = (shortCommunityAddress?: string, communityAddress?: string) =>
   shortCommunityAddress || (communityAddress ? getShortAddress(communityAddress) : '') || communityAddress || '';
@@ -321,7 +336,8 @@ const IframeChallenge = ({
 const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
   const { t } = useTranslation();
 
-  const challenges = challenge?.[0]?.challenges;
+  // Shown one at a time in challenge index order; `currentPosition` and `answers` count positions in this list.
+  const challengeEntries = getChallengeEntries<PendingChallenge>(challenge?.[0]?.challenges);
   const publication = challenge?.[1];
   const publicationTarget = challenge?.[2];
 
@@ -332,20 +348,26 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
   // A sage reply's marker line stays hidden here, as it is on the published reply.
   const hidesSageMarker = useCommunityField(parentCid ? communityAddress : undefined, isSageSupportedByBoard);
   const shownContent = hidesSageMarker && content ? stripSageMarker(content) : content;
+  // Only the markers the publication's board reads are hidden; elsewhere the text is published as typed.
+  const directories = useDirectories();
+  const directoryCode = getDirectoryCodeForIdentifier(communityAddress, directories);
   const publicationContent =
-    publicationType === 'vote' ? getPublicationPreview(publicationTarget) : getPublicationPreview(publication && { ...publication, content: shownContent });
-  const visibleContent = shownContent ? stripGeneratedFortuneMarkup(shownContent) : '';
+    publicationType === 'vote'
+      ? getPublicationPreview(publicationTarget, directoryCode)
+      : getPublicationPreview(publication && { ...publication, content: shownContent }, directoryCode);
+  const visibleContent = shownContent ? stripPostOptionMarkers(shownContent, { directoryCode }) : '';
   const { displayName } = author || {};
   const parentAddress = useParentAddress(parentCid);
   const community = shortCommunityAddress || communityAddress;
 
-  const [currentChallengeIndex, setCurrentChallengeIndex] = useState(0);
+  const [currentPosition, setCurrentPosition] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [readyIframeChallengeKey, setReadyIframeChallengeKey] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const nodeRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
+  const zIndex = useModalStackZIndex();
 
   // Initial centered position, computed once. It is rendered as a stable transform so React never
   // re-applies it after mount (React skips unchanged style props), which lets the imperative drag
@@ -357,8 +379,8 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
   // center by itself after the user had dragged it elsewhere.
   const positionRef = useRef(initialPosition);
 
-  const currentChallenge = challenges?.[currentChallengeIndex];
-  const iframeChallengeKey = `${currentChallengeIndex}:${currentChallenge?.challenge ?? ''}`;
+  const currentChallenge = challengeEntries[currentPosition]?.[1];
+  const iframeChallengeKey = `${currentPosition}:${currentChallenge?.challenge ?? ''}`;
   const isTextChallenge = currentChallenge?.type === 'text/plain';
   const isImageChallenge = currentChallenge?.type === 'image/png';
   const isIframeChallenge = currentChallenge?.type === 'url/iframe';
@@ -393,14 +415,14 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
   const onAnswersChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setAnswers((prevAnswers) => {
       const updatedAnswers = [...prevAnswers];
-      updatedAnswers[currentChallengeIndex] = e.target.value;
+      updatedAnswers[currentPosition] = e.target.value;
       return updatedAnswers;
     });
   };
 
   const onSubmit = () => {
     if (!publication) return;
-    void publishPublicationChallengeAnswers(publication, answers).catch(logPublishChallengeAnswersError);
+    void publishPublicationChallengeAnswers(publication, getAnswersByIndex(challengeEntries, answers)).catch(logPublishChallengeAnswersError);
     setAnswers([]);
     closeModal();
   };
@@ -411,22 +433,22 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
       const resolvedAnswers = challengeAnswers.length ? challengeAnswers : [''];
       const updatedAnswers = [...answers];
       resolvedAnswers.forEach((answer, index) => {
-        updatedAnswers[currentChallengeIndex + index] = answer;
+        updatedAnswers[currentPosition + index] = answer;
       });
 
-      const nextChallengeIndex = currentChallengeIndex + resolvedAnswers.length;
-      if (challenges?.[nextChallengeIndex]) {
+      const nextPosition = currentPosition + resolvedAnswers.length;
+      if (challengeEntries[nextPosition]) {
         setAnswers(updatedAnswers);
-        setCurrentChallengeIndex(nextChallengeIndex);
+        setCurrentPosition(nextPosition);
         setReadyIframeChallengeKey('');
         return;
       }
 
-      void publishPublicationChallengeAnswers(publication, updatedAnswers).catch(logPublishChallengeAnswersError);
+      void publishPublicationChallengeAnswers(publication, getAnswersByIndex(challengeEntries, updatedAnswers)).catch(logPublishChallengeAnswersError);
       setAnswers([]);
       closeModal();
     },
-    [answers, challenges, closeModal, currentChallengeIndex, publication],
+    [answers, challengeEntries, closeModal, currentPosition, publication],
   );
 
   const onIframeDone = useCallback(() => {
@@ -448,9 +470,9 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
 
   const onEnterKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
-    if (!isValidAnswer(currentChallengeIndex)) return;
-    if (challenges?.[currentChallengeIndex + 1]) {
-      setCurrentChallengeIndex((prev) => prev + 1);
+    if (!isValidAnswer(currentPosition)) return;
+    if (challengeEntries[currentPosition + 1]) {
+      setCurrentPosition((prev) => prev + 1);
     } else {
       onSubmit();
     }
@@ -473,7 +495,7 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
   }, [currentChallenge]);
   const readableUrl = getChallengeUrl();
 
-  if (!challenges?.length || !publication || !currentChallenge) {
+  if (!challengeEntries.length || !publication || !currentChallenge) {
     return null;
   }
 
@@ -485,7 +507,7 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
   }
 
   const extraTitleParts: string[] = [];
-  if (community) extraTitleParts.push(`p/${community}`);
+  if (community) extraTitleParts.push(community);
   if (publicationType === 'vote' && votePreview) extraTitleParts.push(votePreview.trim());
   if (publication?.parentCid) extraTitleParts.push(parentAddress ? `reply ${parentAddress}` : 'reply');
   if (publicationContent && publicationType !== 'vote') extraTitleParts.push(publicationContent);
@@ -505,7 +527,7 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
   const publicationDetails = (
     <>
       <div className={styles.name}>
-        <input type='text' aria-label={capitalize(t('name'))} value={displayName || capitalize(t('anonymous'))} disabled readOnly />
+        <input type='text' aria-label={capitalize(t('name'))} value={stripTripcodeProof(displayName)?.trim() || capitalize(t('anonymous'))} disabled readOnly />
       </div>
       {title && (
         <div className={styles.subject}>
@@ -536,6 +558,7 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
         top: 0,
         left: isMobile && !isIframeVisible ? '50%' : 0,
         transform: isMobile ? mobileTransform : `translate3d(${Math.round(initialPosition.x)}px, ${Math.round(initialPosition.y)}px, 0)`,
+        zIndex,
         touchAction: 'none',
       }}
     >
@@ -546,7 +569,7 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
       <div className={styles.publication}>
         {isIframeChallenge ? (
           <IframeChallenge
-            key={currentChallengeIndex}
+            key={currentPosition}
             challenge={currentChallenge?.challenge ?? ''}
             confirmMessage={iframeConfirmMessage}
             onDone={onIframeDone}
@@ -571,7 +594,7 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
                 placeholder='TYPE THE ANSWER HERE AND PRESS ENTER'
                 onKeyDown={onEnterKey}
                 onChange={onAnswersChange}
-                value={answers[currentChallengeIndex] || ''}
+                value={answers[currentPosition] || ''}
               />
               <div className={styles.challengeMediaWrapper}>
                 {isTextChallenge && <TextChallenge challenge={currentChallenge?.challenge ?? ''} />}
@@ -579,23 +602,23 @@ const Challenge = ({ challenge, closeModal, abandonModal }: ChallengeProps) => {
               </div>
             </div>
             <div className={styles.challengeFooter}>
-              <div className={styles.counter}>{t('challenge_counter', { index: currentChallengeIndex + 1, total: challenges?.length })}</div>
+              <div className={styles.counter}>{t('challenge_counter', { index: currentPosition + 1, total: challengeEntries.length })}</div>
               <span className={styles.buttons}>
-                {!challenges?.[currentChallengeIndex + 1] && (
-                  <button type='button' onClick={onSubmit} disabled={!isValidAnswer(currentChallengeIndex)}>
+                {!challengeEntries[currentPosition + 1] && (
+                  <button type='button' onClick={onSubmit} disabled={!isValidAnswer(currentPosition)}>
                     {t('submit')}
                   </button>
                 )}
                 <button type='button' onClick={abandonModal}>
                   Cancel
                 </button>
-                {challenges?.length > 1 && (
-                  <button type='button' disabled={!challenges?.[currentChallengeIndex - 1]} onClick={() => setCurrentChallengeIndex((prev) => prev - 1)}>
+                {challengeEntries.length > 1 && (
+                  <button type='button' disabled={!challengeEntries[currentPosition - 1]} onClick={() => setCurrentPosition((prev) => prev - 1)}>
                     {t('previous')}
                   </button>
                 )}
-                {challenges?.[currentChallengeIndex + 1] && (
-                  <button type='button' onClick={() => setCurrentChallengeIndex((prev) => prev + 1)}>
+                {challengeEntries[currentPosition + 1] && (
+                  <button type='button' onClick={() => setCurrentPosition((prev) => prev + 1)}>
                     {t('next')}
                   </button>
                 )}

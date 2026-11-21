@@ -1,9 +1,10 @@
+import type { ForgeUploadAuthorizer } from '../../lib/forge-upload-authorization';
 import { type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Comment, CommentGalleryItem, setAccount, useAccount, useAccountComment, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
+import { type ChallengeAnswersByIndex, Comment, CommentGalleryItem, useAccount, useAccountComment, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
 import getShortAddress from '../../lib/get-short-address';
 import { communitiesPagesStore as useCommunitiesPagesStore } from '../../lib/bitsocial-internals/stores';
 import { getDisplayMediaInfoType, getLinkMediaInfo, getTwimgMediaFilePublishUrl } from '../../lib/utils/media-utils';
@@ -29,14 +30,11 @@ import {
   getRequireReplyLinkIsMedia,
 } from '../../lib/utils/publish-link-requirements';
 import {
-  type DiceRoll,
-  type FortuneEntry,
   type PostOptionsValidationError,
   POST_OPTIONS_VALIDATION_DELAY_MS,
   appendSageMarker,
-  getContentWithPostOptionState as getContentWithOptions,
+  getContentWithPostOptions,
   getPostOptionsDirectoryCode,
-  getPostOptionsPublishContentLength,
   getPostOptionsValidationError,
   hasNonokoOption,
   isPostOptionsValidationError,
@@ -49,7 +47,8 @@ import { hasModQueueAccessRole } from '../../lib/utils/mod-access';
 import { getPageDraftKey } from '../../lib/utils/location-draft-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getNonokoPendingRouteState, getPendingPostRoutePost, NONOKO_REPLY_ROUTE_STATE, PENDING_UPLOAD_POST_PATH } from '../../lib/utils/pending-post-route-state';
-import { getBoardPath, isDirectoryRoute } from '../../lib/utils/route-utils';
+import { getBoardPath, getDirectoryCode, isDirectoryRoute } from '../../lib/utils/route-utils';
+import { filterByBoardCategory, getBoardCategoryFromSearch } from '../../lib/utils/board-category-utils';
 import { isAllView, isCatalogView, isModQueueView, isModView, isPostPageView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { getCommentFlagOptionsForDirectory, getCommentFlagPublishOptionsForDirectory, type CommentFlagSelectOption } from '../../lib/comment-flag-selection';
 import { FLASH_TAG_OPTIONS, getFlashTagPublishOptionsForDirectoryCode, isFlashDirectoryCode, type FlashTagOption } from '../../lib/flash-tags';
@@ -68,8 +67,10 @@ import usePublishSubmissionGuard from '../../hooks/use-publish-submission-guard'
 import { startPostingAnalytics, type PostingAnalyticsAttempt } from '../../lib/posting-analytics';
 import usePublishPost from '../../hooks/use-publish-post';
 import usePublishReply from '../../hooks/use-publish-reply';
+import useTripcodeNameField from '../../hooks/use-tripcode-name-field';
 import { useFileUpload } from '../../hooks/use-file-upload';
 import useSpamBlockerPrecheck from '../../hooks/use-spam-blocker-precheck';
+import usePostingAnonymityConfirm from '../../hooks/use-posting-anonymity-confirm';
 import { useShowLinkField } from '../../hooks/use-show-link-field';
 import { getFileAttachment, getFileDropHandlers, getFilePasteHandler, uploadGalleryAttachments, type FilePasteEvent } from '../../lib/media-hosting/attached-media';
 import type { AttachedMedia, UploadPhase } from '../../lib/media-hosting/types';
@@ -234,6 +235,7 @@ interface PostFormFieldsProps {
   t: TFunction;
   account: ReturnType<typeof useAccount>;
   displayName: string | undefined;
+  saveNameField: (value: string) => string | undefined;
   nameRef: Ref<HTMLInputElement>;
   bbcodePreviewContent: string;
   isInPostView: boolean;
@@ -299,6 +301,7 @@ const PostFormFields = ({
   t,
   account,
   displayName,
+  saveNameField,
   nameRef,
   bbcodePreviewContent,
   isInPostView,
@@ -370,8 +373,7 @@ const PostFormFields = ({
           placeholder={!displayName ? capitalize(t('anonymous')) : undefined}
           defaultValue={displayName || undefined}
           onChange={(e) => {
-            const newDisplayName = e.target.value.trim() || undefined;
-            setAccount({ ...account, author: { ...account?.author, displayName: newDisplayName } });
+            const newDisplayName = saveNameField(e.target.value);
             if (isInPostView) {
               setPublishReplyOptions({ displayName: newDisplayName });
             } else {
@@ -704,8 +706,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
   const hasRestoredDraftRef = useRef(Boolean(draft.communityAddress || draft.content || draft.link || draft.options || draft.spoiler || draft.title));
   const [url, setUrl] = useState(draft.link);
   const [mediaLoadResult, setMediaLoadResult] = useState<LinkMediaLoadResult | null>(null);
-  const author = account?.author || {};
-  const { displayName } = author || {};
+  const { nameFieldValue, saveNameField, readNameField } = useTripcodeNameField(account);
   const accountComment = useAccountComment({ commentIndex: normalizeAccountCommentIndex(params?.accountCommentIndex) });
   const resolvedAddress = useResolvedCommunityAddress();
   const communityAddress = resolvedAddress || getCommentCommunityAddress(accountComment) || getCommentCommunityAddress(getPendingPostRoutePost(location.state));
@@ -784,6 +785,8 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
     onPendingPost: navigateToPendingPost,
   });
   const effectiveBoardAddress = communityAddress || draft.communityAddress || publishPostOptions.communityAddress;
+  // A thread started from a multiboard view goes to the board picked in the form; a reply's board is the page's.
+  const confirmPostingAnonymity = usePostingAnonymityConfirm(effectiveBoardAddress);
 
   const textRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -792,8 +795,6 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
   const optionsRef = useRef<HTMLInputElement>(null);
   const flagRef = useRef<HTMLSelectElement>(null);
   const flashTagRef = useRef<HTMLSelectElement>(null);
-  const fortuneEntryRef = useRef<FortuneEntry | null>(null);
-  const diceRollRef = useRef<DiceRoll | null>(null);
 
   const isInPostView = isPostPageView(location.pathname, params);
   const isInAllView = isAllView(location.pathname);
@@ -860,8 +861,8 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
   const { isPublishSubmissionInFlight, runPublishSubmission } = usePublishSubmissionGuard();
 
   const checkContentLength = useRef(
-    debounce((content: string, t: TFunction, options: string, directoryCode: string | undefined) => {
-      const length = getPostOptionsPublishContentLength(content, options, directoryCode);
+    debounce((content: string, t: TFunction) => {
+      const length = content.trim().length;
       if (length > 2000) {
         setLengthError(`${t('error')}: ${t('comment_field_too_long', { length })}`);
       } else {
@@ -900,8 +901,6 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
     }
     checkContentLength.cancel();
     checkPostOptions.cancel();
-    fortuneEntryRef.current = null;
-    diceRollRef.current = null;
     setFormError(null);
     setIsBbcodePreviewing(false);
     setBbcodePreviewContent('');
@@ -935,14 +934,16 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
   const uploadAttachedFiles = async (
     attachment: AttachedMedia,
     galleryAttachments: AttachedMedia[],
+    authorizeForgeUpload?: ForgeUploadAuthorizer,
   ): Promise<{ link: string; gallery: CommentGalleryItem[] | undefined } | null> => {
     // The form stays locked from the first file to the last, so nothing chosen between two uploads is lost.
     setIsUploadingFiles(true);
     try {
-      const uploaded = await uploadAttachment(attachment);
+      const upload = (media: AttachedMedia) => uploadAttachment(media, undefined, authorizeForgeUpload);
+      const uploaded = await upload(attachment);
       // A form closed during the upload must not publish, nor leave its options in the shared publish store.
       if (!uploaded || !isFormMountedRef.current) return null;
-      const galleryItems = await uploadGalleryAttachments(galleryAttachments, uploadAttachment, () => isFormMountedRef.current);
+      const galleryItems = await uploadGalleryAttachments(galleryAttachments, upload, () => isFormMountedRef.current);
       if (!galleryItems || !isFormMountedRef.current) return null;
       const gallery = galleryItems.length > 0 ? galleryItems : undefined;
       updateDraft({ attachment: undefined, galleryAttachments: undefined, gallery });
@@ -967,13 +968,13 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
         const appliedThumbnailConversion = await applyPendingConversion();
 
         const currentTitle = subjectRef.current?.value.trim() || '';
-        const currentDisplayName = nameRef.current?.value.trim() || undefined;
+        const { displayName: currentDisplayName, tripcodeSecret } = readNameField(nameRef.current?.value);
         const currentContent = textRef.current?.value || '';
         const currentUrl = urlRef.current?.value.trim() || '';
         const currentOptions = optionsRef.current?.value || '';
         // Sage only changes how replies bump a thread, so a new thread accepts it without a marker.
         const currentOptionsError = getPostOptionsValidationError(currentOptions, postOptionsDirectoryCode, isSageSupported);
-        const publishContent = getContentWithOptions(currentContent, currentOptions, fortuneEntryRef, diceRollRef, postOptionsDirectoryCode);
+        const publishContent = getContentWithPostOptions(currentContent, currentOptions, postOptionsDirectoryCode);
 
         checkContentLength.cancel();
         checkPostOptions.cancel();
@@ -1030,7 +1031,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value);
+        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges);
         const flashTagPublishOptions = getFlashTagPublishOptionsForDirectoryCode(postOptionsDirectoryCode, flashTagRef.current?.value);
         const flairs = mergeFlairs(flagPublishOptions.flairs, flashTagPublishOptions.flairs);
         const publishOptions = {
@@ -1057,6 +1058,13 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
           return;
         }
 
+        // Asked only for a post that is about to be sent: one already uploading was confirmed when it was
+        // sent, and cancelling here could not stop it.
+        if (!confirmPostingAnonymity()) {
+          attempt?.finish('post_cancelled');
+          return;
+        }
+
         if (attachment) {
           // The post shows as pending at once while the board's spam blocker checks it and then its file
           // uploads, so a rejected post never leaves a file on the host. This form unmounts on the pending
@@ -1077,6 +1085,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
             timestamp: Math.floor(Date.now() / 1000),
           };
           const { id: pendingUploadId } = usePendingUploadPostStore.getState().startPendingUploadPost({
+            accountId: account?.id,
             attachment,
             analyticsAttempt: attempt,
             ...(galleryAttachments.length > 0 ? { galleryAttachments } : {}),
@@ -1087,6 +1096,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
             nonokoRedirectPath,
             post: previewPost,
             publishOptions: pendingPublishOptions,
+            tripcodeSecret,
           });
           handedOff = true;
           flushSync(() =>
@@ -1115,6 +1125,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
             ...(hasRestoredDraftRef.current && currentTitle ? { title: currentTitle } : {}),
           },
           attempt,
+          tripcodeSecret,
         );
       } finally {
         if (!handedOff) attempt?.finish('post_validation_failed');
@@ -1171,7 +1182,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
 
   const handleContentValueChange = (content: string, options = optionsRef.current?.value || '') => {
     updateDraft({ content });
-    const publishContent = getContentWithOptions(content, options, fortuneEntryRef, diceRollRef, postOptionsDirectoryCode, { includeFortune: false });
+    const publishContent = getContentWithPostOptions(content, options, postOptionsDirectoryCode);
     if (isBbcodePreviewing) {
       setBbcodePreviewContent(content);
     }
@@ -1180,7 +1191,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
     } else {
       setPublishPostOptions({ content: publishContent });
     }
-    checkContentLength(publishContent, t, options, postOptionsDirectoryCode);
+    checkContentLength(publishContent, t);
   };
 
   const handleConvertedContentChange = (content: string, selectionStart: number, selectionEnd: number) => {
@@ -1219,13 +1230,13 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
       let handedOff = false;
       let outcome: Parameters<PostingAnalyticsAttempt['finish']>[0] = 'post_validation_failed';
       try {
-        const appliedThumbnailConversion = await applyPendingConversion();
+        await applyPendingConversion();
 
         const currentUrl = urlRef.current?.value.trim() || '';
-        const currentDisplayName = nameRef.current?.value.trim() || undefined;
+        const { displayName: currentDisplayName, tripcodeSecret } = readNameField(nameRef.current?.value);
         const currentOptions = optionsRef.current?.value || '';
         const currentOptionsError = getPostOptionsValidationError(currentOptions, postOptionsDirectoryCode, isSageSupported);
-        const publishContent = getContentWithOptions(textRef.current?.value || '', currentOptions, fortuneEntryRef, diceRollRef, postOptionsDirectoryCode);
+        const publishContent = getContentWithPostOptions(textRef.current?.value || '', currentOptions, postOptionsDirectoryCode);
 
         checkContentLength.cancel();
         checkPostOptions.cancel();
@@ -1277,16 +1288,21 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value);
+        if (!confirmPostingAnonymity()) {
+          outcome = 'post_cancelled';
+          return;
+        }
+
+        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges);
 
         // The board's spam blocker checks the reply before its file is uploaded, so a rejected author never uploads.
-        let challengeRequest: { challengeAnswers: string[] } | undefined;
+        let challengeRequest: { challengeAnswers: ChallengeAnswersByIndex } | undefined;
+        let authorizeForgeUpload: ForgeUploadAuthorizer | undefined;
         if (attachment) {
           outcome = 'post_precheck_failed';
           const precheck = await runSpamBlockerPrecheck({
             authorRole: accountRole,
             challenges: communityChallenges,
-            otherAnswers: flagPublishOptions.challengeRequest?.challengeAnswers,
             publication: { content: publishContent, displayName: currentDisplayName, parentCid: cid || undefined, postCid },
           });
           if (!isFormMountedRef.current) {
@@ -1299,11 +1315,14 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
             if (precheck.message) setFormError(`${t('error')}: ${precheck.message}`);
             return;
           }
-          if (precheck.status === 'passed') challengeRequest = { challengeAnswers: precheck.challengeAnswers };
+          // Each pre-answer is keyed by its own challenge's index, so the pass joins the flag's answer.
+          if (precheck.status === 'passed')
+            challengeRequest = { challengeAnswers: { ...flagPublishOptions.challengeRequest?.challengeAnswers, ...precheck.challengeAnswers } };
+          if (precheck.status === 'passed' || precheck.status === 'exempt') authorizeForgeUpload = precheck.authorizeForgeUpload;
         }
 
         outcome = 'post_upload_failed';
-        const uploadedFiles = attachment ? await uploadAttachedFiles(attachment, galleryAttachments) : undefined;
+        const uploadedFiles = attachment ? await uploadAttachedFiles(attachment, galleryAttachments, authorizeForgeUpload) : undefined;
         if (uploadedFiles === null) {
           if (!isFormMountedRef.current) handedOff = true;
           return;
@@ -1316,16 +1335,16 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
             displayName: currentDisplayName,
             // The empty and length checks above ignore the sage marker, like 4chan ignores the options field.
             content: appendSageMarker(publishContent, currentOptions),
-            ...(uploadedFiles
-              ? { link: uploadedFiles.link }
-              : getPublishLinkOptions(currentUrl, appliedThumbnailConversion || (hasRestoredDraftRef.current && Boolean(currentUrl)))),
+            // Explicit even when absent, like the gallery: the publish store may still hold an earlier reply's link or spoiler.
+            link: uploadedFiles ? uploadedFiles.link : getPublishLinkOptions(currentUrl, true).link,
             // Explicit even when absent: the publish store may still hold an earlier reply's gallery.
             gallery: uploadedFiles ? uploadedFiles.gallery : getDraftGallery(currentUrl),
             ...flagPublishOptions,
-            ...(hasRestoredDraftRef.current && draft.spoiler ? { spoiler: true } : {}),
+            spoiler: Boolean(draft.spoiler),
             ...(challengeRequest ? { challengeRequest } : {}),
           },
           attempt,
+          tripcodeSecret,
         );
       } finally {
         if (!handedOff) attempt.finish(outcome);
@@ -1464,7 +1483,8 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
             <PostFormFields
               t={t}
               account={account}
-              displayName={displayName}
+              displayName={nameFieldValue}
+              saveNameField={saveNameField}
               nameRef={nameRef}
               bbcodePreviewContent={bbcodePreviewContent}
               isInPostView={isInPostView}
@@ -1505,7 +1525,8 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
               isInAllView={isInAllView}
               isInSubscriptionsView={isInSubscriptionsView}
               isInModView={isInModView}
-              directories={directories}
+              // In a category multiboard the board picker offers that category's boards only.
+              directories={filterByBoardCategory(directories, isInAllView ? getBoardCategoryFromSearch(location.search) : undefined, getDirectoryCode)}
               accountCommunityAddresses={accountCommunityAddresses}
               subscriptions={subscriptions}
               communityAddress={effectiveBoardAddress}

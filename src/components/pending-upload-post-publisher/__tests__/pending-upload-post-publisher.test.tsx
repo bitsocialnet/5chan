@@ -21,6 +21,7 @@ type PublishPostOptions = {
 };
 
 const testState = vi.hoisted(() => ({
+  activeAccountId: 'account-1' as string | undefined,
   analyticsMock: vi.fn(),
   navigateMock: vi.fn(),
   pathname: '/pending/upload',
@@ -42,6 +43,10 @@ vi.mock('react-i18next', () => ({
 vi.mock('react-router-dom', () => ({
   useLocation: () => ({ pathname: testState.pathname, state: testState.locationState }),
   useNavigate: () => testState.navigateMock,
+}));
+
+vi.mock('../../../lib/bitsocial-internals/stores', () => ({
+  accountsStore: { getState: () => ({ activeAccountId: testState.activeAccountId }) },
 }));
 
 vi.mock('../../../hooks/use-file-upload', () => ({
@@ -81,6 +86,7 @@ const flush = async () => {
 
 const submitPost = async (
   overrides: {
+    accountId?: string;
     analyticsAttempt?: PostingAnalyticsAttempt;
     galleryAttachments?: AttachedMedia[];
     nonokoRedirectPath?: string | null;
@@ -90,6 +96,7 @@ const submitPost = async (
   usePostFormDraftsStore.getState().updateDraft('/mu', { attachment, galleryAttachments: overrides.galleryAttachments, content: 'thread body' });
   usePostFormDraftsStore.getState().closeForm('/mu');
   const pendingUploadPost = usePendingUploadPostStore.getState().startPendingUploadPost({
+    accountId: overrides.accountId ?? 'account-1',
     attachment,
     analyticsAttempt: overrides.analyticsAttempt,
     ...(overrides.galleryAttachments ? { galleryAttachments: overrides.galleryAttachments } : {}),
@@ -109,13 +116,14 @@ const submitPost = async (
 
 describe('PendingUploadPostPublisher', () => {
   beforeEach(() => {
+    testState.activeAccountId = 'account-1';
     testState.analyticsMock.mockReset();
     testState.navigateMock.mockReset();
     testState.pathname = '/pending/upload';
     testState.locationState = undefined;
     testState.publishPostOptionsByBoard = {};
     testState.precheckMock.mockReset();
-    testState.precheckMock.mockResolvedValue({ status: 'passed', challengeAnswers: ['precheck-pass'] });
+    testState.precheckMock.mockResolvedValue({ status: 'passed', challengeAnswers: { 0: 'precheck-pass' } });
     testState.publishPostMock.mockReset();
     // Like the real publish, the pending comment exists by the time publishPost resolves.
     testState.publishPostMock.mockImplementation(async () => testState.publishPostOptions?.onPendingPost?.(7, publishedPost));
@@ -161,11 +169,12 @@ describe('PendingUploadPostPublisher', () => {
   });
 
   it('checks the post with the spam blocker, then uploads its file, then publishes it with the link and the pass', async () => {
+    const authorizeForgeUpload = vi.fn(async () => 'file-proof');
     const phases: string[] = [];
     const unsubscribe = usePendingUploadPostStore.subscribe((state) => state.pendingUploadPosts[0] && phases.push(state.pendingUploadPosts[0].phase));
     testState.precheckMock.mockImplementation(async () => {
       expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
-      return { status: 'passed', challengeAnswers: ['precheck-pass', 'precheck-pass'] };
+      return { status: 'passed', authorizeForgeUpload, challengeAnswers: { 0: 'precheck-pass', 1: 'precheck-pass' } };
     });
     testState.uploadAttachmentMock.mockImplementation(async (_media, onPhaseChange) => {
       onPhaseChange?.('uploading');
@@ -181,12 +190,12 @@ describe('PendingUploadPostPublisher', () => {
       challenges,
       publication: { content: 'thread body', displayName: 'anon', flairs: undefined, spoiler: undefined, title: 'subject' },
     });
-    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment, expect.any(Function));
+    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment, expect.any(Function), authorizeForgeUpload);
     expect(phases).toEqual(['spam_check', 'uploading', 'checking']);
     expect(testState.publishPostMock).toHaveBeenCalledWith({
       ...publishOptions,
       link: 'https://forgeimg.net/abc/chosen.png',
-      challengeRequest: { challengeAnswers: ['precheck-pass', 'precheck-pass'] },
+      challengeRequest: { challengeAnswers: { 0: 'precheck-pass', 1: 'precheck-pass' } },
     });
     // Posting again from the form publishes the uploaded link instead of uploading the file again.
     expect(usePostFormDraftsStore.getState().forms['/mu']?.draft).toMatchObject({ attachment: undefined, link: 'https://forgeimg.net/abc/chosen.png' });
@@ -419,17 +428,26 @@ describe('PendingUploadPostPublisher', () => {
     expect(usePendingUploadPostStore.getState().pendingUploadPosts).toEqual([]);
   });
 
-  it("keeps the post's country flag answer in the answers that carry the pass", async () => {
-    const flagChallengeRequest = { challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'] };
-    testState.precheckMock.mockResolvedValue({ status: 'passed', challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto', '', 'precheck-pass'] });
+  it("publishes the pass next to the post's country flag answer, each under its own challenge's index", async () => {
+    const flagChallengeRequest = { challengeAnswers: { 0: 'bitsocial-flags:5chan:flag:country:auto' } };
+    testState.precheckMock.mockResolvedValue({ status: 'passed', challengeAnswers: { 2: 'precheck-pass' } });
     testState.uploadAttachmentMock.mockResolvedValue({ url: 'https://forgeimg.net/abc/chosen.png', fileName: 'chosen.png' });
 
     await submitPost({ publishOptions: { ...publishOptions, challengeRequest: flagChallengeRequest } });
 
-    expect(testState.precheckMock).toHaveBeenCalledWith(expect.objectContaining({ otherAnswers: flagChallengeRequest.challengeAnswers }));
     expect(testState.publishPostMock).toHaveBeenCalledWith(
-      expect.objectContaining({ challengeRequest: { challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto', '', 'precheck-pass'] } }),
+      expect.objectContaining({ challengeRequest: { challengeAnswers: { 0: 'bitsocial-flags:5chan:flag:country:auto', 2: 'precheck-pass' } } }),
     );
+  });
+
+  it("publishes the post's flag answer alone when its board takes no pre-check pass", async () => {
+    const flagChallengeRequest = { challengeAnswers: { 0: 'bitsocial-flags:5chan:flag:country:auto' } };
+    testState.precheckMock.mockResolvedValue({ status: 'skipped' });
+    testState.uploadAttachmentMock.mockResolvedValue({ url: 'https://forgeimg.net/abc/chosen.png', fileName: 'chosen.png' });
+
+    await submitPost({ publishOptions: { ...publishOptions, challengeRequest: flagChallengeRequest } });
+
+    expect(testState.publishPostMock).toHaveBeenCalledWith(expect.objectContaining({ challengeRequest: flagChallengeRequest }));
   });
 
   it('returns to the form with the reason when the publish fails before the post has an account comment', async () => {
@@ -465,6 +483,42 @@ describe('PendingUploadPostPublisher', () => {
 
     expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
     expect(usePostFormDraftsStore.getState().forms['/mu']?.submissionError).toBe('error: randomUUID is not available');
+    expect(usePendingUploadPostStore.getState().pendingUploadPosts).toEqual([]);
+  });
+
+  it('returns to the form without uploading when the author switches accounts during the spam blocker check', async () => {
+    testState.precheckMock.mockImplementation(async () => {
+      testState.activeAccountId = 'account-2';
+      return { status: 'passed', challengeAnswers: { 0: 'precheck-pass' } };
+    });
+
+    await submitPost();
+
+    expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
+    expect(testState.publishPostMock).not.toHaveBeenCalled();
+    expect(usePostFormDraftsStore.getState().forms['/mu']).toMatchObject({
+      isOpen: true,
+      submissionError: 'error: account_switched_before_publish',
+      draft: { attachment },
+    });
+    expect(usePendingUploadPostStore.getState().pendingUploadPosts).toEqual([]);
+  });
+
+  it('returns to the form without publishing when the author switches accounts during the upload', async () => {
+    testState.uploadAttachmentMock.mockImplementation(async () => {
+      testState.activeAccountId = 'account-2';
+      return { url: 'https://forgeimg.net/abc/chosen.png', fileName: 'chosen.png' };
+    });
+
+    await submitPost();
+
+    expect(testState.publishPostMock).not.toHaveBeenCalled();
+    // Posting again from the form publishes the uploaded link instead of uploading the file again.
+    expect(usePostFormDraftsStore.getState().forms['/mu']).toMatchObject({
+      isOpen: true,
+      submissionError: 'error: account_switched_before_publish',
+      draft: { attachment: undefined, link: 'https://forgeimg.net/abc/chosen.png' },
+    });
     expect(usePendingUploadPostStore.getState().pendingUploadPosts).toEqual([]);
   });
 

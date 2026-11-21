@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigationType, useParams } from 'react-router-do
 import { Virtuoso, VirtuosoHandle, StateSnapshot } from 'react-virtuoso';
 import { Comment, resolveReplySortType, useAccountComment, useEditedComment, useReplies } from '@bitsocial/bitsocial-react-hooks';
 import getShortAddress from '../../lib/get-short-address';
+import { getSpoilerThumbnail } from '../../lib/spoiler-thumbnails';
 import styles from '../post-styles';
 import {
   CommentMediaInfo,
@@ -22,6 +23,7 @@ import { isPendingApprovalAwaiting } from '../../lib/utils/pending-approval-mode
 import { isValidURL, parseHttpUrl } from '../../lib/utils/url-utils';
 import { isAllView, isModQueueView, isModView, isPendingPostView, isPostPageView, isSearchView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { formatUserIDForDisplay, truncateFileName, truncateWithEllipsisInMiddle } from '../../lib/utils/string-utils';
+import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { useMediaFileSize } from '../../stores/use-media-file-size-store';
 import useModQueueStore from '../../stores/use-mod-queue-store';
 import { findDirectoryByAddress, useDirectories } from '../../hooks/use-directories';
@@ -32,6 +34,7 @@ import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useCountLinksInReplies from '../../hooks/use-count-links-in-replies';
 import useFetchGifFirstFrame from '../../hooks/use-fetch-gif-first-frame';
 import useHide from '../../hooks/use-hide';
+import { useIsOwnComment } from '../../hooks/use-is-own-comment';
 import { useActiveAccountField } from '../../hooks/use-active-account-field';
 import useStateString from '../../hooks/use-state-string';
 import useScrollToReply from '../../hooks/use-scroll-to-reply';
@@ -46,6 +49,7 @@ import LoadingEllipsis from '../loading-ellipsis';
 import PendingUploadFile from '../pending-upload-file';
 import PostAuthorFlags from '../post-author-flags';
 import PostFlashTag from '../post-flash-tag';
+import PosterTrip from '../poster-trip';
 import PostTransferredTag from '../post-transferred-tag';
 import PostMenuDesktop from '../post-menu-desktop';
 import ReplyQuotePreview from '../reply-quote-preview';
@@ -149,15 +153,16 @@ const PendingModerationActions = ({ cid, communityAddress, post }: { cid: string
         <span className={styles.modQueueStatusApproved}>{t('approved')}</span>
       ) : pendingStatus === 'rejected' ? (
         <span className={styles.modQueueStatusRejected}>{t('rejected')}</span>
-      ) : pendingStatus === 'failed' ? (
-        <span className={styles.modQueueStatusRejected} title={pendingErrorMessage}>
-          {t('failed')}
-          {pendingErrorMessage ? `: ${pendingErrorMessage}` : ''}
-        </span>
       ) : isPublishingPending ? (
         <LoadingEllipsis string={t('publishing')} />
       ) : (
         <>
+          {pendingStatus === 'failed' && (
+            <span className={styles.modQueueStatusRejected} title={pendingErrorMessage}>
+              {t('failed')}
+              {pendingErrorMessage ? `: ${pendingErrorMessage}` : ''}
+            </span>
+          )}
           <span className={styles.modQueueButtonWrapper}>
             [
             <button type='button' className={styles.modQueueActionButton} onClick={handlePendingApprove} disabled={isPublishingPending}>
@@ -202,7 +207,8 @@ const PostInfo = ({
   const purged = post?.commentModeration?.purged;
   const title = post?.title?.trim();
   const { address } = author || {};
-  const displayName = author?.displayName?.trim();
+  const displayName = stripTripcodeProof(author?.displayName)?.trim();
+  const showTripcode = !(deleted || removed || purged) && hasTripcodeProof(author?.displayName);
   const authorBadge = getAuthorBadge({ address, role: roles?.[address]?.role });
   const hasFailedState = state === 'failed';
   const isReply = parentCid;
@@ -336,6 +342,7 @@ const PostInfo = ({
             ) : (
               capitalize(t('anonymous'))
             )}
+            {showTripcode && <PosterTrip comment={post} />}
             {!(deleted || removed || purged) && authorBadge && (
               <span className={authorBadge.capitalizeLabel ? 'capitalize' : undefined}>
                 {' '}
@@ -471,15 +478,16 @@ const PostInfo = ({
                   <span className={styles.modQueueStatusRejected}>{t('rejected')}</span>
                   {modQueueRemoveButton}
                 </>
-              ) : modQueueStatus === 'failed' ? (
-                <span className={styles.modQueueStatusRejected} title={modQueueErrorMessage}>
-                  {t('failed')}
-                  {modQueueErrorMessage ? `: ${modQueueErrorMessage}` : ''}
-                </span>
               ) : isPublishing ? (
                 <LoadingEllipsis string={t('publishing')} />
               ) : (
                 <>
+                  {modQueueStatus === 'failed' && (
+                    <span className={styles.modQueueStatusRejected} title={modQueueErrorMessage}>
+                      {t('failed')}
+                      {modQueueErrorMessage ? `: ${modQueueErrorMessage}` : ''}
+                    </span>
+                  )}
                   {isReply && modQueueThreadRoute && (
                     <span className={styles.modQueueButtonWrapper}>
                       [
@@ -656,7 +664,7 @@ const PostMedia = ({
   const displayBoardPath =
     boardPath && communityAddress && boardPath !== communityAddress
       ? boardPath
-      : communityAddress && (communityAddress.endsWith('.eth') || communityAddress.endsWith('.sol'))
+      : communityAddress && communityAddress.endsWith('.eth')
         ? communityAddress
         : communityAddress
           ? getShortAddress(communityAddress)
@@ -743,6 +751,7 @@ const PostMedia = ({
             setShowThumbnail={setShowThumbnail}
             parentCid={parentCid}
             spoiler={spoiler}
+            spoilerThumbnail={spoiler ? getSpoilerThumbnail(communityAddress, directories) : undefined}
           />
         </div>
       )}
@@ -923,7 +932,7 @@ const PostDesktop = ({
     boardPath && communityAddress
       ? boardPath !== communityAddress
         ? boardPath
-        : communityAddress.endsWith('.eth') || communityAddress.endsWith('.sol')
+        : communityAddress.endsWith('.eth')
           ? communityAddress
           : getShortAddress(communityAddress)
       : undefined;
@@ -946,6 +955,7 @@ const PostDesktop = ({
   const shouldFetchFull = showReplies && !isModQueue && !hasReplyPaginationOverride && (showAllReplies || showOmittedReplies[cid]);
   const previewReplySortType = resolveReplySortType(resolvedPost, 'new');
   const fullReplySortType = resolveReplySortType(resolvedPost, 'old');
+  const isOwnReply = useIsOwnComment();
 
   const cachedPreviewRepliesResult = useReplies({
     comment: shouldUsePreview ? resolvedPost : undefined,
@@ -958,7 +968,7 @@ const PostDesktop = ({
   const cachedPreviewReplies = cachedPreviewRepliesResult.updatedReplies?.length ? cachedPreviewRepliesResult.updatedReplies : cachedPreviewRepliesResult.replies || [];
   const hasEnoughCachedPreview = hasEnoughPreviewReplies({
     replyCount: resolvedPost?.replyCount,
-    loadedCount: cachedPreviewReplies.length,
+    loadedCount: filterRepliesForDisplay(cachedPreviewReplies, isOwnReply).length,
     visibleCount: BOARD_REPLIES_PREVIEW_VISIBLE_COUNT,
   });
   const previewRepliesResult = useReplies({
@@ -990,7 +1000,11 @@ const PostDesktop = ({
 
   const fullIsFetching = shouldFetchFull && !hasReplyPaginationOverride && fullReplies.length === 0 && fullRepliesResult.hasMore;
 
-  const collapsedPreviewReplies = useMemo(() => getPreviewDisplayReplies(previewReplies, BOARD_REPLIES_PREVIEW_VISIBLE_COUNT), [previewReplies]);
+  // Filter before picking the latest replies so a hidden reply does not take a preview slot.
+  const collapsedPreviewReplies = useMemo(
+    () => getPreviewDisplayReplies(filterRepliesForDisplay(previewReplies, isOwnReply), BOARD_REPLIES_PREVIEW_VISIBLE_COUNT),
+    [isOwnReply, previewReplies],
+  );
   const repliesForRender = showAllReplies ? fullReplies : showOmittedReplies[cid] ? (fullReplies.length ? fullReplies : previewReplies) : collapsedPreviewReplies;
   const freshRepliesForRender = useFreshReplies(repliesForRender, { post: resolvedPost });
   useRegisterFreshReplies(resolvedPost, freshRepliesForRender);
@@ -1046,9 +1060,8 @@ const PostDesktop = ({
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
   const hasFileThumbnail = hasThumbnail || galleryMediaInfos.length > 0;
 
-  // Author-deleted replies and no-reason moderator removals are hidden from thread replies.
-  // Moderator removals with a reason still render their placeholder and reason.
-  const filteredReplies = useMemo(() => filterRepliesForDisplay(freshRepliesForRender), [freshRepliesForRender]);
+  // Author-deleted replies are hidden from thread replies, and moderator removals from everyone but their author.
+  const filteredReplies = useMemo(() => filterRepliesForDisplay(freshRepliesForRender, isOwnReply), [freshRepliesForRender, isOwnReply]);
   const postsByAuthorInThread = useMemo(() => getThreadPostCountsByAuthor(resolvedPost, filteredReplies), [resolvedPost, filteredReplies]);
   const directRepliesByParentCid = useMemo(() => {
     const map = new Map<string, Comment[]>();
@@ -1275,7 +1288,13 @@ const PostDesktop = ({
                 )}
               </PostFiles>
             )}
-            {typeof resolvedPost?.pendingUploadId === 'number' && <PendingUploadFile pendingUploadId={resolvedPost.pendingUploadId} spoiler={spoiler} />}
+            {typeof resolvedPost?.pendingUploadId === 'number' && (
+              <PendingUploadFile
+                pendingUploadId={resolvedPost.pendingUploadId}
+                spoiler={spoiler}
+                spoilerThumbnail={spoiler ? getSpoilerThumbnail(communityAddress, directories) : undefined}
+              />
+            )}
             <PostInfo
               isHidden={hidden}
               post={resolvedPost}

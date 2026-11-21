@@ -15,7 +15,10 @@ interface TestCommunity {
   state?: string;
   syncState?: CommunitySyncState;
   hasCachedData?: boolean;
+  firstLoadFailed?: boolean;
   updatedAt?: number;
+  lastSuccessfulFetchAt?: number;
+  lastRetriableError?: Error;
 }
 
 const testState = vi.hoisted(() => ({
@@ -146,6 +149,47 @@ describe('useIsCommunityOffline', () => {
       isOnlineStatusLoading: false,
       offlineIconClass: 'redOfflineIcon',
       offlineTitle: `posts_last_synced_info:ago:${staleUpdatedAt}`,
+    });
+  });
+
+  it('keeps a board online while its restarted updates fetch, judged by its age at the last fetch', async () => {
+    const nowSeconds = 1_704_067_210;
+    const updatedAt = nowSeconds - 40 * 60;
+    testState.communityOfflineState = { 'music.eth': { initialLoad: false, updatedAt } };
+
+    await renderHook({
+      address: 'music.eth',
+      state: 'succeeded',
+      syncState: 'loading',
+      hasCachedData: true,
+      updatedAt,
+      lastSuccessfulFetchAt: nowSeconds - 35 * 60,
+    });
+
+    expect(latestValue).toEqual({ isOffline: false, isOnlineStatusLoading: false, offlineIconClass: '', offlineTitle: false });
+  });
+
+  it('judges a restarted board by its age now once its fetch fails', async () => {
+    const nowSeconds = 1_704_067_210;
+    const updatedAt = nowSeconds - 40 * 60;
+    testState.communityOfflineState = { 'music.eth': { initialLoad: false, updatedAt } };
+
+    await renderHook({
+      address: 'music.eth',
+      state: 'succeeded',
+      syncState: 'retrying',
+      hasCachedData: true,
+      updatedAt,
+      lastSuccessfulFetchAt: nowSeconds - 35 * 60,
+      lastRetriableError: new Error('ipns record not found'),
+    });
+
+    // a stale board that is still retrying shows as loading, like before its updates stopped
+    expect(latestValue).toEqual({
+      isOffline: false,
+      isOnlineStatusLoading: true,
+      offlineIconClass: 'yellowOfflineIcon',
+      offlineTitle: 'downloading board...',
     });
   });
 
@@ -321,6 +365,25 @@ describe('useIsCommunityOffline', () => {
       offlineIconClass: 'redOfflineIcon',
       offlineTitle: 'community_offline_info',
     });
+  });
+
+  it('keeps a board offline through the next load attempt after its first load failed', async () => {
+    const offline = {
+      isOffline: true,
+      isOnlineStatusLoading: false,
+      offlineIconClass: 'redOfflineIcon',
+      offlineTitle: 'community_offline_info',
+    };
+
+    // useCommunity().state stays failed after a non-retriable failure while the board is tried again
+    await renderHook({ address: 'music.eth', state: 'failed', syncState: 'loading', hasCachedData: false, firstLoadFailed: true });
+    expect(latestValue).toEqual(offline);
+
+    // pkc-js retries an unreachable board forever, so only firstLoadFailed says its first load failed
+    await renderHook({ address: 'music.eth', state: 'fetching-ipns', syncState: 'retrying', hasCachedData: false, firstLoadFailed: true });
+    expect(latestValue).toEqual(offline);
+    await renderHook({ address: 'music.eth', state: 'fetching-ipns', syncState: 'loading', hasCachedData: false, firstLoadFailed: true });
+    expect(latestValue).toEqual(offline);
   });
 
   it('tracks strict-community objects with a canonical address hint instead of the undefined key', async () => {

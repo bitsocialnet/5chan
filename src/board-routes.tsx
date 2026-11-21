@@ -10,11 +10,12 @@ import { getActiveSpecialTheme } from './lib/utils/time-utils';
 import { isAllView, isCatalogView, isModView, isSubscriptionsView } from './lib/utils/view-utils';
 import useCreateBoardModalStore from './stores/use-create-board-modal-store';
 import usePendingPostNavigationStore from './stores/use-pending-post-navigation-store';
-import useSpecialThemeStore, { shouldShowSnow } from './stores/use-special-theme-store';
+import useSpecialThemeStore, { selectIsSpecialThemeEnabled, shouldShowSnow } from './stores/use-special-theme-store';
 import useIsMobile from './hooks/use-is-mobile';
 import { useDirectories } from './hooks/use-directories';
 import { useResolvedCommunityAddress, useResolvedDirectoryBoardPath } from './hooks/use-resolved-community-address';
 import { useDirectoryCandidateRecords } from './hooks/use-directory-candidate-records';
+import { useDirectoryVoteVisits } from './hooks/use-directory-vote-visits';
 import { normalizeAccountCommentIndex } from './lib/utils/account-comment-index-utils';
 import { getCommentCommunityAddress } from './lib/utils/comment-utils';
 import { getPendingPostRoutePost } from './lib/utils/pending-post-route-state';
@@ -46,6 +47,7 @@ import BoardBlotter from './components/board-blotter';
 import BoardsBar from './components/boards-bar';
 import DirectoryBoardBanner from './components/directory-board-banner';
 import ImportErrorBoundary from './components/import-error-boundary';
+import { TripcodeVerifierImportError } from './components/poster-trip';
 import SpookySkeleton from './components/spooky-skeleton';
 
 export { Post } from './components/post';
@@ -62,6 +64,12 @@ const getPageOneCanonicalPath = (boardIdentifier: string, pathname: string) => `
 // A leaf of its own, so candidate record updates do not rerender the board layout.
 const DirectoryCandidateRecords = ({ boardIdentifier }: { boardIdentifier: string | undefined }) => {
   useDirectoryCandidateRecords(boardIdentifier);
+  return null;
+};
+
+// Also a leaf, so stored vote changes do not rerender the board layout.
+const DirectoryVoteVisits = ({ boardIdentifier }: { boardIdentifier: string | undefined }) => {
+  useDirectoryVoteVisits(boardIdentifier);
   return null;
 };
 
@@ -90,7 +98,7 @@ export const BoardLayout = () => {
   const shouldRenderBoardBlotter = !isOnArchiveRoute && !isOnDirectoryRoute && !isOnSearchRoute && !isOnModQueueRoute;
   const isInCatalogView = isCatalogView(pathname, params);
   // Christmas snow
-  const { isEnabled: isSpecialEnabled } = useSpecialThemeStore();
+  const isSpecialEnabled = useSpecialThemeStore(selectIsSpecialThemeEnabled);
   useEffect(() => {
     if (isSpecialEnabled && shouldShowSnow() && !isMobile) {
       // 4chan's count: 50 to 99 flakes, picked on each page load.
@@ -151,6 +159,7 @@ export const BoardLayout = () => {
       {/* Keyed by page, so each page picks its own skeleton as each 4chan page load does; settings opens over the page. */}
       {showSpookySkeleton && <SpookySkeleton key={getPostFormRouteKeyPath(pathname)} />}
       <DirectoryCandidateRecords boardIdentifier={boardIdentifier} />
+      <DirectoryVoteVisits boardIdentifier={boardIdentifier} />
       <BoardsBar persistable />
       <ImportErrorBoundary floating>
         <Suspense fallback={null}>
@@ -162,6 +171,7 @@ export const BoardLayout = () => {
           <BoardsBarEditModal />
         </Suspense>
       </ImportErrorBoundary>
+      <TripcodeVerifierImportError />
       <BoardHeader />
       {isMobile
         ? (communityAddress || isInAllView || isInModView || isInSubscriptionsView || pendingPostCommunityAddress || isOnModQueueRoute) &&

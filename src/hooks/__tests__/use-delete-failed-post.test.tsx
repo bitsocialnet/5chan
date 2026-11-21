@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useDeleteFailedPost, { getFailedPostRetryPublishOptions } from '../use-delete-failed-post';
 import useChallengesStore from '../../stores/use-challenges-store';
 import useFailedPostRetryStore from '../../stores/use-failed-post-retry-store';
+import useTripcodeStore from '../../stores/use-tripcode-store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -17,8 +18,10 @@ const testState = vi.hoisted(() => ({
   lastPublishOptions: undefined as Record<string, any> | undefined,
   navigateMock: vi.fn(),
   publishCommentMock: vi.fn(async () => undefined),
-  publishIndex: undefined as number | undefined,
+  signTripcodeMock: vi.fn(),
 }));
+
+vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => testState.navigateMock,
@@ -30,7 +33,6 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     testState.lastPublishOptions = options;
     return {
       abandonPublish: testState.abandonPublishMock,
-      index: testState.publishIndex,
       publishComment: testState.publishCommentMock,
     };
   },
@@ -38,7 +40,6 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 
 vi.mock('../../lib/utils/challenge-utils', () => ({
   alertChallengeVerificationFailed: (...args: any[]) => testState.alertChallengeVerificationFailedMock(...args),
-  redactGeneratedFortuneFromChallenge: (challenge: unknown) => challenge,
 }));
 
 let container: HTMLDivElement;
@@ -95,7 +96,6 @@ describe('useDeleteFailedPost', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.lastPublishOptions = undefined;
-    testState.publishIndex = undefined;
     vi.stubGlobal('alert', testState.alertMock);
     useChallengesStore.setState({ challenges: [] });
     useFailedPostRetryStore.setState({ retryingAccountCommentIndex: null });
@@ -129,6 +129,17 @@ describe('useDeleteFailedPost', () => {
     });
   });
 
+  it('keeps pre-answers keyed by challenge index for a retry', () => {
+    const challengeRequest = { challengeAnswers: { 2: 'bitsocial-flags:5chan:flag:country:auto' } };
+    expect(getFailedPostRetryPublishOptions({ ...failedPost, challengeRequest })?.challengeRequest).toEqual(challengeRequest);
+  });
+
+  it('drops the positional pre-answers of a post that failed before they were keyed by challenge index', () => {
+    const retryOptions = getFailedPostRetryPublishOptions({ ...failedPost, challengeRequest: { challengeAnswers: ['', 'precheck-session'] } });
+    expect(retryOptions).toBeDefined();
+    expect(retryOptions).not.toHaveProperty('challengeRequest');
+  });
+
   it('deletes the failed row and republishes with the stored publish payload', async () => {
     expect(testState.lastPublishOptions).toMatchObject({
       author: {
@@ -156,16 +167,104 @@ describe('useDeleteFailedPost', () => {
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
   });
 
+  // A proof-shaped name: a normal tripcode's 43-character key and 86-character signature.
+  const getProofName = (publicKey: string, signature: string) => `Alice#tc1:n${publicKey.repeat(43)}${signature.repeat(86)}`;
+  const tripcodePost = { ...failedPost, author: { ...failedPost.author, displayName: getProofName('A', 'B') } };
+
+  const signRetryAs = (displayName: string) => {
+    let signedFrom: Record<string, unknown> | undefined;
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }) => {
+      signedFrom = readOptions();
+      writeOptions({ ...signedFrom, displayName, timestamp: 1_800_000_000 });
+      return true;
+    });
+    return () => signedFrom;
+  };
+
+  const retryTripcodePost = async (tripcodeInput: string | undefined) => {
+    useTripcodeStore.setState({ inputs: tripcodeInput ? { 'account-1': tripcodeInput } : {} });
+    renderHook(tripcodePost);
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    await flushEffects();
+    useTripcodeStore.setState({ inputs: {} });
+  };
+
+  it('signs a tripcode post again for its retry, which publishes with a new timestamp', async () => {
+    expect(getFailedPostRetryPublishOptions(tripcodePost)?.author).toEqual({ address: '0x123', displayName: 'Alice' });
+    const getSignedFrom = signRetryAs(getProofName('A', 'C'));
+
+    await retryTripcodePost('#hunter2');
+
+    expect(testState.signTripcodeMock).toHaveBeenCalledWith(expect.objectContaining({ secret: { normal: 'hunter2' } }));
+    expect(getSignedFrom()).toMatchObject({ author: { address: '0x123', displayName: 'Alice' } });
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: getProofName('A', 'C') }, timestamp: 1_800_000_000 });
+  });
+
+  it('signs a retried tripcode post again before its republish after a wrong challenge answer', async () => {
+    signRetryAs(getProofName('A', 'C'));
+    await retryTripcodePost('#hunter2');
+    const callbacks = testState.lastPublishOptions as Record<string, any>;
+
+    const getSignedFrom = signRetryAs(getProofName('A', 'D'));
+    const published = { communityAddress: 'music.eth', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
+    const republished = await callbacks.onBeforeRepublish(published);
+
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
+    expect(testState.signTripcodeMock).toHaveBeenLastCalledWith(expect.objectContaining({ secret: { normal: 'hunter2' } }));
+    expect(getSignedFrom()).toEqual({ ...published, author: { address: '0x123', displayName: 'Alice' } });
+    expect(republished).toEqual({ ...published, author: { address: '0x123', displayName: getProofName('A', 'D') }, timestamp: 1_800_000_000 });
+  });
+
+  it("drops a retried tripcode post's password when its retry fails or is abandoned", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    signRetryAs(getProofName('A', 'C'));
+    const published = { communityAddress: 'music.eth', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
+
+    await retryTripcodePost('#hunter2');
+    const failed = testState.lastPublishOptions as Record<string, any>;
+    failed.onError(new Error('publish failed'));
+    await expect(failed.onBeforeRepublish(published)).resolves.toBe(published);
+
+    await retryTripcodePost('#hunter2');
+    const abandoned = testState.lastPublishOptions as Record<string, any>;
+    await act(async () => {
+      await abandoned.onChallenge('captcha', 'nonce');
+      await useChallengesStore.getState().abandonCurrentChallenge();
+    });
+    await expect(abandoned.onBeforeRepublish(published)).resolves.toBe(published);
+    vi.restoreAllMocks();
+  });
+
+  it("does not retry a tripcode post once the name field no longer holds the post's tripcode", async () => {
+    // The field was cleared: the post would be republished without the trip it showed.
+    await retryTripcodePost(undefined);
+
+    expect(testState.signTripcodeMock).not.toHaveBeenCalled();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.alertMock).toHaveBeenCalledTimes(1);
+
+    // The field holds another tripcode: the post would be republished under a different trip.
+    signRetryAs(getProofName('D', 'C'));
+    await retryTripcodePost('#other');
+
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(1);
+    expect(testState.deleteCommentMock).not.toHaveBeenCalled();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.alertMock).toHaveBeenCalledTimes(2);
+    expect(latestValue.isRetryingFailedPost).toBe(false);
+  });
+
   it('redirects retry publishes to the new pending row', async () => {
     testState.publishCommentMock.mockImplementationOnce(async () => {
-      testState.publishIndex = 12;
+      testState.lastPublishOptions?.onPendingComment?.(12, { index: 12 });
     });
 
     await act(async () => {
       await latestValue.onRetryFailedPost();
     });
-    renderHook();
-    await flushEffects();
 
     expect(testState.navigateMock).toHaveBeenCalledWith('/pending/12', { replace: true });
   });
@@ -174,7 +273,7 @@ describe('useDeleteFailedPost', () => {
     let flaggedIndexDuringPublish: number | null = null;
     testState.publishCommentMock.mockImplementationOnce(async () => {
       flaggedIndexDuringPublish = useFailedPostRetryStore.getState().retryingAccountCommentIndex;
-      testState.publishIndex = 12;
+      testState.lastPublishOptions?.onPendingComment?.(12, { index: 12 });
     });
 
     await act(async () => {
@@ -183,10 +282,6 @@ describe('useDeleteFailedPost', () => {
 
     // The pending view reads this flag to avoid redirecting away during the delete/republish gap.
     expect(flaggedIndexDuringPublish).toBe(failedPost.index);
-
-    renderHook();
-    await flushEffects();
-
     expect(testState.navigateMock).toHaveBeenCalledWith('/pending/12', { replace: true });
     expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
   });
@@ -200,6 +295,32 @@ describe('useDeleteFailedPost', () => {
       await latestValue.onRetryFailedPost();
     });
 
+    expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
+  });
+
+  it('redirects to the republished row and ends the retry after the post that started it unmounted', async () => {
+    let finishDelete: () => void = () => {};
+    testState.deleteCommentMock.mockImplementationOnce(() => new Promise<undefined>((resolve) => (finishDelete = () => resolve(undefined))));
+    // Like the hooks' publish, the pending comment is reported, and stored, before publishComment resolves.
+    testState.publishCommentMock.mockImplementationOnce(async () => {
+      testState.lastPublishOptions?.onPendingComment?.(12, { index: 12 });
+    });
+
+    let retry: Promise<void> | undefined;
+    await act(async () => {
+      retry = latestValue.onRetryFailedPost();
+    });
+    // Deleting the row leaves the pending page without its post, so the post and this hook unmount.
+    await act(async () => {
+      root.render(null);
+    });
+    await act(async () => {
+      finishDelete();
+      await retry;
+    });
+    await flushEffects();
+
+    expect(testState.navigateMock).toHaveBeenCalledWith('/pending/12', { replace: true });
     expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
   });
 

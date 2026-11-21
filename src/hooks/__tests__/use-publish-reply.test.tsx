@@ -21,7 +21,10 @@ const testState = vi.hoisted(() => ({
   publishAuthorBlockedReason: undefined as 'resolving' | 'unresolved' | 'mismatch' | undefined,
   publishCommentMock: vi.fn(),
   resolveExternalQuoteTargetMock: vi.fn(),
+  signTripcodeMock: vi.fn(),
 }));
+
+vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -272,6 +275,156 @@ describe('usePublishReply', () => {
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
   });
 
+  it('publishes a tripcode reply with the proof signed over its final options', async () => {
+    let signedFrom: Record<string, unknown> | undefined;
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }: { readOptions: () => any; writeOptions: (options: any) => void }) => {
+      signedFrom = readOptions();
+      writeOptions({ ...signedFrom, displayName: 'Anon#tc1:proof', timestamp: 1_800_000_000 });
+      return true;
+    });
+    await act(async () => {
+      latestValue.publishReply({ content: 'Trip reply', displayName: 'Anon' } as never, undefined, { secure: 'hunter2' });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(testState.signTripcodeMock).toHaveBeenCalledWith(expect.objectContaining({ secret: { secure: 'hunter2' } }));
+    expect(signedFrom).toMatchObject({ author: { displayName: 'Anon' }, content: 'Trip reply', parentCid: 'parent-cid', postCid: 'parent-cid' });
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: 'Anon#tc1:proof' }, timestamp: 1_800_000_000, content: 'Trip reply' });
+    expect(JSON.stringify(testState.lastPublishOptions)).not.toContain('hunter2');
+  });
+
+  // On a thread page the inline reply form and the reply modal can reply to the same post at once.
+  it('publishes its own options when another form replying to the same post is edited while the tripcode is signed', async () => {
+    let inlineForm: ReturnType<typeof usePublishReply> | undefined;
+    let replyModal: ReturnType<typeof usePublishReply> | undefined;
+    const InlineForm = () => {
+      inlineForm = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.eth' });
+      return null;
+    };
+    const ReplyModal = () => {
+      replyModal = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.eth', storeKey: 'parent-cid:reply-modal' });
+      return null;
+    };
+    act(() => {
+      root.render(createElement(React.Fragment, null, createElement(InlineForm), createElement(ReplyModal)));
+    });
+    let finishSigning: () => void = () => {};
+    const signing = new Promise<void>((resolve) => {
+      finishSigning = resolve;
+    });
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }: { readOptions: () => any; writeOptions: (options: any) => void }) => {
+      await signing;
+      writeOptions({ ...readOptions(), displayName: 'Anon#tc1:proof', timestamp: 1_800_000_000 });
+      return true;
+    });
+    let publishedOptions: Record<string, any> | undefined;
+    testState.publishCommentMock.mockImplementation(() => {
+      publishedOptions = testState.lastPublishOptions;
+    });
+
+    await act(async () => {
+      replyModal?.publishReply({ content: 'Modal reply', displayName: 'Anon', link: undefined, spoiler: false } as never, undefined, { secure: 'hunter2' });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      inlineForm?.setPublishReplyOptions({ content: 'Inline draft', link: 'https://example.com/inline.png', spoiler: true } as never);
+    });
+    await act(async () => {
+      finishSigning();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    expect(publishedOptions).toMatchObject({ author: { displayName: 'Anon#tc1:proof' }, content: 'Modal reply', link: undefined, spoiler: false });
+    expect(usePublishReplyStore.getState().publishCommentOptions['parent-cid']).toMatchObject({ content: 'Inline draft', spoiler: true });
+  });
+
+  it('signs a tripcode reply again before its republish after a wrong challenge answer', async () => {
+    // A proof-shaped name: a secure tripcode's 43-character key and 86-character signature.
+    const getProofName = (signature: string) => `Anon#tc1:s${'A'.repeat(43)}${signature.repeat(86)}`;
+    const signedFrom: Array<Record<string, any>> = [];
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }: { readOptions: () => any; writeOptions: (options: any) => void }) => {
+      const options = readOptions();
+      signedFrom.push(options);
+      writeOptions({ ...options, displayName: getProofName(String(signedFrom.length)), timestamp: 1_800_000_000 + signedFrom.length });
+      return true;
+    });
+    await act(async () => {
+      latestValue.publishReply({ content: 'Trip reply', displayName: 'Anon' } as never, undefined, { secure: 'hunter2' });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const callbacks = testState.lastPublishOptions as Record<string, any>;
+    expect(callbacks.author.displayName).toBe(getProofName('1'));
+
+    const published = {
+      communityAddress: 'music.eth',
+      parentCid: 'parent-cid',
+      postCid: 'parent-cid',
+      content: 'Trip reply',
+      author: { displayName: getProofName('1') },
+      timestamp: 1_800_000_060,
+    };
+    const republished = await callbacks.onBeforeRepublish(published);
+
+    expect(testState.signTripcodeMock).toHaveBeenLastCalledWith(expect.objectContaining({ secret: { secure: 'hunter2' } }));
+    expect(signedFrom[1]).toEqual({ ...published, author: { displayName: 'Anon' } });
+    expect(republished).toEqual({ ...published, author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
+
+    await callbacks.onChallengeVerification({ challengeSuccess: true }, { author: { displayName: getProofName('2') } });
+    await expect(callbacks.onBeforeRepublish(republished)).resolves.toBe(republished);
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("drops a tripcode reply's password when its publish fails or is abandoned", async () => {
+    const proofName = `Anon#tc1:s${'A'.repeat(43)}${'B'.repeat(86)}`;
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }: { readOptions: () => any; writeOptions: (options: any) => void }) => {
+      writeOptions({ ...readOptions(), displayName: proofName, timestamp: 1_800_000_001 });
+      return true;
+    });
+    const published = {
+      communityAddress: 'music.eth',
+      parentCid: 'parent-cid',
+      postCid: 'parent-cid',
+      content: 'Trip reply',
+      author: { displayName: proofName },
+      timestamp: 1_800_000_060,
+    };
+    const publishTripcodeReply = async () => {
+      await act(async () => {
+        latestValue.publishReply({ content: 'Trip reply', displayName: 'Anon' } as never, undefined, { secure: 'hunter2' });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      return testState.lastPublishOptions as Record<string, any>;
+    };
+
+    const failed = await publishTripcodeReply();
+    failed.onError(new Error('publish failed'));
+    await expect(failed.onBeforeRepublish(published)).resolves.toBe(published);
+
+    const abandoned = await publishTripcodeReply();
+    await act(async () => {
+      await abandoned.onChallenge('captcha', 'nonce');
+      await useChallengesStore.getState().abandonCurrentChallenge();
+    });
+    await expect(abandoned.onBeforeRepublish(published)).resolves.toBe(published);
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the republish of a reply without a tripcode to the hooks', async () => {
+    await act(async () => {
+      latestValue.publishReply({ content: 'Plain reply', displayName: 'Anon' } as never);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    expect(testState.lastPublishOptions).not.toHaveProperty('onBeforeRepublish');
+  });
+
   it('keeps a one-shot reply pending and ignores duplicate publish calls until it settles', async () => {
     let resolvePublish: () => void = () => {};
     const publishPromise = new Promise<void>((resolve) => {
@@ -323,7 +476,7 @@ describe('usePublishReply', () => {
       latestValue.setPublishReplyOptions({
         content: 'Flag reply',
         challengeRequest: {
-          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+          challengeAnswers: { 0: 'bitsocial-flags:5chan:flag:country:auto' },
         },
         flairs: [{ text: 'flag:country:auto', type: 'country', code: 'auto' }],
       } as never);

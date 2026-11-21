@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigationType, useParams } from 'react-router-do
 import { Virtuoso, VirtuosoHandle, StateSnapshot } from 'react-virtuoso';
 import { Comment, resolveReplySortType, useAccountComment, useEditedComment, useReplies } from '@bitsocial/bitsocial-react-hooks';
 import getShortAddress from '../../lib/get-short-address';
+import { getSpoilerThumbnail } from '../../lib/spoiler-thumbnails';
 import styles from '../post-styles';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import { CommentMediaInfo, getCommentFileCount, getCommentGalleryMediaInfos, getHasThumbnail } from '../../lib/utils/media-utils';
@@ -12,6 +13,7 @@ import { getFormattedDate, getFormattedTimeAgo } from '../../lib/utils/time-util
 import { isPendingApprovalAwaiting } from '../../lib/utils/pending-approval-moderation';
 import { isAllView, isModQueueView, isModView, isPendingPostView, isPostPageView, isSearchView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { formatUserIDForDisplay } from '../../lib/utils/string-utils';
+import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import useModQueueStore from '../../stores/use-mod-queue-store';
 import { findDirectoryByAddress, useDirectories } from '../../hooks/use-directories';
 import { useDirectoryEntry } from '../../hooks/use-directory-entry';
@@ -20,6 +22,7 @@ import useAuthorAddressClick from '../../hooks/use-author-address-click';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useCountLinksInReplies from '../../hooks/use-count-links-in-replies';
 import useHide from '../../hooks/use-hide';
+import { useIsOwnComment } from '../../hooks/use-is-own-comment';
 import { useActiveAccountField } from '../../hooks/use-active-account-field';
 import useStateString from '../../hooks/use-state-string';
 import useScrollToReply from '../../hooks/use-scroll-to-reply';
@@ -32,6 +35,7 @@ import LoadingEllipsis from '../loading-ellipsis';
 import PendingUploadFile from '../pending-upload-file';
 import PostAuthorFlags from '../post-author-flags';
 import PostFlashTag from '../post-flash-tag';
+import PosterTrip from '../poster-trip';
 import PostTransferredTag from '../post-transferred-tag';
 import PostMenuMobile from './post-menu-mobile/post-menu-mobile';
 import ReplyQuotePreview from '../reply-quote-preview';
@@ -102,14 +106,15 @@ const PostInfoAndMedia = ({
     boardPath && communityAddress
       ? boardPath !== communityAddress
         ? boardPath
-        : communityAddress.endsWith('.eth') || communityAddress.endsWith('.sol')
+        : communityAddress.endsWith('.eth')
           ? communityAddress
           : getShortAddress(communityAddress)
       : undefined;
   const isReply = parentCid;
   const title = post?.title?.trim();
   const { address } = author || {};
-  const displayName = author?.displayName?.trim();
+  const displayName = stripTripcodeProof(author?.displayName)?.trim();
+  const showTripcode = !(deleted || removed || purged) && hasTripcodeProof(author?.displayName);
   const authorBadge = getAuthorBadge({ address, role: roles?.[address]?.role });
 
   const params = useParams();
@@ -151,6 +156,7 @@ const PostInfoAndMedia = ({
   const commentMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
   const galleryMediaInfos = getCommentGalleryMediaInfos(resolvedPost?.gallery);
+  const spoilerThumbnail = resolvedPost?.spoiler ? getSpoilerThumbnail(communityAddress, directories) : undefined;
   const hasLinkFile = Boolean(hasThumbnail || link);
 
   // Check if post is awaiting approval and over threshold (for mod queue view)
@@ -241,7 +247,8 @@ const PostInfoAndMedia = ({
                 )
               ) : (
                 capitalize(t('anonymous'))
-              )}{' '}
+              )}
+              {showTripcode && <PosterTrip comment={resolvedPost} />}{' '}
               {!(deleted || removed || purged) && authorBadge && (
                 <span className={authorBadge.capitalizeLabel ? 'capitalize' : undefined}>
                   {' '}
@@ -377,15 +384,16 @@ const PostInfoAndMedia = ({
                   <span className={styles.modQueueStatusApproved}>{t('approved')}</span>
                 ) : pendingStatus === 'rejected' ? (
                   <span className={styles.modQueueStatusRejected}>{t('rejected')}</span>
-                ) : pendingStatus === 'failed' ? (
-                  <span className={styles.modQueueStatusRejected} title={pendingErrorMessage}>
-                    {t('failed')}
-                    {pendingErrorMessage ? `: ${pendingErrorMessage}` : ''}
-                  </span>
                 ) : isPublishingPending ? (
                   <LoadingEllipsis string={t('publishing')} />
                 ) : (
                   <>
+                    {pendingStatus === 'failed' && (
+                      <span className={styles.modQueueStatusRejected} title={pendingErrorMessage}>
+                        {t('failed')}
+                        {pendingErrorMessage ? `: ${pendingErrorMessage}` : ''}
+                      </span>
+                    )}
                     <button type='button' className={`button ${styles.approveButton}`} onClick={handlePendingApprove} disabled={isPublishingPending}>
                       {t('approve')}
                     </button>
@@ -400,11 +408,15 @@ const PostInfoAndMedia = ({
         </span>
       </div>
       {(hasLinkFile || galleryMediaInfos.length > 0) && !(deleted || removed || purged) && (
-        <PostFiles galleryMediaInfos={galleryMediaInfos} post={resolvedPost}>
-          {hasLinkFile && <PostMediaContent key={cid} onMediaLoadFailureChange={onMediaLoadFailureChange} post={resolvedPost} link={link} />}
+        <PostFiles galleryMediaInfos={galleryMediaInfos} post={resolvedPost} spoilerThumbnail={spoilerThumbnail}>
+          {hasLinkFile && (
+            <PostMediaContent key={cid} onMediaLoadFailureChange={onMediaLoadFailureChange} post={resolvedPost} link={link} spoilerThumbnail={spoilerThumbnail} />
+          )}
         </PostFiles>
       )}
-      {typeof resolvedPost?.pendingUploadId === 'number' && <PendingUploadFile pendingUploadId={resolvedPost.pendingUploadId} spoiler={resolvedPost.spoiler} />}
+      {typeof resolvedPost?.pendingUploadId === 'number' && (
+        <PendingUploadFile pendingUploadId={resolvedPost.pendingUploadId} spoiler={resolvedPost.spoiler} spoilerThumbnail={spoilerThumbnail} />
+      )}
     </>
   );
 };
@@ -413,10 +425,12 @@ const PostMediaContent = ({
   onMediaLoadFailureChange,
   post,
   link,
+  spoilerThumbnail,
 }: {
   onMediaLoadFailureChange?: (url: string | undefined) => void;
   post: Comment | undefined;
   link: string;
+  spoilerThumbnail?: string;
 }) => {
   const [showThumbnail, setShowThumbnail] = useState(true);
   const { thumbnailUrl, linkWidth, linkHeight, spoiler, deleted, removed, parentCid } = post || {};
@@ -436,6 +450,7 @@ const PostMediaContent = ({
         setShowThumbnail={setShowThumbnail}
         parentCid={parentCid}
         spoiler={spoiler}
+        spoilerThumbnail={spoilerThumbnail}
         onMediaLoadFailureChange={onMediaLoadFailureChange}
       />
     )
@@ -443,7 +458,7 @@ const PostMediaContent = ({
 };
 
 /** A comment.gallery file, opened and closed on its own like the link's file. */
-const GalleryFile = ({ commentMediaInfo, post }: { commentMediaInfo: CommentMediaInfo; post: Comment | undefined }) => {
+const GalleryFile = ({ commentMediaInfo, post, spoilerThumbnail }: { commentMediaInfo: CommentMediaInfo; post: Comment | undefined; spoilerThumbnail?: string }) => {
   const [showThumbnail, setShowThumbnail] = useState(true);
 
   return (
@@ -455,12 +470,23 @@ const GalleryFile = ({ commentMediaInfo, post }: { commentMediaInfo: CommentMedi
       setShowThumbnail={setShowThumbnail}
       parentCid={post?.parentCid}
       spoiler={post?.spoiler}
+      spoilerThumbnail={spoilerThumbnail}
     />
   );
 };
 
 /** The link's file, then the comment.gallery files. Several files sit in a row above the post text, as on vichan. */
-const PostFiles = ({ children, galleryMediaInfos, post }: { children?: React.ReactNode; galleryMediaInfos: CommentMediaInfo[]; post: Comment | undefined }) =>
+const PostFiles = ({
+  children,
+  galleryMediaInfos,
+  post,
+  spoilerThumbnail,
+}: {
+  children?: React.ReactNode;
+  galleryMediaInfos: CommentMediaInfo[];
+  post: Comment | undefined;
+  spoilerThumbnail?: string;
+}) =>
   galleryMediaInfos.length === 0 ? (
     children
   ) : (
@@ -468,7 +494,7 @@ const PostFiles = ({ children, galleryMediaInfos, post }: { children?: React.Rea
       {children}
       {galleryMediaInfos.map((mediaInfo, index) => (
         // Keyed by post like the link's file, so an opened file doesn't stay open for another post.
-        <GalleryFile key={`${post?.cid}:${index}`} commentMediaInfo={mediaInfo} post={post} />
+        <GalleryFile key={`${post?.cid}:${index}`} commentMediaInfo={mediaInfo} post={post} spoilerThumbnail={spoilerThumbnail} />
       ))}
     </div>
   );
@@ -614,6 +640,7 @@ const PostMobile = ({
   const shouldUsePreview = shouldFetchReplies && !showAllReplies;
   const previewReplySortType = resolveReplySortType(resolvedPost, 'new');
   const fullReplySortType = resolveReplySortType(resolvedPost, 'old');
+  const isOwnReply = useIsOwnComment();
   const cachedPreviewRepliesResult = useReplies({
     comment: shouldUsePreview ? resolvedPost : undefined,
     onlyIfCached: true,
@@ -623,7 +650,7 @@ const PostMobile = ({
     accountComments: { newerThan: Infinity, append: true },
   });
   const cachedPreviewReplies = cachedPreviewRepliesResult.updatedReplies?.length ? cachedPreviewRepliesResult.updatedReplies : cachedPreviewRepliesResult.replies || [];
-  const cachedPreviewDisplayCount = filterRepliesForDisplay(cachedPreviewReplies).length;
+  const cachedPreviewDisplayCount = filterRepliesForDisplay(cachedPreviewReplies, isOwnReply).length;
   const hasEnoughCachedPreview = hasEnoughPreviewReplies({
     replyCount: resolvedPost?.replyCount,
     loadedCount: cachedPreviewDisplayCount,
@@ -703,9 +730,8 @@ const PostMobile = ({
   const [failedMediaUrl, setFailedMediaUrl] = useState<string | undefined>();
   const mediaLoadFailureInfo = failedMediaUrl && failedMediaUrl === resolvedPost?.link ? <MediaLoadFailureInfo url={failedMediaUrl} /> : undefined;
 
-  // Author-deleted replies and no-reason moderator removals are hidden from thread replies.
-  // Moderator removals with a reason still render their placeholder and reason.
-  const filteredReplies = useMemo(() => filterRepliesForDisplay(freshRepliesForRender), [freshRepliesForRender]);
+  // Author-deleted replies are hidden from thread replies, and moderator removals from everyone but their author.
+  const filteredReplies = useMemo(() => filterRepliesForDisplay(freshRepliesForRender, isOwnReply), [freshRepliesForRender, isOwnReply]);
   const postsByAuthorInThread = useMemo(() => getThreadPostCountsByAuthor(resolvedPost, filteredReplies), [resolvedPost, filteredReplies]);
   const previewDisplayReplies = useMemo(() => getPreviewDisplayReplies(filteredReplies, BOARD_REPLIES_PREVIEW_VISIBLE_COUNT), [filteredReplies]);
 
@@ -905,15 +931,16 @@ const PostMobile = ({
                           <span className={styles.modQueueStatusRejected}>{t('rejected')}</span>
                           {modQueueRemoveButton}
                         </>
-                      ) : modQueueStatus === 'failed' ? (
-                        <span className={styles.modQueueStatusRejected} title={modQueueErrorMessage}>
-                          {t('failed')}
-                          {modQueueErrorMessage ? `: ${modQueueErrorMessage}` : ''}
-                        </span>
                       ) : isPublishing ? (
                         <LoadingEllipsis string={t('publishing')} />
                       ) : (
                         <>
+                          {modQueueStatus === 'failed' && (
+                            <span className={styles.modQueueStatusRejected} title={modQueueErrorMessage}>
+                              {t('failed')}
+                              {modQueueErrorMessage ? `: ${modQueueErrorMessage}` : ''}
+                            </span>
+                          )}
                           {isReply && modQueueThreadRoute && (
                             <Link to={modQueueThreadRoute} state={modQueueThreadRouteState} className={`button ${styles.approveButton}`}>
                               {t('view_thread')}

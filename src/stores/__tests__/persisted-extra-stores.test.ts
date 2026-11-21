@@ -44,17 +44,38 @@ describe('persisted extra stores', () => {
     setItemSpy.mockRestore();
   });
 
-  it('loads popular thread options from localStorage defaults and persists changes', async () => {
+  it('loads the popular threads filter from localStorage defaults and persists changes', async () => {
     const usePopularThreadsOptionsStore = await loadPopularThreadsOptionsStore();
 
-    expect(usePopularThreadsOptionsStore.getState().showWorksafeContentOnly).toBe(true);
-    expect(usePopularThreadsOptionsStore.getState().showNsfwContentOnly).toBe(false);
+    expect(usePopularThreadsOptionsStore.getState().contentFilter).toBe('worksafe');
 
-    usePopularThreadsOptionsStore.getState().setShowWorksafeContentOnly(false);
-    usePopularThreadsOptionsStore.getState().setShowNsfwContentOnly(true);
+    usePopularThreadsOptionsStore.getState().setContentFilter('nsfw');
 
-    expect(localStorage.getItem('showWorksafeContentOnly')).toBe('false');
-    expect(localStorage.getItem('showNsfwContentOnly')).toBe('true');
+    expect(usePopularThreadsOptionsStore.getState().contentFilter).toBe('nsfw');
+    expect(localStorage.getItem('5chan-popular-threads-filter')).toBe('nsfw');
+  });
+
+  it.each([
+    { worksafe: 'true', nsfw: 'false', expected: 'worksafe' },
+    { worksafe: 'false', nsfw: 'true', expected: 'nsfw' },
+    { worksafe: 'false', nsfw: 'false', expected: 'all' },
+    { worksafe: 'true', nsfw: 'true', expected: 'worksafe' },
+  ])('carries over the old popular threads flags (worksafe $worksafe, nsfw $nsfw) as $expected', async ({ worksafe, nsfw, expected }) => {
+    localStorage.setItem('showWorksafeContentOnly', worksafe);
+    localStorage.setItem('showNsfwContentOnly', nsfw);
+
+    const usePopularThreadsOptionsStore = await loadPopularThreadsOptionsStore();
+
+    expect(usePopularThreadsOptionsStore.getState().contentFilter).toBe(expected);
+  });
+
+  it('prefers the saved popular threads filter over the old flags', async () => {
+    localStorage.setItem('showWorksafeContentOnly', 'true');
+    localStorage.setItem('5chan-popular-threads-filter', 'all');
+
+    const usePopularThreadsOptionsStore = await loadPopularThreadsOptionsStore();
+
+    expect(usePopularThreadsOptionsStore.getState().contentFilter).toBe('all');
   });
 
   it('loads homepage stats scope from localStorage defaults and persists changes', async () => {
@@ -168,5 +189,22 @@ describe('persisted extra stores', () => {
     expect((await loadSpecialThemeStore('2026-12-24T12:00:00')).getState().isEnabled).toBeNull();
     localStorage.setItem('Special-theme-storage', JSON.stringify({ state: { isEnabled: false, event: 'halloween-2026' }, version: 0 }));
     expect((await loadSpecialThemeStore('2027-10-31T12:00:00')).getState().isEnabled).toBeNull();
+  });
+
+  it('keeps a special theme choice for its own event in a session left open into the next one', async () => {
+    // Picking a theme before Christmas turns the seasonal theme off (StyleSelector).
+    const useSpecialThemeStore = await loadSpecialThemeStore('2026-12-20T12:00:00');
+    const { shouldShowSnow } = await import('../use-special-theme-store');
+    useSpecialThemeStore.getState().setIsEnabled(false);
+
+    // Christmas comes without a reload.
+    vi.setSystemTime(new Date('2026-12-24T12:00:00'));
+    expect(shouldShowSnow()).toBe(true);
+
+    // An opt-out of this Halloween, in a session still open at Christmas.
+    vi.setSystemTime(new Date('2026-10-31T12:00:00'));
+    useSpecialThemeStore.getState().setIsEnabled(false);
+    vi.setSystemTime(new Date('2026-12-24T12:00:00'));
+    expect(shouldShowSnow()).toBe(true);
   });
 });

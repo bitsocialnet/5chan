@@ -1,6 +1,6 @@
 {
   "name": "5chan",
-  "version": "0.10.3",
+  "version": "0.11.0",
   "packageManager": "yarn@4.17.1+sha512.ccbfabf7d7b6b32075088be9386fb9a2e00bb6887ef07fa56effabc890a56d53da1ccc4128d62db245fcbd3961b236d75335bdf7d5320ed6eafb7588b7ad4697",
   "description": "A decentralized 4chan alternative",
   "type": "module",
@@ -9,7 +9,7 @@
   "private": true,
   "dependencies": {
     "@bitsocial/bso-resolver": "0.0.10",
-    "@pkcprotocol/pkc-js": "0.0.132",
+    "@pkcprotocol/pkc-js": "0.0.154",
     "electron-context-menu": "5.1.0",
     "electron-is-dev": "3.0.1",
     "env-paths": "4.0.0",
@@ -94,7 +94,9 @@
     "perf:startup-bytes": "node scripts/load-perf/startup-bytes.mjs",
     "doctor:check": "node scripts/react-perf/doctor-check.mjs",
     "build:profile": "cross-env REACT_PERF_PROFILE=1 vite build --mode profiling",
-    "preview:profile": "cross-env REACT_PERF_PROFILE=1 vite preview --outDir build-profile"
+    "preview:profile": "cross-env REACT_PERF_PROFILE=1 vite preview --outDir build-profile",
+    "banners:add": "node scripts/banner-cli.mjs add",
+    "banners:check": "node scripts/banner-cli.mjs check"
   },
   "browserslist": {
     "production": [
@@ -113,7 +115,7 @@
   "devDependencies": {
     "@babel/core": "7.29.7",
     "@bbob/parser": "4.4.1",
-    "@bitsocial/bitsocial-react-hooks": "0.1.65",
+    "@bitsocial/bitsocial-react-hooks": "0.3.3",
     "@bitsocial/pubsub-voting": "0.7.8",
     "@capacitor/android": "8.5.3",
     "@capacitor/app": "8.1.2",
@@ -161,7 +163,7 @@
     "cross-spawn": "7.0.6",
     "crypto-browserify": "3.12.1",
     "cz-conventional-changelog": "3.3.0",
-    "electron": "44.9.3",
+    "electron": "44.10.1",
     "element-source": "0.0.5",
     "esbuild": "0.28.2",
     "events": "3.3.0",
@@ -177,6 +179,7 @@
     "lint-staged": "17.6.0",
     "lodash": "4.18.1",
     "mathjax-full": "3.2.2",
+    "modern-web-guidance": "1.0.0",
     "node-fetch": "3.3.2",
     "oxc-parser": "0.152.0",
     "oxfmt": "0.74.0",
@@ -193,6 +196,7 @@
     "react-router-hash-link": "2.4.3",
     "react-virtuoso": "4.18.19",
     "rolldown": "1.2.15",
+    "sharp": "0.35.5",
     "smol-toml": "1.9.1",
     "stream-browserify": "3.0.0",
     "strip-json-comments": "5.0.3",
@@ -217,7 +221,7 @@
   },
   "resolutions": {
     "follow-redirects": "1.16.1",
-    "@pkcprotocol/pkc-js": "0.0.132",
+    "@pkcprotocol/pkc-js": "0.0.154",
     "probe-image-size": "7.4.0",
     "multiformats@npm:^14.0.0": "14.0.5",
     "viem": "2.57.10",

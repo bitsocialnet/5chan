@@ -17,7 +17,7 @@ const testState = vi.hoisted(() => ({
   account: {
     author: { address: 'alice.eth', displayName: 'Alice' },
     subscriptions: ['music-posting.eth'],
-  } as { author?: { address?: string; displayName?: string }; subscriptions?: string[] },
+  } as { author?: { address?: string; displayName?: string }; id?: string; subscriptions?: string[] },
   accountComment: undefined as { communityAddress?: string } | undefined,
   bestAvailableYouTubeThumbnailMock: undefined as undefined | ((link: string) => Promise<string | undefined>),
   accountCommunityAddresses: ['mod.eth'] as string[],
@@ -40,6 +40,7 @@ const testState = vi.hoisted(() => ({
   analyticsMock: vi.fn(),
   chooseFileMock: vi.fn(),
   chooseFilesMock: vi.fn(),
+  confirmPostingAnonymityMock: vi.fn(() => true),
   uploadAttachmentMock: vi.fn(),
   precheckMock: vi.fn(),
   precheckHookOptions: undefined as { communityAddress?: string } | undefined,
@@ -248,7 +249,7 @@ vi.mock('../../../hooks/use-publish-post', async () => {
         [communityAddress],
       );
       const publishPost = React.useCallback(
-        (options?: Record<string, unknown>, attempt?: unknown) => {
+        (options?: Record<string, unknown>, attempt?: unknown, tripcodeSecret?: unknown) => {
           const sanitizedOptions = Object.entries(options || {}).reduce(
             (acc, [key, value]) => {
               acc[key] = value === '' ? undefined : value;
@@ -261,7 +262,7 @@ vi.mock('../../../hooks/use-publish-post', async () => {
             ...sanitizedOptions,
           };
           testState.publishedPostOptions = testState.publishPostOptions;
-          const result = testState.publishPostMock(options, attempt);
+          const result = tripcodeSecret ? testState.publishPostMock(options, attempt, tripcodeSecret) : testState.publishPostMock(options, attempt);
           forceUpdate();
           return result;
         },
@@ -339,6 +340,11 @@ vi.mock('../../../hooks/use-publish-reply', async () => {
     },
   };
 });
+
+// The form only asks this hook whether to go on; what it decides is covered by the hook's own tests.
+vi.mock('../../../hooks/use-posting-anonymity-confirm', () => ({
+  default: () => testState.confirmPostingAnonymityMock,
+}));
 
 vi.mock('../../../hooks/use-spam-blocker-precheck', () => ({
   default: (options: { communityAddress?: string }) => {
@@ -476,6 +482,12 @@ vi.mock('lodash/debounce', () => ({
 
 let container: HTMLDivElement;
 let root: Root;
+
+// A flag board's challenges: the spam blocker at index 0, the flags challenge at index 1.
+const FLAG_BOARD_CHALLENGES = [
+  { type: 'url/iframe', challenge: 'https://spamblocker.example/api/v1/precheck' },
+  { type: 'url/iframe', description: 'Add verified flag assertions to Bitsocial comments.' },
+];
 
 const flushEffects = async (count = 4) => {
   for (let i = 0; i < count; i += 1) {
@@ -652,6 +664,8 @@ describe('PostForm', () => {
     testState.chooseFilesMock.mockReset();
     testState.chooseFilesMock.mockResolvedValue([]);
     testState.uploadAttachmentMock.mockReset();
+    testState.confirmPostingAnonymityMock.mockReset();
+    testState.confirmPostingAnonymityMock.mockReturnValue(true);
     testState.precheckMock.mockReset();
     testState.precheckMock.mockResolvedValue({ status: 'skipped' });
     usePendingUploadPostStore.setState({ pendingUploadPosts: [] });
@@ -791,6 +805,11 @@ describe('PostForm', () => {
       await dispatchChange(spoilerToggle, true);
     }
 
+    // Declining the warning for a board that does not anonymize its posters keeps the thread unsent.
+    testState.confirmPostingAnonymityMock.mockReturnValueOnce(false);
+    await clickByText(table as HTMLTableElement, 'post');
+    expect(testState.publishPostMock).not.toHaveBeenCalled();
+
     (globalThis.alert as ReturnType<typeof vi.fn>).mockClear();
     await clickByText(table as HTMLTableElement, 'post');
 
@@ -828,6 +847,57 @@ describe('PostForm', () => {
     expect(testState.publishPostMock).toHaveBeenCalledWith(
       expect.objectContaining({ displayName: undefined }),
       expect.objectContaining({ finish: expect.any(Function) }),
+    );
+  });
+
+  it('publishes a tripcode name without its password and keeps the password out of the account', async () => {
+    testState.account = {
+      author: { address: 'alice.eth', displayName: 'Alice' },
+      subscriptions: ['music-posting.eth'],
+    };
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+
+    const table = container.querySelector('table') as HTMLTableElement;
+    const nameInput = table.querySelectorAll<HTMLInputElement>('input[type="text"]')[0];
+    await dispatchInput(nameInput, 'Alice#hunter2##swordfish');
+    await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'Tripcode thread');
+    await clickByText(table, 'post');
+
+    expect(testState.publishPostMock).toHaveBeenCalledWith(expect.objectContaining({ displayName: 'Alice' }), expect.objectContaining({ finish: expect.any(Function) }), {
+      normal: 'hunter2',
+      secure: 'swordfish',
+    });
+    const published = JSON.stringify([testState.publishPostOptions, testState.setPublishPostOptionsMock.mock.calls, testState.setAccountMock.mock.calls]);
+    expect(published).not.toContain('hunter2');
+    expect(published).not.toContain('swordfish');
+    expect(testState.setAccountMock).toHaveBeenLastCalledWith(expect.objectContaining({ author: expect.objectContaining({ displayName: 'Alice' }) }));
+  });
+
+  it.each([
+    ['Alice#hunter2 ', [{ normal: 'hunter2 ' }]],
+    ['Alice#  ', []],
+  ])('signs %j with the password as typed, and with none of only spaces', async (nameField, tripcodeSecretArgs) => {
+    testState.account = {
+      author: { address: 'alice.eth', displayName: 'Alice' },
+      subscriptions: ['music-posting.eth'],
+    };
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+
+    const table = container.querySelector('table') as HTMLTableElement;
+    await dispatchInput(table.querySelectorAll<HTMLInputElement>('input[type="text"]')[0], nameField);
+    await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'Tripcode thread');
+    await clickByText(table, 'post');
+
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      expect.objectContaining({ displayName: 'Alice' }),
+      expect.objectContaining({ finish: expect.any(Function) }),
+      ...tripcodeSecretArgs,
     );
   });
 
@@ -1325,6 +1395,7 @@ describe('PostForm', () => {
 
   it('shows a 4chan-style flag field on flag boards and publishes the default geographic request', async () => {
     testState.resolvedCommunityAddress = 'politically-incorrect.bso';
+    testState.communities['politically-incorrect.bso'] = { address: 'politically-incorrect.bso', challenges: FLAG_BOARD_CHALLENGES };
 
     await renderPostForm('/pol');
     await clickByText(container, 'start_new_thread');
@@ -1349,7 +1420,7 @@ describe('PostForm', () => {
         content: 'flagged post',
         displayName: 'Alice',
         challengeRequest: {
-          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+          challengeAnswers: { 1: 'bitsocial-flags:5chan:flag:country:auto' },
         },
         flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
       },
@@ -1359,6 +1430,7 @@ describe('PostForm', () => {
 
   it('shows the /pol/ flag field when a non-primary directory candidate is hosting /pol/', async () => {
     testState.resolvedCommunityAddress = 'nothing-is-beyond-our-reach.bso';
+    testState.communities['nothing-is-beyond-our-reach.bso'] = { address: 'nothing-is-beyond-our-reach.bso', challenges: FLAG_BOARD_CHALLENGES };
     testState.directoryListsByCode.pol = {
       directoryCode: 'pol',
       features: { hasFlags: true },
@@ -1384,7 +1456,7 @@ describe('PostForm', () => {
         content: 'candidate board flag post',
         displayName: 'Alice',
         challengeRequest: {
-          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+          challengeAnswers: { 1: 'bitsocial-flags:5chan:flag:country:auto' },
         },
         flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
       },
@@ -1394,6 +1466,7 @@ describe('PostForm', () => {
 
   it('publishes geographic location on /sp/ without showing a flag field', async () => {
     testState.resolvedCommunityAddress = 'sports-posting.bso';
+    testState.communities['sports-posting.bso'] = { address: 'sports-posting.bso', challenges: FLAG_BOARD_CHALLENGES };
 
     await renderPostForm('/sp');
     await clickByText(container, 'start_new_thread');
@@ -1412,7 +1485,7 @@ describe('PostForm', () => {
         content: 'sports post',
         displayName: 'Alice',
         challengeRequest: {
-          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+          challengeAnswers: { 1: 'bitsocial-flags:5chan:flag:country:auto' },
         },
         flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
       },
@@ -1511,8 +1584,7 @@ describe('PostForm', () => {
     );
   });
 
-  it('validates unsupported options and keeps fortune output out of preview state until post publish', async () => {
-    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.25);
+  it('validates unsupported options and publishes a fortune marker instead of a result', async () => {
     testState.resolvedCommunityAddress = 'random-nsfw.bso';
 
     await renderPostForm('/b');
@@ -1543,7 +1615,7 @@ describe('PostForm', () => {
     await dispatchInput(optionsInput as HTMLInputElement, 'fortune');
 
     expect(container.textContent).not.toContain('Unsupported options');
-    expect(testState.publishPostOptions.content).toBe('fortune body');
+    expect(testState.publishPostOptions.content).toBe('fortune body[fortune]');
 
     await clickByText(table as HTMLTableElement, 'post');
 
@@ -1551,16 +1623,15 @@ describe('PostForm', () => {
     expect(testState.publishPostMock).toHaveBeenCalledWith(
       {
         challengeRequest: undefined,
-        content: 'fortune body[fortune color=#fd4d32]Excellent Luck[/fortune]',
+        content: 'fortune body[fortune]',
         displayName: 'Alice',
         flairs: undefined,
       },
       expect.objectContaining({ finish: expect.any(Function) }),
     );
-    randomSpy.mockRestore();
   });
 
-  it('counts hidden fortune output in post length validation without revealing it', async () => {
+  it('counts the fortune marker in post length validation', async () => {
     testState.resolvedCommunityAddress = 'random-nsfw.bso';
 
     await renderPostForm('/b');
@@ -1569,21 +1640,19 @@ describe('PostForm', () => {
     const table = container.querySelector('table') as HTMLTableElement;
     const optionsInput = table.querySelector<HTMLInputElement>('input[aria-label="options"]') as HTMLInputElement;
     const textarea = table.querySelector<HTMLTextAreaElement>('textarea') as HTMLTextAreaElement;
-    const longContent = 'x'.repeat(1930);
+    const longContent = 'x'.repeat(1995);
 
     await dispatchInput(optionsInput, 'fortune');
     await dispatchInput(textarea, longContent);
     await waitForContentLengthValidation();
 
-    expect(testState.publishPostOptions.content).toBe(longContent);
+    expect(testState.publishPostOptions.content).toBe(`${longContent}[fortune]`);
     expect(container.textContent).toContain('comment_field_too_long');
     expect(table.querySelector('tfoot')?.textContent).toContain('comment_field_too_long');
-    expect(container.textContent).not.toContain('[fortune color=');
     expect(testState.publishPostMock).not.toHaveBeenCalled();
   });
 
   it('supports fortune on the /s5s/ route when directory metadata is not loaded', async () => {
-    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.25);
     testState.resolvedCommunityAddress = 'silly-stuff.bso';
     testState.directories = testState.directories.filter((entry) => entry.address !== 'silly-stuff.bso');
 
@@ -1603,13 +1672,11 @@ describe('PostForm', () => {
     await clickByText(table as HTMLTableElement, 'post');
 
     expect(testState.publishPostMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishedPostOptions?.content).toBe('silly fortune[fortune color=#fd4d32]Excellent Luck[/fortune]');
-    expect(testState.setPublishPostOptionsMock).toHaveBeenCalledWith({ content: 'silly fortune' });
-    randomSpy.mockRestore();
+    expect(testState.publishedPostOptions?.content).toBe('silly fortune[fortune]');
+    expect(testState.setPublishPostOptionsMock).toHaveBeenCalledWith({ content: 'silly fortune[fortune]' });
   });
 
-  it('stores dice rolls in post content on dice-enabled boards', async () => {
-    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  it('publishes the dice option as a marker on dice-enabled boards', async () => {
     testState.resolvedCommunityAddress = 'quests.bso';
 
     await renderPostForm('/qst');
@@ -1628,8 +1695,7 @@ describe('PostForm', () => {
     await clickByText(table as HTMLTableElement, 'post');
 
     expect(testState.publishPostMock).toHaveBeenCalledTimes(1);
-    expect(testState.publishedPostOptions?.content).toBe('<b>Rolled 4 + 3 = 7 (1d6 + 3)<br><br></b>dice body');
-    randomSpy.mockRestore();
+    expect(testState.publishedPostOptions?.content).toBe('[dice=1d6+3]dice body');
   });
 
   it('treats fortune as unsupported outside /b/ and /s5s/', async () => {
@@ -1821,6 +1887,7 @@ describe('PostForm', () => {
     testState.resolvedCommunityAddress = 'music-posting.eth';
     testState.communities['music-posting.eth'] = { address: 'music-posting.eth', challenges };
     testState.chooseFileMock.mockResolvedValue(attachment);
+    testState.account = { ...testState.account, id: 'account-1' };
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -1841,6 +1908,8 @@ describe('PostForm', () => {
     expect(testState.publishPostMock).not.toHaveBeenCalled();
     const pendingUploadPost = usePendingUploadPostStore.getState().pendingUploadPosts[0];
     expect(pendingUploadPost).toMatchObject({
+      // The publisher sends the post back to its form if another account is active by the time it publishes.
+      accountId: 'account-1',
       attachment,
       boardChallenges: challenges,
       boardPath: 'mu',
@@ -2079,10 +2148,14 @@ describe('PostForm', () => {
     await clickByText(table, 'post');
     const [pendingUploadPost] = usePendingUploadPostStore.getState().pendingUploadPosts;
 
+    expect(testState.confirmPostingAnonymityMock).toHaveBeenCalledTimes(1);
+
     // The author goes back to the board while it uploads and posts the same draft again.
     await clickByText(container, 'start_new_thread');
     await clickByText(container.querySelector('table') as HTMLTableElement, 'post');
 
+    // Already confirmed when it was sent; asking again would offer a cancel that cannot stop the upload.
+    expect(testState.confirmPostingAnonymityMock).toHaveBeenCalledTimes(1);
     expect(usePendingUploadPostStore.getState().pendingUploadPosts).toEqual([pendingUploadPost]);
     expect(testState.analyticsMock).not.toHaveBeenCalled();
     expect(testState.navigateMock).toHaveBeenLastCalledWith('/pending/upload', {
@@ -2266,6 +2339,7 @@ describe('PostForm', () => {
   });
 
   it('runs the spam blocker check before uploading a reply file, then publishes the reply with the pass', async () => {
+    const authorizeForgeUpload = vi.fn(async () => 'file-proof');
     const file = new File(['png'], 'reply.png', { type: 'image/png' });
     const attachment = { kind: 'file', file, name: 'reply.png', mimeType: 'image/png' };
     const challenges = [{ type: 'url/iframe', challenge: 'https://spamblocker.example/api/v1/precheck' }];
@@ -2276,7 +2350,7 @@ describe('PostForm', () => {
     testState.chooseFileMock.mockResolvedValue(attachment);
     testState.precheckMock.mockImplementation(async () => {
       expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
-      return { status: 'passed', challengeAnswers: ['precheck-pass'] };
+      return { status: 'passed', authorizeForgeUpload, challengeAnswers: { 0: 'precheck-pass' } };
     });
     testState.uploadAttachmentMock.mockResolvedValue({ url: 'https://forgeimg.net/abc/reply.png', fileName: 'reply.png' });
 
@@ -2292,9 +2366,9 @@ describe('PostForm', () => {
       challenges,
       publication: expect.objectContaining({ content: 'checked reply', parentCid: 'thread-cid' }),
     });
-    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment);
+    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment, undefined, authorizeForgeUpload);
     expect(testState.publishReplyMock).toHaveBeenCalledWith(
-      expect.objectContaining({ link: 'https://forgeimg.net/abc/reply.png', challengeRequest: { challengeAnswers: ['precheck-pass'] } }),
+      expect.objectContaining({ link: 'https://forgeimg.net/abc/reply.png', challengeRequest: { challengeAnswers: { 0: 'precheck-pass' } } }),
       expect.objectContaining({ finish: expect.any(Function) }),
     );
   });
@@ -2838,6 +2912,33 @@ describe('PostForm', () => {
     expect(container.querySelector('table')).toBeNull();
   });
 
+  // usePublishReply lays the options given to publishReply over the form's publish store entry, which can still
+  // hold an earlier reply's link and spoiler or have been reset.
+  it("publishes the inline reply's own link and spoiler, not the ones its publish store entry holds or lost", async () => {
+    testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
+    testState.resolvedCommunityAddress = 'music-posting.eth';
+    const storedEntry = { link: 'https://example.com/earlier-reply.png', spoiler: true };
+
+    await renderPostForm('/mu/thread/thread-cid');
+    await clickByText(container, 'post_a_reply');
+    const table = container.querySelector('table') as HTMLTableElement;
+    await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'Reply body');
+    await clickByText(table, 'post');
+
+    expect(testState.publishReplyMock).toHaveBeenCalledTimes(1);
+    expect({ ...storedEntry, ...testState.publishReplyMock.mock.calls[0][0] }).toMatchObject({ link: undefined, spoiler: false });
+
+    // A reset entry holds neither, so what this form shows must still be sent.
+    await dispatchInput(table.querySelector<HTMLInputElement>('input[aria-label="link"]') as HTMLInputElement, 'https://example.com/inline.png');
+    await act(async () => {
+      table.querySelector<HTMLInputElement>('input[type="checkbox"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await clickByText(table, 'post');
+
+    expect(testState.publishReplyMock).toHaveBeenCalledTimes(2);
+    expect(testState.publishReplyMock.mock.calls[1][0]).toMatchObject({ link: 'https://example.com/inline.png', spoiler: true });
+  });
+
   it('publishes replies from the open reply form', async () => {
     testState.comments = {
       'thread-cid': {
@@ -2892,7 +2993,7 @@ describe('PostForm', () => {
 
     await clickByText(table, 'post');
 
-    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment);
+    expect(testState.uploadAttachmentMock).toHaveBeenCalledWith(attachment, undefined, undefined);
     expect(testState.publishReplyMock).toHaveBeenCalledWith(
       expect.objectContaining({ link: 'https://forgeimg.net/abc/reply.png' }),
       expect.objectContaining({ finish: expect.any(Function) }),
@@ -3048,6 +3149,7 @@ describe('PostForm', () => {
         displayName: 'Alice',
         flairs: undefined,
         link: publishLink,
+        spoiler: false,
       },
       expect.objectContaining({ finish: expect.any(Function) }),
     );

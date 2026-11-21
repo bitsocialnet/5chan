@@ -8,6 +8,7 @@ import communitiesPagesStore from '@bitsocial/bitsocial-react-hooks/dist/stores/
 import Board, { type BoardProps } from '../board';
 import { TRASH_BOARD_ADDRESS, TRASH_BOARD_TITLE } from '../../../lib/special-boards';
 import { clearStableLastVisitTimeFilterName, LAST_VISIT_STORAGE_KEY } from '../../../lib/utils/time-filter-utils';
+import { clearExpandedTimeFilters } from '../../../hooks/use-expanded-time-filter';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -40,6 +41,7 @@ type TestComment = {
   state?: string;
   timestamp?: number;
   title?: string;
+  updatedAt?: number;
   upvoteCount?: number;
 };
 
@@ -57,6 +59,7 @@ type TestAccount = {
 
 type TestCommunity = {
   error?: Error;
+  firstLoadFailed?: boolean;
   nameResolved?: boolean;
   updatedAt?: number;
   posts?: {
@@ -73,6 +76,7 @@ const testState = vi.hoisted(() => ({
   accountComments: [] as Array<TestComment | undefined>,
   accountCommentsCalls: [] as Array<{ commentIndices?: number[]; communityAddress?: string; newerThan?: number; sortType?: 'new' | 'old' } | undefined>,
   accountCommunityAddresses: [] as string[],
+  communityKeysWithMore: ['music-posting.eth'] as string[],
   directories: [{ address: 'music-posting.eth', title: '/mu/ - Music' }] as Array<{ address: string; publicKey?: string; title?: string; directoryCode?: string }>,
   directoryByAddress: {
     'music-posting.eth': {
@@ -81,6 +85,7 @@ const testState = vi.hoisted(() => ({
     },
   } as Record<string, { address: string; directoryCode?: string; features?: Record<string, unknown>; title?: string }>,
   feed: [] as TestComment[],
+  updatedFeed: undefined as TestComment[] | undefined,
   feedOptionsCalls: [] as Array<{ communities?: unknown[]; communitiesLength?: number; newerThan?: number; postsPerPage?: number; sortType?: string }>,
   feedState: undefined as string | undefined,
   feedStateString: 'syncing' as string | undefined,
@@ -216,7 +221,9 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
       });
       return {
         feed: getScopedFeed(options),
+        updatedFeed: testState.updatedFeed,
         hasMore: testState.hasMore,
+        communityKeysWithMore: testState.communityKeysWithMore,
         state: testState.feedState ?? (testState.hasMore ? 'fetching-ipns' : 'succeeded'),
         expandTimeWindow: testState.expandTimeWindowMock,
         loadMore: testState.loadMoreMock,
@@ -360,6 +367,7 @@ vi.mock('../../../components/post', () => ({
       {
         'data-author-address': post?.author?.address || '',
         'data-content': post?.content || '',
+        'data-reply-count': post?.replyCount ?? 0,
         'data-testid': 'post',
       },
       post?.cid || post?.content || 'missing-post',
@@ -447,6 +455,7 @@ describe('Board', () => {
     testState.accountComments = [];
     testState.accountCommentsCalls = [];
     testState.accountCommunityAddresses = [];
+    testState.communityKeysWithMore = ['music-posting.eth'];
     testState.directories = [{ address: 'music-posting.eth', title: '/mu/ - Music' }];
     testState.directoryByAddress = {
       'music-posting.eth': {
@@ -455,6 +464,7 @@ describe('Board', () => {
       },
     };
     testState.feed = [];
+    testState.updatedFeed = undefined;
     testState.feedOptionsCalls = [];
     testState.feedState = undefined;
     testState.feedStateString = 'syncing';
@@ -511,6 +521,7 @@ describe('Board', () => {
     communitiesPagesStore.setState({ communitiesPages: {}, comments: {} });
     communitiesStore.setState({ communities: {}, syncStatuses: {} });
     clearStableLastVisitTimeFilterName();
+    clearExpandedTimeFilters();
     localStorage.clear();
   });
 
@@ -536,6 +547,23 @@ describe('Board', () => {
         publicKey: '12D3KooWR7nTdKZqZ1twGWMfVsXYDGp1XAKUrnYznKP651jFrizE',
       },
     ]);
+  });
+
+  it('shows the latest reply counts of loaded threads', async () => {
+    const getReplyCounts = () => Array.from(container.querySelectorAll('[data-testid="post"]')).map((element) => element.getAttribute('data-reply-count'));
+    const boardOptions = { boardProps: { boardIdentifier: 'mu', viewType: 'board' as const }, initialEntry: '/mu', routePath: '/:boardIdentifier/*' };
+    testState.feed = [
+      { cid: 'busy-post', communityAddress: 'music-posting.eth', replyCount: 5, updatedAt: 100 },
+      { cid: 'quiet-post', communityAddress: 'music-posting.eth', replyCount: 0, updatedAt: 100 },
+    ];
+    testState.updatedFeed = testState.feed;
+    await renderBoard(boardOptions);
+    expect(getReplyCounts()).toEqual(['5', '0']);
+
+    // the board publishes new replies: useFeed keeps `feed` as first loaded and updates `updatedFeed`
+    testState.updatedFeed = [testState.feed[0], { ...testState.feed[1], replyCount: 9, updatedAt: 200 }];
+    await renderBoard(boardOptions);
+    expect(getReplyCounts()).toEqual(['5', '9']);
   });
 
   it('requests the active sort on a board that only preloads its hot page', async () => {
@@ -754,6 +782,103 @@ describe('Board', () => {
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
     await act(async () => container.querySelector<HTMLButtonElement>('[data-testid="page-two"]')?.click());
     expect(window.scrollTo).toHaveBeenCalledTimes(2);
+  });
+
+  const getShownPosts = () => Array.from(container.querySelectorAll('[data-testid="post"]')).map((element) => element.textContent);
+  const clickTestId = (testId: string) => act(async () => container.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)?.click());
+  const renderCachedBoardWithLinks = async () => {
+    const CachedBoardHarness = () => {
+      const { pathname } = useLocation();
+      const navigate = useNavigate();
+      const isVisible = !pathname.includes('/thread/');
+      return createElement(
+        React.Fragment,
+        {},
+        createElement('button', { 'data-testid': 'open-thread', onClick: () => navigate('/mu/thread/old-post') }, 'thread'),
+        createElement('button', { 'data-testid': 'back', onClick: () => navigate(-1) }, 'back'),
+        createElement('button', { 'data-testid': 'board-link', onClick: () => navigate('/mu') }, 'board'),
+        createElement(React.Activity, {
+          mode: isVisible ? 'visible' : 'hidden',
+          // oxlint-disable-next-line react/no-children-prop -- ActivityProps types children as required, so createElement only accepts it inside the props object
+          children: createElement(Board, { boardIdentifier: 'mu', feedCacheKey: '/mu', isVisible, viewType: 'board' }),
+        }),
+      );
+    };
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ['/mu'] },
+          createElement(Routes, {}, createElement(Route, { path: '/:boardIdentifier/*', element: createElement(CachedBoardHarness) })),
+        ),
+      );
+    });
+  };
+  // Like the hooks library, the reset empties the feed at once and settles later.
+  const mockPendingReset = () => {
+    let resolveReset: (() => void) | undefined;
+    testState.resetMock.mockImplementation(() => {
+      testState.feed = [];
+      return new Promise<void>((resolve) => {
+        resolveReset = resolve;
+      });
+    });
+    return () => act(async () => resolveReset?.());
+  };
+
+  it('refreshes a board opened again by a link, keeping its threads until the new list arrives, but not on back', async () => {
+    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.eth' }];
+    await renderCachedBoardWithLinks();
+    expect(getShownPosts()).toEqual(['old-post']);
+
+    await clickTestId('open-thread');
+    await clickTestId('back');
+    expect(testState.resetMock).not.toHaveBeenCalled();
+
+    const settleReset = mockPendingReset();
+    await clickTestId('open-thread');
+    await clickTestId('board-link');
+    expect(testState.resetMock).toHaveBeenCalledOnce();
+    expect(getShownPosts()).toEqual(['old-post']);
+
+    testState.feed = [
+      { cid: 'new-post', communityAddress: 'music-posting.eth' },
+      { cid: 'old-post', communityAddress: 'music-posting.eth' },
+    ];
+    await settleReset();
+    expect(getShownPosts()).toEqual(['new-post', 'old-post']);
+  });
+
+  it('drops the threads kept through a link refresh once the refreshed board has none left', async () => {
+    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.eth' }];
+    testState.feedState = 'succeeded';
+    await renderCachedBoardWithLinks();
+
+    const settleReset = mockPendingReset();
+    await clickTestId('open-thread');
+    await clickTestId('board-link');
+    expect(getShownPosts()).toEqual(['old-post']);
+
+    markRawBoardThreadsFullyLoaded([], { hasCommunityUpdate: true });
+    await settleReset();
+    expect(getShownPosts()).toEqual([]);
+  });
+
+  it('drops the threads kept through a link refresh once the refreshed feed failed to load', async () => {
+    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.eth' }];
+    testState.hasMore = true;
+    await renderCachedBoardWithLinks();
+
+    const settleReset = mockPendingReset();
+    await clickTestId('open-thread');
+    await clickTestId('board-link');
+    expect(getShownPosts()).toEqual(['old-post']);
+
+    // useFeed keeps hasMore while every board of the feed failed to load, so only its failed state ends the wait
+    testState.feedState = 'failed';
+    await settleReset();
+    expect(getShownPosts()).toEqual([]);
+    expect(container.textContent).toContain('failed');
   });
 
   it('renders the current page feed, inserts recent account comments, and wires footer actions', async () => {
@@ -1016,6 +1141,91 @@ describe('Board', () => {
     expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
   });
 
+  it('shows no threads again after refreshing an empty multiboard feed once the feed is recalculated', async () => {
+    testState.feedStateString = undefined;
+    testState.communityKeysWithMore = [];
+
+    await renderBoard({
+      boardProps: { viewType: 'all' },
+      initialEntry: '/all',
+      routePath: '/all/*',
+    });
+
+    expect(container.textContent).toContain('no_threads');
+
+    // resetFeed drops the feed's per-board progress, so every board reads as loading until the next calculation.
+    testState.resetMock.mockReset();
+    testState.resetMock.mockImplementation(() => {
+      testState.communityKeysWithMore = ['music-posting.eth'];
+      return Promise.resolve();
+    });
+
+    await act(async () => {
+      const refreshButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'refresh');
+      refreshButton?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await flushEffects();
+
+    expect(testState.resetMock).toHaveBeenCalledOnce();
+    expect(container.textContent).not.toContain('no_threads');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('loading_feed');
+
+    testState.communityKeysWithMore = [];
+    await renderBoard({
+      boardProps: { viewType: 'all' },
+      initialEntry: '/all',
+      routePath: '/all/*',
+    });
+
+    expect(container.textContent).toContain('no_threads');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
+  });
+
+  it('releases the refresh hold when a board that had threads is empty after the refresh', async () => {
+    testState.feedStateString = undefined;
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth' }];
+    testState.communityKeysWithMore = [];
+
+    await renderBoard({ initialEntry: '/mu', routePath: '/:boardIdentifier/*' });
+
+    expect(Array.from(container.querySelectorAll('[data-testid="post"]')).map((element) => element.textContent)).toEqual(['older-post']);
+
+    testState.resetMock.mockReset();
+    testState.resetMock.mockImplementation(() => {
+      testState.feed = [];
+      testState.communityKeysWithMore = ['music-posting.eth'];
+      return Promise.resolve();
+    });
+
+    await act(async () => {
+      const refreshButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'refresh');
+      refreshButton?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+    });
+    await flushEffects();
+
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('loading_feed');
+
+    testState.communityKeysWithMore = [];
+    testState.community = {
+      error: undefined,
+      posts: {
+        pageCids: {},
+        pages: {},
+      },
+      shortAddress: 'music-posting.eth',
+      state: 'succeeded',
+      title: '/mu/ - Music',
+      updatedAt: 1781773422,
+    };
+    await renderBoard({ initialEntry: '/mu', routePath: '/:boardIdentifier/*' });
+
+    expect(container.querySelector('[data-testid="post"]')).toBeNull();
+    expect(container.textContent).toContain('no_threads');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
+  });
+
   it('restores active account author data on local board posts before rendering', async () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     testState.account = {
@@ -1217,21 +1427,45 @@ describe('Board', () => {
       },
     };
     testState.resolvedCommunityAddress = 'flash-posting.bso';
-    testState.community = { error: undefined, shortAddress: 'flash-posting.bso', state: 'fetching-ipns', title: '/f/ - Flash' };
+    // pkc-js retries an unreachable board forever, so its state stays loading while firstLoadFailed is set
+    testState.community = { error: undefined, firstLoadFailed: true, shortAddress: 'flash-posting.bso', state: 'fetching-ipns', title: '/f/ - Flash' };
     testState.communitySnapshot = { shortAddress: 'flash-posting.bso', title: '/f/ - Flash' };
     testState.hasMore = true;
 
     await renderBoard({ initialEntry: '/f', routePath: '/:boardIdentifier/*' });
-    await act(async () => {
-      communitiesStore.setState({ syncStatuses: { '12D3KooWUnreachableFlash': { syncState: 'retrying' } } });
-    });
-    await act(async () => {
-      communitiesStore.setState({ syncStatuses: { '12D3KooWUnreachableFlash': { syncState: 'loading' } } });
-    });
 
     const table = container.querySelector('#flash-list');
     expect(table?.textContent).toContain('failed');
+    expect(table?.textContent).toContain('board_may_be_offline');
     expect(table?.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('downloading_board');
+  });
+
+  it('shows failed instead of no posts in the flash table when a board failed to load', async () => {
+    testState.directories = [{ address: 'flash-posting.bso', directoryCode: 'f', publicKey: '12D3KooWFailedFlash', title: '/f/ - Flash' }];
+    testState.directoryByAddress = {
+      'flash-posting.bso': {
+        address: 'flash-posting.bso',
+        directoryCode: 'f',
+        features: { postsPerPage: 50 },
+        title: '/f/ - Flash',
+      },
+    };
+    testState.resolvedCommunityAddress = 'flash-posting.bso';
+    testState.community = { error: new Error('flash board failed'), firstLoadFailed: true, shortAddress: 'flash-posting.bso', state: 'failed', title: '/f/ - Flash' };
+    testState.communitySnapshot = { shortAddress: 'flash-posting.bso', title: '/f/ - Flash' };
+    testState.feedState = 'failed';
+    testState.hasMore = true;
+
+    await renderBoard({ initialEntry: '/f', routePath: '/:boardIdentifier/*' });
+
+    const table = container.querySelector('#flash-list');
+    expect(table?.textContent).toContain('failed');
+    expect(table?.textContent).not.toContain('no posts');
+    expect(table?.textContent).not.toContain('board_may_be_offline');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
+    expect(container.querySelector('[data-testid="error-display"]')?.textContent).toBe('flash board failed');
+    // the flash table carries the board's status, so the board footer is not rendered below it
+    expect(Array.from(container.querySelectorAll('button')).filter((button) => button.textContent === 'failed')).toHaveLength(1);
   });
 
   it('renders an empty flash table when a loaded board reports explicit empty page cids', async () => {
@@ -1443,7 +1677,7 @@ describe('Board', () => {
     expect(container.textContent).toContain('not_mod_of_any_board');
     expect(container.textContent).toContain('go_to_settings_to_import_mod_account');
     expect(container.querySelector('output')?.className).toContain('modEmptyState');
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/mod/settings?section=account-settings');
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/mod/settings?section=advanced-settings');
   });
 
   it('passes multiboard time filters to useFeed and honors cached overrides', async () => {
@@ -1466,7 +1700,7 @@ describe('Board', () => {
     );
   });
 
-  it('keeps showing failed while an unreachable board starts another load attempt', async () => {
+  it('shows failed beside the retry status while an unreachable board retries', async () => {
     testState.directories = [{ address: 'music-posting.eth', publicKey: '12D3KooWUnreachableBoard', title: '/mu/ - Music' }];
     testState.hasMore = true;
     testState.feedStateString = 'Downloading board from peers';
@@ -1480,16 +1714,31 @@ describe('Board', () => {
     await renderBoard({ initialEntry: '/mu', routePath: '/:boardIdentifier/*' });
     expect(container.textContent).not.toContain('failed');
 
-    // pkc-js retries forever and the hooks drop retriable errors, so only the sync state records the failed attempt
-    await act(async () => {
-      communitiesStore.setState({ syncStatuses: { '12D3KooWUnreachableBoard': { syncState: 'retrying' } } });
-    });
-    await act(async () => {
-      communitiesStore.setState({ syncStatuses: { '12D3KooWUnreachableBoard': { syncState: 'loading' } } });
+    // pkc-js retries an unreachable board forever, so its state stays loading while firstLoadFailed is set
+    testState.community = { ...testState.community, firstLoadFailed: true };
+    await renderBoard({ initialEntry: '/mu', routePath: '/:boardIdentifier/*' });
+
+    expect(container.textContent).toContain('failed');
+    expect(container.textContent).toContain('board_may_be_offline');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('Downloading board from peers');
+  });
+
+  it('shows failed without a loading status when every board of an empty multi-board feed failed to load', async () => {
+    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.feedState = 'failed';
+    testState.feedStateString = 'Downloading 2 boards';
+    testState.hasMore = true;
+
+    await renderBoard({
+      boardProps: { viewType: 'all' },
+      initialEntry: '/all',
+      routePath: '/all/*',
     });
 
     expect(container.textContent).toContain('failed');
-    expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('Downloading board from peers');
+    expect(container.textContent).not.toContain('no_threads');
+    expect(container.textContent).not.toContain('board_may_be_offline');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
   });
 
   it('does not show no threads while an empty all feed is still loading', async () => {
@@ -1698,6 +1947,7 @@ describe('Board', () => {
 
     expect(container.querySelector('[data-testid="error-display"]')?.textContent).toBe('board failed');
     expect(container.textContent).toContain('failed');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
   });
 
   it('does not show no threads while a board is still loading', async () => {

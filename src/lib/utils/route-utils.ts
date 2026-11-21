@@ -4,6 +4,7 @@ import type { DirectoryCommunity } from './directory-list-utils';
 import { getSpecialBoardByAddress, getSpecialBoardByCode } from '../special-boards';
 import { isFlashDirectory, isFlashDirectoryCode } from '../flash-tags';
 import { getEffectiveTimeFilterName, getSearchWithTimeFilter } from './time-filter-utils';
+import { getBoardCategoryFromSearch, getSearchWithBoardCategory } from './board-category-utils';
 
 /**
  * Extract directory short code from title (e.g., "/biz/ - Business & Finance" -> "biz")
@@ -27,7 +28,8 @@ let cachedDirectoryToAddressMap: Map<string, string> | null = null;
 let cachedCommunitiesForAddress: DirectoryCommunity[] | null = null;
 let cachedAddressToDirectoryMap: Map<string, string> | null = null;
 
-const getDirectoryCode = (community: DirectoryCommunity): string | null => community.directoryCode ?? extractDirectoryFromTitle(community.title ?? '');
+/** A directory's board code: its published `directoryCode`, else the `/code/` in its title. */
+export const getDirectoryCode = (community: DirectoryCommunity): string | null => community.directoryCode ?? extractDirectoryFromTitle(community.title ?? '');
 
 const getCommunityLookupAddresses = (community: DirectoryCommunity): string[] => [
   ...new Set([community.address, community.name, community.publicKey].filter((value): value is string => typeof value === 'string' && value.length > 0)),
@@ -364,7 +366,9 @@ export const getFeedCacheKey = (pathname: string, search = ''): string | null =>
     const strippedFeedPath = stripPageFromFeedPath(normalizedPath);
     if (isMultiboardFeedPath(strippedFeedPath)) {
       const timeFilterName = getEffectiveTimeFilterName(search);
-      return `${strippedFeedPath}${getSearchWithTimeFilter('', timeFilterName)}`;
+      // Each /all category is its own feed, so it gets its own cached view.
+      const categorySlug = strippedFeedPath.startsWith('/all') ? getBoardCategoryFromSearch(search)?.slug : undefined;
+      return `${strippedFeedPath}${getSearchWithTimeFilter(getSearchWithBoardCategory('', categorySlug), timeFilterName)}`;
     }
     return strippedFeedPath;
   }

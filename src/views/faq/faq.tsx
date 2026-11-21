@@ -110,8 +110,9 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'How do I post anonymously?',
         answer: (
           <>
-            Leave the <code>[Name]</code> field blank. The post will display as Anonymous. 5chan still signs posts with your local account key, so anonymity means "not
-            using a display name", not "no cryptographic identity exists".
+            Leave the <code>[Name]</code> field blank. The post will display as Anonymous. 5chan has no user accounts, but it signs each post with a key kept on your
+            device. Boards listed in the 5chan directories replace that key with a per-thread or per-reply ID before the post is published. A board never does this for
+            its own owner, admins or moderators, whose posts keep the key. 5chan asks you first before posting anywhere your key would be published.
           </>
         ),
       },
@@ -120,9 +121,8 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'Can I register a username?',
         answer: (
           <>
-            There is no central username registry. 5chan creates a local account for you, and you can edit your display name in the post form or settings. For a stronger
-            identity, you can use a readable crypto address such as <code>myname.bso</code> after configuring the matching Bitsocial record. Display names by themselves
-            are not proof of identity.
+            No. There are no user accounts and no username registry, and <code>.bso</code> names are for boards only. You can type any name in the post form, and a{' '}
+            <HashLink to='#tripcodes'>tripcode</HashLink> if you want to prove that several posts are yours. Display names by themselves are not proof of identity.
           </>
         ),
       },
@@ -131,8 +131,12 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'Does 5chan use tripcodes?',
         answer: (
           <>
-            Not currently. 5chan uses key-controlled accounts and optional readable crypto addresses instead of 4chan-style tripcodes. If you need a persistent identity,
-            back up your account and use a resolvable address instead of relying on a display name.
+            Yes. Type <code>Name#password</code> in the name field for a tripcode, <code>Name##password</code> for a secure tripcode, or{' '}
+            <code>Name#password##password</code> for both, and your posts show <code>!tripcode</code> or <code>!!tripcode</code> after your name. The password stays on
+            your device: 5chan derives a signing key from it and adds a proof to your name that signs your post's text, board and thread, which 5chan checks before
+            showing the tripcode, so nobody can post new text under your tripcode without the password, not even the board owner. Editing a post removes its tripcode. The
+            same password gives a different tripcode here than on 4chan, and with no server secret a secure tripcode is only slower to compute, so use a long password: a
+            short one can be guessed offline. Bitsocial clients without tripcode support show the proof as part of your name.
           </>
         ),
       },
@@ -223,8 +227,8 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'How do I delete or edit my own post?',
         answer: (
           <>
-            Use the post menu or edit controls when they are available. Author deletion and editing depend on your local account, the board's pseudonymity mode, and
-            whether the app can prove that your account authored the post. Deleting publishes an edit to the board; it is not a global erase button for every copy that
+            Use the post menu or edit controls when they are available. Author deletion and editing depend on the key kept on your device, the board's pseudonymity mode,
+            and whether the app can prove that this device authored the post. Deleting publishes an edit to the board; it is not a global erase button for every copy that
             may already exist elsewhere.
           </>
         ),
@@ -433,8 +437,8 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'How do subscriptions work?',
         answer: (
           <>
-            Subscribe to a board to keep it in your top bar and in <Link to='/subs'>/subs/</Link>. Subscriptions are stored in your local account data, so back up your
-            account if you want to move them to another device.
+            Subscribe to a board to keep it in your top bar and in <Link to='/subs'>/subs/</Link>. Subscriptions are stored on your device, so use Download Backup in the
+            advanced settings if you want to move them to another device.
           </>
         ),
       },
@@ -443,10 +447,10 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'Why are my (You)s missing on another device?',
         answer: (
           <>
-            5chan adds <code>(You)</code> to quotes of your posts by checking the post history stored in your local account data. Posts made on another device or browser
-            are not in that history, and most boards replace your address with a per-thread or per-reply ID, so 5chan cannot recognize them as yours. On the device you
-            posted from, use Download Backup in the account settings, then use Import Account Backup here and select the imported account. The import is a separate copy,
-            so posts made from this device under your previous account keep their <code>(You)</code> only while that account is selected.
+            5chan adds <code>(You)</code> to quotes of your posts by checking the post history stored on your device. Posts made on another device or browser are not in
+            that history, and most boards replace your address with a per-thread or per-reply ID, so 5chan cannot recognize them as yours. On the device you posted from,
+            use Download Backup in the advanced settings, then use Import Backup here. The import is a separate copy, so posts made from this device before the import
+            keep their <code>(You)</code> only while the earlier copy is selected in the advanced settings.
           </>
         ),
       },
@@ -504,8 +508,11 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'Does 5chan have an official browser extension?',
         answer: (
           <>
-            No official 5chan browser extension is required. For IPFS and ENS-style static mirrors, tools such as IPFS Companion can help advanced users, but the ordinary
-            web app does not require an extension.
+            No official 5chan browser extension is required. To open <code>5chan.eth</code> directly without a gateway, use{' '}
+            <a href='https://freedom.baby/' {...externalLinkProps}>
+              Freedom Browser
+            </a>
+            , which runs its own IPFS node, or IPFS Companion with your own IPFS node. The ordinary web app does not require an extension.
           </>
         ),
       },
@@ -692,7 +699,7 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'What personal information is collected?',
         answer: (
           <>
-            5chan does not require a central account signup. Your app stores account data, settings, subscriptions, and caches locally. Network peers, gateways, challenge
+            5chan has no accounts and no signup. Your app stores its posting key, settings, subscriptions, and caches locally. Network peers, gateways, challenge
             providers, and external media hosts may still see normal network metadata. Public crypto addresses, on-chain pass activity, and linked media URLs should be
             treated as public.
           </>

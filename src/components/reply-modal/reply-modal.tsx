@@ -1,8 +1,9 @@
+import type { ForgeUploadAuthorizer } from '../../lib/forge-upload-authorization';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { type CommentGalleryItem, setAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
+import { type ChallengeAnswersByIndex, type CommentGalleryItem, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { getExpiringMediaLinkAlert, getPublishFileDisplayName, getPublishLinkOptions } from '../../lib/utils/media-link-validation-utils';
 import { getTwimgMediaFilePublishUrl } from '../../lib/utils/media-utils';
 import {
@@ -17,14 +18,11 @@ import {
 } from '../../lib/utils/publish-link-requirements';
 import { getCommentFlagOptionsForDirectory, getCommentFlagPublishOptionsForDirectory } from '../../lib/comment-flag-selection';
 import {
-  type DiceRoll,
-  type FortuneEntry,
   type PostOptionsValidationError,
   POST_OPTIONS_VALIDATION_DELAY_MS,
   appendSageMarker,
-  getContentWithPostOptionState as getContentWithOptions,
+  getContentWithPostOptions,
   getPostOptionsDirectoryCode,
-  getPostOptionsPublishContentLength,
   getPostOptionsValidationError,
   hasNonokoOption,
   isPostOptionsValidationError,
@@ -42,9 +40,12 @@ import useMediaHostingStore from '../../stores/use-media-hosting-store';
 import { useDirectories } from '../../hooks/use-directories';
 import { useDirectoryEntry } from '../../hooks/use-directory-entry';
 import usePublishReply from '../../hooks/use-publish-reply';
+import useTripcodeNameField from '../../hooks/use-tripcode-name-field';
 import useIsMobile from '../../hooks/use-is-mobile';
+import useModalStackZIndex from '../../hooks/use-modal-stack-z-index';
 import { useFileUpload } from '../../hooks/use-file-upload';
 import useSpamBlockerPrecheck from '../../hooks/use-spam-blocker-precheck';
+import usePostingAnonymityConfirm from '../../hooks/use-posting-anonymity-confirm';
 import { useShowLinkField } from '../../hooks/use-show-link-field';
 import { getFileAttachment, getFileDropHandlers, getFilePasteHandler, uploadGalleryAttachments } from '../../lib/media-hosting/attached-media';
 import type { AttachedMedia } from '../../lib/media-hosting/types';
@@ -158,9 +159,12 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
       cid: parentCid,
       communityAddress,
       postCid,
+      // The thread's inline reply form keeps its own entry under the thread's cid, which can be this parentCid.
+      storeKey: `${parentCid}:reply-modal`,
     });
+  const confirmPostingAnonymity = usePostingAnonymityConfirm(communityAddress);
   const account = useAccount();
-  const { displayName } = account?.author || {};
+  const { nameFieldValue, saveNameField, readNameField } = useTripcodeNameField(account);
   const accountAddress = account?.author?.address;
   const roles = useCommunityField(communityAddress, (community) => community?.roles);
   const accountRole = accountAddress ? roles?.[accountAddress]?.role : undefined;
@@ -182,8 +186,6 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
   const urlRef = useRef<HTMLInputElement>(null);
   const optionsRef = useRef<HTMLInputElement>(null);
   const flagRef = useRef<HTMLSelectElement>(null);
-  const fortuneEntryRef = useRef<FortuneEntry | null>(null);
-  const diceRollRef = useRef<DiceRoll | null>(null);
   const nonokoRedirectPathRef = useRef<string | null>(null);
   const lastSelectionStartRef = useRef(0);
   const lastSelectionEndRef = useRef(0);
@@ -237,8 +239,8 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
   }, []);
 
   const checkContentLengthRef = useRef(
-    debounce((content: string, t: TFunction, options: string, directoryCode: string | undefined) => {
-      const length = getPostOptionsPublishContentLength(content, options, directoryCode);
+    debounce((content: string, t: TFunction) => {
+      const length = content.trim().length;
       if (length > 2000) {
         setError(null);
         setLengthError(`${t('error')}: ${t('comment_field_too_long', { length })}`);
@@ -264,14 +266,14 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
       let handedOff = false;
       let outcome: Parameters<PostingAnalyticsAttempt['finish']>[0] = 'post_validation_failed';
       try {
-        const appliedThumbnailConversion = await applyPendingConversion();
+        await applyPendingConversion();
 
         const currentContent = textRef.current?.value || '';
-        const currentDisplayName = nameRef.current?.value.trim() || undefined;
+        const { displayName: currentDisplayName, tripcodeSecret } = readNameField(nameRef.current?.value);
         const currentUrl = urlRef.current?.value.trim() || '';
         const currentOptions = optionsRef.current?.value || '';
         const currentOptionsError = getPostOptionsValidationError(currentOptions, postOptionsDirectoryCode, isSageSupported);
-        const publishContent = getContentWithOptions(currentContent, currentOptions, fortuneEntryRef, diceRollRef, postOptionsDirectoryCode);
+        const publishContent = getContentWithPostOptions(currentContent, currentOptions, postOptionsDirectoryCode);
 
         checkContentLengthRef.current.cancel();
         checkPostOptionsRef.current.cancel();
@@ -318,18 +320,23 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value);
+        if (!confirmPostingAnonymity()) {
+          outcome = 'post_cancelled';
+          return;
+        }
+
+        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges);
 
         setError(null);
         // Upload only after every check passed, and after the board's spam blocker checked the reply, so a
         // rejected reply never leaves a file on the host.
-        let challengeRequest: { challengeAnswers: string[] } | undefined;
+        let challengeRequest: { challengeAnswers: ChallengeAnswersByIndex } | undefined;
+        let authorizeForgeUpload: ForgeUploadAuthorizer | undefined;
         if (attachment) {
           outcome = 'post_precheck_failed';
           const precheck = await runSpamBlockerPrecheck({
             authorRole: accountRole,
             challenges: communityChallenges,
-            otherAnswers: flagPublishOptions.challengeRequest?.challengeAnswers,
             publication: { content: publishContent, displayName: currentDisplayName, parentCid, postCid },
           });
           if (!isReplyFormActiveRef.current) {
@@ -342,10 +349,13 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
             if (precheck.message) setError(`${t('error')}: ${precheck.message}`);
             return;
           }
-          if (precheck.status === 'passed') challengeRequest = { challengeAnswers: precheck.challengeAnswers };
+          // Each pre-answer is keyed by its own challenge's index, so the pass joins the flag's answer.
+          if (precheck.status === 'passed')
+            challengeRequest = { challengeAnswers: { ...flagPublishOptions.challengeRequest?.challengeAnswers, ...precheck.challengeAnswers } };
+          if (precheck.status === 'passed' || precheck.status === 'exempt') authorizeForgeUpload = precheck.authorizeForgeUpload;
         }
         outcome = 'post_upload_failed';
-        const uploadedFiles = attachment ? await uploadAttachedFiles(attachment, galleryAttachments) : undefined;
+        const uploadedFiles = attachment ? await uploadAttachedFiles(attachment, galleryAttachments, authorizeForgeUpload) : undefined;
         if (uploadedFiles === null) {
           if (!isReplyFormActiveRef.current) handedOff = true;
           return;
@@ -358,13 +368,16 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
             displayName: currentDisplayName,
             // The empty and length checks above ignore the sage marker, like 4chan ignores the options field.
             content: appendSageMarker(publishContent, currentOptions),
-            ...(uploadedFiles ? { link: uploadedFiles.link } : getPublishLinkOptions(currentUrl, appliedThumbnailConversion)),
+            // Explicit even when absent, like the gallery: the publish store may still hold an earlier reply's link or spoiler.
+            link: uploadedFiles ? uploadedFiles.link : getPublishLinkOptions(currentUrl, true).link,
             // Explicit even when absent: the publish store may still hold an earlier reply's gallery.
             gallery: uploadedFiles ? uploadedFiles.gallery : getDraftGallery(currentUrl),
             ...flagPublishOptions,
+            spoiler: Boolean(draft?.spoiler),
             ...(challengeRequest ? { challengeRequest } : {}),
           },
           attempt,
+          tripcodeSecret,
         );
       } finally {
         if (!handedOff) attempt.finish(outcome);
@@ -385,6 +398,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
 
   const nodeRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
+  const zIndex = useModalStackZIndex(showReplyModal);
   const [initialModalPosition] = useState(getInitialReplyModalPosition);
 
   const [{ left, top }, api] = useSpring(
@@ -510,15 +524,13 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
     const len = textRef.current.value.length;
     lastSelectionStartRef.current = len;
     lastSelectionEndRef.current = len;
-    const publishContent = getContentWithOptions(initialContent, optionsRef.current?.value || '', fortuneEntryRef, diceRollRef, postOptionsDirectoryCode, {
-      includeFortune: false,
-    });
+    const publishContent = getContentWithPostOptions(initialContent, optionsRef.current?.value || '', postOptionsDirectoryCode);
     setPublishReplyOptions({
       content: publishContent,
       ...(initialDraft?.link ? { link: initialDraft.link } : {}),
       ...(initialDraft?.spoiler ? { spoiler: true } : {}),
     });
-    checkContentLengthRef.current(publishContent, t, optionsRef.current?.value || '', postOptionsDirectoryCode);
+    checkContentLengthRef.current(publishContent, t);
 
     const spellcheckTimeout = window.setTimeout(() => {
       if (textRef.current) {
@@ -538,13 +550,6 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
     }
   }, [showReplyModal]);
 
-  useEffect(() => {
-    if (!showReplyModal) {
-      fortuneEntryRef.current = null;
-      diceRollRef.current = null;
-    }
-  }, [showReplyModal]);
-
   const handleContentInput = (e: React.FormEvent<HTMLTextAreaElement>) => {
     lastSelectionStartRef.current = e.currentTarget.selectionStart ?? e.currentTarget.value.length;
     lastSelectionEndRef.current = e.currentTarget.selectionEnd ?? lastSelectionStartRef.current;
@@ -559,9 +564,9 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
       lastSelectionStartRef.current = selectionStart;
       lastSelectionEndRef.current = selectionEnd ?? selectionStart;
     }
-    const publishContent = getContentWithOptions(content, options, fortuneEntryRef, diceRollRef, postOptionsDirectoryCode, { includeFortune: false });
+    const publishContent = getContentWithPostOptions(content, options, postOptionsDirectoryCode);
     setPublishReplyOptions({ content: publishContent });
-    checkContentLengthRef.current(publishContent, t, options, postOptionsDirectoryCode);
+    checkContentLengthRef.current(publishContent, t);
   };
 
   const handleOptionsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -675,12 +680,10 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
     lastSelectionStartRef.current = nextCursor;
     lastSelectionEndRef.current = nextCursor;
 
-    const publishContent = getContentWithOptions(nextValue, optionsRef.current?.value || '', fortuneEntryRef, diceRollRef, postOptionsDirectoryCode, {
-      includeFortune: false,
-    });
+    const publishContent = getContentWithPostOptions(nextValue, optionsRef.current?.value || '', postOptionsDirectoryCode);
     updateDraft({ content: nextValue });
     setPublishReplyOptions({ content: publishContent });
-    checkContentLengthRef.current(publishContent, t, optionsRef.current?.value || '', postOptionsDirectoryCode);
+    checkContentLengthRef.current(publishContent, t);
   }, [showReplyModal, quoteInsertRequestId, quoteInsertNumber, quoteInsertSelectedText, postOptionsDirectoryCode, setPublishReplyOptions, t, updateDraft]);
 
   const { isUploading: isUploadingFile, uploadPhase, chooseFile, chooseFiles, uploadAttachment } = useFileUpload();
@@ -738,14 +741,16 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
   const uploadAttachedFiles = async (
     media: AttachedMedia,
     galleryMedia: AttachedMedia[],
+    authorizeForgeUpload?: ForgeUploadAuthorizer,
   ): Promise<{ link: string; gallery: CommentGalleryItem[] | undefined } | null> => {
     // The modal stays locked from the first file to the last, so nothing chosen between two uploads is lost.
     setIsUploadingFiles(true);
     try {
-      const uploaded = await uploadAttachment(media);
+      const upload = (attachment: AttachedMedia) => uploadAttachment(attachment, undefined, authorizeForgeUpload);
+      const uploaded = await upload(media);
       // A modal closed during the upload must not publish, nor leave its link in the shared publish store.
       if (!uploaded || !isReplyFormActiveRef.current) return null;
-      const galleryItems = await uploadGalleryAttachments(galleryMedia, uploadAttachment, () => isReplyFormActiveRef.current);
+      const galleryItems = await uploadGalleryAttachments(galleryMedia, upload, () => isReplyFormActiveRef.current);
       if (!galleryItems || !isReplyFormActiveRef.current) return null;
       const gallery = galleryItems.length > 0 ? galleryItems : undefined;
       updateDraft({ attachment: undefined, galleryAttachments: undefined, gallery });
@@ -783,6 +788,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
       style={{
         left,
         top,
+        zIndex,
         touchAction: 'none',
       }}
     >
@@ -833,11 +839,10 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
             type='text'
             ref={nameRef}
             aria-label={t('name')}
-            defaultValue={displayName}
-            placeholder={displayName ? undefined : capitalize(t('name'))}
+            defaultValue={nameFieldValue}
+            placeholder={nameFieldValue ? undefined : capitalize(t('name'))}
             onChange={(e) => {
-              setAccount({ ...account, author: { ...account?.author, displayName: e.target.value } });
-              setPublishReplyOptions({ displayName: e.target.value });
+              setPublishReplyOptions({ displayName: saveNameField(e.target.value) });
             }}
           />
         </div>

@@ -1,156 +1,38 @@
-import { memo, type SyntheticEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useFloating, offset, size, Placement } from '@floating-ui/react';
 import { Comment, useReplies } from '@bitsocial/bitsocial-react-hooks';
 import getShortAddress from '../../lib/get-short-address';
+import { getSpoilerThumbnail } from '../../lib/spoiler-thumbnails';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
-import { CommentMediaInfo, getCommentGalleryMediaInfos, getCoverMediaInfo, getHasThumbnail } from '../../lib/utils/media-utils';
+import { getCommentGalleryMediaInfos, getCoverMediaInfo, getHasThumbnail } from '../../lib/utils/media-utils';
 import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { isAllView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { findDirectoryByAddress, useDirectories } from '../../hooks/use-directories';
 import { getBoardPath } from '../../lib/utils/route-utils';
 import useCatalogStyleStore from '../../stores/use-catalog-style-store';
-import useImageFiltersStore from '../../stores/use-image-filters-store';
 import useEditCommentPrivileges from '../../hooks/use-author-privileges';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useCountLinksInReplies from '../../hooks/use-count-links-in-replies';
-import useFetchGifFirstFrame from '../../hooks/use-fetch-gif-first-frame';
-import { useYouTubeThumbnailFallback } from '../../hooks/use-youtube-thumbnail-fallback';
 import useHide from '../../hooks/use-hide';
 import { usePostPageNumber } from '../../hooks/use-post-page-number';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import usePinnedCatalogThreadsStore, { getPinnedThreadNewReplyCount } from '../../stores/use-pinned-catalog-threads-store';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import { CATALOG_PREVIEW_MARKDOWN_OPTIONS, removeMarkdown } from '../../lib/utils/post-utils';
-import GifFirstFrameCanvas from '../gif-first-frame-canvas';
+import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
+import { getDirectoryCodeForIdentifier } from '../../lib/code-tags';
+import { CatalogPostMedia } from '../catalog-post-media';
 import PostMenuDesktop from '../post-menu-desktop';
+import PosterTrip from '../poster-trip';
 import styles from './catalog-row.module.css';
 import capitalize from 'lodash/capitalize';
 import { selectPostMenuProps } from '../../lib/utils/post-menu-props';
 import { getCommentCommunityAddress, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getAuthorBadge } from '../../lib/utils/author-display-utils';
-
-interface CatalogPostMediaProps {
-  cid: string;
-  commentMediaInfo: CommentMediaInfo | undefined;
-  isOutOfFeed?: boolean;
-  linkWidth?: number;
-  linkHeight?: number;
-  matchedFilterColor?: string;
-  pinned?: boolean;
-}
-
-export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, linkWidth, linkHeight, matchedFilterColor, pinned = false }: CatalogPostMediaProps) => {
-  void cid;
-  const { patternThumbnailUrl, thumbnail, type, url } = commentMediaInfo || {};
-  const iframeThumbnail = patternThumbnailUrl || thumbnail;
-  const {
-    handleThumbnailError: handleIframeThumbnailError,
-    handleThumbnailLoad: handleIframeThumbnailLoad,
-    isUnavailable: isIframeThumbnailUnavailable,
-    thumbnailUrl: resolvedIframeThumbnail,
-  } = useYouTubeThumbnailFallback(iframeThumbnail);
-  const { frameUrl: gifFrameUrl, status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' ? url : undefined);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const handleLoad = () => setIsLoaded(true);
-  const handleError = () => setHasError(true);
-  const hashLoadedImage = useImageFiltersStore((state) => state.hashLoadedImage);
-  const handleImageLoad = () => {
-    handleLoad();
-    hashLoadedImage(url);
-  };
-  const handleIframeLoad = (event: SyntheticEvent<HTMLImageElement>) => {
-    if (handleIframeThumbnailLoad(event.currentTarget)) {
-      return;
-    }
-
-    handleLoad();
-  };
-  const handleIframeError = () => {
-    if (handleIframeThumbnailError()) {
-      return;
-    }
-
-    handleError();
-  };
-  const loadingStyle = { opacity: isLoaded ? 1 : 0 };
-
-  const catalogImageSize = useCatalogStyleStore((state) => state.imageSize);
-  // The catalog image size setting only applies to catalog rows; out-of-feed cards (home popular threads) are laid out for 150px thumbnails.
-  const imageSize = isOutOfFeed ? 'Small' : catalogImageSize;
-
-  let displayWidth, displayHeight;
-  const maxThumbnailSize = imageSize === 'Large' ? 250 : 150;
-
-  if (linkWidth && linkHeight) {
-    let scale = Math.min(1, maxThumbnailSize / Math.max(linkWidth, linkHeight));
-    displayWidth = `${linkWidth * scale}px`;
-    displayHeight = `${linkHeight * scale}px`;
-  } else {
-    displayWidth = `${maxThumbnailSize}px`;
-    displayHeight = `${maxThumbnailSize}px`;
-  }
-
-  if (type === 'audio') {
-    displayWidth = `${maxThumbnailSize}px`;
-    displayHeight = '54px';
-  }
-
-  const hasKnownMediaDimensions = Boolean(linkWidth && linkHeight);
-  const numericWidth = hasKnownMediaDimensions ? parseInt(displayWidth) || undefined : undefined;
-  const numericHeight = hasKnownMediaDimensions ? parseInt(displayHeight) || undefined : undefined;
-
-  const maxWidth = imageSize === 'Large' ? '250px' : '150px';
-  const maxHeight = imageSize === 'Large' ? '250px' : '150px';
-
-  const CSSProperties = {
-    '--width': displayWidth,
-    '--height': displayHeight,
-    '--maxWidth': maxWidth,
-    '--maxHeight': maxHeight,
-  } as React.CSSProperties;
-
-  let thumbnailComponent: React.ReactNode = null;
-
-  if (type === 'gif' && gifFrameStatus === 'ready' && gifFrameUrl && !hasError) {
-    thumbnailComponent = <img src={gifFrameUrl} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />;
-  } else if (type === 'gif' && gifFrameStatus === 'failed' && !hasError) {
-    thumbnailComponent = url && <GifFirstFrameCanvas src={url} onLoad={handleLoad} onError={handleError} style={loadingStyle} />;
-  } else if (type === 'image' && !hasError) {
-    thumbnailComponent = <img src={url} alt='' onLoad={handleImageLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />;
-  } else if (type === 'video' && !hasError) {
-    thumbnailComponent = thumbnail ? (
-      <img src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
-    ) : (
-      // show first frame of the video, as a workaround for Safari not loading thumbnails
-      <video src={`${url}#t=0.001`} aria-label='Video thumbnail' onError={handleError} />
-    );
-  } else if (type === 'webpage' && !hasError) {
-    thumbnailComponent = <img src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />;
-  } else if (type === 'iframe' && resolvedIframeThumbnail && !hasError) {
-    thumbnailComponent = (
-      <img src={resolvedIframeThumbnail} alt='' onLoad={handleIframeLoad} onError={handleIframeError} style={loadingStyle} width={numericWidth} height={numericHeight} />
-    );
-  } else if (type === 'audio') {
-    thumbnailComponent = <audio src={url} aria-label='Audio preview' controls />;
-  }
-
-  return (
-    <div
-      className={`${hasError || isIframeThumbnailUnavailable ? '' : styles.mediaWrapper} ${pinned && !matchedFilterColor ? styles.pinned : ''}`}
-      style={{
-        ...CSSProperties,
-        ...(matchedFilterColor ? { border: `3px solid ${matchedFilterColor}` } : {}),
-      }}
-    >
-      {!isLoaded && !hasError && !isIframeThumbnailUnavailable && type !== 'video' && type !== 'audio' && <span className={styles.loadingSkeleton} />}
-      {hasError || isIframeThumbnailUnavailable ? <img className={styles.fileDeleted} src='assets/filedeleted-res.gif' alt='' /> : thumbnailComponent}
-    </div>
-  );
-};
+import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 
 interface CatalogPostPreviewProps {
   post: Comment;
@@ -189,16 +71,18 @@ const CatalogPostPreview = ({ post, visible, showCommunityAddress, floatingRef, 
         t('posted_by')
       )}{' '}
       <span className={`${styles.postAuthor} ${catalogPostAuthorBadge ? styles.capcode : ''}`}>
-        {author?.displayName || capitalize(t('anonymous'))}
+        {stripTripcodeProof(author?.displayName)?.trim() || capitalize(t('anonymous'))}
+        {hasTripcodeProof(author?.displayName) && <PosterTrip comment={post} />}
         {catalogPostAuthorBadge && <span className={catalogPostAuthorBadge.capitalizeLabel ? 'capitalize' : undefined}>{` ## ${catalogPostAuthorBadge.label}`}</span>}
       </span>
-      {showCommunityAddress && communityAddress && ` to p/${getShortAddress(communityAddress)}`}
+      {showCommunityAddress && communityAddress && ` to ${getShortAddress(communityAddress)}`}
       <span className={styles.postAgo}> {getFormattedTimeAgo(timestamp)}</span>
       {replyCount > 0 && lastReply && (
         <div className={styles.postLast}>
           {t('last_reply_by')}{' '}
           <span className={`${styles.postAuthor} ${lastReplyAuthorBadge ? styles.capcode : ''}`}>
-            {lastReply?.author?.displayName || capitalize(t('anonymous'))}
+            {stripTripcodeProof(lastReply?.author?.displayName)?.trim() || capitalize(t('anonymous'))}
+            {hasTripcodeProof(lastReply?.author?.displayName) && <PosterTrip comment={lastReply} />}
             {lastReplyAuthorBadge && <span className={lastReplyAuthorBadge.capitalizeLabel ? 'capitalize' : undefined}>{` ## ${lastReplyAuthorBadge.label}`}</span>}
           </span>
           <span className={styles.postAgo}> {getFormattedTimeAgo(lastReply?.timestamp)}</span>
@@ -236,7 +120,7 @@ const CatalogPost = memo(
   }) => {
     const { t } = useTranslation();
     const resolvedPost = useMemo(() => withResolvedCommentCommunityAddress(post), [post]);
-    const { cid, content, link, linkHeight, linkWidth, locked, pinned, replyCount, spoiler, communityAddress, title, thumbnailUrl } = resolvedPost || {};
+    const { cid, content, link, linkHeight, linkWidth, locked, pinned, replyCount, spoiler, communityAddress, timestamp, title, thumbnailUrl } = resolvedPost || {};
     const archived = isCommentArchived(resolvedPost);
     const linkCount = useCountLinksInReplies(resolvedPost);
 
@@ -258,6 +142,7 @@ const CatalogPost = memo(
     const isInSubscriptionsView = isSubscriptionsView(location.pathname, params);
     const directories = useDirectories();
     const directoryEntry = findDirectoryByAddress(directories, communityAddress);
+    const teaserContent = content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
     const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;
     const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : '';
     const postMenuProps = useMemo(() => selectPostMenuProps(resolvedPost), [resolvedPost]);
@@ -323,10 +208,10 @@ const CatalogPost = memo(
             {title && (
               <span>
                 <b>{title}</b>
-                {content ? ': ' : ''}
+                {teaserContent ? ': ' : ''}
               </span>
             )}
-            {content && removeMarkdown(content, CATALOG_PREVIEW_MARKDOWN_OPTIONS)}
+            {teaserContent && removeMarkdown(teaserContent, CATALOG_PREVIEW_MARKDOWN_OPTIONS)}
           </>
         )}
       </div>
@@ -393,7 +278,7 @@ const CatalogPost = memo(
                   <div className={`${styles.mediaPaddingWrapper} ${shouldMaskPost && styles.hidden}`} ref={refs.setReference}>
                     {threadIcons}
                     {spoiler ? (
-                      <img src='assets/spoiler.png' alt='' className={isPinned ? styles.pinned : undefined} />
+                      <img src={getSpoilerThumbnail(communityAddress, directories)} alt='' className={isPinned ? styles.pinned : undefined} />
                     ) : (
                       <CatalogPostMedia
                         cid={cid}

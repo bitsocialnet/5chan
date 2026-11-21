@@ -9,6 +9,7 @@ import { useBoardFeedPageSize } from '../../hooks/use-board-feed-page-size';
 import { useBoardSortType } from '../../hooks/use-board-sort-type';
 import { useAccountCommunityAddresses } from '../../hooks/use-account-community-addresses';
 import { useFilteredDirectoryAddresses } from '../../hooks/use-filtered-directory-addresses';
+import { getBoardCategory } from '../../lib/utils/board-category-utils';
 import { useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import { useFeedStateString } from '../../hooks/use-state-string';
 import useExpandedTimeFilter from '../../hooks/use-expanded-time-filter';
@@ -21,13 +22,14 @@ import { useSuggestionFeedLoader } from '../../hooks/use-suggestion-feed-loader'
 import useTimeFilter from '../../hooks/use-time-filter';
 import useMultiboardCatalogSnapshot from '../../hooks/use-multiboard-catalog-snapshot';
 import useIsMobile from '../../hooks/use-is-mobile';
+import useLatestFeedPosts from '../../hooks/use-latest-feed-posts';
+import useRefreshFeedOnLinkArrival from '../../hooks/use-refresh-feed-on-link-arrival';
 import useContentWidth from '../../hooks/use-content-width';
 import useCatalogStyleStore from '../../stores/use-catalog-style-store';
-import { useHasCommunityLoadFailed } from '../../stores/use-community-load-failures-store';
 import useFeedResetStore from '../../stores/use-feed-reset-store';
 import useHiddenCatalogThreadsStore from '../../stores/use-hidden-catalog-threads-store';
 import useSortingStore from '../../stores/use-sorting-store';
-import useCatalogFiltersStore from '../../stores/use-catalog-filters-store';
+import useCatalogFiltersStore, { type FilterMatch } from '../../stores/use-catalog-filters-store';
 import { isDirectoryBoard, normalizeMultiboardFeedPath } from '../../lib/utils/route-utils';
 import CatalogRow from '../../components/catalog-row';
 import { CatalogFooterFirstRow, CatalogFooterStyleRow, PageFooterDesktop, PageFooterMobile, footerStyles } from '../../components/footer';
@@ -171,8 +173,11 @@ interface CatalogLoadingProps {
   communityAddresses: string[];
   hasMore: boolean;
   combinedFeedLength: number;
-  communityIdentifier: CommunityIdentifier | undefined;
-  state: string | undefined;
+  /** The board, or every board of a multi-board catalog, whose details Failed copies. */
+  failedCommunityIdentifier: CommunityIdentifier | CommunityIdentifier[] | undefined;
+  /** The board, or every board of a multi-board catalog, failed to load non-retriably, so nothing is loading. */
+  hasLoadFailed: boolean;
+  /** `useCommunity().firstLoadFailed`: the board has no record and a load of it failed, retried or not. */
   hasCommunityLoadFailed: boolean;
   subscriptionsLength: number;
   error: Error | undefined;
@@ -185,8 +190,8 @@ const CatalogLoading = ({
   communityAddresses,
   hasMore,
   combinedFeedLength,
-  communityIdentifier,
-  state,
+  failedCommunityIdentifier,
+  hasLoadFailed,
   hasCommunityLoadFailed,
   subscriptionsLength,
   error,
@@ -200,8 +205,8 @@ const CatalogLoading = ({
 
   return (
     <div className={styles.stateString}>
-      {state === 'failed' ? (
-        <CommunityLoadFailed communityIdentifier={communityIdentifier} />
+      {hasLoadFailed ? (
+        <CommunityLoadFailed communityIdentifier={failedCommunityIdentifier} />
       ) : subscriptionsLength === 0 ? (
         <span className='red'>{t('not_subscribed_to_any_board')}</span>
       ) : !hasMore && combinedFeedLength === 0 ? (
@@ -210,7 +215,7 @@ const CatalogLoading = ({
         )
       ) : (
         <>
-          {hasCommunityLoadFailed && <CommunityLoadFailed communityIdentifier={communityIdentifier} showOfflineHint />}
+          {hasCommunityLoadFailed && <CommunityLoadFailed communityIdentifier={failedCommunityIdentifier} showOfflineHint />}
           {hasMore && <LoadingEllipsis string={loadingStateString} />}
         </>
       )}
@@ -222,12 +227,18 @@ const CatalogLoading = ({
 const createContentFilter = (
   filterItems: { text: string; enabled: boolean; count: number; filteredCids: Set<string>; hide: boolean; top: boolean; color?: string }[],
   communityAddress: string,
-  onFilterMatch?: (filterIndex: number, cid: string, communityAddress: string) => void,
+  onFilterMatch?: (filter: FilterMatch, cid: string, communityAddress: string) => void,
   trackMatches = true,
 ) => {
   // Create a unique key based on the enabled filter items
   const enabledFilters = filterItems.filter((item) => item.enabled && item.text.trim() !== '');
-  const filterIndexByItem = new Map(filterItems.map((item, index) => [item, index]));
+  // Filters with the same text, hide and top are told apart by their position among each other, so each one keeps its own count
+  const filterMatches: FilterMatch[] = enabledFilters.map(({ text, hide, top }, index) => ({
+    text,
+    hide,
+    top,
+    occurrence: enabledFilters.slice(0, index).filter((other) => other.text === text && other.hide === hide && other.top === top).length,
+  }));
   const filterKey =
     enabledFilters.length > 0
       ? `content-filter-${enabledFilters.map((item) => `${item.text}-${item.hide ? 'hide' : ''}-${item.top ? 'top' : ''}`).join('-')}`
@@ -245,14 +256,13 @@ const createContentFilter = (
         const pattern = item.text;
 
         if (commentMatchesPattern(comment, pattern)) {
-          // Find the original filter index to increment count
-          const filterIndex = filterIndexByItem.get(item) ?? -1;
-          if (trackMatches && filterIndex !== -1) {
+          // Count by text, hide and top: the feeds store keeps this filter while its key is unchanged, even after the filter list is reordered
+          if (trackMatches) {
             if (onFilterMatch) {
-              onFilterMatch(filterIndex, comment.cid, communityAddress);
+              onFilterMatch(filterMatches[i], comment.cid, communityAddress);
             } else {
               // Fallback to the store method if no callback provided
-              useCatalogFiltersStore.getState().incrementFilterCount(filterIndex, comment.cid, communityAddress);
+              useCatalogFiltersStore.getState().incrementFilterCount(filterMatches[i], comment.cid, communityAddress);
             }
           }
 
@@ -276,7 +286,7 @@ const createCombinedFilter = (
   filterItems: { text: string; enabled: boolean; count: number; filteredCids: Set<string>; hide: boolean; top: boolean; color?: string }[],
   searchText: string,
   communityAddress: string,
-  onFilterMatch?: (filterIndex: number, cid: string, communityAddress: string) => void,
+  onFilterMatch?: (filter: FilterMatch, cid: string, communityAddress: string) => void,
   trackMatches = true,
   excludeArchived = true,
 ) => {
@@ -307,10 +317,14 @@ export interface CatalogProps {
   viewType?: 'all' | 'subs' | 'mod' | 'board';
   boardIdentifier?: string;
   timeFilterNameFromCache?: string;
+  categorySlugFromCache?: string;
   isVisible?: boolean;
 }
 
-const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, timeFilterNameFromCache, isVisible = true }: CatalogProps) => {
+// A feed reset settles before the feed store has recalculated the list, so an empty list is not trusted until this long after.
+const HELD_FEED_SETTLE_DELAY_MS = 2000;
+
+const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, timeFilterNameFromCache, categorySlugFromCache, isVisible = true }: CatalogProps) => {
   const { t } = useTranslation();
   const routerLocation = useLocation();
   const navigate = useNavigate();
@@ -338,7 +352,7 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
   const imageFilterListRevision = useImageFiltersStore((state) => state.listRevision);
   const subscriptions = account?.subscriptions;
   const accountCommunityAddresses = useAccountCommunityAddresses();
-  const filteredDirectoryAddresses = useFilteredDirectoryAddresses();
+  const filteredDirectoryAddresses = useFilteredDirectoryAddresses(categorySlugFromCache);
   const excludeArchivedFilter = useMemo(
     () => ({
       filter: (comment: Comment) => !isCommentArchived(comment),
@@ -397,24 +411,31 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
   const hadVisibleHiddenThreadsRef = useRef(false);
 
   // Create a stable callback for filter matching
-  const handleFilterMatch = useCallback((filterIndex: number, cid: string, communityAddress: string) => {
-    useCatalogFiltersStore.getState().incrementFilterCount(filterIndex, cid, communityAddress);
+  const handleFilterMatch = useCallback((filter: FilterMatch, cid: string, communityAddress: string) => {
+    useCatalogFiltersStore.getState().incrementFilterCount(filter, cid, communityAddress);
   }, []);
+
+  // Filter matches are counted per catalog: the board, or a multiboard's boards and time window. The feeds store
+  // recalculates every feed it holds, so one shared multiboard key would add other catalogs' matches to this count.
+  const filterCountScope = useMemo(
+    () => communityAddress || JSON.stringify([[...communityAddresses].sort(), multiboardTimeFilterSeconds ?? null]),
+    [communityAddress, communityAddresses, multiboardTimeFilterSeconds],
+  );
 
   // Set the current community address
   useEffect(() => {
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress(communityAddress || null);
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress(filterCountScope);
     return () => {
       useCatalogFiltersStore.getState().setCurrentCommunityAddress(null);
     };
-  }, [communityAddress]);
+  }, [filterCountScope]);
 
   const feedOptions = useMemo(() => {
     return {
       communities,
       sortType: feedSortType,
       postsPerPage: isMultiboardLocalSort ? ALL_THREADS_POSTS_PER_PAGE : isMultiboard ? multiboardCatalogPostsPerPage : paginationFeedPostsPerPage,
-      filter: hasActiveCatalogFiltering ? createCombinedFilter(filterItems, searchText, communityAddress || 'all', handleFilterMatch) : excludeArchivedFilter,
+      filter: hasActiveCatalogFiltering ? createCombinedFilter(filterItems, searchText, filterCountScope, handleFilterMatch) : excludeArchivedFilter,
       newerThan: multiboardTimeFilterSeconds,
     };
   }, [
@@ -427,19 +448,38 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
     multiboardCatalogPostsPerPage,
     filterItems,
     searchText,
-    communityAddress,
+    filterCountScope,
     handleFilterMatch,
     multiboardTimeFilterSeconds,
     excludeArchivedFilter,
   ]);
 
-  const { feed, hasMore, loadMore, reset, expandTimeWindow, communityKeysWithMore } = useFeed(feedOptions);
+  const { feed: liveFeed, updatedFeed, hasMore, loadMore, reset, expandTimeWindow, communityKeysWithMore, state: feedState } = useFeed(feedOptions);
   // a refresh takes the sorted multiboard catalog again
   const [refreshCount, setRefreshCount] = useState(0);
   const refreshFeed = useCallback(() => {
     setRefreshCount((count) => count + 1);
     return reset();
   }, [reset]);
+  // A catalog opened again by a link keeps its earlier threads on screen until the refreshed list arrives.
+  const [heldFeed, setHeldFeed] = useState<{ threads: Comment[]; isRefreshSettled: boolean }>();
+  const liveFeedRef = useRef(liveFeed);
+  liveFeedRef.current = liveFeed;
+  const refreshFeedOnArrival = useCallback(() => {
+    const held = { threads: liveFeedRef.current, isRefreshSettled: false };
+    setHeldFeed(held);
+    const settle = () => setTimeout(() => setHeldFeed((current) => (current === held ? { ...held, isRefreshSettled: true } : current)), HELD_FEED_SETTLE_DELAY_MS);
+    refreshFeed().then(settle, settle);
+  }, [refreshFeed]);
+  // A locally sorted multiboard catalog shows nothing until every board has loaded again, so it is left to its Refresh button.
+  useRefreshFeedOnLinkArrival({ isVisible, hasLoadedThreads: liveFeed.length > 0 && !isMultiboardLocalSort, refresh: refreshFeedOnArrival });
+  // Released once the refreshed list has threads, has none and nothing left to load, or failed to load (useFeed keeps
+  // hasMore then); a list still loading its pages keeps the earlier threads.
+  if (heldFeed?.isRefreshSettled && (liveFeed.length > 0 || !hasMore || feedState === 'failed')) {
+    setHeldFeed(undefined);
+  }
+  const isHoldingFeed = Boolean(heldFeed) && liveFeed.length === 0;
+  const feed = isHoldingFeed && heldFeed ? heldFeed.threads : liveFeed;
   const {
     hiddenCatalogThreads,
     hiddenThreadCandidates,
@@ -480,6 +520,7 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
   });
   const visibleFeed = useMemo(() => filterHiddenComments(feed, hiddenCids, isImageFiltered), [feed, hiddenCids, isImageFiltered]);
   const { currentTimeFilterName, currentTimeFilterSeconds, expandSuggestionTimeWindow } = useExpandedTimeFilter({
+    feedOptions,
     timeFilterName,
     timeFilterSeconds: multiboardTimeFilterSeconds,
     expandTimeWindow,
@@ -670,12 +711,14 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
   }, [refreshFeed, setResetFunction, isVisible]);
 
   const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
-  const { error, shortAddress, state, title } = community || {};
-  const hasCommunityLoadFailed = useHasCommunityLoadFailed(communityIdentifier);
+  const { error, shortAddress, state, title, firstLoadFailed: hasCommunityLoadFailed = false } = community || {};
+  // A board without a record whose load failed non-retriably, or an empty feed none of whose boards
+  // could load that way: nothing is loading, so the failure replaces the loading status.
+  const hasLoadFailed = state === 'failed' || feedState === 'failed';
   // Pinned threads can load from cache before the board does. They join once the board has threads
   // or finished loading empty, so a loading or failed board still shows its status instead of them.
   const shownPinnedCatalogThreads =
-    !sortSnapshot.isLoading && (feed.length > 0 || (!hasMore && state !== 'failed' && !hasCommunityLoadFailed)) ? pinnedCatalogThreads : NO_PINNED_THREADS;
+    !sortSnapshot.isLoading && (feed.length > 0 || (!hasMore && !hasLoadFailed && !hasCommunityLoadFailed)) ? pinnedCatalogThreads : NO_PINNED_THREADS;
   const sortedFeed = useMemo(
     () => placePinnedCatalogThreads(isSortSnapshotShown ? sortSnapshot.threads : sortCatalogFeedForDisplay(catalogBaseFeed, sortType), shownPinnedCatalogThreads),
     [catalogBaseFeed, isSortSnapshotShown, shownPinnedCatalogThreads, sortSnapshot.threads, sortType],
@@ -798,19 +841,19 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
       footerNotLoadedBoardAddresses,
     ],
   );
-  const isFeedLoaded = feed.length > 0 || hiddenThreadsCount > 0 || hasShownPinnedThreads || state === 'failed';
+  const isFeedLoaded = feed.length > 0 || hiddenThreadsCount > 0 || hasShownPinnedThreads || hasLoadFailed;
   const hasActiveSearch = searchText.trim().length > 0;
   const showModEmptyState = isInModView && accountCommunityAddresses.length === 0;
   const showSearchNothingFound =
     hasActiveSearch &&
     !footerHasMore &&
     footerCombinedFeedLength === 0 &&
-    state !== 'failed' &&
+    !hasLoadFailed &&
     !(isInSubscriptionsView && (subscriptions?.length || 0) === 0) &&
     !showModEmptyState;
 
   // Process the feed to move "top" posts to the top (applied after display sort)
-  const processedFeed = useMemo(() => {
+  const orderedFeed = useMemo(() => {
     if (!sortedFeed || sortedFeed.length === 0) return sortedFeed;
 
     const enabledTopFilters = filterItems.filter((item) => item.enabled && item.text.trim() !== '' && item.top);
@@ -841,6 +884,8 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
     // Return top posts followed by regular posts
     return [...topPosts, ...regularPosts];
   }, [sortedFeed, filterItems]);
+  // Applied last, so new replies update a thread's counts without moving it in a list sorted by them.
+  const processedFeed = useLatestFeedPosts(orderedFeed, updatedFeed);
 
   const processedFeedMode = showHiddenThreads ? 'hidden' : 'visible';
   const deferredProcessedFeed = useDeferredValue(processedFeed);
@@ -943,9 +988,12 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
     if (!isVisible || !shouldVirtualizeCatalog) return;
 
     const currentKey = virtuosoStateKey;
-    // Avoid pulling Virtuoso state on every scroll tick in the catalog hot path.
+    // Keep the handle in case Activity clears the ref before this cleanup; the grid can also
+    // mount after this effect, once the feed has threads. Avoid pulling Virtuoso state on every
+    // scroll tick in the catalog hot path.
+    const virtuosoAtSetup = virtuosoRef.current;
     const saveVirtuosoState = () =>
-      virtuosoRef.current?.getState((snapshot: StateSnapshot) => {
+      (virtuosoRef.current ?? virtuosoAtSetup)?.getState((snapshot: StateSnapshot) => {
         if (snapshot?.ranges?.length) {
           lastVirtuosoStates[currentKey] = snapshot;
         }
@@ -980,7 +1028,7 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
 
     let documentTitle: string;
     if (isInAllView) {
-      documentTitle = t('all');
+      documentTitle = getBoardCategory(categorySlugFromCache)?.name ?? t('all');
     } else if (isInSubscriptionsView) {
       documentTitle = t('subscriptions');
     } else if (isDirectory) {
@@ -989,7 +1037,19 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
       documentTitle = title ? title : shortAddress || communityAddress || '';
     }
     document.title = documentTitle + ` - ${t('catalog')} - 5chan`;
-  }, [title, shortAddress, communityAddress, isInAllView, isInSubscriptionsView, t, isVisible, params.boardIdentifier, boardIdentifierProp, directories]);
+  }, [
+    title,
+    shortAddress,
+    communityAddress,
+    isInAllView,
+    isInSubscriptionsView,
+    categorySlugFromCache,
+    t,
+    isVisible,
+    params.boardIdentifier,
+    boardIdentifierProp,
+    directories,
+  ]);
 
   return (
     <div className={styles.content}>
@@ -1008,7 +1068,7 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
                 itemContent={renderCatalogRow}
                 useWindowScroll={true}
                 components={footerComponents}
-                endReached={!showHiddenThreads && !isSortSnapshotShown && effectiveInfiniteScroll && footerHasMore ? loadMore : undefined}
+                endReached={!showHiddenThreads && !isSortSnapshotShown && effectiveInfiniteScroll && footerHasMore && !isHoldingFeed ? loadMore : undefined}
                 ref={virtuosoRef}
                 restoreStateFrom={lastVirtuosoState}
                 initialScrollTop={lastVirtuosoState?.scrollTop}
@@ -1067,8 +1127,8 @@ const Catalog = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp,
                 communityAddresses={communityAddresses}
                 hasMore={footerHasMore}
                 combinedFeedLength={footerCombinedFeedLength}
-                communityIdentifier={communityIdentifier}
-                state={state}
+                failedCommunityIdentifier={isMultiboard ? communities : communityIdentifier}
+                hasLoadFailed={hasLoadFailed}
                 hasCommunityLoadFailed={hasCommunityLoadFailed}
                 subscriptionsLength={isInSubscriptionsView ? subscriptions?.length || 0 : 1}
                 error={error}

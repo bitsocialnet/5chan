@@ -4,6 +4,7 @@ import { useFeed, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import { BottomButton, BracketedCatalogButton, CatalogButton, ReturnButton, TopButton } from '../../components/board-buttons';
+import CommunityLoadFailed from '../../components/community-load-failed';
 import ErrorDisplay from '../../components/error-display';
 import { PageFooterDesktop, PageFooterMobile, ThreadFooterStyleRow } from '../../components/footer';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -14,7 +15,9 @@ import { useBoardSortType } from '../../hooks/use-board-sort-type';
 import { getBoardPath } from '../../lib/utils/route-utils';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import { removeMarkdown } from '../../lib/utils/post-utils';
-import { useDirectories } from '../../hooks/use-directories';
+import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
+import { getDirectoryCodeForIdentifier } from '../../lib/code-tags';
+import { type DirectoryCommunity, useDirectories } from '../../hooks/use-directories';
 import { useCommunityIdentifier, useCommunityIdentifiers } from '../../hooks/use-community-identifiers';
 import styles from './archive.module.css';
 
@@ -52,9 +55,17 @@ const ARCHIVE_EXCERPT_SEPARATOR = ': ';
 
 const collapseWhitespace = (value: string) => value.replace(/\s+/g, ' ').trim();
 
-const getArchiveExcerpt = ({ content, title, link }: Pick<BoardFeedComment, 'content' | 'title' | 'link'>, t: (key: string) => string) => {
+// The board whose fortune and dice markers the excerpts hide; the route stands in until the address resolves.
+const getArchiveDirectoryCode = (communityAddress: string | undefined, boardIdentifier: string | undefined, directories: DirectoryCommunity[]) =>
+  getDirectoryCodeForIdentifier(communityAddress ?? boardIdentifier, directories);
+
+const getArchiveExcerpt = (
+  { content, title, link, timestamp }: Pick<BoardFeedComment, 'content' | 'title' | 'link' | 'timestamp'>,
+  directoryCode: string | undefined,
+  t: (key: string) => string,
+) => {
   const cleanTitle = typeof title === 'string' ? collapseWhitespace(removeMarkdown(title)) : '';
-  const cleanContent = typeof content === 'string' ? collapseWhitespace(removeMarkdown(content)) : '';
+  const cleanContent = typeof content === 'string' ? collapseWhitespace(removeMarkdown(stripPostOptionMarkers(content, { directoryCode, timestamp }))) : '';
   const cleanLink = typeof link === 'string' ? collapseWhitespace(link) : '';
   const cleanBody = cleanTitle || cleanContent ? cleanContent : cleanLink || t('no_content');
   const separator = cleanTitle && cleanBody ? ARCHIVE_EXCERPT_SEPARATOR : '';
@@ -79,6 +90,13 @@ const normalizeTimestamp = (timestamp: BoardFeedComment['timestamp']) => {
   }
 
   return timestamp > 1_000_000_000_000 ? Math.floor(timestamp / 1000) : Math.floor(timestamp);
+};
+
+// A board that failed to load non-retriably (useFeed().state is 'failed') has no threads left to load.
+const getArchiveLoadState = (threadCount: number, hasMore: boolean, feedState: string | undefined) => {
+  const hasLoadFailed = feedState === 'failed';
+  const hasMoreToLoad = hasMore && !hasLoadFailed;
+  return { hasLoadFailed, hasMoreToLoad, isLoading: threadCount === 0 && hasMoreToLoad, isEmpty: threadCount === 0 && !hasMoreToLoad };
 };
 
 const getArchiveWindowInDays = (comments: BoardFeedComment[]) => {
@@ -174,6 +192,7 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
     return getBoardPath(communityAddress, directories);
   }, [boardIdentifier, directories, communityAddress]);
 
+  const directoryCode = getArchiveDirectoryCode(communityAddress, boardIdentifier, directories);
   const boardTitle = useCommunityField(communityAddress, (community) => community?.title) || `/${boardIdentifier || communityAddress || t('archive')}/`;
 
   const archiveFilter = useMemo(
@@ -198,12 +217,11 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
     [communities, boardSortType, archiveFilter],
   );
 
-  const { feed, hasMore, loadMore } = useFeed(feedOptions);
+  const { feed, hasMore, loadMore, state: feedState } = useFeed(feedOptions);
   const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
-  const { error: communityError } = community || {};
+  const { error: communityError, firstLoadFailed: hasCommunityLoadFailed } = community || {};
   const archiveWindowInDays = useMemo(() => getArchiveWindowInDays(feed), [feed]);
-  const isLoading = feed.length === 0 && hasMore;
-  const isEmpty = feed.length === 0 && !hasMore;
+  const { hasLoadFailed, hasMoreToLoad, isLoading, isEmpty } = getArchiveLoadState(feed.length, hasMore, feedState);
   const summaryText = isEmpty
     ? t('no_archived_threads')
     : archiveWindowInDays === null
@@ -224,6 +242,12 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
         <hr className={styles.desktopDivider} />
         <ArchiveDesktopTopControls communityAddress={communityAddress} />
         <hr className={styles.divider} />
+        {/* an unreachable board is retried for good, so its failed first load shows beside the loading status */}
+        {hasCommunityLoadFailed && (
+          <div className={styles.archiveSummary}>
+            <CommunityLoadFailed communityIdentifier={communityIdentifier} showOfflineHint />
+          </div>
+        )}
         <h4 className={styles.archiveSummary}>
           <LoadingEllipsis string={t('loading_archive')} />
         </h4>
@@ -241,7 +265,13 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
       <hr className={styles.desktopDivider} />
       <ArchiveDesktopTopControls communityAddress={communityAddress} />
       <hr className={styles.divider} />
-      <h4 className={styles.archiveSummary}>{summaryText}</h4>
+      {hasLoadFailed ? (
+        <div className={styles.archiveSummary}>
+          <CommunityLoadFailed communityIdentifier={communityIdentifier} />
+        </div>
+      ) : (
+        <h4 className={styles.archiveSummary}>{summaryText}</h4>
+      )}
 
       {communityError && (
         <div className={styles.error}>
@@ -262,7 +292,7 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
             {feed.map((comment, index) => {
               const threadLink = getThreadLink(boardPath, comment);
               const threadNumber = comment.threadCid || comment.number || comment.cid;
-              const excerpt = getArchiveExcerpt(comment, t);
+              const excerpt = getArchiveExcerpt(comment, directoryCode, t);
 
               return (
                 <tr key={comment.cid || `archive-${index}`} className={`${styles.arcRow} ${index % 2 === 0 ? styles.rowOdd : ''}`}>
@@ -297,7 +327,7 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
         </table>
       )}
 
-      <ArchiveFooter hasMore={hasMore} onLoadMore={loadMore} />
+      <ArchiveFooter hasMore={hasMoreToLoad} onLoadMore={loadMore} />
 
       <PageFooterDesktop firstRow={<ArchiveDesktopFooterControls communityAddress={communityAddress} />} styleRow={<ThreadFooterStyleRow />} />
       <PageFooterMobile>

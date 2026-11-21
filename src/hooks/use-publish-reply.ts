@@ -11,29 +11,35 @@ import { resolveExternalQuoteTarget } from '../lib/utils/external-quote-resolver
 import useChallengesStore from '../stores/use-challenges-store';
 import usePublishAuthorDomainGuard, { getPublishAuthorDomainErrorMessage } from './use-publish-author-domain-guard';
 import usePendingPublishRequest from './use-pending-publish-request';
+import useSignTripcode from './use-sign-tripcode';
+import useTripcodeRepublish from './use-tripcode-republish';
+import { hasTripcodeProof, type TripcodeSecret } from '../lib/utils/tripcode-utils';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 
 type UsePublishReplyOptions = {
   cid: string;
   communityAddress?: string;
   postCid?: string;
+  /** The publish store entry this form fills; two forms that can reply to the same post at once need their own. */
+  storeKey?: string;
 };
 
-const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOptions) => {
+const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOption }: UsePublishReplyOptions) => {
   const { t } = useTranslation();
   const parentCid = cid;
+  const storeKey = storeKeyOption ?? parentCid;
   const account = useAccount();
   const directories = useDirectories();
 
   const { author, content, link, gallery, flairs, spoiler, publishCommentOptions } = usePublishReplyStore(
     useShallow((state) => ({
-      author: state.author[parentCid],
-      content: state.content[parentCid] || undefined,
-      link: state.link[parentCid] || undefined,
-      gallery: state.gallery[parentCid],
-      flairs: state.flairs[parentCid],
-      spoiler: state.spoiler[parentCid] || false,
-      publishCommentOptions: state.publishCommentOptions[parentCid],
+      author: state.author[storeKey],
+      content: state.content[storeKey] || undefined,
+      link: state.link[storeKey] || undefined,
+      gallery: state.gallery[storeKey],
+      flairs: state.flairs[storeKey],
+      spoiler: state.spoiler[storeKey] || false,
+      publishCommentOptions: state.publishCommentOptions[storeKey],
     })),
   );
 
@@ -52,10 +58,22 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
   const [publishReplyError, setPublishReplyError] = useState<string | null>(null);
   const [publishReplyStateMessage, setPublishReplyStateMessage] = useState<string | null>(null);
   const { finishPendingPublishRequest, startPendingPublishRequest } = usePendingPublishRequest();
+  const signTripcode = useSignTripcode();
+  const { keepTripcode, forgetTripcode, onBeforeRepublish } = useTripcodeRepublish();
+  const tripcodeSecretsRef = useRef(new Map<number, TripcodeSecret>());
+  // A reply form closed while its key was derived drops the reply.
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
   const abandonCurrentPublish = useCallback(async () => {
     analyticsAttempt?.finish('post_cancelled');
+    forgetTripcode();
     await abandonPublishRef.current?.();
-  }, [analyticsAttempt]);
+  }, [analyticsAttempt, forgetTripcode]);
 
   const createBaseOptions = useCallback(() => {
     const baseOptions: Comment = {
@@ -93,12 +111,12 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
         ...restOptions,
         ...(resolvedCommunityAddress ? { communityAddress: resolvedCommunityAddress } : {}),
       };
-      setPublishReplyStore(newOptions);
+      setPublishReplyStore(newOptions, storeKey);
     },
-    [createBaseOptions, setPublishReplyStore],
+    [createBaseOptions, setPublishReplyStore, storeKey],
   );
 
-  const resetPublishReplyOptions = useCallback(() => resetPublishReplyStore(parentCid), [parentCid, resetPublishReplyStore]);
+  const resetPublishReplyOptions = useCallback(() => resetPublishReplyStore(storeKey), [resetPublishReplyStore, storeKey]);
 
   const scopedNumberToCid = usePostNumberStore(useShallow((state) => getScopedNumberToCidMap(state.numberToCid, communityAddress)));
   const cidToPostCid = usePostNumberStore((state) => state.cidToPostCid);
@@ -148,12 +166,16 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
   const publishOptionsWithAbandon = useMemo(
     () => ({
       ...mergedPublishOptions,
+      // Only a reply with a proof is rebuilt before its republish; any other keeps the hooks' own republish.
+      ...(hasTripcodeProof(mergedPublishOptions?.author?.displayName) ? { onBeforeRepublish } : {}),
       onError: (error: Error) => {
         analyticsAttempt?.finish('post_publish_failed');
+        forgetTripcode();
         mergedPublishOptions?.onError?.(error);
       },
       onChallengeVerification: async (challengeVerification: ChallengeVerification, comment: Comment) => {
         analyticsAttempt?.verify(challengeVerification);
+        if (challengeVerification.challengeSuccess === true) forgetTripcode();
         mergedPublishOptions?.onChallengeVerification?.(challengeVerification, comment);
       },
       onChallenge: async (...args: any[]) => {
@@ -161,7 +183,7 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
         addChallenge(args, abandonCurrentPublish);
       },
     }),
-    [abandonCurrentPublish, addChallenge, analyticsAttempt, mergedPublishOptions],
+    [abandonCurrentPublish, addChallenge, analyticsAttempt, forgetTripcode, mergedPublishOptions, onBeforeRepublish],
   );
 
   const { index, publishComment, abandonPublish } = usePublishComment(publishOptionsWithAbandon);
@@ -187,13 +209,20 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
     startedPublishRequestIdRef.current = requestId;
     void Promise.resolve()
       .then(() => publishComment())
-      .catch(() => analyticsAttempt?.finish('post_publish_failed'))
+      .catch(() => {
+        analyticsAttempt?.finish('post_publish_failed');
+        forgetTripcode();
+      })
       .finally(() => finishPendingPublishRequest(requestId));
-  }, [analyticsAttempt, finishPendingPublishRequest, pendingPublishRequestId, publishComment]);
+  }, [analyticsAttempt, finishPendingPublishRequest, forgetTripcode, pendingPublishRequestId, publishComment]);
 
   const preparePublishReply = useCallback(
     async (requestId: number) => {
       setPublishReplyError(null);
+      // Taken out first, so no return below leaves the password in the map; a signed reply's password is
+      // then kept by useTripcodeRepublish until the board accepts the reply.
+      const tripcodeSecret = tripcodeSecretsRef.current.get(requestId);
+      tripcodeSecretsRef.current.delete(requestId);
 
       if (blockedReason) {
         analyticsAttempt?.finish('post_validation_failed');
@@ -203,10 +232,39 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
         return;
       }
 
+      // A tripcode's proof signs the reply's final options, so it is added last, just before the publish.
+      const publishWhenSigned = async () => {
+        if (tripcodeSecret) {
+          try {
+            const signed = await signTripcode({
+              secret: tripcodeSecret,
+              readOptions: () => usePublishReplyStore.getState().publishCommentOptions[storeKey],
+              writeOptions: (options) => {
+                keepTripcode({ displayName: options.displayName, secret: tripcodeSecret, name: options.author?.displayName });
+                usePublishReplyStore.getState().setPublishReplyStore({ ...options, parentCid }, storeKey);
+              },
+              isActive: () => isMountedRef.current,
+            });
+            if (!signed) {
+              analyticsAttempt?.finish('post_cancelled');
+              finishPendingPublishRequest(requestId);
+              return;
+            }
+          } catch (error) {
+            analyticsAttempt?.finish('post_validation_failed');
+            setPublishReplyStateMessage(null);
+            setPublishReplyError(error instanceof Error ? error.message : String(error));
+            finishPendingPublishRequest(requestId);
+            return;
+          }
+        }
+        setPendingPublishRequestId(requestId);
+      };
+
       if (publishResolvableQuoteReferences.length === 0) {
         setResolvedExternalQuotedCids(undefined);
         setPublishReplyStateMessage(null);
-        setPendingPublishRequestId(requestId);
+        await publishWhenSigned();
         return;
       }
 
@@ -250,7 +308,7 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
 
         setResolvedExternalQuotedCids(resolvedCids.size > 0 ? [...resolvedCids] : undefined);
         setPublishReplyStateMessage(null);
-        setPendingPublishRequestId(requestId);
+        await publishWhenSigned();
       } catch {
         analyticsAttempt?.finish('post_validation_failed');
         setPublishReplyError(t('external_quote_resolution_unavailable'));
@@ -259,15 +317,28 @@ const usePublishReply = ({ cid, communityAddress, postCid }: UsePublishReplyOpti
         setIsResolvingExternalQuotes(false);
       }
     },
-    [account, analyticsAttempt, blockedReason, directories, finishPendingPublishRequest, publishResolvableQuoteReferences, t],
+    [
+      account,
+      analyticsAttempt,
+      blockedReason,
+      directories,
+      finishPendingPublishRequest,
+      keepTripcode,
+      parentCid,
+      publishResolvableQuoteReferences,
+      signTripcode,
+      storeKey,
+      t,
+    ],
   );
 
   const publishReply = useCallback(
-    (options?: Partial<Comment>, attempt?: PostingAnalyticsAttempt) => {
+    (options?: Partial<Comment>, attempt?: PostingAnalyticsAttempt, tripcodeSecret?: TripcodeSecret) => {
       const pendingRequest = startPendingPublishRequest();
       if (!pendingRequest.started) {
         return pendingRequest.request.promise;
       }
+      if (tripcodeSecret) tripcodeSecretsRef.current.set(pendingRequest.request.id, tripcodeSecret);
 
       if (options || attempt || analyticsAttempt) {
         setAnalyticsAttempt(attempt);

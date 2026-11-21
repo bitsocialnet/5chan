@@ -1,4 +1,5 @@
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import { SpamBlockerRateLimitError } from './spam-blocker-errors';
+import type { Challenge, ChallengeAnswersByIndex, Comment } from '@bitsocial/bitsocial-react-hooks';
 
 /**
  * A board running a Bitsocial Spam Blocker that accepts pre-check passes publishes `<serverUrl>/precheck`
@@ -7,12 +8,14 @@ import type { Comment } from '@bitsocial/bitsocial-react-hooks';
  * showing its iframe. The pass only works for a post with the same author on the same board.
  */
 const PRECHECK_PATH_SUFFIX = '/precheck';
+const CONNECTION_POLICY_FLAGS = ['blockTor', 'blockVpn', 'blockProxy', 'blockDatacenter'];
 
 export interface SpamBlockerPrecheckPlan {
   /** The spam blocker server's API base, e.g. `https://spamblocker.bitsocial.net/api/v1`. */
   serverUrl: string;
-  /** The post's `challengeAnswers`: the pass at each spam blocker that checks it, its other answers in free slots. */
-  getChallengeAnswers: (pass: string) => string[];
+  verifyExemptions?: boolean;
+  /** The post's pre-answers: the pass under the challenge index of each spam blocker that checks it. */
+  getChallengeAnswers: (pass: string) => ChallengeAnswersByIndex;
 }
 
 /**
@@ -34,14 +37,12 @@ export interface PrecheckPublicationContext {
   /** The author's role on the board; boards often exclude moderators from their challenges. */
   authorRole?: string;
   authorHistory?: LocalAuthorHistory;
-  /** Answers the post carries anyway, such as a country flag the flags challenge finds in any slot. */
-  otherAnswers?: string[];
   /** Seconds since the epoch, for an exclude that needs the author's first comment to be old enough. */
   nowSeconds?: number;
 }
 
 export interface PrecheckPublication {
-  author: { address: string; displayName?: string };
+  author: { address: string; name?: string; displayName?: string };
   content?: string;
   flairs?: unknown[];
   parentCid?: string;
@@ -65,11 +66,28 @@ const getPrecheckServerUrl = (challenge: unknown): string | undefined => {
     return undefined;
   }
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocalhost(url.hostname))) return undefined;
-  if (url.search || url.hash || !url.pathname.endsWith(PRECHECK_PATH_SUFFIX)) return undefined;
+  if (url.hash || !url.pathname.endsWith(PRECHECK_PATH_SUFFIX)) return undefined;
+  // Policy metadata belongs to the public marker; the server independently verifies the board's policy.
+  const policyParameters = [...url.searchParams];
+  if (policyParameters.some(([name, value]) => name !== 'precheckExemptions' && (!CONNECTION_POLICY_FLAGS.includes(name) || (value !== 'true' && value !== 'false'))))
+    return undefined;
+  if ([...CONNECTION_POLICY_FLAGS, 'precheckExemptions'].some((name) => url.searchParams.getAll(name).length > 1)) return undefined;
+  if (url.searchParams.has('precheckExemptions') && !hasVerifiedExemptionCapability(challenge)) return undefined;
   return `${url.origin}${url.pathname.slice(0, -PRECHECK_PATH_SUFFIX.length)}`;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+/** A versioned capability; the server validates the signed policy and the author's identity. */
+const hasVerifiedExemptionCapability = (challenge: unknown): boolean => {
+  if (!isRecord(challenge) || typeof challenge.challenge !== 'string') return false;
+  try {
+    const policy: unknown = JSON.parse(new URL(challenge.challenge).searchParams.get('precheckExemptions') ?? 'null');
+    return isRecord(policy) && policy.version === 1 && Array.isArray(policy.rules) && policy.rules.length > 0;
+  } catch {
+    return false;
+  }
+};
 
 const RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 
@@ -129,7 +147,7 @@ const meetsExcludeCondition = (key: string, value: unknown, { authorHistory, aut
 /**
  * Whether the board certainly skips this challenge for the post. Like pkc-js, an exclude item applies when
  * all its conditions match. Conditions this client cannot check, such as karma scores or other challenges'
- * results, never count as matching, so the post is pre-checked whenever the board might check it.
+ * results, never count as proven exemptions. Challenge-result dependencies are deferred separately below.
  */
 const isExcludedForPost = (challenge: unknown, context: PrecheckPublicationContext) => {
   const excludes = isRecord(challenge) && Array.isArray(challenge.exclude) ? challenge.exclude : [];
@@ -141,53 +159,46 @@ const isExcludedForPost = (challenge: unknown, context: PrecheckPublicationConte
   });
 };
 
-/** A challenge that publishes its own question (pkc-js `question`) reads its slot as the author's answer. */
-const readsItsAnswer = (challenge: unknown) => isRecord(challenge) && typeof challenge.challenge === 'string' && challenge.challenge.trim() !== '';
+/** The board must run the other challenge before a whitelist/name-based exemption can be decided. */
+const hasChallengeDependentExemption = (challenge: unknown, context: PrecheckPublicationContext, challengeCount: number) => {
+  const excludes = isRecord(challenge) && Array.isArray(challenge.exclude) ? challenge.exclude : [];
+  return excludes.some((exclude) => {
+    if (!isRecord(exclude) || !Array.isArray(exclude.challenges) || exclude.challenges.length === 0) return false;
+    if (!exclude.challenges.every((index) => Number.isInteger(index) && index >= 0 && index < challengeCount)) return false;
+    // Exclude conditions are conjunctive. An exemption only for replies cannot exempt a post.
+    if (exclude.publicationType !== undefined && !meetsExcludeCondition('publicationType', exclude.publicationType, context)) return false;
+    if (Array.isArray(exclude.roles) && exclude.roles.length > 0 && context.authorRole !== undefined && !exclude.roles.includes(context.authorRole)) return false;
+    return true;
+  });
+};
 
 /**
- * Plans where the pass goes in `challengeAnswers`: at the index of each spam blocker that checks this post.
- * Every slot before the last one is filled too, which is harmless for challenges that ignore pre-supplied
- * answers (fail, whitelists, flags) but not for one that reads its slot as an answer, so such a board is not
- * pre-checked. The post's other answers go in slots no challenge reads. Without a plan the post is published
- * as before and the board checks it after the upload.
+ * Plans where the pass goes in `challengeAnswers`: under the challenge index of each spam blocker that checks
+ * this post, and nowhere else, so no other challenge reads it. Without a plan the post is published as before
+ * and the board checks it after the upload.
  */
 export const getSpamBlockerPrecheckPlan = (challenges: unknown, context: PrecheckPublicationContext): SpamBlockerPrecheckPlan | undefined => {
   if (!Array.isArray(challenges)) return undefined;
   const serverUrl = challenges.map(getPrecheckServerUrl).find(Boolean);
   if (!serverUrl) return undefined;
 
-  const isSkipped = (index: number) => isExcludedForPost(challenges[index], context);
+  const isSkipped = (index: number) => !hasVerifiedExemptionCapability(challenges[index]) && isExcludedForPost(challenges[index], context);
   const passIndexes = challenges.flatMap((challenge, index) => (getPrecheckServerUrl(challenge) === serverUrl && !isSkipped(index) ? [index] : []));
   if (passIndexes.length === 0) return undefined;
-
-  const lastPassIndex = passIndexes[passIndexes.length - 1];
-  const freeSlots: number[] = [];
-  for (let index = 0; index <= lastPassIndex; index++) {
-    if (passIndexes.includes(index)) continue;
-    if (readsItsAnswer(challenges[index]) && !isSkipped(index)) return undefined;
-    freeSlots.push(index);
-  }
-  const otherAnswers = context.otherAnswers ?? [];
-  for (let index = lastPassIndex + 1; freeSlots.length < otherAnswers.length; index++) {
-    if (index < challenges.length && readsItsAnswer(challenges[index]) && !isSkipped(index)) return undefined;
-    freeSlots.push(index);
-  }
+  // Private whitelist membership and verified names cannot be established here. Let the board
+  // check the publication instead of rejecting an author it would exempt; this grants no pass.
+  if (passIndexes.some((index) => !hasVerifiedExemptionCapability(challenges[index]) && hasChallengeDependentExemption(challenges[index], context, challenges.length)))
+    return undefined;
 
   return {
     serverUrl,
-    getChallengeAnswers: (pass) => {
-      const answers = Array<string>(Math.max(lastPassIndex + 1, ...freeSlots.slice(0, otherAnswers.length).map((index) => index + 1))).fill('');
-      for (const index of passIndexes) answers[index] = pass;
-      otherAnswers.forEach((answer, position) => {
-        answers[freeSlots[position]] = answer;
-      });
-      return answers;
-    },
+    ...(passIndexes.some((index) => hasVerifiedExemptionCapability(challenges[index])) ? { verifyExemptions: true } : {}),
+    getChallengeAnswers: (pass) => Object.fromEntries(passIndexes.map((index) => [String(index), pass])),
   };
 };
 
 /** A random v4 UUID; `crypto.randomUUID` is missing from Safari before 15.4. */
-const createUuid = () => {
+export const createUuid = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
@@ -199,6 +210,32 @@ export const createPrecheckSessionId = () => `precheck-${createUuid()}`;
 
 export const getPrecheckIframeUrl = ({ payload, serverUrl, sessionId }: { payload: string; serverUrl: string; sessionId: string }) =>
   `${serverUrl}/iframe/${encodeURIComponent(sessionId)}/precheck#payload=${payload}`;
+
+/** An informational countdown: closing it never grants a pass or retries the request. */
+export const showSpamBlockerRateLimitNotice = async ({
+  error,
+  serverUrl,
+  publication,
+  addChallenge,
+}: {
+  error: unknown;
+  serverUrl: string;
+  publication: Record<string, unknown>;
+  addChallenge: (challenge: Challenge, onAbandon?: () => void) => void;
+}): Promise<boolean> => {
+  if (!(error instanceof SpamBlockerRateLimitError) || error.retryAt === undefined) return false;
+  await new Promise<void>((resolve) => {
+    addChallenge(
+      [
+        { challenges: { 0: { type: 'url/iframe', challenge: `${serverUrl}/iframe/rate-limit?retryAt=${error.retryAt}` } } },
+        { ...publication, publishChallengeAnswers: () => resolve() },
+      ],
+      resolve,
+    );
+  });
+  error.noticeShown = true;
+  return true;
+};
 
 /** Reads the pre-check's outcome once its iframe has answered, which it also does after showing a rejection. */
 export const fetchPrecheckStatus = async ({
@@ -219,4 +256,50 @@ export const fetchPrecheckStatus = async ({
   if (status !== 'pending' && status !== 'completed' && status !== 'failed') throw new Error('Spam blocker returned no status for this check');
   const message = typeof body.outcome?.message === 'string' && body.outcome.message.trim() ? body.outcome.message.trim() : undefined;
   return { status, message };
+};
+
+/** The signed draft proves identity without granting a publish pass or sending media. */
+export const fetchPrecheckExemption = async ({ serverUrl, payload }: { serverUrl: string; payload: string }): Promise<boolean> => {
+  const bytes = Uint8Array.from(atob(payload.replace(/-/g, '+').replace(/_/g, '/')), (character) => character.charCodeAt(0));
+  const { ok, status, body } = await postSignedSpamBlockerRequest({ url: `${serverUrl}/precheck/exemption`, body: bytes });
+  if (!ok) throw new Error(`Could not verify posting exemptions (${status}). Try again.`);
+  if (!isRecord(body) || typeof body.exempt !== 'boolean') throw new Error('The exemption check returned an invalid response.');
+  return body.exempt;
+};
+
+/** AbortController works in the older WebViews supported by the upload flow. */
+export const postSignedSpamBlockerRequest = async ({
+  url,
+  body,
+}: {
+  url: string;
+  body: Uint8Array<ArrayBuffer>;
+}): Promise<{ ok: boolean; status: number; body: unknown }> => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30_000);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/cbor' },
+      body,
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+    });
+    const result: unknown = await response.json().catch(() => undefined);
+    if (response.status === 429) {
+      const now = Date.now() / 1000;
+      const header = response.headers.get('Retry-After');
+      const headerRetryAt = header && /^\d+$/.test(header.trim()) ? now + Number(header) : header ? Date.parse(header) / 1000 : undefined;
+      const candidate = isRecord(result) && typeof result.retryAt === 'number' ? result.retryAt : headerRetryAt;
+      const retryAt = typeof candidate === 'number' && Number.isFinite(candidate) && candidate > now && candidate <= now + 86400 ? Math.ceil(candidate) : undefined;
+      const message =
+        isRecord(result) && typeof result.message === 'string' && result.message.trim() ? result.message : 'Posting is temporarily rate-limited. Try again later.';
+      throw new SpamBlockerRateLimitError(message, retryAt);
+    }
+    return { ok: response.ok, status: response.status, body: result };
+  } finally {
+    clearTimeout(timeout);
+  }
 };

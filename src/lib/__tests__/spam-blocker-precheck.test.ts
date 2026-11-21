@@ -7,9 +7,13 @@ import {
   getLocalAuthorHistory,
   getPrecheckIframeUrl,
   getSpamBlockerPrecheckPlan,
+  postSignedSpamBlockerRequest,
   type LocalAuthorHistory,
 } from '../spam-blocker-precheck';
+import { SpamBlockerRateLimitError } from '../spam-blocker-errors';
 import { createSignedPrecheckPayload } from '../spam-blocker-precheck-signature';
+
+const connectionPolicyFlags = ['blockTor', 'blockVpn', 'blockProxy', 'blockDatacenter'];
 
 const spamBlocker = (serverUrl = 'https://spamblocker.bitsocial.net/api/v1') => ({ type: 'url/iframe', challenge: `${serverUrl}/precheck` });
 
@@ -44,21 +48,48 @@ describe('getSpamBlockerPrecheckPlan', () => {
     },
   ];
 
-  it('puts the pass at the spam blocker that checks the post, past challenges that ignore answers', () => {
-    expect(getSpamBlockerPrecheckPlan(defaultBoard, post)?.getChallengeAnswers('pass')).toEqual(['', '', 'pass']);
-    expect(getSpamBlockerPrecheckPlan(defaultBoard, reply)?.getChallengeAnswers('pass')).toEqual(['', '', '', 'pass']);
+  it('keys the pass by the challenge index of the spam blocker that checks the post, and pre-answers nothing else', () => {
+    expect(getSpamBlockerPrecheckPlan(defaultBoard, post)?.getChallengeAnswers('pass')).toEqual({ 2: 'pass' });
+    expect(getSpamBlockerPrecheckPlan(defaultBoard, reply)?.getChallengeAnswers('pass')).toEqual({ 3: 'pass' });
     expect(getSpamBlockerPrecheckPlan(defaultBoard, post)?.serverUrl).toBe('https://spamblocker.bitsocial.net/api/v1');
-  });
-
-  it("keeps the post's country flag answer in a slot no challenge reads", () => {
-    const flag = 'bitsocial-flags:5chan:flag:country:auto';
-    expect(getSpamBlockerPrecheckPlan(defaultBoard, { ...post, otherAnswers: [flag] })?.getChallengeAnswers('pass')).toEqual([flag, '', 'pass']);
-    expect(getSpamBlockerPrecheckPlan([spamBlocker()], { ...post, otherAnswers: [flag] })?.getChallengeAnswers('pass')).toEqual(['pass', flag]);
   });
 
   it("does not pre-check a post the board's spam blocker skips", () => {
     expect(getSpamBlockerPrecheckPlan(defaultBoard, { ...post, authorRole: 'moderator' })).toBeUndefined();
     expect(getSpamBlockerPrecheckPlan([defaultBoard[2]], reply)).toBeUndefined();
+  });
+
+  it.each(['', '?blockTor=true'])('defers private whitelist and .bso exemptions to the board (%s)', (suffix) => {
+    const challenges = [
+      { type: 'text/plain', description: 'Match publication properties against regex patterns.', exclude: [{ challenges: [1] }, { challenges: [2] }] },
+      { type: 'text/plain', description: 'Whitelist author addresses.', exclude: [{ challenges: [0] }, { challenges: [2] }] },
+      { ...spamBlocker(), challenge: `${spamBlocker().challenge}${suffix}`, exclude: [{ challenges: [0] }, { challenges: [1] }, modRoles] },
+    ];
+    expect(getSpamBlockerPrecheckPlan(challenges, post)).toBeUndefined();
+    expect(getSpamBlockerPrecheckPlan(challenges, reply)).toBeUndefined();
+  });
+
+  it('does not run a shared precheck when one applicable instance has a challenge-dependent exemption', () => {
+    expect(getSpamBlockerPrecheckPlan([{ type: 'text/plain' }, spamBlocker(), { ...spamBlocker(), exclude: [{ challenges: [0] }] }], post)).toBeUndefined();
+  });
+
+  it('keeps prechecks when a challenge-dependent exemption cannot apply to this publication', () => {
+    const challenges = [{ type: 'text/plain' }, { ...spamBlocker(), exclude: [{ challenges: [0], publicationType: { reply: true } }] }];
+    expect(getSpamBlockerPrecheckPlan(challenges, post)?.getChallengeAnswers('pass')).toEqual({ 1: 'pass' });
+    expect(getSpamBlockerPrecheckPlan(challenges, reply)).toBeUndefined();
+  });
+
+  it('keeps prechecks when a known role makes the dependent exemption impossible', () => {
+    const challenges = [{ type: 'text/plain' }, { ...spamBlocker(), exclude: [{ challenges: [0], roles: ['owner'] }] }];
+    expect(getSpamBlockerPrecheckPlan(challenges, { ...post, authorRole: 'moderator' })).toBeDefined();
+    expect(getSpamBlockerPrecheckPlan(challenges, { ...post, authorRole: 'owner' })).toBeUndefined();
+    expect(getSpamBlockerPrecheckPlan(challenges, post)).toBeUndefined();
+  });
+
+  it.each([[], [-1], [2], ['0'], null])('ignores empty or invalid challenge dependencies: %j', (challenges) => {
+    expect(getSpamBlockerPrecheckPlan([{ type: 'text/plain' }, { ...spamBlocker(), exclude: [{ challenges }] }], post)?.getChallengeAnswers('pass')).toEqual({
+      1: 'pass',
+    });
   });
 
   describe('authors with the karma a board exempts', () => {
@@ -76,36 +107,72 @@ describe('getSpamBlockerPrecheckPlan', () => {
 
     it('pre-checks an author short of any condition, or over the rate limit', () => {
       const plan = (authorHistory: LocalAuthorHistory) => getSpamBlockerPrecheckPlan(defaultBoard, { ...post, authorHistory, nowSeconds })?.getChallengeAnswers('pass');
-      expect(plan({ ...established, postCount: 9 })).toEqual(['', '', 'pass']);
-      expect(plan({ ...established, firstCommentTimestamp: weekAgo + 1 })).toEqual(['', '', 'pass']);
-      expect(plan({ ...established, firstCommentTimestamp: undefined })).toEqual(['', '', 'pass']);
-      expect(plan({ ...established, lastHourCount: 3 })).toEqual(['', '', 'pass']);
+      expect(plan({ ...established, postCount: 9 })).toEqual({ 2: 'pass' });
+      expect(plan({ ...established, firstCommentTimestamp: weekAgo + 1 })).toEqual({ 2: 'pass' });
+      expect(plan({ ...established, firstCommentTimestamp: undefined })).toEqual({ 2: 'pass' });
+      expect(plan({ ...established, lastHourCount: 3 })).toEqual({ 2: 'pass' });
     });
 
     it('pre-checks when an exclude depends on something only the board knows', () => {
       const scoreExcluded = [{ ...spamBlocker(), exclude: [{ postScore: 10 }] }];
-      expect(getSpamBlockerPrecheckPlan(scoreExcluded, { ...post, authorHistory: established, nowSeconds })?.getChallengeAnswers('pass')).toEqual(['pass']);
-      expect(getSpamBlockerPrecheckPlan([{ ...spamBlocker(), exclude: [{ postCount: 10 }] }], post)?.getChallengeAnswers('pass')).toEqual(['pass']);
+      expect(getSpamBlockerPrecheckPlan(scoreExcluded, { ...post, authorHistory: established, nowSeconds })?.getChallengeAnswers('pass')).toEqual({ 0: 'pass' });
+      expect(getSpamBlockerPrecheckPlan([{ ...spamBlocker(), exclude: [{ postCount: 10 }] }], post)?.getChallengeAnswers('pass')).toEqual({ 0: 'pass' });
     });
   });
 
-  it('is not used when a challenge that reads its own answer would get the pass or another answer', () => {
+  it('pre-checks a board with a question challenge ahead of the spam blocker, leaving the question for the board to ask', () => {
     const question = { type: 'text/plain', challenge: 'What is 2+2?' };
-    expect(getSpamBlockerPrecheckPlan([question, spamBlocker()], post)).toBeUndefined();
-    expect(getSpamBlockerPrecheckPlan([spamBlocker(), question], { ...post, otherAnswers: ['flag'] })).toBeUndefined();
-    expect(getSpamBlockerPrecheckPlan([spamBlocker(), question], post)?.getChallengeAnswers('pass')).toEqual(['pass']);
-    expect(getSpamBlockerPrecheckPlan([{ ...question, exclude: [{ publicationType: { post: true } }] }, spamBlocker()], post)?.getChallengeAnswers('pass')).toEqual([
-      '',
-      'pass',
-    ]);
+    expect(getSpamBlockerPrecheckPlan([question, spamBlocker()], post)?.getChallengeAnswers('pass')).toEqual({ 1: 'pass' });
+    expect(getSpamBlockerPrecheckPlan([question, question, spamBlocker()], reply)?.getChallengeAnswers('pass')).toEqual({ 2: 'pass' });
+    expect(getSpamBlockerPrecheckPlan([spamBlocker(), question], post)?.getChallengeAnswers('pass')).toEqual({ 0: 'pass' });
   });
 
   it('pre-checks with the first spam blocker when the board runs two on different servers', () => {
     const plan = getSpamBlockerPrecheckPlan([spamBlocker('https://other.example/api/v1'), spamBlocker()], post);
     expect(plan?.serverUrl).toBe('https://other.example/api/v1');
     // The second one, on another server, does not take this pass and checks the post itself after the upload.
-    expect(plan?.getChallengeAnswers('pass')).toEqual(['pass']);
+    expect(plan?.getChallengeAnswers('pass')).toEqual({ 0: 'pass' });
   });
+
+  it.each(connectionPolicyFlags.flatMap((flag) => ['true', 'false'].map((value) => [flag, value])))(
+    'recognizes %s=%s without putting policy into API URLs',
+    (flag, value) => {
+      const marker = { ...spamBlocker(), challenge: `${spamBlocker().challenge}?${flag}=${value}` };
+      const plan = getSpamBlockerPrecheckPlan([marker], post);
+      expect(plan?.serverUrl).toBe('https://spamblocker.bitsocial.net/api/v1');
+      expect(plan?.getChallengeAnswers('pass')).toEqual({ 0: 'pass' });
+    },
+  );
+
+  it('recognizes a combined connection policy and verifies exemptions before uploads', () => {
+    const policy = { version: 1, rules: [{ challengeIndex: 0, type: 'verified-author-name-suffix', suffix: '.bso' }] };
+    const query = new URLSearchParams(connectionPolicyFlags.map((flag) => [flag, 'true']));
+    query.set('precheckExemptions', JSON.stringify(policy));
+    const marker = { ...spamBlocker(), challenge: `${spamBlocker().challenge}?${query}`, exclude: [{ challenges: [0] }, { roles: ['moderator'] }] };
+    const plan = getSpamBlockerPrecheckPlan([{ type: 'text/plain' }, marker], { ...post, authorRole: 'moderator' });
+    expect(plan?.serverUrl).toBe('https://spamblocker.bitsocial.net/api/v1');
+    expect(plan?.verifyExemptions).toBe(true);
+    expect(plan?.getChallengeAnswers('pass')).toEqual({ 1: 'pass' });
+  });
+
+  it.each(connectionPolicyFlags.flatMap((flag) => [`?${flag}=yes`, `?${flag}=`, `?${flag}=true&${flag}=false`]))(
+    'rejects malformed connection policy values and duplicates: %s',
+    (suffix) => expect(getSpamBlockerPrecheckPlan([{ ...spamBlocker(), challenge: `${spamBlocker().challenge}${suffix}` }], post)).toBeUndefined(),
+  );
+
+  it('shares one pass across challenges on the same server with different Tor policies', () => {
+    const challenges = ['true', 'false'].map((blockTor) => ({ ...spamBlocker(), challenge: `${spamBlocker().challenge}?blockTor=${blockTor}` }));
+    const plan = getSpamBlockerPrecheckPlan([...challenges, spamBlocker()], post);
+    expect(plan?.serverUrl).toBe('https://spamblocker.bitsocial.net/api/v1');
+    expect(plan?.getChallengeAnswers('pass')).toEqual({ 0: 'pass', 1: 'pass', 2: 'pass' });
+  });
+
+  it.each(['?blockTor=yes', '?blockTor=', '?blockTor=true&blockTor=false', '?blockTor=true&unknown=value', '?unknown=value', '#blockTor=true'])(
+    'ignores malformed or unsupported policy markers: %s',
+    (suffix) => {
+      expect(getSpamBlockerPrecheckPlan([{ ...spamBlocker(), challenge: `${spamBlocker().challenge}${suffix}` }], post)).toBeUndefined();
+    },
+  );
 
   it('ignores spam blockers that publish no pre-check URL and insecure or malformed URLs', () => {
     expect(getSpamBlockerPrecheckPlan([{ type: 'url/iframe' }], post)).toBeUndefined();
@@ -210,5 +277,48 @@ describe('fetchPrecheckStatus', () => {
       vi.fn(async () => new Response(JSON.stringify({ completed: false, error: 'Session not found' }))),
     );
     await expect(fetchPrecheckStatus({ serverUrl: 'https://spamblocker.example/api/v1', sessionId: 'precheck-1' })).rejects.toThrow('no status');
+  });
+});
+
+describe('verified exemption precheck capability', () => {
+  it('checks dependent exemptions on the server before uploading, including moderators', () => {
+    const policy = { version: 1, rules: [{ challengeIndex: 0, type: 'verified-author-name-suffix', suffix: '.bso' }] };
+    const marker = `https://spamblocker.bitsocial.net/api/v1/precheck?blockTor=true&precheckExemptions=${encodeURIComponent(JSON.stringify(policy))}`;
+    const challenges = [{ type: 'text/plain' }, { type: 'url/iframe', challenge: marker, exclude: [{ challenges: [0] }, { roles: ['moderator'] }] }];
+    const plan = getSpamBlockerPrecheckPlan(challenges, { isReply: false, authorRole: 'moderator' });
+    expect(plan?.verifyExemptions).toBe(true);
+    expect(plan?.getChallengeAnswers('pass')).toEqual({ 1: 'pass' });
+  });
+});
+
+describe('temporary signed request limits', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(['json', 'seconds', 'date'])('reads a known retry time from %s', async (format) => {
+    const retryAt = Math.floor(Date.now() / 1000) + 60;
+    const headers = format === 'seconds' ? { 'Retry-After': '60' } : format === 'date' ? { 'Retry-After': new Date(retryAt * 1000).toUTCString() } : undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ message: 'Too many checks', ...(format === 'json' ? { retryAt } : {}) }), { status: 429, headers })),
+    );
+    const error = await postSignedSpamBlockerRequest({ url: 'https://spamblocker.test/api/v1/precheck/exemption', body: new Uint8Array([1]) }).catch(
+      (error: unknown) => error,
+    );
+    expect(error).toBeInstanceOf(SpamBlockerRateLimitError);
+    expect((error as SpamBlockerRateLimitError).message).toBe('Too many checks');
+    expect(Math.abs((error as SpamBlockerRateLimitError).retryAt! - retryAt)).toBeLessThanOrEqual(1);
+  });
+
+  it.each([undefined, 'invalid', '-10', '99999999'])('does not invent a countdown for an unknown or invalid Retry-After: %s', async (header) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 429, ...(header ? { headers: { 'Retry-After': header } } : {}) })),
+    );
+    const error = await postSignedSpamBlockerRequest({ url: 'https://spamblocker.test/api/v1/precheck/exemption', body: new Uint8Array([1]) }).catch(
+      (error: unknown) => error,
+    );
+    expect(error).toBeInstanceOf(SpamBlockerRateLimitError);
+    expect((error as SpamBlockerRateLimitError).retryAt).toBeUndefined();
+    expect((error as SpamBlockerRateLimitError).message).toBe('Posting is temporarily rate-limited. Try again later.');
   });
 });

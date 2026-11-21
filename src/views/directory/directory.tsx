@@ -44,6 +44,8 @@ const computeBoardStatus = (
     state: communityState?.state ?? offlineState?.state,
     syncState: communityState?.syncState,
     updatedAt: communityState?.updatedAt ?? offlineState?.updatedAt,
+    lastSuccessfulFetchAt: communityState?.lastSuccessfulFetchAt,
+    lastRetriableError: communityState?.lastRetriableError,
   };
 
   if (isOffline || isCommunityKnownOffline(freshnessState, nowSeconds)) return 'offline';
@@ -460,7 +462,7 @@ const Directory = () => {
   return (
     <div id='top' className={`${styles.page} ${shouldShowSnow() ? styles.garland : ''}`} data-pubsub-vote-tally-state={voteTally.state}>
       <div className={styles.directoryNotice}>
-        <Trans i18nKey='directory_footnote' components={{ passLink: <Link to={PASS_LINK} /> }} />
+        <Trans i18nKey='directory_footnote' components={{ passLink: <Link to={PASS_LINK} /> }} /> {t('directory_vote_lapse_notice')}
         {isTestnetVote && <> {t('directory_votes_testnet')}</>}
       </div>
       <DirectoryMobileTopControls communityAddress={communityAddress} />

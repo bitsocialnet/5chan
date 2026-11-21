@@ -2,12 +2,13 @@ import * as React from 'react';
 import useFramesStore from '../../../stores/use-frames-store';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Catalog, { type CatalogProps } from '../catalog';
 import { communitiesStore } from '../../../lib/bitsocial-internals/stores';
 import { getCatalogRenderFeed } from '../catalog-render-feed';
 import { clearStableLastVisitTimeFilterName, LAST_VISIT_STORAGE_KEY } from '../../../lib/utils/time-filter-utils';
+import { clearExpandedTimeFilters } from '../../../hooks/use-expanded-time-filter';
 import useHiddenCatalogThreadsStore from '../../../stores/use-hidden-catalog-threads-store';
 import usePinnedCatalogThreadsStore from '../../../stores/use-pinned-catalog-threads-store';
 import useImageFiltersStore from '../../../stores/use-image-filters-store';
@@ -39,6 +40,7 @@ type TestComment = {
   state?: string;
   replyCount?: number;
   timestamp?: number;
+  updatedAt?: number;
 };
 
 type FilterItem = {
@@ -74,10 +76,12 @@ const testState = vi.hoisted(() => ({
     title?: string;
   }>,
   feed: [] as TestComment[],
+  updatedFeed: undefined as TestComment[] | undefined,
   feedOptionsCalls: [] as Array<{ communitiesLength?: number; filterKey?: string; newerThan?: number; postsPerPage?: number; sortType?: string }>,
   filterItems: [] as FilterItem[],
   filteredDirectoryAddresses: ['music-posting.eth'] as string[],
   hasMore: false,
+  feedState: undefined as string | undefined,
   communityKeysWithMore: [] as string[],
   imageSize: 'Small' as 'Large' | 'Small',
   incrementFilterCountMock: vi.fn(),
@@ -89,6 +93,8 @@ const testState = vi.hoisted(() => ({
     paginationFeedPostsPerPage: 6,
   },
   respectPostsPerPageForNewerThan: new Set<number>(),
+  // Like the feeds store, keep the first filter of a feed whose options did not change.
+  retainedFeedFilters: undefined as Map<string, FeedFilter> | undefined,
   resetMock: vi.fn(),
   resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
   searchText: '',
@@ -101,6 +107,7 @@ const testState = vi.hoisted(() => ({
   windowWidth: 900,
   community: {
     error: undefined as Error | undefined,
+    firstLoadFailed: undefined as boolean | undefined,
     shortAddress: 'music-posting.eth',
     state: 'ready',
     title: '/mu/ - Music',
@@ -191,7 +198,15 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
       testState.accountCommentsCalls.push(options);
       return { accountComments: getScopedAccountComments(options) };
     },
-    useFeed: (options: { communities?: unknown[]; filter?: FeedFilter; newerThan?: number; postsPerPage?: number; sortType?: string }) => {
+    useFeed: (feedOptions: { communities?: unknown[]; filter?: FeedFilter; newerThan?: number; postsPerPage?: number; sortType?: string }) => {
+      let options = feedOptions;
+      if (testState.retainedFeedFilters && feedOptions.filter?.key) {
+        const feedKey = `${feedOptions.filter.key}|${feedOptions.newerThan}|${feedOptions.communities?.length}`;
+        if (!testState.retainedFeedFilters.has(feedKey)) {
+          testState.retainedFeedFilters.set(feedKey, feedOptions.filter);
+        }
+        options = { ...feedOptions, filter: testState.retainedFeedFilters.get(feedKey) };
+      }
       testState.feedOptionsCalls.push({
         communitiesLength: options.communities?.length,
         filterKey: options.filter?.key,
@@ -201,8 +216,10 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
       });
       return {
         feed: getScopedFeed(options),
+        updatedFeed: testState.updatedFeed,
         hasMore: testState.hasMore,
         communityKeysWithMore: testState.communityKeysWithMore,
+        state: testState.feedState ?? (testState.hasMore ? 'fetching-ipns' : 'succeeded'),
         expandTimeWindow: testState.expandTimeWindowMock,
         loadMore: testState.loadMoreMock,
         reset: testState.resetMock,
@@ -339,7 +356,12 @@ vi.mock('../../../components/catalog-row', () => ({
   default: ({ estimatedHeight, row, showHiddenPosts }: { estimatedHeight?: number; row: TestComment[]; showHiddenPosts?: boolean }) =>
     createElement(
       'div',
-      { 'data-pretext-height': estimatedHeight, 'data-show-hidden': showHiddenPosts ? 'true' : 'false', 'data-testid': 'catalog-row' },
+      {
+        'data-pretext-height': estimatedHeight,
+        'data-reply-counts': row.map((comment) => comment.replyCount ?? 0).join(','),
+        'data-show-hidden': showHiddenPosts ? 'true' : 'false',
+        'data-testid': 'catalog-row',
+      },
       `row:${row.map((comment) => comment.cid).join(',')}`,
       ...row.map((comment) =>
         createElement('button', {
@@ -461,6 +483,7 @@ describe('Catalog', () => {
       },
     };
     testState.feed = [];
+    testState.updatedFeed = undefined;
     testState.feedOptionsCalls = [];
     testState.filterItems = [];
     testState.filteredDirectoryAddresses = ['music-posting.eth'];
@@ -473,6 +496,7 @@ describe('Catalog', () => {
       paginationFeedPostsPerPage: 6,
     };
     testState.respectPostsPerPageForNewerThan = new Set();
+    testState.retainedFeedFilters = undefined;
     testState.resolvedCommunityAddress = 'music-posting.eth';
     testState.searchText = '';
     testState.showOPComment = true;
@@ -483,10 +507,12 @@ describe('Catalog', () => {
     testState.windowWidth = 900;
     testState.community = {
       error: undefined,
+      firstLoadFailed: undefined,
       shortAddress: 'music-posting.eth',
       state: 'ready',
       title: '/mu/ - Music',
     };
+    testState.feedState = undefined;
     testState.incrementFilterCountMock.mockReset();
     testState.loadMoreMock.mockReset();
     testState.resetMock.mockReset();
@@ -508,7 +534,157 @@ describe('Catalog', () => {
     useHiddenCatalogThreadsStore.setState({ hiddenCommentsByCid: {}, scopeHiddenThreadsCounts: {}, shownScopeKey: null });
     communitiesStore.setState({ syncStatuses: {} });
     clearStableLastVisitTimeFilterName();
+    clearExpandedTimeFilters();
     localStorage.clear();
+  });
+
+  const getRows = () => Array.from(container.querySelectorAll('[data-testid="catalog-row"]')).map((element) => element.textContent);
+  const clickTestId = (testId: string) => act(async () => container.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)?.click());
+  const renderCachedCatalogWithLinks = async () => {
+    const CachedCatalogHarness = () => {
+      const { pathname } = useLocation();
+      const navigate = useNavigate();
+      const isVisible = !pathname.includes('/thread/');
+      return createElement(
+        React.Fragment,
+        {},
+        createElement('button', { 'data-testid': 'open-thread', onClick: () => navigate('/mu/thread/old-post') }, 'thread'),
+        createElement('button', { 'data-testid': 'back', onClick: () => navigate(-1) }, 'back'),
+        createElement('button', { 'data-testid': 'catalog-link', onClick: () => navigate('/mu/catalog') }, 'catalog'),
+        createElement(React.Activity, {
+          mode: isVisible ? 'visible' : 'hidden',
+          // oxlint-disable-next-line react/no-children-prop -- ActivityProps types children as required, so createElement only accepts it inside the props object
+          children: createElement(Catalog, { boardIdentifier: 'mu', feedCacheKey: '/mu/catalog', isVisible, viewType: 'board' }),
+        }),
+      );
+    };
+    await act(async () => {
+      root.render(
+        createElement(
+          MemoryRouter,
+          { initialEntries: ['/mu/catalog'] },
+          createElement(Routes, {}, createElement(Route, { path: '/:boardIdentifier/*', element: createElement(CachedCatalogHarness) })),
+        ),
+      );
+    });
+    await flushEffects();
+  };
+  // Like the hooks library, the reset empties the feed at once and settles before the feed store refills the list.
+  const mockPendingReset = () => {
+    let resolveReset: (() => void) | undefined;
+    testState.resetMock.mockImplementation(() => {
+      testState.feed = [];
+      return new Promise<void>((resolve) => {
+        resolveReset = resolve;
+      });
+    });
+    return () => act(async () => resolveReset?.());
+  };
+  const runPendingTimers = () =>
+    act(async () => {
+      vi.runOnlyPendingTimers();
+    });
+
+  it('refreshes a catalog opened again by a link, keeping its threads until the new list arrives, but not on back', async () => {
+    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' }];
+    await renderCachedCatalogWithLinks();
+    expect(getRows()).toEqual(['row:old-post']);
+
+    await clickTestId('open-thread');
+    await clickTestId('back');
+    expect(testState.resetMock).not.toHaveBeenCalled();
+
+    const settleReset = mockPendingReset();
+    await clickTestId('open-thread');
+    await clickTestId('catalog-link');
+    expect(testState.resetMock).toHaveBeenCalledOnce();
+    expect(getRows()).toEqual(['row:old-post']);
+
+    vi.useFakeTimers();
+    try {
+      await settleReset();
+      expect(getRows()).toEqual(['row:old-post']);
+
+      testState.feed = [
+        { cid: 'new-post', title: 'new', communityAddress: 'music-posting.eth' },
+        { cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' },
+      ];
+      await runPendingTimers();
+      expect(getRows()).toEqual(['row:new-post,old-post']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the latest reply counts of loaded threads without moving them', async () => {
+    const getRow = () => container.querySelector('[data-testid="catalog-row"]');
+    testState.sortType = 'replyCount';
+    testState.feed = [
+      { cid: 'busy-post', title: 'busy', communityAddress: 'music-posting.eth', replyCount: 5, updatedAt: 100 },
+      { cid: 'quiet-post', title: 'quiet', communityAddress: 'music-posting.eth', replyCount: 0, updatedAt: 100 },
+    ];
+    testState.updatedFeed = testState.feed;
+    await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
+    await flushEffects();
+    expect(getRow()?.textContent).toContain('row:busy-post,quiet-post');
+    expect(getRow()?.getAttribute('data-reply-counts')).toBe('5,0');
+
+    // the board publishes new replies: useFeed keeps `feed` as first loaded and updates `updatedFeed`
+    testState.updatedFeed = [testState.feed[0], { ...testState.feed[1], replyCount: 9, updatedAt: 200 }];
+    await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
+    await flushEffects();
+    expect(getRow()?.textContent).toContain('row:busy-post,quiet-post');
+    expect(getRow()?.getAttribute('data-reply-counts')).toBe('5,9');
+  });
+
+  it('keeps the threads of a link refresh while pages still load and drops them once the refreshed catalog is empty', async () => {
+    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' }];
+    await renderCachedCatalogWithLinks();
+
+    const settleReset = mockPendingReset();
+    await clickTestId('open-thread');
+    await clickTestId('catalog-link');
+
+    vi.useFakeTimers();
+    try {
+      testState.hasMore = true;
+      await settleReset();
+      await runPendingTimers();
+      expect(getRows()).toEqual(['row:old-post']);
+
+      // nothing left to load: the next render shows the empty catalog
+      testState.hasMore = false;
+      await clickTestId('open-thread');
+      await clickTestId('back');
+      expect(getRows()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops the threads of a link refresh once the refreshed catalog failed to load', async () => {
+    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' }];
+    await renderCachedCatalogWithLinks();
+
+    const settleReset = mockPendingReset();
+    await clickTestId('open-thread');
+    await clickTestId('catalog-link');
+
+    vi.useFakeTimers();
+    try {
+      // useFeed keeps hasMore while every board of the feed failed to load, so only its failed state ends the wait
+      testState.hasMore = true;
+      testState.feedState = 'failed';
+      await settleReset();
+      await runPendingTimers();
+      await clickTestId('open-thread');
+      await clickTestId('back');
+      expect(getRows()).toEqual([]);
+      expect(container.textContent).toContain('failed');
+      expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('applies catalog filters and promotes top matches', async () => {
@@ -527,14 +703,68 @@ describe('Catalog', () => {
     expect(document.title).toBe('/mu/ - catalog - 5chan');
     expect(testState.setCurrentCommunityAddressMock).toHaveBeenCalledWith('music-posting.eth');
     expect(Array.from(container.querySelectorAll('[data-testid="catalog-row"]')).map((element) => element.textContent)).toEqual(['row:top-post,boring-post']);
-    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith(0, 'hidden-post', 'music-posting.eth');
-    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith(1, 'top-post', 'music-posting.eth');
+    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'spoiler', hide: true, top: false }),
+      'hidden-post',
+      'music-posting.eth',
+    );
+    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith(expect.objectContaining({ text: 'cats', hide: false, top: true }), 'top-post', 'music-posting.eth');
 
     act(() => root.unmount());
 
     expect(testState.setCurrentCommunityAddressMock).toHaveBeenLastCalledWith(null);
 
     root = createRoot(container);
+  });
+
+  it('reports a match on each of two filters with the same text, hide and top by its position among them', async () => {
+    testState.feed = [{ cid: 'top-post', title: 'cats forever', content: 'hello world', communityAddress: 'music-posting.eth' }];
+    testState.filterItems = [
+      { color: 'red', count: 0, enabled: true, filteredCids: new Set(), hide: false, text: 'cats', top: true },
+      { color: 'blue', count: 0, enabled: true, filteredCids: new Set(), hide: false, text: 'cats', top: true },
+    ];
+
+    await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
+
+    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith({ text: 'cats', hide: false, top: true, occurrence: 0 }, 'top-post', 'music-posting.eth');
+    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith({ text: 'cats', hide: false, top: true, occurrence: 1 }, 'top-post', 'music-posting.eth');
+  });
+
+  it('counts filter matches against the edited filter list when the feed keeps its original filter', async () => {
+    testState.retainedFeedFilters = new Map();
+    testState.feed = [{ cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.eth' }];
+    testState.filterItems = [
+      { count: 0, enabled: false, filteredCids: new Set(), hide: true, text: 'old', top: false },
+      { count: 0, enabled: true, filteredCids: new Set(), hide: true, text: 'spoiler', top: false },
+    ];
+
+    await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
+
+    expect(testState.incrementFilterCountMock).toHaveBeenCalled();
+
+    // Deleting the disabled filter keeps the feed's filter key, so the feed keeps the filter built for the old list.
+    testState.incrementFilterCountMock.mockClear();
+    testState.filterItems = [{ count: 0, enabled: true, filteredCids: new Set(), hide: true, text: 'spoiler', top: false }];
+
+    await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
+
+    expect(testState.incrementFilterCountMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ text: 'spoiler', hide: true, top: false }),
+      'hidden-post',
+      'music-posting.eth',
+    );
+  });
+
+  it('shows multiboard filter match counts under the scope they are counted in', async () => {
+    testState.resolvedCommunityAddress = undefined;
+    testState.feed = [{ cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.eth' }];
+    testState.filterItems = [{ count: 0, enabled: true, filteredCids: new Set(), hide: true, text: 'spoiler', top: false }];
+
+    await renderCatalog({ catalogProps: { viewType: 'all' }, initialEntry: '/all/catalog', routePath: '/all/*' });
+
+    const countedScope = testState.incrementFilterCountMock.mock.lastCall?.[2];
+    expect(countedScope).toEqual(expect.any(String));
+    expect(testState.setCurrentCommunityAddressMock).toHaveBeenLastCalledWith(countedScope);
   });
 
   it('places pinned threads after the sticky threads in pin order, keeping archived and unloaded ones and dropping purged ones', async () => {
@@ -1104,23 +1334,33 @@ describe('Catalog', () => {
     expect(testState.virtuosoInitialScrollTops.at(-1)).toBe(24);
   });
 
-  it('keeps showing failed while an unreachable board starts another load attempt', async () => {
+  it('shows failed beside the retry status while an unreachable board retries', async () => {
     testState.directories = [{ address: 'music-posting.eth', directoryCode: 'mu', publicKey: '12D3KooWUnreachableBoard', title: '/mu/ - Music' }];
     testState.hasMore = true;
-    testState.community = { error: undefined, shortAddress: 'music-posting.eth', state: 'fetching-ipns', title: '/mu/ - Music' };
+    testState.community = { error: undefined, firstLoadFailed: undefined, shortAddress: 'music-posting.eth', state: 'fetching-ipns', title: '/mu/ - Music' };
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
     expect(container.textContent).not.toContain('failed');
 
-    await act(async () => {
-      communitiesStore.setState({ syncStatuses: { '12D3KooWUnreachableBoard': { syncState: 'retrying' } } });
-    });
-    await act(async () => {
-      communitiesStore.setState({ syncStatuses: { '12D3KooWUnreachableBoard': { syncState: 'loading' } } });
-    });
+    // pkc-js retries an unreachable board forever, so its state stays loading while firstLoadFailed is set
+    testState.community = { ...testState.community, firstLoadFailed: true };
+    await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
     expect(container.textContent).toContain('failed');
+    expect(container.textContent).toContain('board_may_be_offline');
     expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('loading_feed');
+  });
+
+  it('shows failed without a loading status when every board of an empty multi-board catalog failed to load', async () => {
+    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.feedState = 'failed';
+    testState.hasMore = true;
+
+    await renderCatalog({ catalogProps: { viewType: 'all' }, initialEntry: '/all/catalog', routePath: '/all/*' });
+
+    expect(container.textContent).toContain('failed');
+    expect(container.textContent).not.toContain('board_may_be_offline');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
   });
 
   it('shows the empty subscriptions state when there are no subscribed boards to browse', async () => {
@@ -1148,7 +1388,7 @@ describe('Catalog', () => {
     expect(container.textContent).toContain('not_mod_of_any_board');
     expect(container.textContent).toContain('go_to_settings_to_import_mod_account');
     expect(container.querySelector('output')?.className).toContain('modEmptyState');
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/mod/settings?section=account-settings');
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/mod/settings?section=advanced-settings');
     expect(container.querySelectorAll('[data-testid="catalog-row"]')).toHaveLength(0);
   });
 

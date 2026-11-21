@@ -13,9 +13,9 @@ import { useAccountCommunityAddresses } from '../../hooks/use-account-community-
 import { useDirectories, useDirectoryByAddress } from '../../hooks/use-directories';
 import { useCommunityIdentifier, useCommunityIdentifiers } from '../../hooks/use-community-identifiers';
 import { useFilteredDirectoryAddresses } from '../../hooks/use-filtered-directory-addresses';
+import { getBoardCategory } from '../../lib/utils/board-category-utils';
 import { useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import { useFeedStateString } from '../../hooks/use-state-string';
-import { useHasCommunityLoadFailed } from '../../stores/use-community-load-failures-store';
 import useFeedResetStore from '../../stores/use-feed-reset-store';
 import useFeedViewSettingsStore from '../../stores/use-feed-view-settings-store';
 import usePostNumberStore from '../../stores/use-post-number-store';
@@ -23,6 +23,8 @@ import { useBoardFeedPageSize } from '../../hooks/use-board-feed-page-size';
 import useExpandedTimeFilter from '../../hooks/use-expanded-time-filter';
 import useIsMobile from '../../hooks/use-is-mobile';
 import { useNowSeconds } from '../../hooks/use-now-seconds';
+import useLatestFeedPosts from '../../hooks/use-latest-feed-posts';
+import useRefreshFeedOnLinkArrival from '../../hooks/use-refresh-feed-on-link-arrival';
 import { useSuggestionFeedLoader } from '../../hooks/use-suggestion-feed-loader';
 import useTimeFilter from '../../hooks/use-time-filter';
 import { getPageSlice } from '../../lib/utils/board-feed-pagination';
@@ -73,6 +75,8 @@ const mergeVisibleLocalAccountComments = (feed: Comment[], visibleLocalAccountCo
 };
 
 type RefreshHoldState = {
+  /** The threads to keep on screen while the refreshed list loads; a manual refresh shows the loading state instead. */
+  heldFeed?: Comment[];
   hasSettledResetCall: boolean;
   hasSeenEmptyFeed: boolean;
   isReleased: boolean;
@@ -97,7 +101,9 @@ interface BoardFooterProps {
   moreThreadsSuggestionSearch: string;
   onExpandTimeWindow?: (suggestion: TimeFilterSuggestion) => void | Promise<void>;
   communityIdentifier: CommunityIdentifier | undefined;
+  communityIdentifiers: CommunityIdentifier[];
   communityState: string | undefined;
+  /** `useCommunity().firstLoadFailed`: the board has no record and a load of it failed, retried or not. */
   hasCommunityLoadFailed: boolean;
   subscriptionsLength: number;
   accountCommunityAddressesLength: number;
@@ -125,6 +131,7 @@ const BoardFooter = ({
   moreThreadsSuggestionSearch,
   onExpandTimeWindow,
   communityIdentifier,
+  communityIdentifiers,
   communityState,
   hasCommunityLoadFailed,
   subscriptionsLength,
@@ -138,10 +145,12 @@ const BoardFooter = ({
     ? t('loading_feed')
     : feedStateString || (combinedFeedLength === 0 ? t('downloading_board') : t('looking_for_more_posts'));
   const isFeedSucceeded = feedState === 'succeeded';
-  const isFeedFailed = feedState === 'failed';
+  // A board without a record whose load failed non-retriably, or an empty feed none of whose boards
+  // could load that way: nothing is loading, so the failure replaces the loading status.
+  const hasLoadFailed = communityState === 'failed' || feedState === 'failed';
   const canShowNoThreads =
     !isManualRefreshPending && !isAutoExpandingTimeFilter && (isSingleCommunityBoard ? isKnownEmptySingleCommunityBoard : isFeedSucceeded && !hasMore);
-  const isEmptyFeedLoading = combinedFeedLength === 0 && !canShowNoThreads && (isSingleCommunityBoard ? communityState !== 'failed' : !isFeedFailed);
+  const isEmptyFeedLoading = combinedFeedLength === 0 && !canShowNoThreads && !hasLoadFailed;
   const showFooterLoading = showLoadingEllipsis && (hasMore || isEmptyFeedLoading);
 
   let footerContent;
@@ -182,8 +191,8 @@ const BoardFooter = ({
       {footerContent}
       {!isSingleCommunityBoard && <BoardsMissingSortNotice communityAddresses={communityAddresses} />}
       <div>
-        {communityState === 'failed' ? (
-          <CommunityLoadFailed communityIdentifier={communityIdentifier} />
+        {hasLoadFailed ? (
+          <CommunityLoadFailed communityIdentifier={isSingleCommunityBoard ? communityIdentifier : communityIdentifiers} />
         ) : isInSubscriptionsView && subscriptionsLength === 0 ? (
           <output className={styles.searchNothingFound}>{t('not_subscribed_to_any_board')}</output>
         ) : isInModView && accountCommunityAddressesLength === 0 ? (
@@ -204,10 +213,11 @@ export interface BoardProps {
   viewType?: 'all' | 'subs' | 'mod' | 'board';
   boardIdentifier?: string;
   timeFilterNameFromCache?: string;
+  categorySlugFromCache?: string;
   isVisible?: boolean;
 }
 
-const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, timeFilterNameFromCache, isVisible = true }: BoardProps) => {
+const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, timeFilterNameFromCache, categorySlugFromCache, isVisible = true }: BoardProps) => {
   const { t } = useTranslation();
   const routerLocation = useLocation();
   const params = useParams();
@@ -221,7 +231,7 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
   const directories = useDirectories();
   const communityAddress = useResolvedCommunityAddress(boardIdentifierProp);
 
-  const filteredDirectoryAddresses = useFilteredDirectoryAddresses();
+  const filteredDirectoryAddresses = useFilteredDirectoryAddresses(categorySlugFromCache);
 
   const account = useAccount();
   const subscriptions = account?.subscriptions;
@@ -276,8 +286,9 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
     [communities, boardSortType, effectiveInfiniteScroll, infiniteFeedPostsPerPage, paginationFeedPostsPerPage, excludeArchivedFilter, multiboardTimeFilterSeconds],
   );
 
-  const { feed, hasMore, loadMore, reset, expandTimeWindow, state: feedState } = useFeed(feedOptions);
+  const { feed, updatedFeed, hasMore, loadMore, reset, expandTimeWindow, communityKeysWithMore, state: feedState } = useFeed(feedOptions);
   const { currentTimeFilterName, currentTimeFilterSeconds, expandSuggestionTimeWindow } = useExpandedTimeFilter({
+    feedOptions,
     timeFilterName,
     timeFilterSeconds: multiboardTimeFilterSeconds,
     expandTimeWindow,
@@ -377,28 +388,34 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
 
   const resetTriggeredRef = useRef(false);
   const refreshHoldRef = useRef<RefreshHoldState | null>(null);
-  const feedLengthRef = useRef(feed.length);
-  feedLengthRef.current = feed.length;
+  const feedRef = useRef(feed);
+  feedRef.current = feed;
   const [, bumpRefreshHoldVersion] = useState(0);
   const [isManualRefreshPending, startManualRefreshTransition] = useTransition();
-  const refreshBoardFeed = useCallback(() => {
-    const startedAt = Date.now();
-    refreshHoldRef.current = { hasSettledResetCall: false, hasSeenEmptyFeed: false, isReleased: false, startedFeedLength: feedLengthRef.current, startedAt };
-    bumpRefreshHoldVersion((version) => version + 1);
-    startManualRefreshTransition(async () => {
-      try {
-        await reset();
-      } catch (error) {
-        console.error('Failed to refresh board feed:', error);
-      } finally {
-        const currentRefreshHold = refreshHoldRef.current;
-        if (currentRefreshHold?.startedAt === startedAt && !currentRefreshHold.isReleased) {
-          currentRefreshHold.hasSettledResetCall = true;
-          bumpRefreshHoldVersion((version) => version + 1);
+  const startBoardRefresh = useCallback(
+    (heldFeed?: Comment[]) => {
+      const startedAt = Date.now();
+      refreshHoldRef.current = { heldFeed, hasSettledResetCall: false, hasSeenEmptyFeed: false, isReleased: false, startedFeedLength: feedRef.current.length, startedAt };
+      bumpRefreshHoldVersion((version) => version + 1);
+      startManualRefreshTransition(async () => {
+        try {
+          await reset();
+        } catch (error) {
+          console.error('Failed to refresh board feed:', error);
+        } finally {
+          const currentRefreshHold = refreshHoldRef.current;
+          if (currentRefreshHold?.startedAt === startedAt && !currentRefreshHold.isReleased) {
+            currentRefreshHold.hasSettledResetCall = true;
+            bumpRefreshHoldVersion((version) => version + 1);
+          }
         }
-      }
-    });
-  }, [reset, startManualRefreshTransition]);
+      });
+    },
+    [reset, startManualRefreshTransition],
+  );
+  const refreshBoardFeed = useCallback(() => startBoardRefresh(), [startBoardRefresh]);
+  const refreshBoardFeedOnArrival = useCallback(() => startBoardRefresh(feedRef.current), [startBoardRefresh]);
+  useRefreshFeedOnLinkArrival({ isVisible, hasLoadedThreads: feed.length > 0, refresh: refreshBoardFeedOnArrival });
 
   const setResetFunction = useFeedResetStore((state) => state.setResetFunction);
   useEffect(() => {
@@ -412,7 +429,7 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
   const shortAddress = useCommunityField(communityAddress, (community) => community?.shortAddress);
   // useCommunityField only reads from store, doesn't trigger fetching
   const communityData = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
-  const { error: communityError, state: communityState } = communityData || {};
+  const { error: communityError, state: communityState, firstLoadFailed: hasCommunityLoadFailed = false } = communityData || {};
   const communitiesPages = useCommunitiesPagesStore((state) => (isMultiboardView ? EMPTY_COMMUNITIES_PAGES : state.communitiesPages));
   const rawBoardThreadState = useMemo(
     () =>
@@ -430,15 +447,22 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
   const isRawBoardThreadStateEmpty = isRawBoardThreadStateFullyLoaded && (rawBoardThreadState?.rootThreadCids.size ?? 0) === 0;
   const isSingleCommunityBoard = !isInAllView && !isInSubscriptionsView && !isInModView;
   const isLoadedCommunityState = communityState === 'succeeded' || communityState === 'ready';
-  const hasCommunityLoadFailed = useHasCommunityLoadFailed(communityIdentifier);
   const isFeedSucceeded = feedState === 'succeeded';
   const refreshHold = refreshHoldRef.current;
   if (refreshHold && !refreshHold.isReleased && !refreshHold.hasSeenEmptyFeed && feed.length === 0) {
     refreshHold.hasSeenEmptyFeed = true;
   }
+  // Held threads also leave once the refreshed board record shows that the board has none left.
   const canReleaseRefreshHoldToEmptyBoard =
-    refreshHold?.startedFeedLength === 0 && isSingleCommunityBoard && isLoadedCommunityState && isRawBoardThreadStateEmpty && isFeedSucceeded;
+    (refreshHold?.startedFeedLength === 0 || Boolean(refreshHold?.heldFeed && refreshHold.hasSettledResetCall)) &&
+    isSingleCommunityBoard &&
+    isLoadedCommunityState &&
+    isRawBoardThreadStateEmpty &&
+    isFeedSucceeded;
   const refreshHoldHasSeenEmptyFeed = Boolean(refreshHold?.hasSeenEmptyFeed || (refreshHold && feed.length === 0));
+  // A reset lists every board as still loading until the feed is calculated again (hasMore keeps its
+  // pre-reset value), so no board left to load after the reset means the refreshed feed is really empty.
+  const isResetFeedExhausted = Boolean(refreshHold?.hasSettledResetCall && isFeedSucceeded && !hasMore && communityKeysWithMore.length === 0);
   const canReleaseRefreshHold = Boolean(
     refreshHold &&
     !refreshHold.isReleased &&
@@ -446,17 +470,22 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
       communityState === 'failed' ||
       feedState === 'failed' ||
       canReleaseRefreshHoldToEmptyBoard ||
+      isResetFeedExhausted ||
       (!refreshHoldHasSeenEmptyFeed && refreshHold.hasSettledResetCall)) &&
     (refreshHoldHasSeenEmptyFeed || refreshHold.hasSettledResetCall),
   );
   if (refreshHold && canReleaseRefreshHold) {
     refreshHold.isReleased = true;
+    refreshHold.heldFeed = undefined;
   }
   const isRefreshHoldPending = Boolean(refreshHold && !refreshHold.isReleased);
   const isBoardRefreshPending = isManualRefreshPending || isRefreshHoldPending;
+  // A board opened again by a link keeps its earlier threads on screen until the refreshed list arrives.
+  const heldFeed = isRefreshHoldPending && feed.length === 0 ? refreshHold?.heldFeed : undefined;
+  const shownFeed = heldFeed ?? feed;
 
   // Show local posts without letting them become the whole board during feed hydration.
-  const feedCids = useMemo(() => new Set(feed.map((f) => f.cid)), [feed]);
+  const feedCids = useMemo(() => new Set(shownFeed.map((f) => f.cid)), [shownFeed]);
   const nonokoPendingAccountComment = useMemo(() => {
     const comment = nonokoPendingAccountComments.find(Boolean);
     if (!comment) return undefined;
@@ -494,20 +523,20 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
     return [nonokoPendingAccountComment, ...filteredComments.filter((comment) => comment.cid !== nonokoPendingAccountComment.cid)];
   }, [nonokoPendingAccountComment, filteredComments]);
 
-  const canShowRecentLocalAccountComments = !isSingleCommunityBoard || feed.length > 0 || isRawBoardThreadStateFullyLoaded;
+  const canShowRecentLocalAccountComments = !isSingleCommunityBoard || shownFeed.length > 0 || isRawBoardThreadStateFullyLoaded;
   const feedWithLocalAccountComments = useMemo(() => {
-    if (isBoardRefreshPending) {
+    if (isBoardRefreshPending && !heldFeed) {
       return feed;
     }
 
     const visibleLocalAccountComments = canShowRecentLocalAccountComments ? localAccountComments : nonokoPendingAccountComment ? localAccountComments.slice(0, 1) : [];
 
     if (visibleLocalAccountComments.length === 0) {
-      return feed;
+      return shownFeed;
     }
 
-    return mergeVisibleLocalAccountComments(feed, visibleLocalAccountComments);
-  }, [canShowRecentLocalAccountComments, feed, isBoardRefreshPending, localAccountComments, nonokoPendingAccountComment]);
+    return mergeVisibleLocalAccountComments(shownFeed, visibleLocalAccountComments);
+  }, [canShowRecentLocalAccountComments, feed, heldFeed, isBoardRefreshPending, localAccountComments, nonokoPendingAccountComment, shownFeed]);
   const combinedFeed = feedWithLocalAccountComments;
 
   const cappedFeed = useMemo(
@@ -629,6 +658,7 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
               moreThreadsSuggestionSearch={routerLocation.search}
               onExpandTimeWindow={expandSuggestionTimeWindow}
               communityIdentifier={communityIdentifier}
+              communityIdentifiers={communities}
               communityState={communityState}
               hasCommunityLoadFailed={hasCommunityLoadFailed}
               subscriptionsLength={subscriptions?.length || 0}
@@ -716,6 +746,7 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
       moreThreadsSuggestionPathname,
       expandSuggestionTimeWindow,
       communityIdentifier,
+      communities,
       communityState,
       hasCommunityLoadFailed,
       feedState,
@@ -787,7 +818,7 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
 
     let boardTitle: string;
     if (isInAllView) {
-      boardTitle = t('all');
+      boardTitle = getBoardCategory(categorySlugFromCache)?.name ?? t('all');
     } else if (isInSubscriptionsView) {
       boardTitle = t('subscriptions');
     } else if (isInModView) {
@@ -798,7 +829,20 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
       boardTitle = title ? title : shortAddress || communityAddress || '';
     }
     document.title = boardTitle + ' - 5chan';
-  }, [title, shortAddress, communityAddress, isVisible, params.boardIdentifier, boardIdentifierProp, directories, isInAllView, isInSubscriptionsView, isInModView, t]);
+  }, [
+    title,
+    shortAddress,
+    communityAddress,
+    isVisible,
+    params.boardIdentifier,
+    boardIdentifierProp,
+    directories,
+    isInAllView,
+    isInSubscriptionsView,
+    isInModView,
+    categorySlugFromCache,
+    t,
+  ]);
 
   const shouldShowErrorToUser = communityError?.message && feed.length === 0;
   const shouldShowUnverifiedAddressWarning =
@@ -808,7 +852,8 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
     typeof communityIdentifier.publicKey === 'string' &&
     communityIdentifier.publicKey.length > 0 &&
     communityData?.nameResolved === false;
-  const displayFeed = effectiveInfiniteScroll ? combinedFeed : currentPageFeed;
+  // Applied last, so new replies update a thread's counts and previews without changing the list.
+  const displayFeed = useLatestFeedPosts(effectiveInfiniteScroll ? combinedFeed : currentPageFeed, updatedFeed);
   const canShowEmptyFlashTable = isLoadedCommunityState && isFeedSucceeded && isRawBoardThreadStateEmpty;
   const shouldShowFlashTableLoading = shouldUseFlashTable && displayFeed.length === 0 && !canShowEmptyFlashTable && communityState !== 'failed' && feedState !== 'failed';
 
@@ -845,7 +890,7 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
             itemContent={boardItemContent}
             useWindowScroll={true}
             components={footerComponents}
-            endReached={effectiveHasMore ? loadMore : undefined}
+            endReached={effectiveHasMore && !heldFeed ? loadMore : undefined}
             ref={virtuosoRef}
             restoreStateFrom={lastVirtuosoState}
             initialScrollTop={lastVirtuosoState?.scrollTop}

@@ -74,7 +74,8 @@ vi.mock('../hooks/use-account-community-addresses', () => ({
   useAccountCommunityAddresses: () => testState.accountCommunityAddresses,
 }));
 
-vi.mock('../hooks/use-directories', () => ({
+vi.mock('../hooks/use-directories', async (importOriginal) => ({
+  normalizeBoardAddress: (await importOriginal<typeof import('../hooks/use-directories')>()).normalizeBoardAddress,
   useDirectories: () => testState.directories,
   findDirectoryByAddress: (directories: Array<{ address: string; title?: string; directoryCode?: string }>, address: string) =>
     directories.find((entry) => entry.address === address || entry.directoryCode === address || entry.title === address),
@@ -123,9 +124,8 @@ vi.mock('../stores/use-reply-modal-store', () => ({
 }));
 
 vi.mock('../stores/use-special-theme-store', () => ({
-  default: () => ({
-    isEnabled: testState.isSpecialEnabled,
-  }),
+  default: <T,>(selector: (state: { isEnabled: boolean | null }) => T) => selector({ isEnabled: testState.isSpecialEnabled }),
+  selectIsSpecialThemeEnabled: (state: { isEnabled: boolean | null }) => state.isEnabled,
   shouldShowSnow: () => testState.shouldShowSnow,
 }));
 
@@ -253,6 +253,10 @@ vi.mock('../views/pass/pass', () => ({
   default: makeNamedComponent('pass-view'),
 }));
 
+vi.mock('../views/pass-auth/pass-auth', () => ({
+  default: makeNamedComponent('pass-auth-view'),
+}));
+
 vi.mock('../views/pending-post/pending-post', () => ({
   default: makeNamedComponent('pending-post-view'),
 }));
@@ -269,8 +273,8 @@ vi.mock('../views/rules/rules', () => ({
   default: makeNamedComponent('rules-view'),
 }));
 
-vi.mock('../views/account-data-editor', () => ({
-  default: makeNamedComponent('account-data-editor-view'),
+vi.mock('../views/raw-data-editor', () => ({
+  default: makeNamedComponent('raw-data-editor-view'),
 }));
 
 vi.mock('../views/archive/archive', () => ({
@@ -596,6 +600,13 @@ describe('App', () => {
     expect(container.querySelector('[data-testid="rules-view"]')).toBeNull();
   });
 
+  it("sends the raw data editor's former path to the editor instead of the board routes", async () => {
+    await renderApp('/settings/account-data');
+
+    expect(latestLocation).toBe('/settings/raw-data');
+    expect(container.querySelector('[data-testid="raw-data-editor-view"]')).toBeTruthy();
+  });
+
   it('canonicalizes board address routes to directory codes while preserving query strings', async () => {
     await renderApp('/music-posting.eth/thread/comment-1?focus=1');
 
@@ -656,7 +667,7 @@ describe('App', () => {
     expect(container.textContent).toContain('not_mod_of_any_board');
     expect(container.textContent).toContain('go_to_settings_to_import_mod_account');
     expect(container.querySelector('output')?.className).toContain('modEmptyState');
-    expect(container.querySelector('output a')?.getAttribute('href')).toBe('/mod/settings?section=account-settings');
+    expect(container.querySelector('output a')?.getAttribute('href')).toBe('/mod/settings?section=advanced-settings');
     expect(container.querySelector('[data-testid="not-allowed-view"]')).toBeNull();
   });
 
@@ -820,7 +831,7 @@ describe('App', () => {
       '/faq/2',
       '/directory',
     ];
-    const otherPaths = ['/', '/faq', '/pass', '/rules', '/rules/mu', '/blotter', '/settings/account-data', '/mu/board-settings', '/not-allowed', '/not-found'];
+    const otherPaths = ['/', '/faq', '/pass', '/pass/auth', '/rules', '/rules/mu', '/blotter', '/settings/raw-data', '/mu/board-settings', '/not-allowed', '/not-found'];
     for (const pathname of boardPaths) {
       expect([pathname, rendersBoardRoutes(pathname), preloads(pathname)]).toEqual([pathname, true, true]);
     }

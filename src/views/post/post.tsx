@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import capitalize from 'lodash/capitalize';
 import { type Comment, type CommunityIdentifier, useAccountComment, useComment, useCommunity, useReplies, resolveReplySortType } from '@bitsocial/bitsocial-react-hooks';
 import { communitiesPagesStore as useCommunitiesPagesStore } from '../../lib/bitsocial-internals/stores';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -9,6 +10,8 @@ import { useDirectories } from '../../hooks/use-directories';
 import { useCommunityIdentifier } from '../../hooks/use-community-identifiers';
 import { useCommentCidPayload } from '../../hooks/use-comment-cid-payload';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
+import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
+import { getDirectoryCodeForIdentifier } from '../../lib/code-tags';
 import { areSameBoardAddress, getBoardPath, isDirectoryBoard } from '../../lib/utils/route-utils';
 import { type CommentWithRefresh, getCommentCommunityAddress, hasAuthoritativeCommentPayload, mergeCommentFallback } from '../../lib/utils/comment-utils';
 import ErrorDisplay from '../../components/error-display';
@@ -256,13 +259,34 @@ const PostPage = () => {
       boardTitle = title ? title : shortAddress || communityAddress || '';
     }
 
-    const postTitle = displayPost?.title?.slice(0, 30) || displayPost?.content?.slice(0, 30);
+    const postTitle =
+      displayPost?.title?.slice(0, 30) ||
+      (displayPost?.content &&
+        stripPostOptionMarkers(displayPost.content, {
+          directoryCode: getDirectoryCodeForIdentifier(communityAddress ?? boardIdentifier, directories),
+          timestamp: displayPost.timestamp,
+        }).slice(0, 30));
     const postTitlePart = postTitle ? ` - ${postTitle.trim()}...` : '';
     const unreadCountPart = unreadCount > 0 ? `(${unreadCount}) ` : '';
     document.title = `${unreadCountPart}${boardTitle}${postTitlePart} - 5chan`;
-  }, [title, shortAddress, communityAddress, displayPost?.title, displayPost?.content, isInAllView, t, boardIdentifier, directories, unreadCount]);
+  }, [
+    title,
+    shortAddress,
+    communityAddress,
+    displayPost?.title,
+    displayPost?.content,
+    displayPost?.timestamp,
+    isInAllView,
+    t,
+    boardIdentifier,
+    directories,
+    unreadCount,
+  ]);
 
-  const shouldShowCommentError = comment?.error?.message && !comment?.cid;
+  // The thread's post failed to load and none of it can show: an empty post would only read as a
+  // failed publication, so the page shows why it failed instead.
+  const hasThreadLoadFailed = !isPostReady && post?.state === 'failed';
+  const shouldShowCommentError = comment?.error?.message && !comment?.cid && !hasThreadLoadFailed;
   const shouldShowPostError = post?.error && post?.replyCount > 0 && post?.replies?.length === 0;
   const shouldShowCommunityError = communityError?.message && !post?.cid;
 
@@ -303,21 +327,36 @@ const PostPage = () => {
   const refreshThread = useMemo<RefreshThread | undefined>(() => {
     if (!postCidForRefresh || typeof postRefresh !== 'function') return undefined;
 
-    return async ({ force }) => {
+    return async ({ force, signal }) => {
       // Evicting reply pages briefly empties the reply feed, so only a manual Update clears
       // stale caches, as it did before Auto refreshed through the same path.
+      let restoreEvictedCaches: (() => Promise<void>) | undefined;
       if (force) {
         try {
-          await evictThreadRefreshCaches(threadRefreshCommentsRef.current);
+          restoreEvictedCaches = await evictThreadRefreshCaches(threadRefreshCommentsRef.current);
         } catch (cacheError) {
           console.error('Failed to clear stale thread cache before refresh:', cacheError);
         }
       }
+      // An Update that fails, times out or is left behind would otherwise leave the thread with no
+      // cached copy to show offline, so it puts back what it evicted.
+      const restoreCaches = async () => {
+        try {
+          await restoreEvictedCaches?.();
+        } catch (cacheError) {
+          console.error('Failed to restore thread cache after a failed refresh:', cacheError);
+        }
+      };
+      if (signal.aborted) void restoreCaches();
+      else signal.addEventListener('abort', restoreCaches, { once: true });
       try {
         await postRefresh();
+        signal.removeEventListener('abort', restoreCaches);
         return true;
       } catch (error) {
         console.error('Failed to refresh thread comments:', error);
+        signal.removeEventListener('abort', restoreCaches);
+        await restoreCaches();
         // The thread updater keeps the error for its Connection Error label to copy.
         throw error;
       }
@@ -335,7 +374,11 @@ const PostPage = () => {
           <ErrorDisplay error={error} />
         </div>
       )}
-      <Post post={displayPost} showAllReplies={true} targetReplyCid={targetReplyCid} replyPaginationOverride={isPostReady ? replyPaginationOverride : undefined} />
+      {hasThreadLoadFailed ? (
+        <div className={styles.error}>{error ? <ErrorDisplay error={error} showImmediately={true} /> : capitalize(t('failed'))}</div>
+      ) : (
+        <Post post={displayPost} showAllReplies={true} targetReplyCid={targetReplyCid} replyPaginationOverride={isPostReady ? replyPaginationOverride : undefined} />
+      )}
       {shouldShowCommunityError && (
         <div className={styles.error}>
           <ErrorDisplay error={communityError} />

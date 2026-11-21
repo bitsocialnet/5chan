@@ -22,7 +22,10 @@ const testState = vi.hoisted(() => ({
   publishAcceptedMock: vi.fn(),
   publishErrorNavigationMock: vi.fn(),
   pendingPostNavigationMock: vi.fn(),
+  signTripcodeMock: vi.fn(),
 }));
+
+vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
 
 vi.mock('../../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
 
@@ -121,6 +124,134 @@ describe('usePublishPost', () => {
       await useChallengesStore.getState().abandonCurrentChallenge();
     });
     expect(testState.analyticsMock.mock.calls.map(([event]) => event)).toEqual(['post_cancelled']);
+  });
+
+  it('publishes a tripcode post with the proof signed over its final options', async () => {
+    let signedFrom: Record<string, unknown> | undefined;
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }: { readOptions: () => any; writeOptions: (options: any) => void }) => {
+      signedFrom = readOptions();
+      writeOptions({ ...signedFrom, displayName: 'Anon#tc1:proof', timestamp: 1_800_000_000 });
+      return true;
+    });
+    await act(async () => {
+      latestValue.publishPost({ content: 'trip thread', displayName: 'Anon', title: 'subject' } as never, undefined, { normal: 'hunter2' });
+    });
+
+    expect(testState.signTripcodeMock).toHaveBeenCalledWith(expect.objectContaining({ secret: { normal: 'hunter2' } }));
+    expect(signedFrom).toMatchObject({ author: { displayName: 'Anon' }, communityAddress: 'music.eth', content: 'trip thread', title: 'subject' });
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: 'Anon#tc1:proof' }, timestamp: 1_800_000_000, content: 'trip thread' });
+    expect(JSON.stringify(testState.lastPublishOptions)).not.toContain('hunter2');
+  });
+
+  it('signs a tripcode post again before each republish after a wrong challenge answer, until the board accepts it', async () => {
+    // A proof-shaped name: a normal tripcode's 43-character key and 86-character signature.
+    const getProofName = (signature: string) => `Anon#tc1:n${'A'.repeat(43)}${signature.repeat(86)}`;
+    const signedFrom: Array<Record<string, any>> = [];
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }: { readOptions: () => any; writeOptions: (options: any) => void }) => {
+      const options = readOptions();
+      signedFrom.push(options);
+      writeOptions({ ...options, displayName: getProofName(String(signedFrom.length)), timestamp: 1_800_000_000 + signedFrom.length });
+      return true;
+    });
+    await act(async () => {
+      latestValue.publishPost({ content: 'trip thread', displayName: 'Anon' } as never, undefined, { normal: 'hunter2' });
+    });
+    const callbacks = testState.lastPublishOptions as Record<string, any>;
+    expect(callbacks.author.displayName).toBe(getProofName('1'));
+
+    // The form closes once the post is pending, before any answer to its challenge.
+    act(() => root.unmount());
+    const published = { communityAddress: 'music.eth', content: 'trip thread', author: { displayName: getProofName('1') }, timestamp: 1_800_000_060 };
+    const republished = await callbacks.onBeforeRepublish(published);
+
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
+    expect(testState.signTripcodeMock).toHaveBeenLastCalledWith(expect.objectContaining({ secret: { normal: 'hunter2' } }));
+    expect(signedFrom[1]).toEqual({ ...published, author: { displayName: 'Anon' } });
+    expect(republished).toEqual({ ...published, author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
+
+    // Accepted: a later republish of the same proof keeps it, and the password is no longer kept.
+    await callbacks.onChallengeVerification({ challengeSuccess: true }, { author: { displayName: getProofName('2') } });
+    await expect(callbacks.onBeforeRepublish(republished)).resolves.toBe(republished);
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
+    root = createRoot(container);
+  });
+
+  it("drops a tripcode post's password when its publish fails or is abandoned", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('alert', vi.fn());
+    const proofName = `Anon#tc1:n${'A'.repeat(43)}${'B'.repeat(86)}`;
+    testState.signTripcodeMock.mockImplementation(async ({ readOptions, writeOptions }: { readOptions: () => any; writeOptions: (options: any) => void }) => {
+      writeOptions({ ...readOptions(), displayName: proofName, timestamp: 1_800_000_001 });
+      return true;
+    });
+    const published = { communityAddress: 'music.eth', content: 'trip thread', author: { displayName: proofName }, timestamp: 1_800_000_060 };
+    const publishTripcodePost = async () => {
+      await act(async () => {
+        latestValue.publishPost({ content: 'trip thread', displayName: 'Anon' } as never, undefined, { normal: 'hunter2' });
+      });
+      return testState.lastPublishOptions as Record<string, any>;
+    };
+
+    const failed = await publishTripcodePost();
+    failed.onError(new Error('publish failed'));
+    await expect(failed.onBeforeRepublish(published)).resolves.toBe(published);
+
+    const abandoned = await publishTripcodePost();
+    await act(async () => {
+      await abandoned.onChallenge('captcha', 'nonce');
+      await useChallengesStore.getState().abandonCurrentChallenge();
+    });
+    await expect(abandoned.onBeforeRepublish(published)).resolves.toBe(published);
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('leaves the republish of a post without a tripcode to the hooks', async () => {
+    await act(async () => {
+      latestValue.publishPost({ content: 'plain thread', displayName: 'Anon' } as never);
+    });
+
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: 'Anon' } });
+    expect(testState.lastPublishOptions).not.toHaveProperty('onBeforeRepublish');
+  });
+
+  it('does not publish a tripcode post whose proof cannot be signed', async () => {
+    testState.signTripcodeMock.mockRejectedValue(new Error('error: tripcode_sign_failed'));
+    await act(async () => {
+      latestValue.publishPost({ content: 'trip thread', displayName: 'Anon' } as never, undefined, { normal: 'hunter2' });
+    });
+
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishPostError).toBe('error: tripcode_sign_failed');
+    expect(testState.publishErrorNavigationMock).toHaveBeenCalledWith(new Error('error: tripcode_sign_failed'));
+  });
+
+  it('drops a tripcode post whose form closes while it is signed, leaving the reset store empty', async () => {
+    let finishSigning: () => void = () => {};
+    testState.signTripcodeMock.mockImplementation(async ({ isActive, readOptions, writeOptions }) => {
+      await new Promise<void>((resolve) => {
+        finishSigning = resolve;
+      });
+      if (!isActive()) return false;
+      writeOptions({ ...readOptions(), displayName: 'Anon#tc1:proof', timestamp: 1 });
+      return true;
+    });
+    await act(async () => {
+      latestValue.publishPost({ content: 'abandoned', displayName: 'Anon', title: 'old subject' } as never, undefined, { normal: 'hunter2' });
+    });
+
+    act(() => root.unmount());
+    usePublishPostStore.getState().resetPublishPostStore();
+    await act(async () => {
+      finishSigning();
+    });
+
+    expect(usePublishPostStore.getState().title).toBeUndefined();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    root = createRoot(container);
   });
 
   it("keeps a publish given its own store out of the post form's shared store", async () => {
@@ -361,7 +492,7 @@ describe('usePublishPost', () => {
       latestValue.setPublishPostOptions({
         content: 'Flag body',
         challengeRequest: {
-          challengeAnswers: ['bitsocial-flags:5chan:flag:country:auto'],
+          challengeAnswers: { 0: 'bitsocial-flags:5chan:flag:country:auto' },
         },
         flairs: [{ text: 'flag:country:auto', type: 'country', code: 'auto' }],
       } as never);

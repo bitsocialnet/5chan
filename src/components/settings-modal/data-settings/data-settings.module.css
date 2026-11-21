@@ -1,0 +1,30 @@
+.setting {
+  margin-left: 10px;
+  margin-bottom: 10px;
+}
+
+.setting button {
+  cursor: pointer;
+}
+
+.setting div {
+  margin-top: 5px;
+}
+
+.deleteLocalData {
+  margin-top: 15px;
+  display: block;
+  color: red;
+}
+
+.info {
+  font-size: 0.8em;
+  padding: 5px 0;
+}
+
+.settingTip {
+  display: block;
+  font-size: 0.85em;
+  margin: 2px 0 10px 0;
+  padding-left: 19px;
+}

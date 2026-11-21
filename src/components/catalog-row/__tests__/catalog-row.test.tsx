@@ -4,7 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { useReplies } from '@bitsocial/bitsocial-react-hooks';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import CatalogRow, { CatalogPostMedia } from '../catalog-row';
+import CatalogRow from '../catalog-row';
+import { CatalogPostMedia } from '../../catalog-post-media';
 import usePinnedCatalogThreadsStore from '../../../stores/use-pinned-catalog-threads-store';
 import useImageFiltersStore from '../../../stores/use-image-filters-store';
 
@@ -375,6 +376,30 @@ describe('CatalogRow', () => {
     expect(container.querySelector('[title="archived"]')).toBeTruthy();
   });
 
+  it('chooses each catalog spoiler from its post board in a mixed-board feed', async () => {
+    testState.directories = [
+      { address: 'anime.example.bso', title: '/a/ - Anime' },
+      { address: 'games.example.bso', title: '/v/ - Video Games' },
+    ];
+    const link = 'https://example.com/hidden.png';
+    testState.mediaInfoByLink[link] = { type: 'image', url: link };
+    const row = ['anime.example.bso', 'games.example.bso', 'independent.example'].map((communityAddress, index) => ({
+      cid: `spoiler-${index}`,
+      communityAddress,
+      link,
+      spoiler: true,
+    }));
+
+    await renderWithRouter(createElement(CatalogRow, { row }), '/all/catalog');
+
+    expect(Array.from(container.querySelectorAll('img'), (image) => image.getAttribute('src'))).toEqual([
+      'assets/spoilers/a.png',
+      'assets/spoilers/v.png',
+      'assets/spoiler.png',
+    ]);
+    expect(container.querySelector('img[src="https://example.com/hidden.png"]')).toBeNull();
+  });
+
   it('renders audio players and video first-frame fallbacks for media without thumbnails', async () => {
     await act(async () => {
       root.render(
@@ -499,7 +524,7 @@ describe('CatalogRow', () => {
     });
 
     expect(document.body.textContent).toContain('Thread title by Alice ## Board Owner');
-    expect(document.body.textContent).toContain('to p/mu');
+    expect(document.body.textContent).toContain('to mu');
     expect(document.body.textContent).toContain('last_reply_by Bob ## Board Janitor');
     expect(document.body.textContent).toContain('ago:100');
     expect(document.body.textContent).toContain('ago:200');
@@ -581,7 +606,7 @@ describe('CatalogRow', () => {
       vi.advanceTimersByTime(1);
     });
     expect(document.activeElement).toBe(postLink);
-    expect(document.body.textContent).toContain('posted_by Alice ## Board Owner to p/mu');
+    expect(document.body.textContent).toContain('posted_by Alice ## Board Owner to mu');
     expect(document.body.textContent).toContain('ago:100');
     expect(document.body.textContent).not.toContain('last_reply_by');
     expect(useReplies).toHaveBeenCalledWith({ comment: post, flat: true });
