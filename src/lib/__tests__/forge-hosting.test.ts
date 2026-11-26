@@ -1,6 +1,14 @@
 import { createPublicKey, generateKeyPairSync, verify } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgeCredentialMessage, getForgeHttpOrigin, hostBoardOnForge, readForgeHosting, requestForgeCredential } from '../forge-hosting';
+import {
+  createForgeDashboardLink,
+  forgeCredentialMessage,
+  forgeLinkMessage,
+  getForgeHttpOrigin,
+  hostBoardOnForge,
+  readForgeHosting,
+  requestForgeCredential,
+} from '../forge-hosting';
 import type { ForgePkc } from '../forge-hosting';
 
 // pkc-js signs the record itself (covered by its tests and Forge's real-node check); here only what 5chan hands it matters.
@@ -56,6 +64,27 @@ describe('forge hosting', () => {
       ),
     );
     await expect(requestForgeCredential('ws://127.0.0.1:9876', pkcAccountKey().privateKey)).rejects.toThrow('Anti-spam check failed');
+  });
+
+  it('builds a dashboard link whose fragment carries a link proof signed for this Forge', async () => {
+    const account = pkcAccountKey();
+    const fetchMock = vi.fn(async () => jsonResponse(200, { challenge: 'kc.link.mac', expiresAt: 0 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const url = await createForgeDashboardLink('wss://rpc.example.com', account.privateKey);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]).toEqual(['https://rpc.example.com/auth/key-challenge', { method: 'POST' }]);
+    const [base, payload] = url.split('#link-app/');
+    expect(base).toBe('https://rpc.example.com/dashboard');
+    expect(payload).toMatch(/^[A-Za-z0-9_-]+$/);
+    const proof = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    expect(proof).toMatchObject({ publicKey: account.publicKey, challenge: 'kc.link.mac' });
+    const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(account.publicKey, 'base64').toString('base64url') }, format: 'jwk' });
+    const signature = Buffer.from(proof.signature, 'base64');
+    expect(verify(null, Buffer.from(forgeLinkMessage('https://rpc.example.com', 'kc.link.mac')), key, signature)).toBe(true);
+    // A link proof can never be redeemed as a credential.
+    expect(verify(null, Buffer.from(forgeCredentialMessage('https://rpc.example.com', 'kc.link.mac')), key, signature)).toBe(false);
   });
 
   it('creates the board under the anchor and hands Forge an anchor record it signed for the minter', async () => {

@@ -20,6 +20,7 @@ const testState = vi.hoisted(() => ({
   publishCommunityEditMock: vi.fn(),
   challengeVerification: { challengeSuccess: true } as Record<string, unknown>,
   respondWithChallenge: false,
+  createForgeDashboardLinkMock: vi.fn(),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -57,6 +58,10 @@ vi.mock('../../../hooks/use-directories', () => ({ useDirectories: () => [] }));
 vi.mock('../../../hooks/use-community-identifiers', () => ({ useCommunityIdentifier: (address?: string) => (address ? { name: address } : undefined) }));
 vi.mock('../../../hooks/use-resolved-community-address', () => ({ useResolvedCommunityAddress: () => 'tech.bso' }));
 vi.mock('../../../lib/utils/route-utils', () => ({ getBoardPath: () => 'tech' }));
+vi.mock('../../../lib/forge-hosting', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../lib/forge-hosting')>()),
+  createForgeDashboardLink: testState.createForgeDashboardLinkMock,
+}));
 vi.mock('../../../components/json-editor', async () => {
   const ReactModule = await vi.importActual<typeof import('react')>('react');
   return {
@@ -187,6 +192,31 @@ describe('BoardSettings', () => {
     await clickButton('save_changes');
     expect(container.textContent).toContain('board_settings_save_failed:not allowed');
     expect(getEditor()?.value).toBe(JSON.stringify({ title: 'New title' }));
+  });
+
+  it('opens the Forge dashboard with a link proof for a board the account hosts on Forge', async () => {
+    const forgeRpcUrl = 'wss://rpc.example.com';
+    testState.account = {
+      author: { address: 'owner-address' },
+      signer: { privateKey: 'account-key' },
+      forgeHosting: { authKeys: {}, boards: { 'tech.bso': { forgeRpcUrl, anchorPrivateKey: 'anchor-key', createdAt: 1 } } },
+    };
+    testState.createForgeDashboardLinkMock.mockResolvedValue('https://rpc.example.com/dashboard#link-app/proof');
+    const openMock = vi.spyOn(window, 'open').mockReturnValue(null);
+    await render();
+
+    await clickButton('manage_on_forge');
+
+    expect(testState.createForgeDashboardLinkMock).toHaveBeenCalledWith(forgeRpcUrl, 'account-key');
+    expect(openMock).toHaveBeenCalledWith('https://rpc.example.com/dashboard#link-app/proof', '_blank', 'noopener,noreferrer');
+    expect(container.textContent).toContain('forge_dashboard_fallback');
+    openMock.mockRestore();
+  });
+
+  it('shows no Forge link for a board the account does not host on Forge', async () => {
+    testState.account = { author: { address: 'owner-address' } };
+    await render();
+    expect(container.textContent).not.toContain('manage_on_forge');
   });
 
   it('lets an owner on a board hosted elsewhere publish an edit', async () => {
