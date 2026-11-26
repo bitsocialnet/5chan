@@ -158,3 +158,26 @@
     width: auto;
   }
 }
+
+.holderAddress {
+  overflow-wrap: anywhere;
+}
+
+.purchaseForm fieldset {
+  margin: 0.5em 0;
+  padding: 0;
+  border: 0;
+}
+
+.purchaseForm legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.purchaseForm label {
+  display: block;
+}
+
+.purchase p {
+  margin: 0.5em 0;
+}

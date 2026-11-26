@@ -1,0 +1,226 @@
+import {
+  createPublicClient,
+  createWalletClient,
+  custom,
+  fallback,
+  http,
+  isAddress,
+  type Address,
+  type Chain,
+  type EIP1193Provider,
+  type Hex,
+  type PublicClient,
+} from 'viem';
+import { hardhat, mainnet, sepolia } from 'viem/chains';
+
+/** Where the 5chan Pass (a MintPass contract, https://github.com/bitsocialnet/mintpass) is on sale. */
+export interface PassDeployment {
+  chain: Chain;
+  address: Address;
+  rpcUrls: readonly string[];
+}
+
+export interface PassPlan {
+  id: number;
+  durationSeconds: number;
+  priceUsdCents: number;
+  /** What the contract charges right now; it moves with the ETH/USD feed. */
+  quoteWei: bigint;
+}
+
+export interface PassState {
+  plans: PassPlan[];
+  /** Unix seconds; undefined when the holder never had a pass. A past value is an expired pass. */
+  expiresAt?: number;
+}
+
+export type PassPurchaseStep = 'connecting' | 'confirming' | 'mining';
+
+/** Only the parts of MintPass.sol the purchase page calls. */
+export const passAbi = [
+  {
+    type: 'function',
+    name: 'plans',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [
+      {
+        type: 'tuple[]',
+        components: [
+          { name: 'duration', type: 'uint64' },
+          { name: 'priceUsdCents', type: 'uint128' },
+        ],
+      },
+    ],
+  },
+  { type: 'function', name: 'quote', stateMutability: 'view', inputs: [{ name: 'planId', type: 'uint256' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'tokenOf', stateMutability: 'view', inputs: [{ name: 'owner', type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'expiresAt', stateMutability: 'view', inputs: [{ name: 'tokenId', type: 'uint256' }], outputs: [{ type: 'uint256' }] },
+  {
+    type: 'function',
+    name: 'purchase',
+    stateMutability: 'payable',
+    inputs: [
+      { name: 'to', type: 'address' },
+      { name: 'planId', type: 'uint256' },
+    ],
+    outputs: [{ name: 'tokenId', type: 'uint256' }],
+  },
+] as const;
+
+const RPC_URLS: Record<number, readonly string[]> = {
+  [mainnet.id]: ['https://eth.drpc.org', 'https://mainnet.gateway.tenderly.co', 'https://1rpc.io/eth', 'https://eth-mainnet.public.blastapi.io'],
+  [sepolia.id]: ['https://ethereum-sepolia-rpc.publicnode.com', 'https://sepolia.drpc.org', 'https://1rpc.io/sepolia'],
+};
+
+const CHAINS: Record<number, Chain> = { [mainnet.id]: mainnet, [sepolia.id]: sepolia, [hardhat.id]: hardhat };
+
+/**
+ * Parse `<chainId>:<address>`. A local chain (Hardhat's 31337) has no public RPC, so it also needs
+ * `rpcUrl`; anything unusable yields undefined, which leaves the pass off sale rather than
+ * pointing buyers at a wrong contract.
+ */
+export const parsePassDeployment = (value: string | undefined, rpcUrl?: string): PassDeployment | undefined => {
+  const [chainId, address, ...rest] = (value ?? '').trim().split(':');
+  const chain = CHAINS[Number(chainId)];
+  if (!chain || rest.length > 0 || !address || !isAddress(address)) return undefined;
+  const rpcUrls = rpcUrl?.trim() ? [rpcUrl.trim()] : RPC_URLS[chain.id];
+  return rpcUrls ? { chain, address, rpcUrls } : undefined;
+};
+
+// Not deployed yet: see docs/LAUNCH.md in bitsocialnet/mintpass. Set this to the Sepolia rehearsal,
+// then the mainnet address, as `<chainId>:<address>`.
+const DEFAULT_PASS_DEPLOYMENT: string | undefined = undefined;
+
+// The override is for development against a local or test deployment; production builds leave it unset.
+export const PASS_DEPLOYMENT: PassDeployment | undefined = parsePassDeployment(
+  import.meta.env.VITE_PASS_DEPLOYMENT ?? DEFAULT_PASS_DEPLOYMENT,
+  import.meta.env.VITE_PASS_RPC_URL,
+);
+
+export const isTestnetPassDeployment = (deployment: PassDeployment): boolean => deployment.chain.id !== mainnet.id;
+
+const publicClients = new WeakMap<PassDeployment, PublicClient>();
+
+const getPassPublicClient = (deployment: PassDeployment): PublicClient => {
+  let client = publicClients.get(deployment);
+  if (!client) {
+    client = createPublicClient({
+      chain: deployment.chain,
+      // One round trip for the page's reads; `multicall3` is not assumed, since a local chain has none.
+      batch: { multicall: false },
+      transport: fallback(deployment.rpcUrls.map((url) => http(url, { batch: true, retryCount: 0, timeout: 10_000 }))),
+    });
+    publicClients.set(deployment, client);
+  }
+  return client;
+};
+
+/** The plans on sale with their current price, and the holder's expiry when it has a pass. */
+export const readPassState = async (deployment: PassDeployment, holder: Address | undefined, client = getPassPublicClient(deployment)): Promise<PassState> => {
+  const contract = { address: deployment.address, abi: passAbi } as const;
+  const [plans, tokenId] = await Promise.all([
+    client.readContract({ ...contract, functionName: 'plans' }),
+    holder ? client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] }) : BigInt(0),
+  ]);
+  const [quotes, expiresAt] = await Promise.all([
+    Promise.all(plans.map((_plan, id) => client.readContract({ ...contract, functionName: 'quote', args: [BigInt(id)] }))),
+    // Token ids start at 1; 0 means the holder has no pass.
+    tokenId > BigInt(0) ? client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] }) : undefined,
+  ]);
+  return {
+    plans: plans.map((plan, id) => ({ id, durationSeconds: Number(plan.duration), priceUsdCents: Number(plan.priceUsdCents), quoteWei: quotes[id] })),
+    expiresAt: expiresAt === undefined ? undefined : Number(expiresAt),
+  };
+};
+
+/**
+ * What to send with `purchase`: the quote plus 2%, so a price move between the quote and the
+ * block that includes the transaction does not revert it. The contract refunds the excess.
+ */
+export const getPassPaymentWei = (quoteWei: bigint): bigint => quoteWei + quoteWei / BigInt(50);
+
+export class PassWalletMissingError extends Error {
+  constructor() {
+    super('No browser wallet found');
+    this.name = 'PassWalletMissingError';
+  }
+}
+
+export class PassPurchaseRevertedError extends Error {
+  constructor(public readonly hash: Hex) {
+    super(`The purchase transaction ${hash} reverted`);
+    this.name = 'PassPurchaseRevertedError';
+  }
+}
+
+export const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
+
+/** EIP-1193 code 4001, wherever the wallet or viem nests it. */
+export const isUserRejection = (error: unknown): boolean => {
+  for (let current = error as { code?: unknown; cause?: unknown } | undefined, depth = 0; current && depth < 5; current = current.cause as typeof current, depth++) {
+    if (current.code === 4001) return true;
+  }
+  return false;
+};
+
+interface PurchasePassOptions {
+  deployment: PassDeployment;
+  /** Who receives the pass; the paying wallet can be any other address. */
+  holder: Address;
+  planId: number;
+  provider?: EIP1193Provider;
+  client?: PublicClient;
+  onStep?: (step: PassPurchaseStep) => void;
+}
+
+/**
+ * Buy or renew a pass for `holder`, paid by the browser wallet. Resolves once the transaction is
+ * included; the wallet is asked to switch to the pass's chain first.
+ */
+export const purchasePass = async ({
+  deployment,
+  holder,
+  planId,
+  provider = getInjectedWallet(),
+  client = getPassPublicClient(deployment),
+  onStep,
+}: PurchasePassOptions): Promise<Hex> => {
+  if (!provider) throw new PassWalletMissingError();
+  const wallet = createWalletClient({ chain: deployment.chain, transport: custom(provider) });
+
+  onStep?.('connecting');
+  const [payer] = await wallet.requestAddresses();
+  if ((await wallet.getChainId()) !== deployment.chain.id) {
+    try {
+      await wallet.switchChain({ id: deployment.chain.id });
+    } catch (error) {
+      // 4902: the wallet does not know the chain yet. Mainnet is always known.
+      if (isUserRejection(error)) throw error;
+      await wallet.addChain({ chain: deployment.chain });
+      await wallet.switchChain({ id: deployment.chain.id });
+    }
+  }
+
+  // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
+  const quoteWei = await client.readContract({ address: deployment.address, abi: passAbi, functionName: 'quote', args: [BigInt(planId)] });
+  onStep?.('confirming');
+  const hash = await wallet.writeContract({
+    account: payer,
+    address: deployment.address,
+    abi: passAbi,
+    functionName: 'purchase',
+    args: [holder, BigInt(planId)],
+    value: getPassPaymentWei(quoteWei),
+  });
+
+  onStep?.('mining');
+  const receipt = await client.waitForTransactionReceipt({ hash });
+  if (receipt.status !== 'success') throw new PassPurchaseRevertedError(hash);
+  return hash;
+};
+
+export const getPassTransactionUrl = (deployment: PassDeployment, hash: Hex): string | undefined => {
+  const explorer = deployment.chain.blockExplorers?.default.url;
+  return explorer ? `${explorer}/tx/${hash}` : undefined;
+};

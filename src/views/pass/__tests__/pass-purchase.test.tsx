@@ -1,0 +1,119 @@
+import * as React from 'react';
+import { createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { sepolia } from 'viem/chains';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import en from '../../../../public/translations/en/default.json';
+import type { PassPurchaseState } from '../../../hooks/use-pass-purchase';
+import type { PassDeployment } from '../../../lib/pass-contract';
+import PassPurchase from '../pass-purchase';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
+
+const strings = en as Record<string, string>;
+const HOLDER = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
+const HASH = `0x${'ab'.repeat(32)}` as const;
+const YEAR = 365 * 24 * 60 * 60;
+const deployment: PassDeployment = { chain: sepolia, address: '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512', rpcUrls: ['http://rpc.invalid'] };
+
+const buy = vi.fn(async () => {});
+const reload = vi.fn();
+let hookState: PassPurchaseState;
+
+vi.mock('../../../hooks/use-pass-purchase', () => ({ usePassPurchase: () => hookState }));
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    i18n: { language: 'en' },
+    t: (key: string, values: Record<string, unknown> = {}) => (strings[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values[name])),
+  }),
+}));
+
+const loadedState = (overrides: Partial<PassPurchaseState> = {}): PassPurchaseState => ({
+  holder: HOLDER,
+  pass: {
+    plans: [
+      { id: 0, durationSeconds: YEAR, priceUsdCents: 3000, quoteWei: BigInt('10000000000000000') },
+      { id: 1, durationSeconds: 3 * YEAR, priceUsdCents: 6000, quoteWei: BigInt('20000000000000000') },
+    ],
+  },
+  reload,
+  purchase: { status: 'idle' },
+  buy,
+  ...overrides,
+});
+
+let container: HTMLDivElement;
+let root: Root;
+
+const render = async (state: PassPurchaseState) => {
+  hookState = state;
+  await act(async () => {
+    root.render(createElement(PassPurchase, { deployment }));
+  });
+};
+
+describe('PassPurchase', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it('shows the holder, the backup warning and the plans, and buys the chosen plan', async () => {
+    await render(loadedState());
+
+    expect(container.textContent).toContain(HOLDER);
+    expect(container.textContent).toContain(strings.pass_buy_backup);
+    expect(container.textContent).toContain('Sepolia');
+    expect(container.textContent).toContain('365 days for $30 (about 0.0100 ETH)');
+    expect(container.textContent).toContain('1095 days for $60 (about 0.0200 ETH)');
+
+    const radios = container.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    expect(radios[0].checked).toBe(true);
+    await act(async () => radios[1].click());
+    await act(async () => container.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
+    expect(buy).toHaveBeenCalledWith(1);
+  });
+
+  it('says whether an existing pass is valid or expired', async () => {
+    await render(loadedState({ pass: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR } }));
+    expect(container.textContent).toContain('valid until');
+
+    // Local noon, so the day shown is the same in every time zone.
+    await render(loadedState({ pass: { plans: [], expiresAt: Math.floor(new Date(2023, 10, 14, 12).getTime() / 1000) } }));
+    expect(container.textContent).toContain('expired on November 14, 2023');
+  });
+
+  it('locks the form while a payment is pending and shows its step', async () => {
+    await render(loadedState({ purchase: { status: 'pending', step: 'confirming' } }));
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    expect(container.querySelector<HTMLFieldSetElement>('fieldset')!.disabled).toBe(true);
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(strings.pass_buy_step_confirming);
+  });
+
+  it('links the transaction after a purchase and reports failures as alerts', async () => {
+    await render(loadedState({ purchase: { status: 'purchased', hash: HASH } }));
+    expect(container.querySelector<HTMLAnchorElement>('[role="status"] a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);
+
+    await render(loadedState({ purchase: { status: 'no-wallet' } }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.pass_buy_no_wallet);
+
+    await render(loadedState({ purchase: { status: 'failed', error: new Error('insufficient funds') } }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: insufficient funds');
+  });
+
+  it('offers a reload when the prices cannot be read', async () => {
+    await render(loadedState({ pass: undefined, loadError: new Error('rpc down') }));
+    expect(container.querySelector('form')).toBeNull();
+    await act(async () => container.querySelector<HTMLButtonElement>('[role="alert"] button')!.click());
+    expect(reload).toHaveBeenCalled();
+  });
+});
