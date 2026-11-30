@@ -780,6 +780,19 @@ describe('CatalogRow', () => {
     expect(container.querySelector('.spoilertext')).toBeNull();
   });
 
+  it('drops the BBCode tags of a staff post from its teaser and keeps them for other authors', async () => {
+    testState.roleByAddress = { 'mod-address': { commentAuthorRole: 'moderator', isCommentAuthorMod: true } };
+    const content = 'Go /p/ro.\n[b][color=red]Only upload your own photos.[/color][/b]\n[u]Want[/u]: [spoiler]crit[/spoiler]';
+    const staffPost: TestComment = { author: { address: 'mod-address' }, cid: 'staff-post', content, communityAddress: 'music-posting.eth' };
+    const userPost: TestComment = { author: { address: 'user-address' }, cid: 'user-post', content, communityAddress: 'music-posting.eth' };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [staffPost, userPost] }), '/mu/catalog');
+
+    const [staffTeaser, userTeaser] = [...container.querySelectorAll('[class*="teaser"]')].map((teaser) => teaser.textContent);
+    expect(staffTeaser).toBe('Go /p/ro.\nOnly upload your own photos.\nWant: crit');
+    expect(userTeaser).toBe('Go /p/ro.\n[b][color=red]Only upload your own photos.[/color][/b]\n[u]Want[/u]: crit');
+  });
+
   it('applies the estimated row height to the virtualization wrapper', async () => {
     const post: TestComment = {
       cid: 'estimated-post',

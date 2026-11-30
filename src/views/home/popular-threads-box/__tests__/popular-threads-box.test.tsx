@@ -29,6 +29,7 @@ const testState = vi.hoisted(() => ({
       }>
     | undefined,
   popularPosts: [] as Array<{
+    author?: { address: string };
     cid: string;
     communityAddress: string;
     content: string;
@@ -39,6 +40,7 @@ const testState = vi.hoisted(() => ({
   providerPopularPosts: [] as unknown[],
   providerSnapshot: null as unknown,
   account: { id: 'account' } as unknown,
+  rolesByCommunity: {} as Record<string, Record<string, { role: string }>>,
 }));
 
 // The app requests each result once, so every render reads the same promise.
@@ -76,6 +78,12 @@ vi.mock('../../../../hooks/use-community-identifiers', () => ({
     testState.requestedCommunityIdentifiers.push(addresses || []);
     return (addresses || []).map((address) => ({ name: address, publicKey: `${address}-key` }));
   },
+}));
+
+// A board missing here is one the communities store has not loaded.
+vi.mock('../../../../hooks/use-stable-community', () => ({
+  useCommunityField: (address: string | undefined, selector: (community: { roles: Record<string, { role: string }> }) => unknown) =>
+    address && testState.rolesByCommunity[address] ? selector({ roles: testState.rolesByCommunity[address] }) : undefined,
 }));
 
 vi.mock('../../../../hooks/use-state-string', () => ({
@@ -127,6 +135,7 @@ describe('PopularThreadsBox', () => {
     testState.providerPopularPosts = [];
     testState.providerSnapshot = null;
     testState.account = { id: 'account' };
+    testState.rolesByCommunity = {};
     useStatsProvidersStore.setState({ usePureP2PStats: false });
     testState.popularPosts = [
       {
@@ -202,6 +211,22 @@ describe('PopularThreadsBox', () => {
     expect(container.textContent).not.toContain('thread title:');
     expect(container.textContent).toContain('dice title: rolling');
     expect(container.textContent).toContain('typed title: [dice=1d6] syntax');
+  });
+
+  it('drops BBCode tags unless the board shows the author is not staff', async () => {
+    testState.rolesByCommunity = { 'music-posting.eth': { 'mod-address': { role: 'moderator' } } };
+    const thread = { ...testState.popularPosts[0], content: '[b][color=red]Rules[/color][/b] [u]here[/u]', title: '' };
+    testState.popularPosts = [
+      { ...thread, author: { address: 'mod-address' }, cid: 'thread-staff' },
+      { ...thread, author: { address: 'user-address' }, cid: 'thread-user' },
+      // tech-posting.eth is not in the store yet, as on a stats provider's list.
+      { ...thread, author: { address: 'user-address' }, cid: 'thread-unloaded-board', communityAddress: 'tech-posting.eth' },
+    ];
+
+    await renderPopularThreadsBox();
+
+    const previews = [...container.querySelectorAll('[class*="threadContent"]')].map((preview) => preview.textContent);
+    expect(previews).toEqual(['Rules here', '[b][color=red]Rules[/color][/b] [u]here[/u]', 'Rules here']);
   });
 
   it('does not show a stale directory suffix in board titles', async () => {

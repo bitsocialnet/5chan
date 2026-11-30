@@ -23,6 +23,7 @@ import usePinnedCatalogThreadsStore, { getPinnedThreadNewReplyCount } from '../.
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import { CATALOG_PREVIEW_MARKDOWN_OPTIONS, removeMarkdown } from '../../lib/utils/post-utils';
 import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
+import { stripBbcode } from '../../lib/utils/bbcode-utils';
 import { getDirectoryCodeForIdentifier } from '../../lib/code-tags';
 import { CatalogPostMedia } from '../catalog-post-media';
 import PostMenuDesktop from '../post-menu-desktop';
@@ -142,7 +143,10 @@ const CatalogPost = memo(
     const isInSubscriptionsView = isSubscriptionsView(location.pathname, params);
     const directories = useDirectories();
     const directoryEntry = findDirectoryByAddress(directories, communityAddress);
-    const teaserContent = content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
+    const { isCommentAuthorMod } = useEditCommentPrivileges({ commentAuthorAddress: resolvedPost?.author?.address, communityAddress });
+    const markerFreeContent = content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
+    // A staff post renders its BBCode in the thread, so the plain-text teaser keeps only the tagged text.
+    const teaserContent = markerFreeContent && isCommentAuthorMod ? stripBbcode(markerFreeContent) : markerFreeContent;
     const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;
     const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : '';
     const postMenuProps = useMemo(() => selectPostMenuProps(resolvedPost), [resolvedPost]);
