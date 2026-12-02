@@ -8,7 +8,7 @@ import { getProviderOrder } from '../lib/media-hosting/provider-order';
 import { getMediaHostingRuntime } from '../lib/media-hosting/show-upload-controls';
 import { MEDIA_HOSTING_PROVIDERS } from '../lib/media-hosting/providers';
 import { getFileAttachment, UPLOAD_FILE_ACCEPT } from '../lib/media-hosting/attached-media';
-import { orchestrateUpload } from '../lib/media-hosting/upload-orchestrator';
+import { isInvalidFileError, orchestrateUpload } from '../lib/media-hosting/upload-orchestrator';
 import { stripMediaMetadata } from '../lib/media-metadata/strip-media-metadata';
 import { ensureProviderAvailability } from '../lib/media-hosting/provider-availability';
 import { selectFilesViaInput } from '../lib/utils/file-picker-utils';
@@ -182,7 +182,7 @@ async function uploadOnAndroid(
       }
       return { ...(await uploadViaAndroidPlugin(media, batch)), awaitingReview: false };
     } catch (error) {
-      if (error instanceof SpamBlockerAuthorizationError) throw error;
+      if (error instanceof SpamBlockerAuthorizationError || isInvalidFileError(error)) throw error;
       // A lone batch keeps its own error, as uploads did before forge joined the Android order.
       if (batches.length === 1) throw error;
       attempts.push(...getFailedAttempts(error, batch));
@@ -235,7 +235,9 @@ export function useFileUpload() {
       // A failed upload leaves pasting a link as the only way to attach the file, so reveal the field.
       setShowLinkField(true);
       const err = normalizeAndroidRejection(error) as Error & { attempts?: ProviderAttempt[] };
-      if (err.attempts && err.attempts.length > 0) {
+      if (isInvalidFileError(error)) {
+        window.alert(t('upload_failed_corrupt_image'));
+      } else if (err.attempts && err.attempts.length > 0) {
         window.alert(formatAggregatedError(err.attempts, t));
       } else if (uploadMode === 'preferred') {
         window.alert(formatPreferredModeError(errorMessage, t));

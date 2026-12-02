@@ -195,7 +195,7 @@ function getForgeTurnstileToken(): Promise<string> {
  * gets the same two minutes and the same flag. Any other pending file returns at
  * once flagged `awaitingReview`; its link serves once approved.
  * @throws ForgeUploadError with stage 'blocked' (Turnstile failed, or 403),
- * 'provider_error' (other API errors), 'timeout', or 'unknown' (network failure)
+ * 'invalid_file' (422 corrupt_media), 'provider_error' (other API errors), 'timeout', or 'unknown' (network failure)
  */
 export async function uploadToForge(file: File, options: ForgeUploadOptions = {}): Promise<UploadedMedia> {
   const {
@@ -247,6 +247,8 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
       if (typeof code === 'string' && ['tor_blocked', 'connection_blocked', 'invalid_upload_authorization', 'upload_authorization_unavailable'].includes(code)) {
         throw new SpamBlockerAuthorizationError(detail);
       }
+      // The image cannot be decoded (truncated or damaged): any other host would get the same broken bytes.
+      if (code === 'corrupt_media') throw new ForgeUploadError(detail, 'invalid_file');
       // 403 is turnstile_failed or banned: an abuse-control block, not a bad file.
       throw new ForgeUploadError(detail, response.status === 403 ? 'blocked' : 'provider_error');
     }

@@ -119,6 +119,11 @@ interface PluginRejectionMeta {
   matchedSelectors?: string[];
 }
 
+/** A provider said the file itself is broken: every other host would get the same bytes, so the upload stops there. */
+export function isInvalidFileError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && (error as { stage?: unknown }).stage === 'invalid_file';
+}
+
 /**
  * Orchestrates a web or Electron upload, or an Android forge attempt: tries each provider in order, returns the first success.
  * Collects attempt errors with deterministic metadata (provider, stage, elapsedMs, matchedSelectors).
@@ -139,7 +144,7 @@ export async function orchestrateUpload(
     try {
       return await uploadViaProvider(provider, file, onPhaseChange, authorizeForgeUpload);
     } catch (err) {
-      if (err instanceof SpamBlockerAuthorizationError) throw err;
+      if (err instanceof SpamBlockerAuthorizationError || isInvalidFileError(err)) throw err;
       const msg = err instanceof Error ? err.message : String(err);
       const elapsedMs = Date.now() - start;
       const meta = err && typeof err === 'object' && 'stage' in err ? (err as PluginRejectionMeta) : null;

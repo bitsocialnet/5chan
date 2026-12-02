@@ -11,6 +11,7 @@ export type MediaHostingRuntime = 'web' | 'electron' | 'android';
 export type UploadAttemptStage =
   | 'blocked' /** captcha/login/challenge detected */
   | 'provider_error' /** provider returned an upload-specific error */
+  | 'invalid_file' /** provider says the file itself is broken (e.g. a truncated image); no other provider is tried */
   | 'file_input' /** file input not found */
   | 'submit' /** submit button not found */
   | 'timeout' /** upload or extraction timeout */
