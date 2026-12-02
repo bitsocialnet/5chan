@@ -506,6 +506,16 @@ describe('uploadToForge', () => {
     expect(error.message).toBe(message);
   });
 
+  it('maps 422 corrupt_media to the invalid_file stage with the API message', async () => {
+    const message = 'This image seems to be corrupted or incomplete. Re-save it and try again.';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(apiError(422, 'corrupt_media', message)));
+
+    const error = await uploadError();
+
+    expect(error.stage).toBe('invalid_file');
+    expect(error.message).toBe(message);
+  });
+
   it('falls back to the HTTP status for a non-JSON error body', async () => {
     vi.stubGlobal(
       'fetch',
