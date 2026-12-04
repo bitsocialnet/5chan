@@ -110,12 +110,19 @@ describe('usePostingAnonymityConfirm', () => {
   });
 
   it('names staff as the reason while the board has not loaded, from the role saved with the device data', () => {
-    // Saved under the board's .eth alias, which is the same board as board.bso.
-    testState.account = { ...testState.account, communities: { 'board.eth': { role: { role: 'owner' } } } };
+    testState.account = { ...testState.account, communities: { 'board.bso': { role: { role: 'owner' } } } };
     render();
 
     expect(confirmPostingAnonymity()).toBe(false);
     expect(confirmSpy).toHaveBeenCalledWith('post_as_board_staff_confirm');
+  });
+
+  it('keeps a saved role on a same-label .eth name separate', () => {
+    testState.account = { ...testState.account, communities: { 'board.eth': { role: { role: 'owner' } } } };
+    render();
+
+    expect(confirmPostingAnonymity()).toBe(false);
+    expect(confirmSpy).toHaveBeenCalledWith('post_anonymity_unknown_confirm');
   });
 
   it("trusts the loaded board's roles over a saved role it has since removed", () => {

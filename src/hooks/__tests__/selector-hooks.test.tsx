@@ -82,11 +82,6 @@ vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/communities', () => ({
   },
 }));
 
-vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/community-address.js', () => ({
-  getEquivalentCommunityAddressGroupKey: (address: string) => (address.endsWith('.eth') ? address.slice(0, -4) + '.bso' : address),
-  pickPreferredEquivalentCommunityAddress: (addresses: string[]) => addresses.find((address) => address.endsWith('.bso')) || addresses[0],
-}));
-
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/utils', () => ({
   flattenCommentsPages: () => testState.flattenedReplies,
 }));

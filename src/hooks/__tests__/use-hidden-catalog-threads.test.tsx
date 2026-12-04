@@ -16,7 +16,7 @@ const testState = vi.hoisted(() => ({
   commentsByCid: {} as Record<string, Comment>,
   commentsState: 'succeeded',
   directories: [
-    { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+    { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
     { address: 'sports-posting.bso', directoryCode: 'sp', publicKey: '12D3KooWGJA6zN3Q63FtSgwNhtfA26Skdzdxz5X7A9PFfE4FBMGE', title: '/sp/ - Sports' },
   ],
 }));
@@ -74,7 +74,7 @@ describe('useHiddenCatalogThreads', () => {
     container.remove();
   });
 
-  it('counts hidden threads for a board reached through a directory alias and public key', async () => {
+  it('counts hidden threads on the same board by public key', async () => {
     testState.account = { blockedCids: { 'hidden-sp-thread': true, 'hidden-sp-reply': true, 'hidden-mu-thread': true } };
     testState.commentsByCid = {
       'hidden-mu-thread': {
@@ -103,6 +103,12 @@ describe('useHiddenCatalogThreads', () => {
     });
 
     expect(container.querySelector('[data-testid="hidden-cids"]')?.textContent).toBe('hidden-sp-thread');
+
+    await act(async () => {
+      root.render(createElement(Result, { communityAddresses: ['music-posting.bso'] }));
+    });
+
+    expect(container.querySelector('[data-testid="hidden-cids"]')?.textContent).toBe('');
   });
 
   it('includes hidden threads from every board in a multiboard scope', async () => {

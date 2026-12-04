@@ -71,18 +71,15 @@ export const isPendingPostView = (pathname: string, params: ParamsType): boolean
 };
 
 export const isPostPageView = (pathname: string, params: ParamsType): boolean => {
+  const { boardIdentifier = 'all', commentCid } = params;
   const decodedPathname = decodeURIComponent(pathname);
-  const identifier = params.boardIdentifier;
-  return identifier && params.commentCid ? decodedPathname.startsWith(`/${identifier}/thread/${params.commentCid}`) : false;
+  return commentCid ? decodedPathname.startsWith(`/${boardIdentifier}/thread/${commentCid}`) : false;
 };
 
 export const isSettingsView = (pathname: string, params: ParamsType): boolean => {
-  const { accountCommentIndex, boardIdentifier, commentCid } = params;
-  const identifier = boardIdentifier;
+  const { accountCommentIndex, boardIdentifier = 'all', commentCid } = params;
   const decodedPathname = decodeURIComponent(pathname);
-  return (
-    (identifier && commentCid && decodedPathname === `/${identifier}/thread/${commentCid}/settings`) || decodedPathname === `/pending/${accountCommentIndex}/settings`
-  );
+  return (commentCid && decodedPathname === `/${boardIdentifier}/thread/${commentCid}/settings`) || decodedPathname === `/pending/${accountCommentIndex}/settings`;
 };
 
 export const isSubscriptionsView = (pathname: string, _params: ParamsType): boolean => {

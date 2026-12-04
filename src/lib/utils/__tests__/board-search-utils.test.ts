@@ -15,7 +15,7 @@ const sources: BoardSearchSources = {
       boards: [{ address: 'business-and-finance.bso' }, { address: 'bizraelis.bso' }],
     },
   ],
-  specialBoards: [{ address: 'off-topic.bso', aliases: ['off-topic.eth'], directoryCode: 'trash', nsfw: true, title: '/trash/ - Off-topic' }],
+  specialBoards: [{ address: 'off-topic.bso', directoryCode: 'trash', nsfw: true, title: '/trash/ - Off-topic' }],
   subscriptions: ['my-private-board.bso', ' ', 'music-posting.eth', '12D3KooWKXimxiZWtgF3LoTdaW3btHhDzJN7P3qrsgHwRkow186x', '/evil.example'],
   indexed: [
     { address: 'music-posting.bso', nsfw: 0, post_count: 50, title: '/mu/ - Music' },
@@ -35,7 +35,7 @@ describe('getBoardSearchTerms', () => {
   it('splits a pasted directory title into its words and a typed address into its name', () => {
     expect(getBoardSearchTerms('/biz/ - Business & Finance')).toEqual(['biz', 'business', 'finance']);
     expect(getBoardSearchTerms('music.bso')).toEqual(['music']);
-    expect(getBoardSearchTerms('music-posting.eth')).toEqual(['music', 'posting']);
+    expect(getBoardSearchTerms('music-posting.eth')).toEqual(['music', 'posting', 'eth']);
   });
 });
 
@@ -44,7 +44,7 @@ describe('mergeBoardSources', () => {
     const merged = mergeBoardSources(sources);
     const music = merged.find((board) => board.address === 'music-posting.bso');
 
-    // Listed under .bso by the directory, .eth by the subscription and .bso again by the indexer: one board.
+    // The active .bso entry occurs in two sources. The retired .eth subscription stays out of search.
     expect(merged.filter((board) => board.address.startsWith('music-posting'))).toHaveLength(1);
     expect(music).toMatchObject({ directoryCode: 'mu', indexedPostCount: 50, nsfw: false, title: 'Music' });
     // The candidate that is not serving /biz/ keeps the directory's name but gets no code.
@@ -72,10 +72,11 @@ describe('searchBoards', () => {
     expect(results).toHaveLength(1);
   });
 
-  it('reads a slashed code, a full address, an alias and a public key as exact matches', () => {
+  it('reads a slashed code, a full address and a public key as exact matches', () => {
     expect(searchBoards(sources, '/lit/')[0]).toMatchObject({ address: 'literature-posting.bso', exact: true });
     expect(searchBoards(sources, 'music-posting.bso')[0]).toMatchObject({ address: 'music-posting.bso', exact: true });
-    expect(searchBoards(sources, 'MUSIC-POSTING.ETH')[0]).toMatchObject({ address: 'music-posting.bso', exact: true });
+    expect(searchBoards(sources, 'MUSIC-POSTING.ETH')).toEqual([]);
+    expect(searchBoards(sources, 'Music-posting.bso')[0]).toMatchObject({ address: 'Music-posting.bso', exact: true, unlisted: true });
     expect(searchBoards(sources, '12D3KooWKXimxiZWtgF3LoTdaW3btHhDzJN7P3qrsgHwRkow186x')[0]).toMatchObject({ address: 'literature-posting.bso', exact: true });
   });
 
@@ -111,11 +112,10 @@ describe('searchBoards', () => {
     expect(searchBoards({ subscriptions: ['quiet-board.bso'] }, 'quiet')).toMatchObject([{ address: 'quiet-board.bso', nsfw: false }]);
   });
 
-  it('folds an address-only row into the keyed row once a public key connects them', () => {
+  it('keeps distinct signed names even when they use the same public key', () => {
     const publicKey = '12D3KooWKXimxiZWtgF3LoTdaW3btHhDzJN7P3qrsgHwRkow186x';
     const merged = mergeBoardSources({
-      // The directory names the board without its key, a candidate list keys another alias of it,
-      // and a later candidate keys the directory's alias: one board, one row.
+      // Later sources supply a key for the existing name and separately list a different name.
       directories: [{ address: 'literature.bso', directoryCode: 'lit', title: '/lit/ - Literature' }],
       candidates: [
         { directoryCode: 'lit', boards: [{ address: 'lit-posting.bso', publicKey }] },
@@ -123,8 +123,9 @@ describe('searchBoards', () => {
       ],
     });
 
-    expect(merged).toHaveLength(1);
-    expect(merged[0]).toMatchObject({ directoryCode: 'lit', publicKey, title: 'Literature' });
+    expect(merged).toHaveLength(2);
+    expect(merged[0]).toMatchObject({ address: 'literature.bso', directoryCode: 'lit', publicKey, title: 'Literature' });
+    expect(merged[1]).toMatchObject({ address: 'lit-posting.bso', publicKey });
   });
 
   it('lists a board subscribed only by peer id once when that id is searched', () => {
@@ -136,11 +137,7 @@ describe('searchBoards', () => {
   });
 
   it('offers a typed address as spelled above the boards its name resembles', () => {
-    // "mu.eth" is an address, not the /mu/ code, so it is not an exact match for /mu/.
-    expect(searchBoards(sources, 'mu.eth').map((board) => [board.address, board.exact, board.unlisted])).toEqual([
-      ['mu.eth', true, true],
-      ['music-posting.bso', false, undefined],
-    ]);
+    expect(searchBoards(sources, 'mu.eth')).toEqual([]);
     expect(searchBoards(sources, 'music.bso').map((board) => board.address)).toEqual(['music.bso', 'music-posting.bso']);
     // A known address is only listed once, as itself.
     expect(searchBoards(sources, 'music-posting.bso').map((board) => board.address)).toEqual(['music-posting.bso']);
@@ -161,7 +158,7 @@ describe('searchBoards', () => {
 
   it('still offers an unlisted address, but not an unlisted word', () => {
     expect(searchBoards(sources, 'unlisted-board.bso')).toEqual([{ address: 'unlisted-board.bso', exact: true, nsfw: false, unlisted: true }]);
-    expect(searchBoards(sources, '/unlisted-board.eth/')).toMatchObject([{ address: 'unlisted-board.eth', unlisted: true }]);
+    expect(searchBoards(sources, '/unlisted-board.eth/')).toEqual([]);
     expect(searchBoards(sources, '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy')).toMatchObject([
       { address: '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy', unlisted: true },
     ]);

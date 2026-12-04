@@ -1,7 +1,7 @@
 import type { IndexedBoard } from '../search-indexer';
 import type { SpecialBoard } from '../special-boards';
 import type { DirectoryCommunity, DirectoryList } from './directory-list-utils';
-import { isBoardAddressShape, normalizeBoardAddress } from './directory-list-lookup-utils';
+import { isBoardAddressShape, isLegacyEnsBoardAddress } from './directory-list-lookup-utils';
 
 /** A board the search knows about, merged from every list that names its address. */
 export interface BoardSearchResult {
@@ -42,16 +42,10 @@ type MergedBoard = Omit<BoardSearchResult, 'exact' | 'nsfw' | 'unlisted'> & {
   nsfw?: boolean;
 };
 
-const ADDRESS_SUFFIX = /\.(?:bso|eth)$/i;
+const ADDRESS_SUFFIX = /\.bso$/i;
 /** Board public keys are base58btc peer ids. */
 const BOARD_PUBLIC_KEY = /^12D3Koo[1-9A-HJ-NP-Za-km-z]{40,}$/;
 const DIRECTORY_TITLE = /^\/[^/]+\/\s*-\s*(.+)$/;
-
-/**
- * Case-insensitive dedupe key that treats a board's .bso and .eth aliases as one board, the way
- * `normalizeBoardAddress` does everywhere else.
- */
-const getAddressKey = (address: string): string => normalizeBoardAddress(address.trim().toLowerCase());
 
 /** "/mu/ - Music" -> "Music"; a title with no code part is kept whole. */
 const getBoardTitle = (title: string | null | undefined): string | undefined => {
@@ -80,21 +74,19 @@ const combine = (current: MergedBoard, incoming: MergedBoard): MergedBoard => {
 };
 
 const mergeInto = (merged: Map<string, MergedBoard>, keysByPublicKey: Map<string, string>, entry: MergedBoard): void => {
-  const addressKey = getAddressKey(entry.address);
-  if (!addressKey) return;
+  const address = entry.address;
   const publicKey = getPublicKey(entry);
-  const key = (publicKey && keysByPublicKey.get(publicKey)) || addressKey;
-  if (publicKey) keysByPublicKey.set(publicKey, key);
+  const preferredName = publicKey && keysByPublicKey.get(publicKey);
+  const key = address === publicKey && preferredName ? preferredName : address;
 
-  // Stored with the key it was derived from, so a later exact peer-id query still finds it.
   let combined = publicKey ? { ...entry, publicKey } : entry;
-  // The public key just connected this address to a row kept under another alias: fold in the
-  // address-only row that alias had, so the board does not show twice.
-  if (key !== addressKey) {
-    const orphan = merged.get(addressKey);
-    if (orphan) {
-      merged.delete(addressKey);
-      combined = combine(orphan, combined);
+  if (publicKey && address !== publicKey && !preferredName) {
+    // A raw peer ID can join its known name. Different signed names retain their own rows.
+    keysByPublicKey.set(publicKey, address);
+    const peerRow = merged.get(publicKey);
+    if (peerRow) {
+      merged.delete(publicKey);
+      combined = combine(combined, peerRow);
     }
   }
 
@@ -110,7 +102,7 @@ export const mergeBoardSources = (sources: BoardSearchSources): MergedBoard[] =>
   const merged = new Map<string, MergedBoard>();
   const keysByPublicKey = new Map<string, string>();
   const add = (entry: MergedBoard) => {
-    if (isBoardAddressShape(entry.address)) mergeInto(merged, keysByPublicKey, entry);
+    if (isBoardAddressShape(entry.address) && !isLegacyEnsBoardAddress(entry.address)) mergeInto(merged, keysByPublicKey, entry);
   };
 
   for (const directory of sources.directories ?? []) {
@@ -156,8 +148,8 @@ const getWords = (text: string | undefined): string[] =>
         .filter(Boolean)
     : [];
 
-/** The address without its alias suffix, so "bso" does not match every board. */
-const getAddressWords = (address: string): string[] => getWords(normalizeBoardAddress(address).replace(ADDRESS_SUFFIX, ''));
+/** The address without its .bso suffix, so "bso" does not match every board. */
+const getAddressWords = (address: string): string[] => getWords(address.replace(ADDRESS_SUFFIX, ''));
 
 /**
  * The distinct words of a query, split the way board text is, so a homepage title pasted whole
@@ -182,7 +174,7 @@ const RANK_DESCRIPTION = 4;
  */
 const getMatchRank = (board: MergedBoard, query: { address: string; code: string | null }, terms: string[]): number | null => {
   const code = board.directoryCode?.toLowerCase();
-  if (query.address && (getAddressKey(board.address) === query.address || board.publicKey === query.address)) return RANK_EXACT;
+  if (query.address && (board.address === query.address || board.publicKey === query.address)) return RANK_EXACT;
   if (query.code && code === query.code) return RANK_EXACT;
   if (terms.length === 0) return null;
   if (code && terms.length === 1 && code.startsWith(terms[0])) return RANK_CODE;
@@ -200,7 +192,7 @@ const getMatchRank = (board: MergedBoard, query: { address: string; code: string
   return RANK_DESCRIPTION;
 };
 
-/** A raw address (name.bso, name.eth or a peer id), which can be opened even when no list knows it. */
+/** A raw address (name.bso or a peer ID), which can be opened even when no list knows it. */
 const isBoardAddressQuery = (value: string): boolean => isBoardAddressShape(value) && (ADDRESS_SUFFIX.test(value) || BOARD_PUBLIC_KEY.test(value));
 
 /** The board matches for a query, ranked, with the exact code or address pinned first. */
@@ -210,10 +202,9 @@ export const searchBoards = (sources: BoardSearchSources, query: string): BoardS
 
   const bareQuery = trimmed.replace(/^\/+|\/+$/g, '');
   const isAddressQuery = isBoardAddressQuery(bareQuery);
-  // Case is kept for a peer id, whose base58 letters are significant; addresses are lowercased for comparison.
-  // A suffixed name is an address, never a code: "mu.eth" is not /mu/.
+  // Address matches use the exact signed spelling. Keyword matches use the separate search terms.
   const exactQuery = {
-    address: BOARD_PUBLIC_KEY.test(bareQuery) ? bareQuery : getAddressKey(bareQuery),
+    address: bareQuery,
     code: isAddressQuery ? null : bareQuery.toLowerCase(),
   };
   const terms = getBoardSearchTerms(bareQuery);

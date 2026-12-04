@@ -12,7 +12,6 @@ import {
   type DirectoryCommunity,
   type DirectoryList,
 } from '../lib/utils/directory-list-utils';
-import { normalizeBoardAddress } from '../lib/utils/directory-list-lookup-utils';
 import {
   findDirectoryByAddress,
   getDirectoriesMetadata,
@@ -24,7 +23,7 @@ import {
 } from '../lib/utils/directories';
 
 export type { DirectoriesData, DirectoryCommunity, DirectoryDefaultsData } from '../lib/utils/directory-list-utils';
-export { findDirectoryByAddress, normalizeBoardAddress };
+export { findDirectoryByAddress };
 
 interface DirectoriesState {
   communities: DirectoryCommunity[];

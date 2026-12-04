@@ -1,5 +1,4 @@
 import { accountsStore as useAccountsStore } from '../lib/bitsocial-internals/stores';
-import { getEquivalentCommunityAddressGroupKey, pickPreferredEquivalentCommunityAddress } from '../lib/bitsocial-internals/utils';
 
 type AccountWithCommunities = {
   communities?: Record<string, unknown>;
@@ -31,18 +30,7 @@ const getAccountCommunityAddresses = (state: AccountsStoreState): string[] => {
     return EMPTY_ACCOUNT_COMMUNITY_ADDRESSES;
   }
 
-  const groupedAddresses = new Map<string, string[]>();
-  for (const communityAddress of Object.keys(accountCommunities)) {
-    const groupKey = getEquivalentCommunityAddressGroupKey(communityAddress);
-    const addresses = groupedAddresses.get(groupKey);
-    if (addresses) {
-      addresses.push(communityAddress);
-    } else {
-      groupedAddresses.set(groupKey, [communityAddress]);
-    }
-  }
-
-  return [...groupedAddresses.values()].map((addresses) => pickPreferredEquivalentCommunityAddress(addresses)).sort();
+  return Object.keys(accountCommunities).sort();
 };
 
 export const useAccountCommunityAddresses = (): string[] => useAccountsStore(getAccountCommunityAddresses, areStringArraysEqual);

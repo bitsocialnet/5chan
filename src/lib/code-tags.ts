@@ -1,5 +1,5 @@
 import type { DirectoryCommunity } from './utils/directory-list-utils';
-import { getDirectoryCodeForBoardAddress, normalizeBoardAddress } from './utils/directory-list-lookup-utils';
+import { getDirectoryCodeForBoardAddress } from './utils/directory-list-lookup-utils';
 
 const CODE_TAG_DIRECTORY_CODES = new Set(['g', 'q']);
 const CODE_TAG_REGEX = /\[code\]([\s\S]*?)\[\/code\]/gi;
@@ -34,18 +34,14 @@ export const splitCodeTagSegments = (raw: string): CodeTagSegment[] => {
 const getDirectoryCodeFromDirectory = (directory: Pick<DirectoryCommunity, 'directoryCode' | 'title'> | undefined): string | undefined =>
   directory?.directoryCode?.trim().toLowerCase() || directory?.title?.match(/^\/([^/]+)\//)?.[1]?.toLowerCase();
 
-export const getRouteBoardIdentifier = (pathname: string): string | undefined => pathname.split('/').filter(Boolean)[0]?.toLowerCase();
+export const getRouteBoardIdentifier = (pathname: string): string | undefined => pathname.split('/').filter(Boolean)[0];
 
 const getDirectoryIdentifiers = (directory: DirectoryCommunity): string[] => [
   ...new Set([directory.address, directory.name, directory.publicKey].filter((value): value is string => typeof value === 'string' && value.length > 0)),
 ];
 
-const findDirectoryByIdentifier = (directories: DirectoryCommunity[], identifier: string): DirectoryCommunity | undefined => {
-  const normalizedIdentifier = normalizeBoardAddress(identifier);
-  return directories.find((directory) =>
-    getDirectoryIdentifiers(directory).some((directoryIdentifier) => normalizeBoardAddress(directoryIdentifier) === normalizedIdentifier),
-  );
-};
+const findDirectoryByIdentifier = (directories: DirectoryCommunity[], identifier: string): DirectoryCommunity | undefined =>
+  directories.find((directory) => getDirectoryIdentifiers(directory).includes(identifier));
 
 export const getDirectoryCodeForIdentifier = (identifier: string | undefined, directories: DirectoryCommunity[]): string | undefined => {
   if (!identifier) return undefined;

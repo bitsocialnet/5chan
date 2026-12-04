@@ -141,7 +141,7 @@ const fetchProviderJson = async (url: string): Promise<unknown> => {
   }
 };
 
-const fetchIndexedPost = async (provider: SearchProvider, cid: string): Promise<IndexedPost | null> => {
+export const fetchIndexedPost = async (provider: SearchProvider, cid: string): Promise<IndexedPost | null> => {
   try {
     const result = await fetchProviderJson(getApiUrl(provider, `api/posts/${encodeURIComponent(cid)}`).toString());
     const post = (result as { post?: unknown } | null)?.post;

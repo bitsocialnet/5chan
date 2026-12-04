@@ -10,9 +10,9 @@ describe('getVisitedDirectoryCodes', () => {
     expect(getVisitedDirectoryCodes('incumbent.bso', 'a', [voteInA, voteInB])).toEqual(['a']);
   });
 
-  it('visits the directory of a vote for the board itself, by name, name alias, or public key', () => {
+  it('visits the directory of a vote for the board itself, by exact name or public key', () => {
     expect(getVisitedDirectoryCodes('challenger.bso', undefined, [voteInA])).toEqual(['a']);
-    expect(getVisitedDirectoryCodes('challenger.eth', undefined, [voteInA])).toEqual(['a']);
+    expect(getVisitedDirectoryCodes('challenger.eth', undefined, [voteInA])).toEqual([]);
     expect(getVisitedDirectoryCodes('12D3KooWOther', undefined, [voteInA, voteInB])).toEqual(['b']);
   });
 

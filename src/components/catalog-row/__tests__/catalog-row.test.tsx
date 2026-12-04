@@ -153,16 +153,7 @@ vi.mock('../../../lib/utils/post-menu-props', () => ({
 }));
 
 vi.mock('../../../hooks/use-directories', () => ({
-  findDirectoryByAddress: (directories: typeof testState.directories, address?: string) => {
-    if (!address) {
-      return undefined;
-    }
-
-    const normalizeBoardAddress = (value: string) => value.replace(/\.(bso|eth)$/, '');
-
-    return directories.find((entry) => entry.address === address) ?? directories.find((entry) => normalizeBoardAddress(entry.address) === normalizeBoardAddress(address));
-  },
-  normalizeBoardAddress: (address: string) => address.replace(/\.(bso|eth)$/, ''),
+  findDirectoryByAddress: (directories: typeof testState.directories, address?: string) => directories.find((entry) => entry.address === address),
   useDirectories: () => testState.directories,
 }));
 
@@ -656,28 +647,28 @@ describe('CatalogRow', () => {
     expect(document.body.textContent).toContain('last_reply_by Anonymous ## 5chan Dev');
   });
 
-  it('uses alias-aware board features when deciding whether reply links are media', async () => {
+  it('keeps historical posts from inheriting features from a similarly named board', async () => {
     testState.directories = [{ address: 'music-posting.bso', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' }];
     testState.linkCount = 3;
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
 
     const post: TestComment = {
       author: { address: 'author-1', displayName: 'Alice' },
-      cid: 'post-alias',
-      content: 'Alias test',
+      cid: 'post-historical',
+      content: 'Historical post',
       link: 'https://example.com/media.png',
       replyCount: 4,
       communityAddress: 'music-posting.eth',
-      title: 'Alias title',
+      title: 'Historical title',
     };
 
     await renderWithRouter(createElement(CatalogRow, { row: [post] }), '/mu/catalog');
 
     expect(container.textContent).toContain('R: 4');
-    expect(container.textContent).toContain('/ I: 3');
-    expect(container.textContent).not.toContain('/ L: 3');
-    expect(document.body.querySelector('a[href="/mu/thread/post-alias"]')).toBeTruthy();
-    expect(container.querySelector('[title="(R)eplies / (I)mage Replies"]')).toBeTruthy();
+    expect(container.textContent).toContain('/ L: 3');
+    expect(container.textContent).not.toContain('/ I: 3');
+    expect(document.body.querySelector('a[href="/music-posting.eth/thread/post-historical"]')).toBeTruthy();
+    expect(container.querySelector('[title="(R)eplies / (L)ink Replies"]')).toBeTruthy();
   });
 
   it('normalizes legacy board addresses before fetching hover preview replies', async () => {

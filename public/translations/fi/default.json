@@ -621,5 +621,6 @@
   "pass_auth_message_placeholder": "Anna lompakkosi osoite nähdäksesi allekirjoitettavan viestin.",
   "download_backup_confirm": "Varmuuskopio sisältää julkaisuavaimesi. Kuka tahansa, jolla on tiedosto, voi julkaista nimissäsi ja tunnistaa, mitkä viestit ovat sinun, myös laudoilla, jotka anonymisoivat sinut. Ladataanko se?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blockeriin ({{host}}) ei saada juuri nyt yhteyttä, joten tiedostoja ei voi ladata. Julkaise ilman tiedostoa tai linkillä muualla säilytettyyn tiedostoon, tai yritä myöhemmin uudelleen.",
-  "upload_failed_corrupt_image": "Lataus epäonnistui: kuvasi näyttää olevan vioittunut tai keskeneräinen. Tallenna se uudelleen ja yritä uudestaan."
+  "upload_failed_corrupt_image": "Lataus epäonnistui: kuvasi näyttää olevan vioittunut tai keskeneräinen. Tallenna se uudelleen ja yritä uudestaan.",
+  "view_on_5archive": "Katso 5archivessa"
 }

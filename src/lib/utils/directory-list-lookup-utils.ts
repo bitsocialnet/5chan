@@ -2,8 +2,6 @@ import { vendoredDirectoryLists as directoryListsData } from './vendored-directo
 import { isSpecialBoardAddress, isSpecialBoardCode } from '../special-boards';
 import { normalizeDirectoryList, type DirectoryList, type DirectoryListBoard } from './directory-list-utils';
 
-const DIRECTORY_ALIAS_SUFFIXES = ['.bso', '.eth'] as const;
-
 let vendoredDirectoryListsCache: DirectoryList[] | null = null;
 
 /**
@@ -13,15 +11,7 @@ let vendoredDirectoryListsCache: DirectoryList[] | null = null;
  */
 export const isBoardAddressShape = (value: string): boolean => /^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(value);
 
-export const normalizeBoardAddress = (address: string): string => {
-  for (const suffix of DIRECTORY_ALIAS_SUFFIXES) {
-    if (address.endsWith(suffix)) {
-      return address.slice(0, -suffix.length);
-    }
-  }
-
-  return address;
-};
+export const isLegacyEnsBoardAddress = (address: string | undefined): boolean => !!address && /\.eth$/i.test(address);
 
 export const getVendoredDirectoryLists = (): DirectoryList[] => {
   if (vendoredDirectoryListsCache) return vendoredDirectoryListsCache;
@@ -40,10 +30,8 @@ export const getVendoredDirectoryLists = (): DirectoryList[] => {
 export const getVendoredDirectoryList = (directoryCode: string): DirectoryList | null =>
   getVendoredDirectoryLists().find((directory) => directory.directoryCode === directoryCode) ?? null;
 
-const findBoardInList = (list: DirectoryList, address: string): DirectoryListBoard | undefined => {
-  const normalizedAddress = normalizeBoardAddress(address);
-  return list.boards.find((board) => normalizeBoardAddress(board.address) === normalizedAddress || board.publicKey === address);
-};
+const findBoardInList = (list: DirectoryList, address: string): DirectoryListBoard | undefined =>
+  list.boards.find((board) => board.address === address || board.publicKey === address);
 
 export const getDirectoryCandidateBoardByAddress = (address: string | undefined): DirectoryListBoard | undefined => {
   if (!address) return undefined;
@@ -62,4 +50,16 @@ export const getDirectoryCodeForBoardAddress = (address: string | undefined): st
   if (isSpecialBoardAddress(address)) return undefined;
 
   return getVendoredDirectoryLists().find((directory) => findBoardInList(directory, address))?.directoryCode;
+};
+
+export const isArchiveDirectoryIdentifier = (identifier: string | undefined): boolean => {
+  if (!identifier) return false;
+  // Classify retired URLs for archive lookup only. Live board identity still compares exact names.
+  const directoryAddress = identifier.replace(/\.eth$/i, '.bso');
+  return Boolean(
+    isSpecialBoardCode(identifier) ||
+    getVendoredDirectoryList(identifier) ||
+    isSpecialBoardAddress(directoryAddress) ||
+    getDirectoryCandidateBoardByAddress(directoryAddress),
+  );
 };

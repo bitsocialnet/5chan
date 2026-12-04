@@ -38,6 +38,19 @@ describe('directory-list-lookup-utils', () => {
     expect(getDirectoryCandidateBoardByAddress(TRASH_BOARD_PUBLIC_KEY)).toBeUndefined();
   });
 
+  it('finds a directory candidate by exact name or pinned public key', async () => {
+    const address = 'music-posting.bso';
+    const publicKey = '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy';
+    const { getDirectoryCandidateBoardByAddress, getDirectoryCodeForBoardAddress } = await importLookupUtilsWithDirectoryLists([
+      { directoryCode: 'mu', boards: [{ address, publicKey }] },
+    ]);
+
+    expect(getDirectoryCandidateBoardByAddress(publicKey)).toMatchObject({ address, publicKey });
+    expect(getDirectoryCodeForBoardAddress(address)).toBe('mu');
+    expect(getDirectoryCodeForBoardAddress('music-posting.eth')).toBeUndefined();
+    expect(getDirectoryCodeForBoardAddress('Music-posting.bso')).toBeUndefined();
+  });
+
   it('excludes entire vendored directory lists that use a special board code', async () => {
     const { getVendoredDirectoryLists } = await importLookupUtilsWithDirectoryLists([
       {

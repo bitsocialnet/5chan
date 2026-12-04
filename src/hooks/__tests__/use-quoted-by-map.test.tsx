@@ -73,7 +73,7 @@ describe('useQuotedByMap', () => {
     expect(latestValue.get('op-cid')?.[0]?.number).toBe(42);
   });
 
-  it('matches same-board quote numbers across .eth and .bso aliases', () => {
+  it('keeps quote numbers in the original signed board scope', () => {
     usePostNumberStore.setState({
       cidToNumber: { 'op-cid': 1 },
       numberToCid: { 'music.eth': { 1: 'op-cid' } },
@@ -98,6 +98,6 @@ describe('useQuotedByMap', () => {
       );
     });
 
-    expect(latestValue.get('op-cid')?.[0]?.cid).toBe('reply-cid');
+    expect(latestValue.has('op-cid')).toBe(false);
   });
 });

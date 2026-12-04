@@ -12,7 +12,6 @@ import {
   type DirectoryCommunity,
   type DirectoryList,
 } from './directory-list-utils';
-import { normalizeBoardAddress } from './directory-list-lookup-utils';
 
 export interface DirectoriesMetadata {
   title: string;
@@ -103,20 +102,7 @@ export const findDirectoryByAddress = (directories: DirectoryCommunity[], addres
     return exactMatch;
   }
 
-  const exactIdentifierMatch = directories.find((community) => getDirectoryIdentifiers(community).includes(address));
-  if (exactIdentifierMatch) {
-    return exactIdentifierMatch;
-  }
-
-  const normalizedAddress = normalizeBoardAddress(address);
-  const normalizedMatch = directories.find((community) =>
-    getDirectoryIdentifiers(community).some((identifier) => normalizeBoardAddress(identifier) === normalizedAddress),
-  );
-  if (normalizedMatch) {
-    return normalizedMatch;
-  }
-
-  return undefined;
+  return directories.find((community) => getDirectoryIdentifiers(community).includes(address));
 };
 
 const adaptV1Communities = (value: Record<string, unknown>): DirectoryCommunity[] => {
