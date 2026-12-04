@@ -13,8 +13,7 @@ const isStaticAppRoute = (pathname: string): boolean => STATIC_APP_ROUTES.has(pa
 const normalizeViewPathname = (pathname: string): string => pathname.replace(/\/+$/, '') || '/';
 
 export const isAllView = (pathname: string): boolean => {
-  // CID-only thread routes have their own board identity once the thread loads.
-  return pathname.startsWith('/all') && !pathname.startsWith('/all/thread/');
+  return pathname.startsWith('/all');
 };
 
 export const isBoardView = (pathname: string, params: ParamsType): boolean => {
@@ -72,15 +71,17 @@ export const isPendingPostView = (pathname: string, params: ParamsType): boolean
 };
 
 export const isPostPageView = (pathname: string, params: ParamsType): boolean => {
-  const { boardIdentifier = 'all', commentCid } = params;
+  const { boardIdentifier, commentCid } = params;
   const decodedPathname = decodeURIComponent(pathname);
-  return commentCid ? decodedPathname.startsWith(`/${boardIdentifier}/thread/${commentCid}`) : false;
+  const prefix = boardIdentifier ? `/${boardIdentifier}` : '';
+  return commentCid ? decodedPathname.startsWith(`${prefix}/thread/${commentCid}`) : false;
 };
 
 export const isSettingsView = (pathname: string, params: ParamsType): boolean => {
-  const { accountCommentIndex, boardIdentifier = 'all', commentCid } = params;
+  const { accountCommentIndex, boardIdentifier, commentCid } = params;
   const decodedPathname = decodeURIComponent(pathname);
-  return (commentCid && decodedPathname === `/${boardIdentifier}/thread/${commentCid}/settings`) || decodedPathname === `/pending/${accountCommentIndex}/settings`;
+  const prefix = boardIdentifier ? `/${boardIdentifier}` : '';
+  return (commentCid && decodedPathname === `${prefix}/thread/${commentCid}/settings`) || decodedPathname === `/pending/${accountCommentIndex}/settings`;
 };
 
 export const isSubscriptionsView = (pathname: string, _params: ParamsType): boolean => {

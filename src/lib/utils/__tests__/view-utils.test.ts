@@ -61,11 +61,11 @@ describe('view-utils', () => {
     expect(isCatalogView('/music.eth/catalog', params)).toBe(true);
     expect(isPostPageView('/music.eth/thread/cid-123', params)).toBe(true);
     expect(isSettingsView('/music.eth/thread/cid-123/settings', params)).toBe(true);
-    expect(isPostPageView('/all/thread/cid-123', { commentCid: 'cid-123' })).toBe(true);
-    expect(isSettingsView('/all/thread/cid-123/settings', { commentCid: 'cid-123' })).toBe(true);
-    expect(isAllView('/all/thread/cid-123')).toBe(false);
-    expect(isAllView('/all/thread/cid-123/settings')).toBe(false);
-    expect(isNotFoundView('/all/thread/cid-123', { commentCid: 'cid-123' })).toBe(false);
+    expect(isAllView('/all/thread/cid-123')).toBe(true);
+    expect(isPostPageView('/thread/cid-123', { commentCid: 'cid-123' })).toBe(true);
+    expect(isSettingsView('/thread/cid-123/settings', { commentCid: 'cid-123' })).toBe(true);
+    expect(isAllView('/thread/cid-123')).toBe(false);
+    expect(isNotFoundView('/thread/cid-123', { commentCid: 'cid-123' })).toBe(false);
   });
 
   it('supports emoji board identifiers and marks unknown routes as not found', () => {

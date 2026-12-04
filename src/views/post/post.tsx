@@ -194,13 +194,13 @@ const PostPage = () => {
     if (!canonicalCommentBoardPath || !authoritativeCommentCommunityAddress || isLegacyEnsBoardAddress(authoritativeCommentCommunityAddress)) return;
     if (boardIdentifier) {
       if (!resolvedCommunityAddress || areSameBoardAddress(authoritativeCommentCommunityAddress, resolvedCommunityAddress)) return;
-    } else if (!isPostReady || !pathname.startsWith('/all/thread/')) {
+    } else if (!isPostReady) {
       // A retired-name permalink starts on the CID-only route until the live thread establishes its board.
       return;
     }
 
-    const routePrefix = `/${boardIdentifier ?? 'all'}`;
-    if (!pathname.startsWith(`${routePrefix}/`)) return;
+    const routePrefix = boardIdentifier ? `/${boardIdentifier}` : '';
+    if (!pathname.startsWith(`${routePrefix}/thread/`)) return;
     const canonicalPathname = `/${canonicalCommentBoardPath}${pathname.slice(routePrefix.length)}`;
     if (canonicalPathname === pathname) return;
     navigate(`${canonicalPathname}${search}${hash}`, { replace: true, ...(locationState != null && { state: locationState }) });

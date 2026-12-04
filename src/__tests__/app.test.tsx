@@ -637,7 +637,7 @@ describe('App', () => {
       state: routeState,
     });
 
-    expect(latestLocation).toBe(`/all/thread/${commentCid}/settings?focus=1`);
+    expect(latestLocation).toBe(`/thread/${commentCid}/settings?focus=1`);
     expect(latestHash).toBe(`#${replyCid}`);
     expect(latestLocationState).toEqual({ ...routeState, ...archiveState });
     expect(container.querySelector('[data-testid="post-view"]')).toBeTruthy();

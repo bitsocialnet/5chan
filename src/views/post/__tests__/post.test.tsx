@@ -338,7 +338,7 @@ const renderPostPage = async (initialEntry: string | { pathname: string; hash?: 
         createElement(
           Routes,
           {},
-          createElement(Route, { path: '/all/thread/:commentCid', element: createElement(PostPage) }),
+          createElement(Route, { path: '/thread/:commentCid', element: createElement(PostPage) }),
           createElement(Route, { path: '/:boardIdentifier/thread/:commentCid', element: createElement(PostPage) }),
         ),
       ),
@@ -994,7 +994,7 @@ describe('Post', () => {
     };
     const state = { scrollThreadContainerCid: rootCid };
 
-    await renderPostPage({ pathname: `/all/thread/${replyCid}`, search: '?focus=1', hash: `#${replyCid}`, state });
+    await renderPostPage({ pathname: `/thread/${replyCid}`, search: '?focus=1', hash: `#${replyCid}`, state });
 
     expect(testState.navigateMock).toHaveBeenCalledWith(`/mu/thread/${replyCid}?focus=1#${replyCid}`, { replace: true, state });
   });
@@ -1089,7 +1089,7 @@ describe('Post', () => {
       },
     };
 
-    await renderPostPage('/all/thread/legacy-cid');
+    await renderPostPage('/thread/legacy-cid');
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('legacy-cid:none:1');
     expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('legacy-cid:7:music-posting.eth:false');
@@ -1335,7 +1335,7 @@ describe('Post', () => {
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
     try {
-      await renderPostPage({ pathname: `/all/thread/${cid}`, hash, state: { archiveBoardAddress: 'music-posting.eth' } });
+      await renderPostPage({ pathname: `/thread/${cid}`, hash, state: { archiveBoardAddress: 'music-posting.eth' } });
       expect(testState.archiveLookup).not.toHaveBeenCalled();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(10_000);
@@ -1367,24 +1367,27 @@ describe('Post', () => {
     expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(`https://5archive.org/c/${replyCid}`);
   });
 
-  it.each(['all', '12D3KooWBmBuPgqdWd1xfP1f1QW6dcC5knpvW9zpY1aVDgrJUCH9', 'mu'])('keeps failed unlisted CIDs private on /%s', async (route) => {
-    const cid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
-    testState.commentsByCid = {
-      [cid]: {
-        cid,
-        state: 'failed',
-        error: new Error('thread unavailable'),
-        ...(route === 'mu' && { communityAddress: 'private-board.bso', timestamp: 1 }),
-      },
-    };
+  it.each(['/thread', '/all/thread', '/12D3KooWBmBuPgqdWd1xfP1f1QW6dcC5knpvW9zpY1aVDgrJUCH9/thread', '/mu/thread'])(
+    'keeps failed unlisted CIDs private on %s',
+    async (path) => {
+      const cid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+      testState.commentsByCid = {
+        [cid]: {
+          cid,
+          state: 'failed',
+          error: new Error('thread unavailable'),
+          ...(path === '/mu/thread' && { communityAddress: 'private-board.bso', timestamp: 1 }),
+        },
+      };
 
-    await renderPostPage(`/${route}/thread/${cid}`);
-    await act(async () => {
-      await vi.dynamicImportSettled();
-    });
+      await renderPostPage(`${path}/${cid}`);
+      await act(async () => {
+        await vi.dynamicImportSettled();
+      });
 
-    expect(testState.archiveLookup).not.toHaveBeenCalled();
-  });
+      expect(testState.archiveLookup).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(['loading', 'ready'])('does not ask 5archive while a live thread is %s', async (phase) => {
     const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';

@@ -91,7 +91,7 @@ const CidThreadRedirect = () => {
   if (!commentCid) return <Navigate to='/not-found' replace />;
 
   const hasSettings = pathname.replace(/\/$/, '').endsWith('/settings');
-  const threadPath = `/all/thread/${encodeURIComponent(commentCid)}${hasSettings ? '/settings' : ''}`;
+  const threadPath = `/thread/${encodeURIComponent(commentCid)}${hasSettings ? '/settings' : ''}`;
   const redirectState = isArchiveDirectoryIdentifier(boardIdentifier) ? { ...state, archiveBoardAddress: boardIdentifier } : state;
   return <Navigate to={{ pathname: threadPath, search, hash }} state={redirectState} replace />;
 };
@@ -338,10 +338,9 @@ const appRoutes = (
       <Route path='/all/settings' element={boardFeedElement} />
       <Route path='/all/catalog' element={catalogFeedElement} />
       <Route path='/all/catalog/settings' element={catalogFeedElement} />
-      <Route path='/all/thread/:commentCid' element={<PostRoute />} />
-      <Route path='/all/thread/:commentCid/settings' element={<PostRoute />} />
-      <Route path='/thread/:commentCid' element={<CidThreadRedirect />} />
-      <Route path='/thread/:commentCid/settings' element={<CidThreadRedirect />} />
+
+      <Route path='/thread/:commentCid' element={<PostRoute />} />
+      <Route path='/thread/:commentCid/settings' element={<PostRoute />} />
 
       <Route path='/subs' element={boardFeedElement} />
       <Route path='/subs/settings' element={boardFeedElement} />
