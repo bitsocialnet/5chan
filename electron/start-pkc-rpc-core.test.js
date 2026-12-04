@@ -11,7 +11,7 @@ describe('createDefaultPkcOptions', () => {
     expect(options.nameResolvers).toHaveLength(DEFAULT_ETH_RPC_URLS.length);
     expect(options.nameResolvers.map((resolver) => resolver.provider)).toEqual(DEFAULT_ETH_RPC_URLS);
     expect(options.nameResolvers[0]).toMatchObject({
-      key: 'eth-ethereum-rpc.publicnode.com',
+      key: 'bso-ethereum-rpc.publicnode.com',
       provider: DEFAULT_ETH_RPC_URLS[0],
     });
     expect(options.nameResolvers[0].canResolve({ name: 'business-and-finance.bso' })).toBe(true);
