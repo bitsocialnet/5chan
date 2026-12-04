@@ -1068,7 +1068,7 @@ describe('Post', () => {
     expect(testState.navigateMock).toHaveBeenCalledWith('/biz/thread/comment-1', { replace: true });
   });
 
-  it('hydrates multiboard thread pages from a legacy-only comment address', async () => {
+  it('hydrates CID-only thread pages with the legacy board identity', async () => {
     testState.resolvedCommunityAddress = undefined;
     testState.commentsByCid = {
       'legacy-cid': {
@@ -1094,7 +1094,7 @@ describe('Post', () => {
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('legacy-cid:none:1');
     expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('legacy-cid:7:music-posting.eth:false');
     expect(testState.communityFieldAddress).toBe('music-posting.eth');
-    expect(document.title).toBe('all - Legacy thread... - 5chan');
+    expect(document.title).toBe('/mu/ - Music - Legacy thread... - 5chan');
     expect(testState.navigateMock).not.toHaveBeenCalled();
   });
 

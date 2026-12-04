@@ -13,7 +13,8 @@ const isStaticAppRoute = (pathname: string): boolean => STATIC_APP_ROUTES.has(pa
 const normalizeViewPathname = (pathname: string): string => pathname.replace(/\/+$/, '') || '/';
 
 export const isAllView = (pathname: string): boolean => {
-  return pathname.startsWith('/all');
+  // CID-only thread routes have their own board identity once the thread loads.
+  return pathname.startsWith('/all') && !pathname.startsWith('/all/thread/');
 };
 
 export const isBoardView = (pathname: string, params: ParamsType): boolean => {
