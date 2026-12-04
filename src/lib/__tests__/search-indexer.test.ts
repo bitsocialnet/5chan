@@ -28,10 +28,11 @@ const getIndexedPost = (overrides: Partial<IndexedPost> = {}): IndexedPost => ({
 describe('5archive fallback', () => {
   const threadCid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
   const replyCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+  const otherCid = 'QmPySt3uLik4K5VARv1MMzsVgsb8NJJgkfvNEqxmj9Wpk3';
   const reply = getIndexedPost({ cid: replyCid, parent_cid: threadCid, post_cid: threadCid });
   const thread = getIndexedPost({ cid: threadCid, depth: 0, parent_cid: null, post_cid: threadCid });
 
-  const respond = (post: IndexedPost) => ({ ok: true, json: async () => ({ post }) });
+  const respond = (post?: IndexedPost) => ({ ok: true, json: async () => ({ post }) });
 
   afterEach(() => vi.unstubAllGlobals());
 
@@ -48,11 +49,12 @@ describe('5archive fallback', () => {
     [threadCid, `#${replyCid}`],
     [threadCid, `#p${replyCid}`],
   ])('keeps the reply CID in the link for %s%s and verifies its parent thread', async (routeCid, hash) => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(respond(reply)).mockResolvedValueOnce(respond(thread));
+    const fetchMock = vi.fn(async (url: string) => respond(url.endsWith(replyCid) ? reply : thread));
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(get5archiveThreadUrl(routeCid, hash)).resolves.toBe(`https://5archive.org/c/${replyCid}`);
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([`https://api.5archive.org/api/posts/${replyCid}`, `https://api.5archive.org/api/posts/${threadCid}`]);
+    const requestedCids = routeCid === replyCid ? [replyCid, threadCid] : [threadCid, replyCid];
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(requestedCids.map((cid) => `https://api.5archive.org/api/posts/${cid}`));
   });
 
   it.each([thread, getIndexedPost({ ...reply, deleted: 1 }), getIndexedPost({ ...reply, removed: 1 }), getIndexedPost({ ...reply, post_cid: replyCid })])(
@@ -70,12 +72,36 @@ describe('5archive fallback', () => {
     await expect(get5archiveThreadUrl(replyCid, '')).resolves.toBeNull();
   });
 
-  it('hides a reply anchor that belongs to another thread', async () => {
-    const otherThreadCid = 'QmPySt3uLik4K5VARv1MMzsVgsb8NJJgkfvNEqxmj9Wpk3';
-    const fetchMock = vi.fn().mockResolvedValue(respond(reply));
+  it('opens an anchored reply from a different reply permalink on the same thread', async () => {
+    const otherReply = { ...reply, cid: otherCid };
+    const records = new Map([
+      [threadCid, thread],
+      [replyCid, reply],
+      [otherCid, otherReply],
+    ]);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => respond(records.get(url.slice(url.lastIndexOf('/') + 1)))),
+    );
+
+    await expect(get5archiveThreadUrl(replyCid, `#p${otherCid}`)).resolves.toBe(`https://5archive.org/c/${otherCid}`);
+  });
+
+  it.each([{ ok: false, status: 404 }, { ok: false, status: 503 }, respond({ ...reply, post_cid: otherCid })])(
+    'keeps the route permalink when the requested anchor is unavailable or belongs to another thread',
+    async (unavailableAnchor) => {
+      const fetchMock = vi.fn(async (url: string) => (url.endsWith(threadCid) ? respond(thread) : unavailableAnchor));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(get5archiveThreadUrl(threadCid, `#p${replyCid}`)).resolves.toBe(`https://5archive.org/c/${threadCid}`);
+    },
+  );
+
+  it('does not mistake a temporary failure while verifying the root for an absent thread', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(respond(reply)).mockResolvedValueOnce({ ok: false, status: 503 });
     vi.stubGlobal('fetch', fetchMock);
-    await expect(get5archiveThreadUrl(otherThreadCid, `#${replyCid}`)).resolves.toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await expect(get5archiveThreadUrl(replyCid, '')).rejects.toThrow('503');
   });
 
   it('skips invalid CID paths', async () => {

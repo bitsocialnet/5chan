@@ -1326,6 +1326,30 @@ describe('Post', () => {
     expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(`https://5archive.org/c/${replyCid}`);
   });
 
+  it('retries a temporary archive failure and shows the validated link after recovery', async () => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    const href = `https://5archive.org/c/${cid}`;
+    testState.commentsByCid = { [cid]: { error: new Error('thread unavailable'), state: 'failed' } };
+    testState.archiveLookup.mockRejectedValueOnce(new Error('search provider unavailable')).mockResolvedValueOnce(href);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    try {
+      await renderPostPage(`/mu/thread/${cid}`);
+      await act(async () => {
+        await vi.dynamicImportSettled();
+      });
+      expect(testState.archiveLookup).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('a[href^="https://5archive.org/"]')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+      expect(testState.archiveLookup).toHaveBeenCalledTimes(2);
+      expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(href);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('offers an exact archive link when a historical CID keeps retrying', async () => {
     const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
     const hash = '#pQmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
