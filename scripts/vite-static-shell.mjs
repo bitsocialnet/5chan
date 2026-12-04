@@ -169,10 +169,10 @@ const SHELL_SCRIPT = `(function () {
           var theme = document.body.className;
           if (!values || seasonal || !theme || !unchanged(boards.preferences)) return;
           var frame = boards.frames[window.innerWidth < boards.mobileBreakpointWidth ? 'mobile' : 'desktop'];
-          var html = frame.segments[0];
+          var html = boards.segments[frame.segmentIndexes[0]];
           for (var index = 0; index < frame.slots.length; index += 1) {
             var slot = frame.slots[index];
-            html += (typeof slot === 'number' ? values[slot] : slot.split('\\u0000').join(code)) + frame.segments[index + 1];
+            html += (typeof slot === 'number' ? values[slot] : slot.split('\\u0000').join(code)) + boards.segments[frame.segmentIndexes[index + 1]];
           }
           var banner = boards.banners[Math.floor(Math.random() * boards.banners.length)];
           root.innerHTML = html.split(boards.bannerPlaceholder).join(banner);
@@ -254,8 +254,11 @@ const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const codePattern = (value, code) => (value === code ? '\u0000' : value.replace(new RegExp(`(?<=/)${escapeRegExp(code)}(?=/|$)`, 'g'), '\u0000'));
 
 // The same assembly as the inline script.
-export const assembleBoardFrame = (frame, code, values) =>
-  frame.slots.reduce((html, slot, index) => html + (typeof slot === 'number' ? values[slot] : slot.split('\u0000').join(code)) + frame.segments[index + 1], frame.segments[0]);
+export const assembleBoardFrame = (frame, segments, code, values) =>
+  frame.slots.reduce(
+    (html, slot, index) => html + (typeof slot === 'number' ? values[slot] : slot.split('\u0000').join(code)) + segments[frame.segmentIndexes[index + 1]],
+    segments[frame.segmentIndexes[0]],
+  );
 
 // `renders` maps each board code to its rendered frames by width name ({ html, bodyClass, selects }).
 // Boards share one template per width: tokens that differ between boards become slots, filled from a
@@ -282,6 +285,8 @@ export function buildBoardFrames(renders) {
 
   const values = Object.fromEntries(codes.map((code) => [code, []]));
   const groups = new Map();
+  // Both widths often render identical static HTML, including the board links and much of the footer.
+  const sharedSegments = new Map();
   const frames = {};
   for (const width of widths) {
     const segments = [''];
@@ -305,14 +310,21 @@ export function buildBoardFrames(renders) {
       }
       segments.push('');
     }
-    frames[width] = { segments, slots, selects: selects[width] };
+    const segmentIndexes = segments.map((segment) => {
+      if (!sharedSegments.has(segment)) sharedSegments.set(segment, sharedSegments.size);
+      return sharedSegments.get(segment);
+    });
+    frames[width] = { segmentIndexes, slots, selects: selects[width] };
   }
+  const segments = [...sharedSegments.keys()];
   for (const code of codes) {
     for (const width of widths) {
-      if (assembleBoardFrame(frames[width], code, values[code]) !== renders[code].frames[width].html) throw new Error(`static shell: the ${width} template does not rebuild /${code}/`);
+      if (assembleBoardFrame(frames[width], segments, code, values[code]) !== renders[code].frames[width].html) {
+        throw new Error(`static shell: the ${width} template does not rebuild /${code}/`);
+      }
     }
   }
-  return { frames, codes: values, excluded: Object.keys(renders).filter((code) => !(code in values)) };
+  return { frames, segments, codes: values, excluded: Object.keys(renders).filter((code) => !(code in values)) };
 }
 
 // `renders.storage` is what localStorage held after the build rendered the shells.
@@ -412,7 +424,7 @@ export function staticShellPlugin({ preloadAttribute }) {
         for (const [code, board] of Object.entries(boards.codes)) codeRenders[code] = { frames: { ...codeRenders[code]?.frames, ...board.frames } };
       }
       verifyThemeCategories(expected.addresses, homeRender.boards.addresses);
-      const { frames, codes, excluded } = buildBoardFrames(codeRenders);
+      const { frames, segments, codes, excluded } = buildBoardFrames(codeRenders);
       if (!Object.keys(codes).length) throw new Error('static shell: no directory board matches the shared board template');
       // Boards whose first frame has another shape load without a frame; a new one here is worth a look.
       if (excluded.length) this.warn(`static shell: no board frame for ${excluded.map((code) => `/${code}/`).join(', ')}`);
@@ -421,7 +433,7 @@ export function staticShellPlugin({ preloadAttribute }) {
         if (!asset || asset.type !== 'asset') throw new Error(`static shell: ${fileName} is not in the bundle`);
         return String(asset.source);
       };
-      const boards = { mobileBreakpointWidth, banners, bannerPlaceholder: BANNER_PLACEHOLDER, frames, codes };
+      const boards = { mobileBreakpointWidth, banners, bannerPlaceholder: BANNER_PLACEHOLDER, frames, segments, codes };
       const html = injectThemeScript(inlineStartupStylesheets(String(index.source), preloadAttribute, base, readAsset), expected, defaultThemes);
       index.source = injectStaticShell(html, { home: homeRender.variants.home, boards, storage: homeRender.storage });
     },
