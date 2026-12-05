@@ -16,7 +16,7 @@ const sources: BoardSearchSources = {
     },
   ],
   specialBoards: [{ address: 'off-topic.bso', directoryCode: 'trash', nsfw: true, title: '/trash/ - Off-topic' }],
-  subscriptions: ['my-private-board.bso', ' ', 'music-posting.bso', '12D3KooWKXimxiZWtgF3LoTdaW3btHhDzJN7P3qrsgHwRkow186x', '/evil.example'],
+  subscriptions: ['my-private-board.bso', ' ', 'music-posting.eth', '12D3KooWKXimxiZWtgF3LoTdaW3btHhDzJN7P3qrsgHwRkow186x', '/evil.example'],
   indexed: [
     { address: 'music-posting.bso', nsfw: 0, post_count: 50, title: '/mu/ - Music' },
     { address: 'bizraelis.bso', nsfw: 0, post_count: 39, title: '/biz/ - Business & Finance' },
