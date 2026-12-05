@@ -20,7 +20,6 @@ type SubscribeAction = (communityAddress: string, accountName?: string) => Promi
 
 type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string };
 type CreatedBoardResult = { address: string; startError?: string; hostedOnForge?: boolean };
-type ForgeHosting = ReturnType<typeof useForgeHosting>;
 
 type RuleRow = { id: number; text: string };
 type ModeratorRow = { id: number; address: string; role: BoardStaffRole };
@@ -47,11 +46,10 @@ const BoardManagerNotice = () => (
   />
 );
 
-const NodeRequiredNotice = ({ isRpcBlockedAsMixedContent, forgeHosting }: { isRpcBlockedAsMixedContent: boolean; forgeHosting: ForgeHosting }) => {
+const NodeRequiredNotice = ({ isRpcBlockedAsMixedContent }: { isRpcBlockedAsMixedContent: boolean }) => {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
   const settingsPath = getSettingsSectionPath(`${pathname.replace(/\/$/, '')}/settings`, 'advanced-settings', search);
-  const { forgeRpcUrl, state, connect } = forgeHosting;
 
   return (
     <div className={styles.section}>
@@ -59,20 +57,6 @@ const NodeRequiredNotice = ({ isRpcBlockedAsMixedContent, forgeHosting }: { isRp
         <Trans i18nKey='create_board_requires_node' components={{ 1: <Link to={settingsPath} /> }} />
       </p>
       {isRpcBlockedAsMixedContent && <p className={styles.error}>{t('rpc_mixed_content_warning')}</p>}
-      {forgeRpcUrl && (
-        <>
-          <p>{t('create_board_forge_offer')}</p>
-          <div className={styles.submitRow}>
-            <button type='button' onClick={connect} disabled={state.status === 'connecting'}>
-              {t('create_board_host_on_forge')}
-            </button>
-            {state.status === 'connecting' && <LoadingEllipsis string={t('create_board_forge_connecting')} />}
-            {state.status === 'failed' && (
-              <span className={styles.error}>{t('create_board_forge_failed', { error: state.error, interpolation: { escapeValue: false } })}</span>
-            )}
-          </div>
-        </>
-      )}
     </div>
   );
 };
@@ -88,7 +72,7 @@ const CreatedBoard = ({ address, startError, hostedOnForge }: CreatedBoardResult
       </p>
       {startError && <p className={styles.error}>{t('create_board_start_failed', { error: startError, interpolation: { escapeValue: false } })}</p>}
       {hostedOnForge ? (
-        <p>{t('create_board_forge_hosted')}</p>
+        <p>{t('create_board_backup_notice')}</p>
       ) : (
         <>
           <p>{t('create_board_keep_online')}</p>
@@ -145,7 +129,7 @@ const CreateBoardForm = ({
   availableChallenges: Record<string, PkcRpcChallengeSettings>;
   onCreated: (result: CreatedBoardResult) => void;
   onCreatingChange: (isCreating: boolean) => void;
-  /** Creates the board on Forge RPC instead of the connected node. */
+  /** Creates the board on the default host (Forge RPC) instead of the connected node. */
   createOnForge?: CreateCommunityAction;
 }) => {
   const { t } = useTranslation();
@@ -393,6 +377,41 @@ const CreateBoardForm = ({
   );
 };
 
+/** Without a node of its own, the account creates the board on the default host; with no host configured, it needs a node. */
+const DefaultHostSection = ({
+  forgeHosting,
+  isRpcBlockedAsMixedContent,
+  onCreated,
+  onCreatingChange,
+}: {
+  forgeHosting: ReturnType<typeof useForgeHosting>;
+  isRpcBlockedAsMixedContent: boolean;
+  onCreated: (result: CreatedBoardResult) => void;
+  onCreatingChange: (isCreating: boolean) => void;
+}) => {
+  const { t } = useTranslation();
+  const { state, createBoard } = forgeHosting;
+
+  if (state.status === 'connected') {
+    return <CreateBoardForm availableChallenges={state.challenges} onCreated={onCreated} onCreatingChange={onCreatingChange} createOnForge={createBoard} />;
+  }
+  if (state.status === 'connecting') {
+    return (
+      <div className={styles.section}>
+        <LoadingEllipsis string={t('loading')} />
+      </div>
+    );
+  }
+  if (state.status === 'failed') {
+    return (
+      <div className={styles.section}>
+        <p className={styles.error}>{t('create_board_host_failed', { error: state.error, interpolation: { escapeValue: false } })}</p>
+      </div>
+    );
+  }
+  return <NodeRequiredNotice isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent} />;
+};
+
 const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation();
   const account = useAccount();
@@ -405,7 +424,9 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
   const isRpcBlockedAsMixedContent = rpcUrls.some((rpcUrl) => isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const hasUsableNodeRpc = rpcUrls.some((rpcUrl) => !isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const isConnectingToNode = hasUsableNodeRpc && !isConnectedToNode && rpcState !== 'failed';
-  const forgeHosting = useForgeHosting();
+  // Without a node of its own, the account creates boards on the default host, without asking. Someone who set an
+  // RPC address meant their own node, so a node that fails must not send their board elsewhere.
+  const forgeHosting = useForgeHosting(rpcUrls.length === 0);
   const [createdBoard, setCreatedBoard] = useState<CreatedBoardResult>();
   // Creation can't be cancelled, so the dialog stays open until it reports the new board's address or an error.
   const [isCreating, setIsCreating] = useState(false);
@@ -427,15 +448,13 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
             <div className={styles.section}>
               <LoadingEllipsis string={t('create_board_connecting_node')} />
             </div>
-          ) : forgeHosting.state.status === 'connected' ? (
-            <CreateBoardForm
-              availableChallenges={forgeHosting.state.challenges}
+          ) : (
+            <DefaultHostSection
+              forgeHosting={forgeHosting}
+              isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent}
               onCreated={setCreatedBoard}
               onCreatingChange={setIsCreating}
-              createOnForge={forgeHosting.createBoard}
             />
-          ) : (
-            <NodeRequiredNotice isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent} forgeHosting={forgeHosting} />
           )}
 
           <div className={styles.section}>

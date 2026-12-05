@@ -6,10 +6,12 @@ import { connectToForge, getForgeRpcUrl, hostBoardOnForge, readForgeHosting, req
 import type { ForgeHosting, ForgePkc } from '../lib/forge-hosting';
 
 export type ForgeHostingState =
-  | { status: 'idle' }
+  | { status: 'off' }
   | { status: 'connecting' }
   | { status: 'connected'; challenges: Record<string, PkcRpcChallengeSettings> }
   | { status: 'failed'; error: string };
+
+type ConnectionResult = { connectionKey: string } & ({ status: 'connected'; challenges: Record<string, PkcRpcChallengeSettings> } | { status: 'failed'; error: string });
 
 // Writes to the latest stored account, so saving after an await cannot undo another edit.
 const updateForgeHosting = async (accountId: string, update: (hosting: ForgeHosting) => ForgeHosting) => {
@@ -18,51 +20,73 @@ const updateForgeHosting = async (accountId: string, update: (hosting: ForgeHost
   await setAccount({ ...account, forgeHosting: update(readForgeHosting(account)) });
 };
 
+const connectWithAccountKey = async (forgeRpcUrl: string, accountId: string) => {
+  const account = accountsStore.getState().accounts?.[accountId];
+  const accountPrivateKey: string | undefined = account?.signer?.privateKey;
+  if (!accountPrivateKey) throw new Error('account has no signing key');
+  const issueAuthKey = async () => {
+    const authKey = await requestForgeCredential(forgeRpcUrl, accountPrivateKey);
+    await updateForgeHosting(accountId, (hosting) => ({ ...hosting, authKeys: { ...hosting.authKeys, [forgeRpcUrl]: authKey } }));
+    return authKey;
+  };
+  const savedAuthKey = readForgeHosting(account).authKeys[forgeRpcUrl];
+  // A saved credential may have been revoked; get a new one once before giving up.
+  return savedAuthKey
+    ? connectToForge(forgeRpcUrl, savedAuthKey).catch(async () => connectToForge(forgeRpcUrl, await issueAuthKey()))
+    : connectToForge(forgeRpcUrl, await issueAuthKey());
+};
+
 /**
- * Creating a board on Forge RPC when no node is connected. The Forge client
- * exists only while the caller is mounted and is used for nothing else.
+ * Creating a board on the default host (Forge RPC) when no node is configured.
+ * While `enabled`, it connects as soon as the caller mounts; the Forge client
+ * lives only as long as the caller and is used for nothing else.
  */
-export const useForgeHosting = () => {
+export const useForgeHosting = (enabled: boolean) => {
   const account = useAccount();
+  const accountId: string | undefined = account?.id;
   const forgeRpcUrl = getForgeRpcUrl();
-  const [state, setState] = useState<ForgeHostingState>({ status: 'idle' });
+  const connectionKey = enabled && forgeRpcUrl && accountId ? `${forgeRpcUrl} ${accountId}` : undefined;
+  const [result, setResult] = useState<ConnectionResult>();
   const pkcRef = useRef<ForgePkc | undefined>(undefined);
 
-  useEffect(
-    () => () => {
-      void pkcRef.current?.destroy().catch(() => {});
-      pkcRef.current = undefined;
-    },
-    [],
-  );
+  useEffect(() => {
+    if (!connectionKey || !forgeRpcUrl || !accountId) return;
+    let cancelled = false;
+    let pkc: ForgePkc | undefined;
+    const connect = async () => {
+      try {
+        const connection = await connectWithAccountKey(forgeRpcUrl, accountId);
+        if (cancelled) {
+          await connection.pkc.destroy().catch(() => {});
+          return;
+        }
+        pkc = connection.pkc;
+        pkcRef.current = pkc;
+        setResult({ connectionKey, status: 'connected', challenges: connection.challenges });
+      } catch (error) {
+        if (!cancelled) setResult({ connectionKey, status: 'failed', error: error instanceof Error ? error.message : String(error) });
+      }
+    };
+    void connect();
+    return () => {
+      cancelled = true;
+      if (pkcRef.current === pkc) pkcRef.current = undefined;
+      void pkc?.destroy().catch(() => {});
+    };
+  }, [connectionKey, forgeRpcUrl, accountId]);
 
-  const connect = async () => {
-    const accountId: string | undefined = account?.id;
-    const accountPrivateKey: string | undefined = account?.signer?.privateKey;
-    if (!forgeRpcUrl || !accountId || !accountPrivateKey) return;
-    setState({ status: 'connecting' });
-    try {
-      const savedAuthKey = readForgeHosting(account).authKeys[forgeRpcUrl];
-      const issueAuthKey = async () => {
-        const authKey = await requestForgeCredential(forgeRpcUrl, accountPrivateKey);
-        await updateForgeHosting(accountId, (hosting) => ({ ...hosting, authKeys: { ...hosting.authKeys, [forgeRpcUrl]: authKey } }));
-        return authKey;
-      };
-      // A saved credential may have been revoked; get a new one once before giving up.
-      const connection = savedAuthKey
-        ? await connectToForge(forgeRpcUrl, savedAuthKey).catch(async () => connectToForge(forgeRpcUrl, await issueAuthKey()))
-        : await connectToForge(forgeRpcUrl, await issueAuthKey());
-      pkcRef.current = connection.pkc;
-      setState({ status: 'connected', challenges: connection.challenges });
-    } catch (error) {
-      setState({ status: 'failed', error: error instanceof Error ? error.message : String(error) });
-    }
-  };
+  // A result from an earlier connection (another account or host) does not describe this one.
+  const state: ForgeHostingState = !connectionKey
+    ? { status: 'off' }
+    : result?.connectionKey !== connectionKey
+      ? { status: 'connecting' }
+      : result.status === 'connected'
+        ? { status: 'connected', challenges: result.challenges }
+        : { status: 'failed', error: result.error };
 
   const createBoard = async (createOptions: Record<string, unknown>) => {
     const pkc = pkcRef.current;
-    const accountId: string | undefined = account?.id;
-    if (!pkc || !forgeRpcUrl || !accountId) throw new Error('not connected to Forge');
+    if (!pkc || !forgeRpcUrl || !accountId) throw new Error('not connected');
     const anchorSigner = await pkc.createSigner();
     // Saved before Forge sees the board, so the key that owns its address survives a closed tab.
     await updateForgeHosting(accountId, (hosting) => ({
@@ -72,5 +96,5 @@ export const useForgeHosting = () => {
     return hostBoardOnForge(pkc, createOptions, anchorSigner);
   };
 
-  return { forgeRpcUrl, state, connect, createBoard };
+  return { state, createBoard };
 };

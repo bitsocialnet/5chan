@@ -16,14 +16,15 @@ const testState = vi.hoisted(() => ({
   createCommunityMock: vi.fn(),
   subscribeMock: vi.fn(),
   forgeHosting: {
-    forgeRpcUrl: undefined as string | undefined,
-    state: { status: 'idle' } as { status: string; challenges?: Record<string, unknown>; error?: string },
-    connect: vi.fn(),
+    state: { status: 'off' } as { status: string; challenges?: Record<string, unknown>; error?: string },
     createBoard: vi.fn(),
   },
 }));
 
-vi.mock('../../../hooks/use-forge-hosting', () => ({ useForgeHosting: () => testState.forgeHosting }));
+// Like the hook, the default host stays off unless the dialog enables it.
+vi.mock('../../../hooks/use-forge-hosting', () => ({
+  useForgeHosting: (enabled: boolean) => (enabled ? testState.forgeHosting : { state: { status: 'off' }, createBoard: testState.forgeHosting.createBoard }),
+}));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -106,7 +107,7 @@ describe('CreateBoardModal', () => {
     testState.createCommunityMock.mockReset();
     testState.subscribeMock.mockReset();
     testState.subscribeMock.mockResolvedValue(undefined);
-    testState.forgeHosting = { forgeRpcUrl: undefined, state: { status: 'idle' }, connect: vi.fn(), createBoard: vi.fn() };
+    testState.forgeHosting = { state: { status: 'off' }, createBoard: vi.fn() };
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -165,31 +166,35 @@ describe('CreateBoardModal', () => {
     expect(container.querySelector('form')).toBeNull();
   });
 
-  it('offers Host on Forge only when no node is connected and a Forge RPC is configured', async () => {
+  it('uses the default host without offering a choice when no node is configured, and never when the account set its own node', async () => {
     testState.pkcRpcClientsOptions = undefined;
     testState.rpcState = 'initializing';
+    testState.forgeHosting.state = { status: 'connecting' };
     await render();
-    expect(container.textContent).not.toContain('create_board_host_on_forge');
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    testState.forgeHosting.forgeRpcUrl = 'ws://127.0.0.1:9876';
-    await render();
-    expect(container.textContent).toContain('create_board_requires_node');
-    await clickButtonWithText('create_board_host_on_forge');
-    expect(testState.forgeHosting.connect).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain('loading');
+    expect(container.textContent).not.toContain('create_board_requires_node');
+    expect(container.querySelector('form')).toBeNull();
 
     act(() => root.unmount());
     root = createRoot(container);
     testState.forgeHosting.state = { status: 'failed', error: 'Anti-spam check failed' };
     await render();
-    expect(container.textContent).toContain('create_board_forge_failed:Anti-spam check failed');
+    expect(container.textContent).toContain('create_board_host_failed:Anti-spam check failed');
+    expect(container.textContent).not.toContain('create_board_requires_node');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    testState.forgeHosting.state = { status: 'connected', challenges: {} };
+    testState.pkcRpcClientsOptions = ['ws://localhost:9138'];
+    testState.rpcState = 'failed';
+    await render();
+    expect(container.textContent).toContain('create_board_requires_node');
+    expect(container.querySelector('form')).toBeNull();
   });
 
-  it('creates the board on Forge, not the account node, and says Forge hosts it', async () => {
+  it('creates the board on the default host, not the account node, and asks for an account backup', async () => {
     testState.pkcRpcClientsOptions = undefined;
     testState.rpcState = 'initializing';
-    testState.forgeHosting.forgeRpcUrl = 'ws://127.0.0.1:9876';
     testState.forgeHosting.state = { status: 'connected', challenges: { [SPAM_BLOCKER]: { description: 'spam blocker' } } };
     testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
     await render();
@@ -204,7 +209,7 @@ describe('CreateBoardModal', () => {
     expect(testState.forgeHosting.createBoard.mock.calls[0][0]).toMatchObject({ title: 'Tech', roles: { 'creator-address': { role: 'owner' } } });
     expect(testState.startMock).toHaveBeenCalledTimes(1);
     expect(testState.subscribeMock).toHaveBeenCalledWith('12D3KooWForgeBoard');
-    expect(container.textContent).toContain('create_board_forge_hosted');
+    expect(container.textContent).toContain('create_board_backup_notice');
     expect(container.textContent).not.toContain('5chan board add');
   });
 
