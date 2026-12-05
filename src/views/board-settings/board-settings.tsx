@@ -14,7 +14,6 @@ import { useDirectories } from '../../hooks/use-directories';
 import { useCommunityIdentifier } from '../../hooks/use-community-identifiers';
 import { useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import ErrorDisplay from '../../components/error-display';
-import ForgeDashboardLink from '../../components/forge-dashboard-link';
 import JsonEditor from '../../components/json-editor';
 import LoadingEllipsis from '../../components/loading-ellipsis';
 import styles from './board-settings.module.css';
@@ -133,7 +132,6 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
       <div className={styles.container}>
         <div className={styles.loadingMessage}>{t('community_offline_info')}</div>
         <ErrorDisplay error={community?.error} />
-        <ForgeDashboardLink communityAddress={communityAddress} />
       </div>
     );
   }
@@ -161,7 +159,6 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
         </div>
       </div>
       <div className={styles.notice}>{isHostedOnConnectedNode ? t('board_settings_hosted_notice') : t('board_settings_remote_notice')}</div>
-      <ForgeDashboardLink communityAddress={communityAddress} />
       <div className={styles.notice}>
         <Trans
           i18nKey='board_manager_notice'

@@ -31,9 +31,6 @@ export const readForgeHosting = (account: object | undefined): ForgeHosting => {
 /** The text Forge's /auth/key-credential expects the account key to sign. */
 export const forgeCredentialMessage = (service: string, challenge: string) => `forge-rpc-credential-v1\nservice: ${service}\nchallenge: ${challenge}`;
 
-/** The text Forge's dashboard expects the account key to sign to link this account there. */
-export const forgeLinkMessage = (service: string, challenge: string) => `forge-rpc-link-v1\nservice: ${service}\nchallenge: ${challenge}`;
-
 /** The HTTP origin of a Forge RPC websocket URL, which the signed message names. */
 export const getForgeHttpOrigin = (forgeRpcUrl: string) => new URL(forgeRpcUrl.replace(/^ws(s?):/i, 'http$1:')).origin;
 
@@ -84,21 +81,6 @@ export const requestForgeCredential = async (forgeRpcUrl: string, accountPrivate
   const { authKey } = await postToForge(`${origin}/auth/key-credential`, { publicKey, challenge, signature, label: '5chan' });
   if (typeof authKey !== 'string') throw new Error('Forge sent no credential');
   return authKey;
-};
-
-/**
- * A Forge dashboard URL that links this account's Forge user, and the boards it
- * hosts there, to the dashboard account that opens it, so they can be managed
- * and exported there. The owner confirms in the dashboard; the link works once,
- * for 5 minutes. The proof rides in the URL fragment, which is not sent to servers.
- */
-export const createForgeDashboardLink = async (forgeRpcUrl: string, accountPrivateKey: string) => {
-  const origin = getForgeHttpOrigin(forgeRpcUrl);
-  const { challenge } = await postToForge(`${origin}/auth/key-challenge`);
-  if (typeof challenge !== 'string') throw new Error('Forge sent no challenge');
-  const { publicKey, signature } = await signWithAccountKey(accountPrivateKey, forgeLinkMessage(origin, challenge));
-  const payload = btoa(JSON.stringify({ publicKey, signature, challenge })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `${origin}/dashboard#link-app/${payload}`;
 };
 
 const FORGE_CONNECT_TIMEOUT_MS = 20_000;

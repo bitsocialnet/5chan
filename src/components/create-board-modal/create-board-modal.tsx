@@ -11,7 +11,6 @@ import { isRpcUrlBlockedAsMixedContent } from '../../lib/utils/url-utils';
 import { useDirectories } from '../../hooks/use-directories';
 import { useForgeHosting } from '../../hooks/use-forge-hosting';
 import useCreateBoardModalStore from '../../stores/use-create-board-modal-store';
-import ForgeDashboardLink from '../forge-dashboard-link';
 import LoadingEllipsis from '../loading-ellipsis';
 import styles from './create-board-modal.module.css';
 
@@ -89,10 +88,7 @@ const CreatedBoard = ({ address, startError, hostedOnForge }: CreatedBoardResult
       </p>
       {startError && <p className={styles.error}>{t('create_board_start_failed', { error: startError, interpolation: { escapeValue: false } })}</p>}
       {hostedOnForge ? (
-        <>
-          <p>{t('create_board_forge_hosted')}</p>
-          <ForgeDashboardLink communityAddress={address} />
-        </>
+        <p>{t('create_board_forge_hosted')}</p>
       ) : (
         <>
           <p>{t('create_board_keep_online')}</p>
