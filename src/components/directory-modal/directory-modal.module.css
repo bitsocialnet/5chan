@@ -94,41 +94,8 @@
   padding: 10px;
 }
 
-.introMessage {
-  font-size: 15px;
-  margin: 10px 0 20px 0;
-  text-align: center;
-}
-
-.introMessage strong {
-  font-weight: bold;
-}
-
-.section {
-  margin-bottom: 20px;
-}
-
-.section:last-child {
-  margin-bottom: 0;
-}
-
-.section h3 {
-  margin: 0 0 8px 0;
-  padding: 0;
-  font-size: 14px;
-  font-weight: bold;
-  color: var(--directory-modal-text-color, #800);
-  letter-spacing: 0.3px;
-}
-
-.section p {
-  margin: 0 0 12px 0;
-  font-size: 13px;
-  line-height: 16.003px;
-}
-
-.section p:last-child {
-  margin-bottom: 0;
+.bd p {
+  margin: 0;
 }
 
 .bd a {
