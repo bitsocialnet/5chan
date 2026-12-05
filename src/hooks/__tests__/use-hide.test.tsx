@@ -143,7 +143,7 @@ describe('useHide', () => {
   });
 
   it('remembers the hidden comment so catalog counters can resolve it immediately', async () => {
-    const comment = { cid: 'remembered-thread', communityAddress: 'music-posting.eth', postCid: 'remembered-thread' };
+    const comment = { cid: 'remembered-thread', communityAddress: 'music-posting.bso', postCid: 'remembered-thread' };
 
     await act(async () => {
       root.render(createElement(HideButton, { cid: 'remembered-thread', comment }));

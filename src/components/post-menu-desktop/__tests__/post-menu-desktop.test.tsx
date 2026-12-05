@@ -108,7 +108,7 @@ const basePostMenu = {
   linkHeight: 0,
   linkWidth: 0,
   postCid: 'cid-1',
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   thumbnailUrl: undefined as string | undefined,
 };
 
@@ -203,7 +203,7 @@ describe('PostMenuDesktop', () => {
     ).toEqual(['pin_thread', 'hide_thread']);
     await clickMenuButton('pin_thread');
     expect(usePinnedCatalogThreadsStore.getState().pinnedThreads).toEqual({
-      'cid-1': { communityAddress: 'music-posting.eth', pinnedAt: expect.any(Number), readReplyCount: 9 },
+      'cid-1': { communityAddress: 'music-posting.bso', pinnedAt: expect.any(Number), readReplyCount: 9 },
     });
 
     await openMenu();

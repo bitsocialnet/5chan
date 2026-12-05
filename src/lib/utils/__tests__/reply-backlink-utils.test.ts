@@ -6,7 +6,7 @@ const createReply = (overrides: Partial<Comment> = {}) =>
   ({
     cid: 'reply-cid',
     parentCid: 'target-cid',
-    communityAddress: 'music.eth',
+    communityAddress: 'music.bso',
     ...overrides,
   }) as Comment;
 

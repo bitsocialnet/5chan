@@ -24,7 +24,7 @@ vi.mock('../../../hooks/use-directories', () => ({
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({
-    subscriptions: ['custom.eth'],
+    subscriptions: ['custom.bso'],
   }),
 }));
 

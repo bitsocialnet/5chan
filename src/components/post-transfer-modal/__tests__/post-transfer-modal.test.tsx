@@ -16,7 +16,7 @@ const testState = vi.hoisted(() => ({
   deleteAccountMock: vi.fn().mockResolvedValue(undefined),
   deleteCommentMock: vi.fn().mockResolvedValue(undefined),
   directories: [
-    { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+    { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
     { address: 'random-nsfw.bso', directoryCode: 'b', title: '/b/ - Random' },
   ] as Array<{ address: string; directoryCode?: string; title?: string }>,
   dragHandler: undefined as ((state: { active: boolean; event: Pick<Event, 'preventDefault'>; offset: [number, number] }) => void) | undefined,
@@ -103,7 +103,7 @@ const baseComment = {
   author: { displayName: 'Alice' },
   cid: 'comment-1',
   content: 'Original content',
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   number: 42,
   parentCid: undefined,
   postCid: 'post-1',

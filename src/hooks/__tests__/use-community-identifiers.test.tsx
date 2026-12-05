@@ -104,7 +104,7 @@ describe('useCommunityIdentifier', () => {
     testState.address = TRASH_BOARD_ADDRESS;
     testState.directories = [
       {
-        address: 'off-topic.eth',
+        address: 'off-topic.bso',
         directoryCode: 'trash',
         publicKey: 'stale-directory-key',
         title: '/trash/ - Off-topic',

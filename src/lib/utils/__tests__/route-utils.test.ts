@@ -30,14 +30,14 @@ import { TRASH_BOARD_ADDRESS, TRASH_BOARD_CODE, TRASH_BOARD_PUBLIC_KEY } from '.
 import { clearStableLastVisitTimeFilterName, LAST_VISIT_STORAGE_KEY, touchLastVisitTimestamp } from '../time-filter-utils';
 
 const communities = [
-  { address: 'business.eth', title: '/biz/ - Business & Finance' },
+  { address: 'business.bso', title: '/biz/ - Business & Finance' },
   {
     address: 'music-posting.bso',
     name: 'music-posting.bso',
     publicKey: '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy',
     title: '/mu/ - Music',
   },
-  { address: 'random.eth', directoryCode: 'b', title: 'Random' },
+  { address: 'random.bso', directoryCode: 'b', title: 'Random' },
   { address: 'flash-posting.bso', directoryCode: 'f', title: '/f/ - Flash' },
 ];
 
@@ -53,13 +53,13 @@ describe('directory mapping helpers', () => {
   });
 
   it('maps addresses to canonical board paths and back', () => {
-    expect(getBoardPath('business.eth', communities)).toBe('biz');
+    expect(getBoardPath('business.bso', communities)).toBe('biz');
     expect(getBoardPath('music-posting.bso', communities)).toBe('mu');
     expect(getBoardPath('12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy', communities)).toBe('mu');
     expect(getBoardPath('unknown.example', communities)).toBe('unknown.example');
 
-    expect(getCommunityAddress('biz', communities)).toBe('business.eth');
-    expect(getCommunityAddress('b', communities)).toBe('random.eth');
+    expect(getCommunityAddress('biz', communities)).toBe('business.bso');
+    expect(getCommunityAddress('b', communities)).toBe('random.bso');
     expect(getCommunityAddress('unknown.example', communities)).toBe('unknown.example');
   });
 

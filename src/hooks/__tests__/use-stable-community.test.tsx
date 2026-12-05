@@ -57,14 +57,14 @@ describe('use-stable-community', () => {
       '12D3KooWInternational': {
         address: 'international-sfw.bso',
         roles: {
-          'plebeius.eth': { role: 'owner' },
+          'plebeius.bso': { role: 'owner' },
         },
         title: '/int/ - International',
       },
     };
 
     expect(renderHookValue(() => useCommunityField('international-sfw.bso', (community) => community?.roles))).toEqual({
-      'plebeius.eth': { role: 'owner' },
+      'plebeius.bso': { role: 'owner' },
     });
 
     expect(renderHookValue(() => useStableCommunity('international-sfw.eth'))).toBeUndefined();

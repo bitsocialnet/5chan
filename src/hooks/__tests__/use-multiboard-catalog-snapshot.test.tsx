@@ -17,8 +17,8 @@ vi.mock('../../lib/bitsocial-internals/stores', () => ({
   communitiesStore: (selector: (state: typeof testState.communitiesState) => unknown) => selector(testState.communitiesState),
 }));
 
-const communityAddresses = ['music-posting.eth', 'sports-posting.bso'];
-const communities: CommunityIdentifier[] = [{ name: 'music-posting.eth' }, { name: 'sports-posting.bso', publicKey: 'sports-public-key' }];
+const communityAddresses = ['music-posting.bso', 'sports-posting.bso'];
+const communities: CommunityIdentifier[] = [{ name: 'music-posting.bso' }, { name: 'sports-posting.bso', publicKey: 'sports-public-key' }];
 
 type SnapshotResult = ReturnType<typeof useMultiboardCatalogSnapshot>;
 let latest: SnapshotResult;
@@ -104,7 +104,7 @@ describe('useMultiboardCatalogSnapshot', () => {
 
   it('shows the threads loaded so far once a board takes too long, and names it', async () => {
     vi.useFakeTimers();
-    await render({ feed: [quiet, busy], communityKeysWithMore: ['music-posting.eth'] });
+    await render({ feed: [quiet, busy], communityKeysWithMore: ['music-posting.bso'] });
     expect(latest.isLoading).toBe(true);
 
     await act(async () => {
@@ -112,18 +112,18 @@ describe('useMultiboardCatalogSnapshot', () => {
     });
     expect(latest.isLoading).toBe(false);
     expect(cids(latest.threads)).toEqual(['busy', 'quiet']);
-    expect(latest.missingBoardAddresses).toEqual(['music-posting.eth']);
+    expect(latest.missingBoardAddresses).toEqual(['music-posting.bso']);
   });
 
   it('takes the threads again for a new snapshot key and stays off when disabled', async () => {
     await render({ feed: [quiet], communityKeysWithMore: [] });
     expect(cids(latest.threads)).toEqual(['quiet']);
 
-    await render({ feed: [quiet], communityKeysWithMore: ['music-posting.eth'], snapshotKey: 'key-2' });
+    await render({ feed: [quiet], communityKeysWithMore: ['music-posting.bso'], snapshotKey: 'key-2' });
     expect(latest.isLoading).toBe(true);
     expect(latest.threads).toEqual([]);
 
-    await render({ enabled: false, feed: [quiet], communityKeysWithMore: ['music-posting.eth'], snapshotKey: 'key-2' });
+    await render({ enabled: false, feed: [quiet], communityKeysWithMore: ['music-posting.bso'], snapshotKey: 'key-2' });
     expect(latest.isLoading).toBe(false);
     expect(latest.missingBoardAddresses).toEqual([]);
   });

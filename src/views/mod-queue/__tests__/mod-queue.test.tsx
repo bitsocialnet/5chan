@@ -41,13 +41,13 @@ const testState = vi.hoisted(() => ({
     { author: { address: '0x123', shortAddress: '0x123' }, id: 'account', name: 'main' },
     { author: { address: '0x999', shortAddress: '0x999' }, id: 'throwaway-account', name: 'throwaway' },
   ],
-  accountCommunityAddresses: ['music-posting.eth'],
+  accountCommunityAddresses: ['music-posting.bso'],
   addChallengeMock: vi.fn(),
   communityError: null as Error | null,
   createAccountMock: vi.fn(),
   deleteAccountMock: vi.fn(),
   deleteCommentMock: vi.fn(),
-  directories: [{ address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' }],
+  directories: [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }],
   dismissedCommentCids: [] as string[],
   feed: [] as TestComment[],
   hasMore: false,
@@ -398,9 +398,9 @@ describe('ModQueueView', () => {
       { author: { address: '0x123', shortAddress: '0x123' }, id: 'account', name: 'main' },
       { author: { address: '0x999', shortAddress: '0x999' }, id: 'throwaway-account', name: 'throwaway' },
     ];
-    testState.accountCommunityAddresses = ['music-posting.eth'];
+    testState.accountCommunityAddresses = ['music-posting.bso'];
     testState.communityError = null;
-    testState.directories = [{ address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }];
     testState.dismissedCommentCids = [];
     testState.feed = [];
     testState.hasMore = false;
@@ -459,10 +459,10 @@ describe('ModQueueView', () => {
   });
 
   it('does not render a loading footer for an empty all-boards mod queue', async () => {
-    testState.accountCommunityAddresses = ['music-posting.eth', 'tech-posting.eth'];
+    testState.accountCommunityAddresses = ['music-posting.bso', 'tech-posting.bso'];
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.hasMore = true;
 
@@ -488,7 +488,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'pending-reply',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'pending reply body',
         pendingApproval: true,
         timestamp: 90_000,
@@ -509,7 +509,7 @@ describe('ModQueueView', () => {
       {
         approved: true,
         cid: 'approved-history',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'recently approved body',
         pendingApproval: false,
         timestamp: 90_000,
@@ -528,21 +528,21 @@ describe('ModQueueView', () => {
     testState.viewMode = 'feed';
     const rejectedComment = {
       cid: 'just-rejected',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'just rejected body',
       pendingApproval: true,
       timestamp: 90_000,
     };
     const nextComment = {
       cid: 'next-pending',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'next pending body',
       pendingApproval: true,
       timestamp: 89_000,
     };
     const lastComment = {
       cid: 'last-pending',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'last pending body',
       pendingApproval: true,
       timestamp: 88_000,
@@ -576,7 +576,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'other-account-pending',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'other account pending body',
         pendingApproval: true,
         timestamp: 87_000,
@@ -603,22 +603,22 @@ describe('ModQueueView', () => {
   });
 
   it('resets the board summary selection to all after leaving and returning to the route', async () => {
-    testState.accountCommunityAddresses = ['music-posting.eth', 'sports-posting.eth'];
+    testState.accountCommunityAddresses = ['music-posting.bso', 'sports-posting.bso'];
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'sports-posting.eth', directoryCode: 'sp', title: '/sp/ - Sports' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'sports-posting.bso', directoryCode: 'sp', title: '/sp/ - Sports' },
     ];
     testState.feed = [
       {
         cid: 'music-pending',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'music pending body',
         pendingApproval: true,
         timestamp: 90_000,
       },
       {
         cid: 'sports-pending',
-        communityAddress: 'sports-posting.eth',
+        communityAddress: 'sports-posting.bso',
         content: 'sports pending body',
         pendingApproval: true,
         timestamp: 90_000,
@@ -655,14 +655,14 @@ describe('ModQueueView', () => {
   });
 
   it('keeps an open transfer when the board filter changes', async () => {
-    testState.accountCommunityAddresses = ['music-posting.eth', 'sports-posting.eth'];
+    testState.accountCommunityAddresses = ['music-posting.bso', 'sports-posting.bso'];
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'sports-posting.eth', directoryCode: 'sp', title: '/sp/ - Sports' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'sports-posting.bso', directoryCode: 'sp', title: '/sp/ - Sports' },
     ];
     testState.feed = [
-      { cid: 'music-pending', communityAddress: 'music-posting.eth', content: 'music pending body', number: 3, pendingApproval: true, timestamp: 90_000 },
-      { cid: 'sports-pending', communityAddress: 'sports-posting.eth', content: 'sports pending body', number: 4, pendingApproval: true, timestamp: 90_000 },
+      { cid: 'music-pending', communityAddress: 'music-posting.bso', content: 'music pending body', number: 3, pendingApproval: true, timestamp: 90_000 },
+      { cid: 'sports-pending', communityAddress: 'sports-posting.bso', content: 'sports pending body', number: 4, pendingApproval: true, timestamp: 90_000 },
     ];
 
     await renderModQueue();
@@ -685,7 +685,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'pending-reply',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'pending reply body',
         number: 7,
         pendingApproval: true,
@@ -713,15 +713,15 @@ describe('ModQueueView', () => {
 
   it('moves a queued post to /trash/ with a temporary account', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
-      { address: 'anime-posting.eth', directoryCode: 'a', title: '/a/ - Anime & Manga' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'anime-posting.bso', directoryCode: 'a', title: '/a/ - Anime & Manga' },
     ];
     testState.feed = [
       {
         author: { displayName: 'Original name' },
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         flairs: [{ text: 'flag:country:auto', type: 'country' }, { text: 'flash:loop' }],
         link: 'https://example.com/image.png',
@@ -796,7 +796,7 @@ describe('ModQueueView', () => {
     });
     expect(testState.publishCommentModerationActionMock.mock.calls[1][0]).toMatchObject({
       commentCid: 'wrong-board-post',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       commentModeration: {
         approved: false,
         reason: 'Moved to >>>/trash/12, this post did not belong to /mu/ ([rules](/rules#mu))',
@@ -833,7 +833,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on trash',
         number: 8,
         pendingApproval: true,
@@ -897,13 +897,13 @@ describe('ModQueueView', () => {
 
   it('keeps post-acceptance transfer finalization failures from being retried', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -955,13 +955,13 @@ describe('ModQueueView', () => {
 
   it('awaits transfer publish rollback before enabling retry', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -1019,13 +1019,13 @@ describe('ModQueueView', () => {
 
   it('only allows one transfer modal to be open from the mod queue', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -1033,7 +1033,7 @@ describe('ModQueueView', () => {
       },
       {
         cid: 'also-wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'also belongs on tech',
         number: 9,
         pendingApproval: true,
@@ -1073,12 +1073,12 @@ describe('ModQueueView', () => {
 
   it('keeps the transfer lock while a hidden active item is still publishing', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     const activeComment = {
       cid: 'wrong-board-post',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'belongs on tech',
       number: 8,
       pendingApproval: true,
@@ -1086,7 +1086,7 @@ describe('ModQueueView', () => {
     };
     const remainingComment = {
       cid: 'also-wrong-board-post',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'also belongs on tech',
       number: 9,
       pendingApproval: true,
@@ -1136,7 +1136,7 @@ describe('ModQueueView', () => {
   it('keeps a publishing transfer when its row unmounts and mounts again', async () => {
     const activeComment = {
       cid: 'wrong-board-post',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'belongs on trash',
       number: 8,
       pendingApproval: true,
@@ -1144,7 +1144,7 @@ describe('ModQueueView', () => {
     };
     const remainingComment = {
       cid: 'other-post',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'stays in the queue',
       number: 9,
       pendingApproval: true,
@@ -1199,7 +1199,7 @@ describe('ModQueueView', () => {
   it("joins a transfer opened from the post edit menu's Trash", async () => {
     const editMenuComment = {
       cid: 'wrong-board-post',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'belongs on trash',
       number: 8,
       pendingApproval: true,
@@ -1207,7 +1207,7 @@ describe('ModQueueView', () => {
     };
     const otherComment = {
       cid: 'other-post',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'stays in the queue',
       number: 9,
       pendingApproval: true,
@@ -1256,7 +1256,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'pending-reply',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'pending reply body',
         number: 7,
         parentCid: 'thread-cid',
@@ -1282,7 +1282,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'unavailable-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'already unavailable',
         number: 7,
         pendingApproval: true,
@@ -1298,13 +1298,13 @@ describe('ModQueueView', () => {
 
   it('cleans up the temporary account and unlocks the transfer modal when the challenge is abandoned', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -1358,13 +1358,13 @@ describe('ModQueueView', () => {
   it('opens and closes the transfer modal from feed mode', async () => {
     testState.viewMode = 'feed';
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -1394,13 +1394,13 @@ describe('ModQueueView', () => {
   it('locks feed-mode actions while transfer publishes and marks success as rejected', async () => {
     testState.viewMode = 'feed';
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -1440,13 +1440,13 @@ describe('ModQueueView', () => {
 
   it('keeps the transfer modal non-blocking and closes it with Escape', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -1486,13 +1486,13 @@ describe('ModQueueView', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 900 });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 640 });
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', directoryCode: 'g', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', directoryCode: 'g', title: '/g/ - Technology' },
     ];
     testState.feed = [
       {
         cid: 'wrong-board-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'belongs on tech',
         number: 8,
         pendingApproval: true,
@@ -1525,7 +1525,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'long-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'x'.repeat(500),
         number: 9,
         pendingApproval: true,
@@ -1553,7 +1553,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'pending-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'waiting for a mod',
         number: 5,
         pendingApproval: true,
@@ -1598,7 +1598,7 @@ describe('ModQueueView', () => {
     testState.feed = [
       {
         cid: 'pending-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'waiting for a mod',
         number: 5,
         pendingApproval: true,

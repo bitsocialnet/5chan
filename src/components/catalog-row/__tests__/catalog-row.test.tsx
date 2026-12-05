@@ -48,7 +48,7 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
-  directories: [{ address: 'music-posting.eth', features: {}, title: '/mu/ - Music' }] as Array<{
+  directories: [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }] as Array<{
     address: string;
     features?: Record<string, unknown>;
     title?: string;
@@ -220,7 +220,7 @@ describe('CatalogRow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
-    testState.directories = [{ address: 'music-posting.eth', features: {}, title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }];
     testState.gifFrameStatus = 'idle';
     testState.gifFrameUrl = undefined;
     testState.hiddenCids = new Set<string>();
@@ -313,9 +313,9 @@ describe('CatalogRow', () => {
 
   it('marks a pinned thread like 4chan: dashed thumbnail, new replies since it was read, and its board page', async () => {
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
-    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.eth', title: 'Pinned' };
-    const otherPost: TestComment = { cid: 'other-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.eth', title: 'Other' };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 4 } } });
+    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.bso', title: 'Pinned' };
+    const otherPost: TestComment = { cid: 'other-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.bso', title: 'Other' };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 4 } } });
 
     await renderWithRouter(createElement(CatalogRow, { row: [pinnedPost, otherPost], showPinnedThreads: true }));
 
@@ -335,8 +335,8 @@ describe('CatalogRow', () => {
 
   it('shows pinned threads plainly in the hidden threads list', async () => {
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
-    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.eth', title: 'Pinned' };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 4 } } });
+    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.bso', title: 'Pinned' };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 4 } } });
 
     await renderWithRouter(createElement(CatalogRow, { row: [pinnedPost], showHiddenPosts: true, showPinnedThreads: true }));
 
@@ -357,7 +357,7 @@ describe('CatalogRow', () => {
       },
       content: 'Archived thread',
       replyCount: 3,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       title: 'Old thread',
     };
 
@@ -463,7 +463,7 @@ describe('CatalogRow', () => {
   });
 
   it('renders media posts with board links, counts, and hover previews in all view', async () => {
-    testState.directories = [{ address: 'music-posting.eth', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' }];
     testState.linkCount = 2;
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
     testState.replies = [
@@ -488,7 +488,7 @@ describe('CatalogRow', () => {
       locked: true,
       pinned: true,
       replyCount: 5,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       timestamp: 100,
       title: 'Thread title',
     };
@@ -543,7 +543,7 @@ describe('CatalogRow', () => {
       author: { address: 'author-1', displayName: 'Alice' },
       cid: 'post-pending',
       link: 'https://example.com/pending.png',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       replyCount: 1,
       timestamp: 100,
     };
@@ -581,7 +581,7 @@ describe('CatalogRow', () => {
       author: { address: 'author-1', displayName: 'Alice' },
       cid: 'post-focus',
       link: 'https://example.com/focus.png',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       replyCount: 0,
       timestamp: 100,
     };
@@ -628,7 +628,7 @@ describe('CatalogRow', () => {
       content: 'Developer post',
       link: 'https://example.com/dev.png',
       replyCount: 1,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       timestamp: 100,
       title: 'Dev thread',
     };
@@ -672,7 +672,7 @@ describe('CatalogRow', () => {
   });
 
   it('normalizes legacy board addresses before fetching hover preview replies', async () => {
-    testState.directories = [{ address: 'music-posting.eth', features: {}, title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }];
     testState.mediaInfoByLink['https://example.com/legacy.png'] = { type: 'image', url: 'https://example.com/legacy.png' };
     testState.replies = [];
 
@@ -689,14 +689,14 @@ describe('CatalogRow', () => {
               {
                 author: { address: 'author-2', displayName: 'Bob' },
                 cid: 'reply-legacy',
-                communityAddress: 'music-posting.eth',
+                communityAddress: 'music-posting.bso',
                 timestamp: 200,
               },
             ],
           },
         },
       },
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       timestamp: 100,
       title: 'Legacy title',
     };
@@ -711,8 +711,8 @@ describe('CatalogRow', () => {
       await Promise.resolve();
     });
 
-    expect(testState.lastRepliesComment?.communityAddress).toBe('music-posting.eth');
-    expect(testState.lastRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.eth');
+    expect(testState.lastRepliesComment?.communityAddress).toBe('music-posting.bso');
+    expect(testState.lastRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.bso');
     expect(document.body.textContent).toContain('Legacy title by Alice');
     expect(document.body.textContent).toContain('last_reply_by Bob');
   });
@@ -726,7 +726,7 @@ describe('CatalogRow', () => {
       cid: 'hidden-1',
       content: 'hidden text',
       link: 'https://example.com/hidden.png',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
     const posts: TestComment[] = [
       hiddenPost,
@@ -735,7 +735,7 @@ describe('CatalogRow', () => {
         cid: 'text-1',
         content: 'Plain thread body',
         replyCount: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Text title',
       },
     ];
@@ -760,7 +760,7 @@ describe('CatalogRow', () => {
       cid: 'literal-markers',
       content: '>we got 5chan before Half Life 3\n*poisons u*',
       replyCount: 2,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     await renderWithRouter(createElement(CatalogRow, { row: [post] }), '/mu/catalog');
@@ -774,8 +774,8 @@ describe('CatalogRow', () => {
   it('drops the BBCode tags of a staff post from its teaser and keeps them for other authors', async () => {
     testState.roleByAddress = { 'mod-address': { commentAuthorRole: 'moderator', isCommentAuthorMod: true } };
     const content = 'Go /p/ro.\n[b][color=red]Only upload your own photos.[/color][/b]\n[u]Want[/u]: [spoiler]crit[/spoiler]';
-    const staffPost: TestComment = { author: { address: 'mod-address' }, cid: 'staff-post', content, communityAddress: 'music-posting.eth' };
-    const userPost: TestComment = { author: { address: 'user-address' }, cid: 'user-post', content, communityAddress: 'music-posting.eth' };
+    const staffPost: TestComment = { author: { address: 'mod-address' }, cid: 'staff-post', content, communityAddress: 'music-posting.bso' };
+    const userPost: TestComment = { author: { address: 'user-address' }, cid: 'user-post', content, communityAddress: 'music-posting.bso' };
 
     await renderWithRouter(createElement(CatalogRow, { row: [staffPost, userPost] }), '/mu/catalog');
 
@@ -788,7 +788,7 @@ describe('CatalogRow', () => {
     const post: TestComment = {
       cid: 'estimated-post',
       content: 'Estimated row body',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     await renderWithRouter(createElement(CatalogRow, { estimatedHeight: 246, row: [post] }), '/mu/catalog');

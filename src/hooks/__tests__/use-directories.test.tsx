@@ -593,7 +593,7 @@ describe('use-directories', () => {
     localStorage.setItem(LOCALSTORAGE_TIMESTAMP_KEY, String(Date.now()));
     fetchMock.mockRejectedValueOnce(new Error('network down'));
 
-    renderHarness('unknown.eth');
+    renderHarness('unknown.bso');
     await flushEffects(8);
 
     expect(fetchMock).toHaveBeenCalled();

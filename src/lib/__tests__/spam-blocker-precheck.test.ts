@@ -191,7 +191,7 @@ describe('createSignedPrecheckPayload', () => {
     const privateKey = ed25519.utils.randomSecretKey();
     const sessionId = createPrecheckSessionId();
     const payload = createSignedPrecheckPayload({
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       privateKey: toBase64(privateKey),
       publication: { author: { address: 'author.bso', displayName: undefined }, content: 'hello', title: undefined, timestamp: 1_700_000_000 },
       sessionId,

@@ -20,7 +20,7 @@ describe('view-utils', () => {
     expect(isAllView('/all')).toBe(true);
     expect(isHomeView('/')).toBe(true);
     expect(isModView('/mod/queue')).toBe(true);
-    expect(isModQueueView('/music.eth/mod/queue')).toBe(true);
+    expect(isModQueueView('/music.bso/mod/queue')).toBe(true);
     expect(isSubscriptionsView('/subs/catalog/settings', {})).toBe(true);
     expect(isPendingPostView('/pending/42/settings', { accountCommentIndex: '42' })).toBe(true);
     expect(isNotFoundView('/faq', {})).toBe(false);
@@ -51,16 +51,16 @@ describe('view-utils', () => {
 
   it('detects board, catalog, post, and settings routes using board params', () => {
     const params = {
-      boardIdentifier: 'music.eth',
+      boardIdentifier: 'music.bso',
       commentCid: 'cid-123',
       accountCommentIndex: '42',
     };
 
-    expect(isBoardView('/music.eth', params)).toBe(true);
+    expect(isBoardView('/music.bso', params)).toBe(true);
     expect(isBoardView('/all', params)).toBe(false);
-    expect(isCatalogView('/music.eth/catalog', params)).toBe(true);
-    expect(isPostPageView('/music.eth/thread/cid-123', params)).toBe(true);
-    expect(isSettingsView('/music.eth/thread/cid-123/settings', params)).toBe(true);
+    expect(isCatalogView('/music.bso/catalog', params)).toBe(true);
+    expect(isPostPageView('/music.bso/thread/cid-123', params)).toBe(true);
+    expect(isSettingsView('/music.bso/thread/cid-123/settings', params)).toBe(true);
     expect(isAllView('/all/thread/cid-123')).toBe(true);
     expect(isPostPageView('/thread/cid-123', { commentCid: 'cid-123' })).toBe(true);
     expect(isSettingsView('/thread/cid-123/settings', { commentCid: 'cid-123' })).toBe(true);
@@ -70,20 +70,20 @@ describe('view-utils', () => {
 
   it('supports emoji board identifiers and marks unknown routes as not found', () => {
     const params = {
-      boardIdentifier: 'emoji-🎵.eth',
+      boardIdentifier: 'emoji-🎵.bso',
       commentCid: 'cid-123',
     };
 
-    expect(isBoardView('/emoji-%F0%9F%8E%B5.eth', params)).toBe(true);
-    expect(isCatalogView('/emoji-%F0%9F%8E%B5.eth/catalog/settings', params)).toBe(true);
-    expect(isPostPageView('/emoji-%F0%9F%8E%B5.eth/thread/cid-123', params)).toBe(true);
+    expect(isBoardView('/emoji-%F0%9F%8E%B5.bso', params)).toBe(true);
+    expect(isCatalogView('/emoji-%F0%9F%8E%B5.bso/catalog/settings', params)).toBe(true);
+    expect(isPostPageView('/emoji-%F0%9F%8E%B5.bso/thread/cid-123', params)).toBe(true);
     expect(isNotFoundView('/definitely-not-a-route', params)).toBe(true);
-    expect(isNotFoundView('/emoji-%F0%9F%8E%B5.eth/thread/cid-123', params)).toBe(false);
-    expect(isArchiveView('/music.eth/archive', { boardIdentifier: 'music.eth' })).toBe(true);
-    expect(isArchiveView('/music.eth/archive/settings', { boardIdentifier: 'music.eth' })).toBe(true);
-    expect(isBoardView('/music.eth/archive', { boardIdentifier: 'music.eth' })).toBe(false);
-    expect(isNotFoundView('/music.eth/archive', { boardIdentifier: 'music.eth' })).toBe(false);
-    expect(isNotFoundView('/music.eth/archive/settings/', { boardIdentifier: 'music.eth' })).toBe(false);
+    expect(isNotFoundView('/emoji-%F0%9F%8E%B5.bso/thread/cid-123', params)).toBe(false);
+    expect(isArchiveView('/music.bso/archive', { boardIdentifier: 'music.bso' })).toBe(true);
+    expect(isArchiveView('/music.bso/archive/settings', { boardIdentifier: 'music.bso' })).toBe(true);
+    expect(isBoardView('/music.bso/archive', { boardIdentifier: 'music.bso' })).toBe(false);
+    expect(isNotFoundView('/music.bso/archive', { boardIdentifier: 'music.bso' })).toBe(false);
+    expect(isNotFoundView('/music.bso/archive/settings/', { boardIdentifier: 'music.bso' })).toBe(false);
   });
 
   it.each(['/faq/', '/pass/', '/pass/auth/', '/rules/', '/blotter/', '/settings/raw-data/', '/not-allowed/', '/subs/', '/subs/catalog/settings/'])(
