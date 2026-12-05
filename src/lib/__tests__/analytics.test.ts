@@ -42,6 +42,8 @@ describe('analytics privacy', () => {
     ['/technology-posting.bso/catalog', '/g/catalog'],
     ['/technology-posting.eth', '/other'],
     ['/off-topic.eth/thread/private-cid', '/other/thread'],
+    ['/thread/private-cid?focus=1#pprivate-reply', '/other/thread'],
+    ['/thread/private-cid/settings', '/settings'],
     ['/g/42', '/g/page'],
     ['/g/thread/private-cid', '/g/thread'],
     ['/g/thread/another-cid?query=secret#123', '/g/thread'],
@@ -74,6 +76,10 @@ describe('analytics privacy', () => {
     expect(sanitizeAnalyticsEvent({ type: 'pageview', url: 'https://5chan.app/g/thread/private-cid?secret=value#anchor' })).toEqual({
       type: 'pageview',
       url: 'https://5chan.app/g/thread',
+    });
+    expect(sanitizeAnalyticsEvent({ type: 'pageview', url: 'https://5chan.app/thread/private-cid?focus=1#pprivate-reply' })).toEqual({
+      type: 'pageview',
+      url: 'https://5chan.app/other/thread',
     });
     expect(sanitizeAnalyticsEvent({ type: 'event', url: 'https://5chan.app/?token=private#/secret' })).toEqual({
       type: 'event',
