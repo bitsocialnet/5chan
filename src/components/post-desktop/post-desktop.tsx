@@ -661,14 +661,7 @@ const PostMedia = ({
     : undefined;
   const mediaTypeLabel = type ? getPostMediaTypeLabel(commentMediaInfo, type, t).toLowerCase() : '';
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
-  const displayBoardPath =
-    boardPath && communityAddress && boardPath !== communityAddress
-      ? boardPath
-      : communityAddress && communityAddress.endsWith('.eth')
-        ? communityAddress
-        : communityAddress
-          ? getShortAddress(communityAddress)
-          : undefined;
+  const displayBoardPath = boardPath && communityAddress && boardPath !== communityAddress ? boardPath : communityAddress ? getShortAddress(communityAddress) : undefined;
 
   return (
     <div className={styles.file}>
@@ -928,14 +921,7 @@ const PostDesktop = ({
   const directories = useDirectories();
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
   const deleteFailedPostRedirectPath = isInPendingPostView ? (boardPath ? `/${boardPath}` : '/') : undefined;
-  const displayBoardPath =
-    boardPath && communityAddress
-      ? boardPath !== communityAddress
-        ? boardPath
-        : communityAddress.endsWith('.eth')
-          ? communityAddress
-          : getShortAddress(communityAddress)
-      : undefined;
+  const displayBoardPath = boardPath && communityAddress ? (boardPath !== communityAddress ? boardPath : getShortAddress(communityAddress)) : undefined;
 
   const { hidden, unhide, hide } = useHide({ cid, comment: resolvedPost });
   const isHidden = hidden && !isInPostPageView;

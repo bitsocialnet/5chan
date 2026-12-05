@@ -102,14 +102,7 @@ const PostInfoAndMedia = ({
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
   const directoryEntry = useDirectoryEntry(communityAddress);
   const showAuthorFlags = hasCommentFlagsForDirectory(directoryEntry) && !(deleted || removed || purged);
-  const displayBoardPath =
-    boardPath && communityAddress
-      ? boardPath !== communityAddress
-        ? boardPath
-        : communityAddress.endsWith('.eth')
-          ? communityAddress
-          : getShortAddress(communityAddress)
-      : undefined;
+  const displayBoardPath = boardPath && communityAddress ? (boardPath !== communityAddress ? boardPath : getShortAddress(communityAddress)) : undefined;
   const isReply = parentCid;
   const title = post?.title?.trim();
   const { address } = author || {};
