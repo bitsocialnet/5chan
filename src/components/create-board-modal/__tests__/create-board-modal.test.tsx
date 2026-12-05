@@ -192,6 +192,21 @@ describe('CreateBoardModal', () => {
     expect(container.querySelector('form')).toBeNull();
   });
 
+  it("uses the default host instead of the desktop app's own node", async () => {
+    const targetWindow = window as { defaultPkcOptions?: Record<string, unknown> };
+    targetWindow.defaultPkcOptions = { pkcRpcClientsOptions: ['ws://localhost:9138'] };
+    testState.forgeHosting.state = { status: 'connected', challenges: {} };
+    testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
+    try {
+      await render();
+      await submitForm();
+      expect(testState.forgeHosting.createBoard).toHaveBeenCalledTimes(1);
+      expect(testState.createCommunityMock).not.toHaveBeenCalled();
+    } finally {
+      delete targetWindow.defaultPkcOptions;
+    }
+  });
+
   it('creates the board on the default host, not the account node, and asks for an account backup', async () => {
     testState.pkcRpcClientsOptions = undefined;
     testState.rpcState = 'initializing';

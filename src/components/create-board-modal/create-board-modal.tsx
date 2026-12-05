@@ -377,15 +377,13 @@ const CreateBoardForm = ({
   );
 };
 
-/** Without a node of its own, the account creates the board on the default host; with no host configured, it needs a node. */
+/** Creating the board on the default host (Forge RPC), which the dialog uses unless the account set its own node. */
 const DefaultHostSection = ({
   forgeHosting,
-  isRpcBlockedAsMixedContent,
   onCreated,
   onCreatingChange,
 }: {
   forgeHosting: ReturnType<typeof useForgeHosting>;
-  isRpcBlockedAsMixedContent: boolean;
   onCreated: (result: CreatedBoardResult) => void;
   onCreatingChange: (isCreating: boolean) => void;
 }) => {
@@ -409,7 +407,13 @@ const DefaultHostSection = ({
       </div>
     );
   }
-  return <NodeRequiredNotice isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent} />;
+  return null;
+};
+
+/** The node address the app itself configures (the desktop app's own node), which is not a node the user chose. */
+const isAppDefaultRpcUrl = (rpcUrl: string) => {
+  const appRpcUrls = window.defaultPkcOptions?.pkcRpcClientsOptions;
+  return Array.isArray(appRpcUrls) && appRpcUrls.includes(rpcUrl);
 };
 
 const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
@@ -424,9 +428,9 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
   const isRpcBlockedAsMixedContent = rpcUrls.some((rpcUrl) => isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const hasUsableNodeRpc = rpcUrls.some((rpcUrl) => !isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const isConnectingToNode = hasUsableNodeRpc && !isConnectedToNode && rpcState !== 'failed';
-  // Without a node of its own, the account creates boards on the default host, without asking. Someone who set an
-  // RPC address meant their own node, so a node that fails must not send their board elsewhere.
-  const forgeHosting = useForgeHosting(rpcUrls.length === 0);
+  // Boards go to the default host without asking, also from the desktop app, whose own node goes offline with the
+  // computer. Someone who set an RPC address meant their own node, so a node that fails must not send their board elsewhere.
+  const forgeHosting = useForgeHosting(!rpcUrls.some((rpcUrl) => !isAppDefaultRpcUrl(rpcUrl)));
   const [createdBoard, setCreatedBoard] = useState<CreatedBoardResult>();
   // Creation can't be cancelled, so the dialog stays open until it reports the new board's address or an error.
   const [isCreating, setIsCreating] = useState(false);
@@ -442,6 +446,8 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
         <div className={styles.bd}>
           {createdBoard ? (
             <CreatedBoard {...createdBoard} />
+          ) : forgeHosting.state.status !== 'off' ? (
+            <DefaultHostSection forgeHosting={forgeHosting} onCreated={setCreatedBoard} onCreatingChange={setIsCreating} />
           ) : isConnectedToNode ? (
             <CreateBoardForm availableChallenges={pkcRpcSettings?.challenges ?? {}} onCreated={setCreatedBoard} onCreatingChange={setIsCreating} />
           ) : isConnectingToNode ? (
@@ -449,48 +455,8 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
               <LoadingEllipsis string={t('create_board_connecting_node')} />
             </div>
           ) : (
-            <DefaultHostSection
-              forgeHosting={forgeHosting}
-              isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent}
-              onCreated={setCreatedBoard}
-              onCreatingChange={setIsCreating}
-            />
+            <NodeRequiredNotice isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent} />
           )}
-
-          <div className={styles.section}>
-            <h3>Building a Following</h3>
-            <p>
-              Users can subscribe to your board via the &quot;[Subscribe]&quot; button, which adds it to their top bar. You can gain subscribers through direct links,
-              word of mouth, or search, no directory assignment or dev approval needed.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Submitting to a Directory</h3>
-            <p>
-              Open a PR editing the relevant file in the{' '}
-              <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' target='_blank' rel='noopener noreferrer'>
-                5chan-directories folder
-              </a>{' '}
-              with your board&apos;s title, address, and NSFW status. Devs will review and merge if approved. 99% uptime is required.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Future: Directory Voting</h3>
-            <p>
-              Each directory will have its own voting page listing the boards competing for that slot. 5chan Pass holders will be able to participate in directory voting,
-              while final governance mechanics are still being designed to include BSO-holder alignment.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Decentralization</h3>
-            <p>
-              Devs can change directories via commits in the open-source repo. The client is static, so anyone can fork, modify, and redeploy it to their own domain.
-              5chan has no global admins.
-            </p>
-          </div>
         </div>
         <div className={styles.createBoardFooter}>
           <button type='button' onClick={onClose} disabled={isCreating}>
