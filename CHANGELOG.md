@@ -4,7 +4,7 @@
 
 5chan now uses the Bitsocial registry for `.bso` names. Live pages use exact signed board names, and eligible historical public replies can open in 5archive.
 
-Back up your local board data before upgrading a database older than version 50. The [database upgrade](https://github.com/pkcprotocol/pkc-js/pull/640) removes posts and moderation records signed for a different `.eth` board name, along with replies under the removed posts.
+Back up your local board data before upgrading a database older than version 50. The [database upgrade](https://github.com/pkcprotocol/pkc-js/pull/640) removes posts, edits, and moderation records signed for a different `.eth` board name, along with replies under the removed posts.
 
 
 ### Bug Fixes

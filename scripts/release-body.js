@@ -108,6 +108,8 @@ const oneLinerDescription =
 
 const releaseBody = `${oneLinerDescription}
 
+**Local boards** Back up your local board data before upgrading a database older than version 50. The [database upgrade](https://github.com/pkcprotocol/pkc-js/pull/640) removes posts, edits, and moderation records signed for a different .eth board name, along with replies under the removed posts.
+
 - Web app: https://5chan.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [5chan.eth.limo](https://5chan.eth.limo), [5chan.eth.link](https://5chan.eth.link), [5chan-eth.ipns.dweb.link](https://5chan-eth.ipns.dweb.link)
 - Decentralized web app via IPFS node you run: https://5chan.eth (works on [Freedom Browser](https://freedom.baby/) or [Brave Browser](https://brave.com/), or use [IPFS Companion](https://docs.ipfs.tech/install/ipfs-companion/#prerequisites))
