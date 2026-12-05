@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": "release-0.13.0",
+      "kind": "release",
+      "timestamp": 1796472000,
+      "message": "v0.13.0: Archive links for old replies, 35 new board banners",
+      "version": "0.13.0"
+    },
+    {
       "id": "release-0.12.0",
       "kind": "release",
       "timestamp": 1795608000,

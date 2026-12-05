@@ -1,3 +1,32 @@
+# [0.13.0](https://github.com/bitsocialnet/5chan/compare/v0.12.0...v0.13.0) (2026-12-05)
+
+### Board names and local data
+
+5chan now uses the Bitsocial registry for `.bso` names. Live pages use exact signed board names, and eligible historical public replies can open in 5archive.
+
+Back up your local board data before upgrading a database older than version 50. The [database upgrade](https://github.com/pkcprotocol/pkc-js/pull/640) removes posts and moderation records signed for a different `.eth` board name, along with replies under the removed posts.
+
+
+### Bug Fixes
+
+* **archive:** recover links from missing replies and temporary errors ([675aff9](https://github.com/bitsocialnet/5chan/commit/675aff92d3e32845b52d39f924f1d8ac2fa23476))
+* **previews:** drop staff BBCode tags from catalog, popular thread and archive text ([4edc623](https://github.com/bitsocialnet/5chan/commit/4edc623cc482fc96e29547a0848b47d96b3324f9))
+* **routing:** give historical links a dedicated CID route ([23b3616](https://github.com/bitsocialnet/5chan/commit/23b36164ed5ee9bf6aeca41df3762022e30b34cf))
+* **routing:** keep CID threads outside the multiboard view ([9c2b0b5](https://github.com/bitsocialnet/5chan/commit/9c2b0b51f18d831bb0e466605f75767b2cd41422))
+* **routing:** preserve public thread links after the name upgrade ([3c37c22](https://github.com/bitsocialnet/5chan/commit/3c37c22baddb5db9b1916c1b18886e2e584c44fe))
+* **uploads:** say when the spam blocker is unreachable before an upload ([#1345](https://github.com/bitsocialnet/5chan/issues/1345)) ([d32035d](https://github.com/bitsocialnet/5chan/commit/d32035d6eee7e2254f9cc1f925f49fc6e859caa6))
+* **upload:** stop and explain when Forge Images says an image is corrupted ([#1350](https://github.com/bitsocialnet/5chan/issues/1350)) ([9500834](https://github.com/bitsocialnet/5chan/commit/9500834fc64f358a365ec0d80f0a6752da4b8b18))
+
+
+### Features
+
+* **banners:** add 35 imageboard banners ([d1be600](https://github.com/bitsocialnet/5chan/commit/d1be6009534107f24e41aca80ee225fa5ed6212a))
+
+
+### Performance Improvements
+
+* **startup:** share static board frame segments ([535b8ba](https://github.com/bitsocialnet/5chan/commit/535b8ba1797723692c41564cb73c08efb7d3c4cb))
+
 # [0.12.0](https://github.com/bitsocialnet/5chan/compare/v0.11.0...v0.12.0) (2026-11-25)
 
 
