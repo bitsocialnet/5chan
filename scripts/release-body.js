@@ -104,9 +104,11 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  "This version lets you build multiboards from any boards and save them by name, signs 5chan Pass and post wallet proofs in the format boards will require after their next upgrade, so desktop and Android users should update to keep posting on upgraded boards and 5chan Pass users need to log in again, shows (You) and replies-to-you alerts for posts made from another device that uses your backup, warns that a downloaded backup can reveal which posts are yours, and keeps a failed post failed after a reload, a retried reply in its thread and the ban notice on the banned post only.";
+  'This release helps you find older public threads and replies on 5archive, adds 35 board banners, and keeps local boards working after you save desktop settings.';
 
 const releaseBody = `${oneLinerDescription}
+
+**Local boards** Back up your local board data before upgrading a database older than version 50. The [database upgrade](https://github.com/pkcprotocol/pkc-js/pull/640) removes posts, edits, and moderation records signed for a different .eth board name, along with replies under the removed posts.
 
 - Web app: https://5chan.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [5chan.eth.limo](https://5chan.eth.limo), [5chan.eth.link](https://5chan.eth.link), [5chan-eth.ipns.dweb.link](https://5chan-eth.ipns.dweb.link)

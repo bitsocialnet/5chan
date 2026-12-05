@@ -1,4 +1,7 @@
 import { CommunitySchema, republishIntervalBuckets, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
+import PKCLogger from '@pkcprotocol/pkc-logger';
+
+const log = PKCLogger({ namespace: '5chan:directory-vote' });
 
 export interface DirectoryVoteTarget {
   name?: string;
@@ -86,7 +89,7 @@ export const resolveDirectoryBoard = async (input: string, nameResolvers: readon
   const resolver = nameResolvers?.find((candidate) => candidate.canResolve({ name }));
   if (!resolver) return { status: 'invalid' };
 
-  const record = await resolver.resolve({ name });
+  const record = await resolver.resolve({ name, log });
   if (!record?.publicKey) return { status: 'not-found' };
 
   const target = { name, publicKey: record.publicKey };

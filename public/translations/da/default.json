@@ -621,5 +621,6 @@
   "pass_auth_message_placeholder": "Indtast din walletadresse for at se beskeden, der skal underskrives.",
   "download_backup_confirm": "Sikkerhedskopien indeholder din nøgle til at poste. Alle, der har filen, kan poste som dig og se, hvilke opslag der er dine, også på boards, der anonymiserer dig. Vil du downloade den?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) kan ikke nås lige nu, så filer kan ikke uploades. Post uden filen eller med et link til en fil, der ligger et andet sted, eller prøv igen senere.",
-  "upload_failed_corrupt_image": "Upload mislykkedes: dit billede ser ud til at være beskadiget eller ufuldstændigt. Gem det igen, og prøv igen."
+  "upload_failed_corrupt_image": "Upload mislykkedes: dit billede ser ud til at være beskadiget eller ufuldstændigt. Gem det igen, og prøv igen.",
+  "view_on_5archive": "Se på 5archive"
 }

@@ -62,10 +62,11 @@ describe('usePinnedCatalogThreads', () => {
   });
 
   it("keeps the catalog boards' pinned threads updating and returns the ones that can show", async () => {
-    pin('shown');
-    pin('hidden');
-    pin('filtered-out');
-    pin('loading');
+    pin('shown', 'music-posting.bso');
+    pin('hidden', 'music-posting.bso');
+    pin('filtered-out', 'music-posting.bso');
+    pin('loading', 'music-posting.bso');
+    pin('retired-name', 'music-posting.eth');
     pin('other-board', 'other-board.eth');
     testState.commentsByCid = {
       shown: { cid: 'shown', timestamp: 1, title: 'shown' },

@@ -12,6 +12,7 @@ import { useCommentCidPayload } from '../../hooks/use-comment-cid-payload';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
 import { getDirectoryCodeForIdentifier } from '../../lib/code-tags';
+import { isArchiveDirectoryIdentifier, isLegacyEnsBoardAddress } from '../../lib/utils/directory-list-lookup-utils';
 import { areSameBoardAddress, getBoardPath, isDirectoryBoard } from '../../lib/utils/route-utils';
 import { type CommentWithRefresh, getCommentCommunityAddress, hasAuthoritativeCommentPayload, mergeCommentFallback } from '../../lib/utils/comment-utils';
 import ErrorDisplay from '../../components/error-display';
@@ -27,6 +28,7 @@ import useThreadLiveUpdatesStore, { type RefreshThread } from '../../stores/use-
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import type { QueuedCommentRouteState } from '../../lib/utils/mod-queue-utils';
 import styles from '../../components/post-styles';
+import ArchiveFallbackLink from './archive-fallback-link';
 
 const getRouteUserState = (state: unknown): QueuedCommentRouteState | undefined => {
   if (!state || typeof state !== 'object') return undefined;
@@ -157,7 +159,7 @@ const PostPage = () => {
     return getEffectiveRouteUserState(locationState);
   }, [locationKey, pathname, locationState]);
 
-  const { communityAddress: cidCommunityAddress } = useCommentCidPayload(commentCid);
+  const { communityAddress: cidCommunityAddress, state: cidPayloadState } = useCommentCidPayload(commentCid);
   const commentCommunityIdentifier = useCommunityIdentifier(cidCommunityAddress ?? resolvedCommunityAddress);
   const { comment: resolvedComment, isReady: isResolvedCommentReady } = useCommentWithFeedCache({ commentCid, community: commentCommunityIdentifier });
   const queuedComment = useMemo(() => getQueuedCommentFromRouteState(routeState, commentCid), [routeState, commentCid]);
@@ -176,25 +178,6 @@ const PostPage = () => {
   const previousThreadCidRef = useRef<string>(undefined);
   const threadRefreshCommentsRef = useRef<Array<CommentWithRefresh | undefined>>([]);
 
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (
-      !boardIdentifier ||
-      !canonicalCommentBoardPath ||
-      !authoritativeCommentCommunityAddress ||
-      !resolvedCommunityAddress ||
-      areSameBoardAddress(authoritativeCommentCommunityAddress, resolvedCommunityAddress)
-    ) {
-      return;
-    }
-
-    const routePrefix = `/${boardIdentifier}`;
-    if (!pathname.startsWith(`${routePrefix}/`)) return;
-    const canonicalPathname = `/${canonicalCommentBoardPath}${pathname.slice(routePrefix.length)}`;
-    if (canonicalPathname === pathname) return;
-    navigate(`${canonicalPathname}${search}${hash}`, { replace: true });
-  }, [authoritativeCommentCommunityAddress, boardIdentifier, canonicalCommentBoardPath, hash, navigate, pathname, resolvedCommunityAddress, search]);
-
   const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
   const { error: communityError, shortAddress, title } = community || {};
 
@@ -205,6 +188,35 @@ const PostPage = () => {
   });
   const post = useMemo(() => (comment?.parentCid ? mergeCommentFallback(postComment, comment) : comment), [comment, postComment]);
   const isPostReady = comment?.parentCid ? isPostCommentReady : isCommentReady;
+
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!canonicalCommentBoardPath || !authoritativeCommentCommunityAddress || isLegacyEnsBoardAddress(authoritativeCommentCommunityAddress)) return;
+    if (boardIdentifier) {
+      if (!resolvedCommunityAddress || areSameBoardAddress(authoritativeCommentCommunityAddress, resolvedCommunityAddress)) return;
+    } else if (!isPostReady) {
+      // A retired-name permalink starts on the CID-only route until the live thread establishes its board.
+      return;
+    }
+
+    const routePrefix = boardIdentifier ? `/${boardIdentifier}` : '';
+    if (!pathname.startsWith(`${routePrefix}/thread/`)) return;
+    const canonicalPathname = `/${canonicalCommentBoardPath}${pathname.slice(routePrefix.length)}`;
+    if (canonicalPathname === pathname) return;
+    navigate(`${canonicalPathname}${search}${hash}`, { replace: true, ...(locationState != null && { state: locationState }) });
+  }, [
+    authoritativeCommentCommunityAddress,
+    boardIdentifier,
+    canonicalCommentBoardPath,
+    hash,
+    isPostReady,
+    locationState,
+    navigate,
+    pathname,
+    resolvedCommunityAddress,
+    search,
+  ]);
+
   const displayPost = useMemo(
     () =>
       isPostReady || !post
@@ -286,6 +298,11 @@ const PostPage = () => {
   // The thread's post failed to load and none of it can show: an empty post would only read as a
   // failed publication, so the page shows why it failed instead.
   const hasThreadLoadFailed = !isPostReady && post?.state === 'failed';
+  // Historical public links can retry indefinitely when peers no longer serve the CID.
+  const hasLiveLookupError = hasThreadLoadFailed || cidPayloadState === 'failed' || !!post?.error;
+  const archiveBoardAddress: unknown = locationState?.archiveBoardAddress;
+  const archiveIdentifier = authoritativeCommentCommunityAddress ?? boardIdentifier ?? (typeof archiveBoardAddress === 'string' ? archiveBoardAddress : undefined);
+  const mayNeedArchive = !isPostReady && isArchiveDirectoryIdentifier(archiveIdentifier);
   const shouldShowCommentError = comment?.error?.message && !comment?.cid && !hasThreadLoadFailed;
   const shouldShowPostError = post?.error && post?.replyCount > 0 && post?.replies?.length === 0;
   const shouldShowCommunityError = communityError?.message && !post?.cid;
@@ -379,6 +396,7 @@ const PostPage = () => {
       ) : (
         <Post post={displayPost} showAllReplies={true} targetReplyCid={targetReplyCid} replyPaginationOverride={isPostReady ? replyPaginationOverride : undefined} />
       )}
+      {commentCid && mayNeedArchive && <ArchiveFallbackLink cid={commentCid} hash={hash} delay={!hasLiveLookupError} />}
       {shouldShowCommunityError && (
         <div className={styles.error}>
           <ErrorDisplay error={communityError} />

@@ -1,6 +1,5 @@
 import { communitiesStore as useCommunitiesStore } from '../lib/bitsocial-internals/stores';
 import type { Community } from '@bitsocial/bitsocial-react-hooks';
-import { normalizeBoardAddress } from './use-directories';
 
 type CommunityLike = Record<string, unknown> | Community | undefined;
 
@@ -9,15 +8,15 @@ type CommunityLike = Record<string, unknown> | Community | undefined;
  * while callers look up by board address, so the exact-key hit almost always misses and the
  * fallback has to scan every community. That scan used to run once per subscriber per store
  * notification; pkc-js emits a notification per loading-state tick, so on a multiboard feed it
- * was O(communities x subscribers) string normalizations per tick.
+ * was O(communities x subscribers) lookups per tick.
  *
- * The normalized index is derived once per `communities` object instead. The store replaces that
+ * The address index is derived once per `communities` object instead. The store replaces that
  * object on every write, so the WeakMap entry is naturally invalidated and collected with it.
  */
-const normalizedIndexCache = new WeakMap<object, Map<string, unknown>>();
+const addressIndexCache = new WeakMap<object, Map<string, unknown>>();
 
-const getNormalizedCommunityIndex = (communities: Record<string, unknown>) => {
-  const cached = normalizedIndexCache.get(communities);
+const getCommunityAddressIndex = (communities: Record<string, unknown>) => {
+  const cached = addressIndexCache.get(communities);
   if (cached) {
     return cached;
   }
@@ -25,14 +24,13 @@ const getNormalizedCommunityIndex = (communities: Record<string, unknown>) => {
   const index = new Map<string, unknown>();
   for (const [key, community] of Object.entries(communities)) {
     const candidateAddress = typeof (community as CommunityLike)?.address === 'string' ? ((community as CommunityLike)?.address as string) : key;
-    const normalized = normalizeBoardAddress(candidateAddress);
     // First match wins, matching the previous Array.prototype.find behaviour.
-    if (normalized && !index.has(normalized)) {
-      index.set(normalized, community);
+    if (candidateAddress && !index.has(candidateAddress)) {
+      index.set(candidateAddress, community);
     }
   }
 
-  normalizedIndexCache.set(communities, index);
+  addressIndexCache.set(communities, index);
   return index;
 };
 
@@ -46,7 +44,7 @@ export const getCommunityByAddress = (communities: Record<string, unknown> | und
     return exactMatch;
   }
 
-  return getNormalizedCommunityIndex(communities).get(normalizeBoardAddress(communityAddress));
+  return getCommunityAddressIndex(communities).get(communityAddress);
 };
 
 const shallowEqual = (obj1: Record<string, any> | undefined, obj2: Record<string, any> | undefined): boolean => {

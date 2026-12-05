@@ -54,7 +54,7 @@ describe('directory mapping helpers', () => {
 
   it('maps addresses to canonical board paths and back', () => {
     expect(getBoardPath('business.eth', communities)).toBe('biz');
-    expect(getBoardPath('music-posting.eth', communities)).toBe('mu');
+    expect(getBoardPath('music-posting.bso', communities)).toBe('mu');
     expect(getBoardPath('12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy', communities)).toBe('mu');
     expect(getBoardPath('unknown.example', communities)).toBe('unknown.example');
 
@@ -67,14 +67,18 @@ describe('directory mapping helpers', () => {
     expect(getBoardPath(TRASH_BOARD_ADDRESS, communities)).toBe(TRASH_BOARD_CODE);
     expect(getBoardPath(TRASH_BOARD_PUBLIC_KEY, communities)).toBe(TRASH_BOARD_CODE);
     expect(getCommunityAddress(TRASH_BOARD_CODE, communities)).toBe(TRASH_BOARD_ADDRESS);
-    expect(getCommunityAddress('off-topic.eth', communities)).toBe(TRASH_BOARD_ADDRESS);
+    expect(getBoardPath('off-topic.eth', communities)).toBe('off-topic.eth');
+    expect(getCommunityAddress('off-topic.eth', communities)).toBe('off-topic.eth');
 
     expect(isDirectoryRoute(TRASH_BOARD_CODE, communities)).toBe(false);
     expect(isDirectoryBoard(TRASH_BOARD_CODE, communities)).toBe(false);
   });
 
-  it('compares aliases and directory identifiers correctly', () => {
-    expect(areSameBoardAddress('music-posting.eth', 'music-posting.bso')).toBe(true);
+  it('compares full signed names and recognizes directory codes', () => {
+    expect(areSameBoardAddress('music-posting.bso', 'music-posting.bso')).toBe(true);
+    expect(areSameBoardAddress('music-posting.eth', 'music-posting.bso')).toBe(false);
+    expect(areSameBoardAddress('Music-Posting.bso', 'music-posting.bso')).toBe(false);
+    expect(getBoardPath('music-posting.eth', communities)).toBe('music-posting.eth');
     expect(areSameBoardAddress('music-posting.eth', 'business.eth')).toBe(false);
     expect(areSameBoardAddress(undefined, 'business.eth')).toBe(false);
 

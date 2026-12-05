@@ -621,5 +621,6 @@
   "pass_auth_message_placeholder": "Saisissez l'adresse de votre portefeuille pour afficher le message à signer.",
   "download_backup_confirm": "La sauvegarde contient votre clé de publication. Toute personne qui possède le fichier peut publier en votre nom et savoir quels posts sont les vôtres, même sur les boards qui vous anonymisent. La télécharger ?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) est injoignable pour le moment, les fichiers ne peuvent donc pas être envoyés. Publie sans le fichier ou avec un lien vers un fichier hébergé ailleurs, ou réessaie plus tard.",
-  "upload_failed_corrupt_image": "Échec de l'envoi : votre image semble corrompue ou incomplète. Enregistrez-la à nouveau et réessayez."
+  "upload_failed_corrupt_image": "Échec de l'envoi : votre image semble corrompue ou incomplète. Enregistrez-la à nouveau et réessayez.",
+  "view_on_5archive": "Voir sur 5archive"
 }

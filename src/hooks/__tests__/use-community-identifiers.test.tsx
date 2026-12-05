@@ -119,15 +119,12 @@ describe('useCommunityIdentifier', () => {
     });
   });
 
-  it('canonicalizes hidden special board aliases before loading communities', async () => {
+  it('keeps a historical ENS name distinct from the special board identity', async () => {
     testState.address = 'off-topic.eth';
 
     await renderHarness(createElement(SingleHarness));
 
-    expect(latestIdentifier).toEqual({
-      name: TRASH_BOARD_ADDRESS,
-      publicKey: TRASH_BOARD_PUBLIC_KEY,
-    });
+    expect(latestIdentifier).toEqual({ name: 'off-topic.eth' });
   });
 
   it('keeps unlisted domain routes as direct community names', async () => {

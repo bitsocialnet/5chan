@@ -621,5 +621,6 @@
   "pass_auth_message_placeholder": "Gib deine Wallet-Adresse ein, um die zu signierende Nachricht zu sehen.",
   "download_backup_confirm": "Die Sicherung enthält Ihren Posting-Schlüssel. Wer die Datei hat, kann in Ihrem Namen posten und erkennen, welche Posts von Ihnen sind, auch auf Boards, die Sie anonymisieren. Herunterladen?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) ist gerade nicht erreichbar, daher können keine Dateien hochgeladen werden. Poste ohne die Datei oder mit einem Link zu einer anderswo gehosteten Datei, oder versuche es später erneut.",
-  "upload_failed_corrupt_image": "Upload fehlgeschlagen: Ihr Bild scheint beschädigt oder unvollständig zu sein. Speichern Sie es erneut und versuchen Sie es noch einmal."
+  "upload_failed_corrupt_image": "Upload fehlgeschlagen: Ihr Bild scheint beschädigt oder unvollständig zu sein. Speichern Sie es erneut und versuchen Sie es noch einmal.",
+  "view_on_5archive": "Auf 5archive ansehen"
 }

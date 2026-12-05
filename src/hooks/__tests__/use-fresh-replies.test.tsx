@@ -302,10 +302,10 @@ describe('useFreshReplies', () => {
     expect(testState.accountCommentsCalls).toContainEqual({ commentIndices: [4] });
   });
 
-  it('replaces indexed replies when the account comment still belongs to the same thread', () => {
+  it('replaces indexed replies for the same thread and exact board address', () => {
     testState.post = {
       cid: 'thread-cid',
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
     };
     testState.replies = [
       {
@@ -313,7 +313,7 @@ describe('useFreshReplies', () => {
         index: 5,
         parentCid: 'thread-cid',
         postCid: 'thread-cid',
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
     testState.accountComments = [
@@ -332,5 +332,10 @@ describe('useFreshReplies', () => {
 
     expect(latestValue[0]).toBe(testState.accountComments[0] as never);
     expect(latestValue[0]?.number).toBe(9);
+
+    testState.accountComments = [{ ...testState.accountComments[0], communityAddress: 'music.eth' }];
+    renderHook();
+
+    expect(latestValue[0]).toBe(testState.replies[0] as never);
   });
 });

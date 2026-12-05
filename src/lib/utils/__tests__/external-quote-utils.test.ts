@@ -3,8 +3,7 @@ import { getExternalQuoteBoardAddress, getExternalQuoteBoardLabel } from '../ext
 
 const directories = [
   {
-    address: 'music-posting.eth',
-    name: 'music-posting.bso',
+    address: 'music-posting.bso',
     title: '/mu/ - Music',
   },
   {
@@ -15,19 +14,19 @@ const directories = [
 ];
 
 describe('external quote board resolution', () => {
-  it('canonicalizes same-board aliases through the directories list', () => {
+  it('keeps a historical same-board quote scoped to its ENS name', () => {
     const reference = {
-      communityAddress: 'music-posting.bso',
+      communityAddress: 'music-posting.eth',
       kind: 'same-board' as const,
       number: 42,
       raw: '>>42',
     };
 
     expect(getExternalQuoteBoardAddress(reference, directories)).toBe('music-posting.eth');
-    expect(getExternalQuoteBoardLabel(reference, directories)).toBe('mu');
+    expect(getExternalQuoteBoardLabel(reference, directories)).toBe('music-posting.eth');
   });
 
-  it('canonicalizes cross-board aliases through the directories list', () => {
+  it('canonicalizes an exact cross-board name through the directories list', () => {
     const reference = {
       boardIdentifier: 'music-posting.bso',
       kind: 'cross-board' as const,
@@ -35,7 +34,7 @@ describe('external quote board resolution', () => {
       raw: '>>>/music-posting.bso/77',
     };
 
-    expect(getExternalQuoteBoardAddress(reference, directories)).toBe('music-posting.eth');
+    expect(getExternalQuoteBoardAddress(reference, directories)).toBe('music-posting.bso');
     expect(getExternalQuoteBoardLabel(reference, directories)).toBe('mu');
   });
 });

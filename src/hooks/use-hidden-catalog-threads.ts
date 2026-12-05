@@ -4,7 +4,7 @@ import { isCommentArchived } from '../lib/utils/comment-moderation-utils';
 import { sortCatalogFeedForDisplay, type CatalogSortType } from '../lib/utils/catalog-sort';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import useHiddenCatalogThreadsStore from '../stores/use-hidden-catalog-threads-store';
-import { findDirectoryByAddress, normalizeBoardAddress, useDirectories, type DirectoryCommunity } from './use-directories';
+import { findDirectoryByAddress, useDirectories, type DirectoryCommunity } from './use-directories';
 
 type HiddenCatalogThreadsOptions = {
   candidateComments?: readonly Comment[];
@@ -21,28 +21,26 @@ type HiddenCatalogThreadsResult = {
 
 const getHiddenCatalogThreadsScopeKey = (communityAddresses: readonly string[]): string => communityAddresses.filter(Boolean).slice().sort().join('\u0000');
 
-const addAddressKeys = (keys: Set<string>, address: string | undefined) => {
+const addAddressKey = (keys: Set<string>, address: string | undefined) => {
   if (!address) {
     return;
   }
 
   keys.add(address);
-  keys.add(normalizeBoardAddress(address));
 };
 
 export const getBoardAddressKeys = (address: string | undefined, directories: DirectoryCommunity[]): Set<string> => {
   const keys = new Set<string>();
-  addAddressKeys(keys, address);
+  addAddressKey(keys, address);
 
   const directory = findDirectoryByAddress(directories, address);
   if (directory) {
-    addAddressKeys(keys, directory.address);
-    addAddressKeys(keys, directory.name);
-    addAddressKeys(keys, directory.publicKey);
-    addAddressKeys(keys, directory.directoryCode);
+    addAddressKey(keys, directory.address);
+    addAddressKey(keys, directory.name);
+    addAddressKey(keys, directory.publicKey);
+    addAddressKey(keys, directory.directoryCode);
   }
 
-  keys.delete('');
   return keys;
 };
 

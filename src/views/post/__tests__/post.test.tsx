@@ -48,9 +48,11 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
+  archiveLookup: vi.fn(),
   accountCommentsByCid: {} as Record<string, TestComment | undefined>,
   cachedComments: {} as Record<string, TestComment>,
   cidCommunityAddress: undefined as string | undefined,
+  cidPayloadFailed: false,
   communityFieldAddress: undefined as string | undefined,
   commentsByCid: {} as Record<string, TestComment>,
   directories: [{ address: 'music-posting.eth', name: 'music-posting.eth', publicKey: 'music-public-key', title: '/mu/ - Music' }] as Array<{
@@ -110,6 +112,10 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+vi.mock('../../../lib/archive-post-link', () => ({
+  get5archiveThreadUrl: testState.archiveLookup,
+}));
+
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
   return {
@@ -163,7 +169,10 @@ vi.mock('../../../hooks/use-stable-community', () => ({
 }));
 
 vi.mock('../../../hooks/use-comment-cid-payload', () => ({
-  useCommentCidPayload: () => ({ communityAddress: testState.cidCommunityAddress, state: testState.cidCommunityAddress ? 'succeeded' : 'idle' }),
+  useCommentCidPayload: () => ({
+    communityAddress: testState.cidCommunityAddress,
+    state: testState.cidPayloadFailed ? 'failed' : testState.cidCommunityAddress ? 'succeeded' : 'idle',
+  }),
 }));
 
 vi.mock('../../../hooks/use-resolved-community-address', () => ({
@@ -320,7 +329,7 @@ const flushEffects = async (count = 5) => {
   }
 };
 
-const renderPostPage = async (initialEntry: string | { pathname: string; state?: unknown }) => {
+const renderPostPage = async (initialEntry: string | { pathname: string; hash?: string; search?: string; state?: unknown }) => {
   await act(async () => {
     root.render(
       createElement(
@@ -329,7 +338,7 @@ const renderPostPage = async (initialEntry: string | { pathname: string; state?:
         createElement(
           Routes,
           {},
-          createElement(Route, { path: '/all/thread/:commentCid', element: createElement(PostPage) }),
+          createElement(Route, { path: '/thread/:commentCid', element: createElement(PostPage) }),
           createElement(Route, { path: '/:boardIdentifier/thread/:commentCid', element: createElement(PostPage) }),
         ),
       ),
@@ -341,9 +350,11 @@ const renderPostPage = async (initialEntry: string | { pathname: string; state?:
 describe('Post', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.archiveLookup.mockReset().mockResolvedValue(null);
     testState.accountCommentsByCid = {};
     testState.cachedComments = {};
     testState.cidCommunityAddress = undefined;
+    testState.cidPayloadFailed = false;
     testState.communityFieldAddress = undefined;
     testState.commentsByCid = {};
     testState.directories = [{ address: 'music-posting.eth', name: 'music-posting.eth', publicKey: 'music-public-key', title: '/mu/ - Music' }];
@@ -972,6 +983,22 @@ describe('Post', () => {
     expect(testState.navigateMock).toHaveBeenCalledWith('/business-and-finance.bso/thread/comment-1?focus=1#reply-2', { replace: true });
   });
 
+  it('restores the board route and preserves the reply target after a CID-only live thread resolves', async () => {
+    const replyCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    const rootCid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    testState.resolvedDirectoryBoardPath = 'mu';
+    testState.isDirectoryCandidate = true;
+    testState.commentsByCid = {
+      [replyCid]: { cid: replyCid, parentCid: rootCid, postCid: rootCid, communityAddress: 'music-posting.bso', timestamp: 2, updatedAt: 3 },
+      [rootCid]: { cid: rootCid, postCid: rootCid, communityAddress: 'music-posting.bso', timestamp: 1, updatedAt: 3 },
+    };
+    const state = { scrollThreadContainerCid: rootCid };
+
+    await renderPostPage({ pathname: `/thread/${replyCid}`, search: '?focus=1', hash: `#${replyCid}`, state });
+
+    expect(testState.navigateMock).toHaveBeenCalledWith(`/mu/thread/${replyCid}?focus=1#${replyCid}`, { replace: true, state });
+  });
+
   it('does not subscribe to an OP a second time when its postCid points to itself', async () => {
     testState.commentsByCid = {
       'thread-cid': {
@@ -1041,7 +1068,7 @@ describe('Post', () => {
     expect(testState.navigateMock).toHaveBeenCalledWith('/biz/thread/comment-1', { replace: true });
   });
 
-  it('hydrates multiboard thread pages from a legacy-only comment address', async () => {
+  it('hydrates CID-only thread pages with the legacy board identity', async () => {
     testState.resolvedCommunityAddress = undefined;
     testState.commentsByCid = {
       'legacy-cid': {
@@ -1062,12 +1089,12 @@ describe('Post', () => {
       },
     };
 
-    await renderPostPage('/all/thread/legacy-cid');
+    await renderPostPage('/thread/legacy-cid');
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('legacy-cid:none:1');
     expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('legacy-cid:7:music-posting.eth:false');
     expect(testState.communityFieldAddress).toBe('music-posting.eth');
-    expect(document.title).toBe('all - Legacy thread... - 5chan');
+    expect(document.title).toBe('/mu/ - Music - Legacy thread... - 5chan');
     expect(testState.navigateMock).not.toHaveBeenCalled();
   });
 
@@ -1283,6 +1310,120 @@ describe('Post', () => {
 
     expect(container.querySelector('[data-testid="post-desktop"]')).toBeNull();
     expect(Array.from(container.querySelectorAll('[data-testid="error-display"]')).map((node) => node.textContent)).toEqual(['invalid signature']);
+  });
+
+  it('offers the exact old reply permalink alongside the terminal live error', async () => {
+    const replyCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    testState.commentsByCid = { [replyCid]: { error: new Error('reply unavailable'), state: 'failed' } };
+    testState.archiveLookup.mockResolvedValueOnce(`https://5archive.org/c/${replyCid}`);
+
+    await renderPostPage(`/mu/thread/${replyCid}`);
+    await act(async () => {
+      await vi.waitFor(() => expect(testState.archiveLookup).toHaveBeenCalledWith(replyCid, ''));
+    });
+
+    expect(container.textContent).toContain('reply unavailable');
+    expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(`https://5archive.org/c/${replyCid}`);
+  });
+
+  it('retries a temporary archive failure and shows the validated link after recovery', async () => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    const href = `https://5archive.org/c/${cid}`;
+    testState.commentsByCid = { [cid]: { error: new Error('thread unavailable'), state: 'failed' } };
+    testState.archiveLookup.mockRejectedValueOnce(new Error('search provider unavailable')).mockResolvedValueOnce(href);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    try {
+      await renderPostPage(`/mu/thread/${cid}`);
+      await act(async () => {
+        await vi.dynamicImportSettled();
+      });
+      expect(testState.archiveLookup).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('a[href^="https://5archive.org/"]')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+      expect(testState.archiveLookup).toHaveBeenCalledTimes(2);
+      expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(href);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('offers an exact archive link when a historical CID keeps retrying', async () => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    const hash = '#pQmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    const href = `https://5archive.org/c/${hash.slice(2)}`;
+    testState.commentsByCid = { [cid]: { cid, state: 'fetching-ipfs' } };
+    testState.archiveLookup.mockResolvedValueOnce(href);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    try {
+      await renderPostPage({ pathname: `/thread/${cid}`, hash, state: { archiveBoardAddress: 'music-posting.eth' } });
+      expect(testState.archiveLookup).not.toHaveBeenCalled();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    await act(async () => {
+      await vi.waitFor(() => expect(testState.archiveLookup).toHaveBeenCalledWith(cid, hash));
+    });
+    expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(href);
+  });
+
+  it.each(['CID lookup', 'thread update'])('offers the archive after a failed %s while the live thread keeps retrying', async (lookup) => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    const replyCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    testState.cidPayloadFailed = lookup === 'CID lookup';
+    testState.commentsByCid = {
+      [cid]: { cid, state: 'fetching-ipfs', ...(lookup === 'thread update' && { error: new Error('live lookup failed') }) },
+    };
+    testState.archiveLookup.mockResolvedValueOnce(`https://5archive.org/c/${replyCid}`);
+
+    await renderPostPage(`/mu/thread/${cid}#p${replyCid}`);
+    await act(async () => {
+      await vi.waitFor(() => expect(testState.archiveLookup).toHaveBeenCalledWith(cid, `#p${replyCid}`));
+    });
+
+    expect(container.querySelector('[data-testid="post-desktop"]')).not.toBeNull();
+    expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(`https://5archive.org/c/${replyCid}`);
+  });
+
+  it.each(['/thread', '/all/thread', '/12D3KooWBmBuPgqdWd1xfP1f1QW6dcC5knpvW9zpY1aVDgrJUCH9/thread', '/mu/thread'])(
+    'keeps failed unlisted CIDs private on %s',
+    async (path) => {
+      const cid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+      testState.commentsByCid = {
+        [cid]: {
+          cid,
+          state: 'failed',
+          error: new Error('thread unavailable'),
+          ...(path === '/mu/thread' && { communityAddress: 'private-board.bso', timestamp: 1 }),
+        },
+      };
+
+      await renderPostPage(`${path}/${cid}`);
+      await act(async () => {
+        await vi.dynamicImportSettled();
+      });
+
+      expect(testState.archiveLookup).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['loading', 'ready'])('does not ask 5archive while a live thread is %s', async (phase) => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    testState.cidPayloadFailed = phase === 'ready';
+    testState.commentsByCid = {
+      [cid]: phase === 'loading' ? { cid, state: 'fetching-ipfs' } : { cid, state: 'succeeded', updatedAt: 2, timestamp: 1 },
+    };
+
+    await renderPostPage(`/mu/thread/${cid}`);
+
+    expect(testState.archiveLookup).not.toHaveBeenCalled();
+    expect(container.querySelector('a[href^="https://5archive.org/"]')).toBeNull();
   });
 
   it('keeps thread comments frozen even with Auto checked, so only updates change the thread', async () => {

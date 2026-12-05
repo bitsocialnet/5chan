@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useParams } from 'react-router-dom';
 import type { CommunitySyncState } from '@bitsocial/bitsocial-react-hooks';
-import { normalizeBoardAddress, useDirectories } from './use-directories';
+import { useDirectories } from './use-directories';
 import { getDirectoryCodeForBoardAddress, pickDirectoryWinner, useDirectoryList, type DirectoryListBoard } from './use-directory-list';
 import type { DirectoryList } from '../lib/utils/directory-list-utils';
 import { getDirectoryBoardEligibility, type DirectoryBoardRecord } from '../lib/directory-board-requirements';
@@ -10,7 +10,7 @@ import useCommunityOfflineStore from '../stores/use-community-offline-store';
 import { areSameBoardAddress, getCommunityAddress, getBoardPath, isDirectoryRoute } from '../lib/utils/route-utils';
 import { isCommunityKnownOffline, type CommunityFreshnessState } from '../lib/utils/community-freshness-utils';
 import { communitiesStore as useCommunitiesStore } from '../lib/bitsocial-internals/stores';
-import { getDirectoryCandidateBoardByAddress } from '../lib/utils/directory-list-lookup-utils';
+import { getDirectoryCandidateBoardByAddress, isLegacyEnsBoardAddress } from '../lib/utils/directory-list-lookup-utils';
 
 interface ResolvedDirectoryBoardPath {
   boardPath: string | undefined;
@@ -38,7 +38,7 @@ interface CommunityLifecycleState {
   record?: DirectoryBoardRecord;
 }
 
-// Directory boards and lifecycle maps are immutable. Share alias scans across
+// Directory boards and lifecycle maps are immutable. Share store scans across
 // readers while keeping only the current store version and weak candidate keys.
 let cachedCommunities: StoredCommunities | undefined;
 let cachedSyncStatuses: CommunitySyncStatuses | undefined;
@@ -53,13 +53,10 @@ const getCommunityLifecycleState = (
   let syncStatus = (communityPublicKey && syncStatuses?.[communityPublicKey]) || syncStatuses?.[communityAddress] || undefined;
   let matchedCommunity: StoredCommunity | undefined;
   let matchedRecord: StoredCommunity | undefined;
-  const normalizedAddress = normalizeBoardAddress(communityAddress);
 
   for (const [key, community] of Object.entries(communities || {})) {
     const storedIdentifiers = [key, community?.address, community?.name, community?.publicKey];
-    const matchesCommunity =
-      (communityPublicKey && storedIdentifiers.includes(communityPublicKey)) ||
-      storedIdentifiers.some((identifier) => identifier && normalizeBoardAddress(identifier) === normalizedAddress);
+    const matchesCommunity = (communityPublicKey && storedIdentifiers.includes(communityPublicKey)) || storedIdentifiers.includes(communityAddress);
     if (!matchesCommunity) continue;
 
     if (
@@ -225,7 +222,7 @@ export const useResolvedCommunityAddress = (boardIdentifierOverride?: string): s
   const winnerAddress = useDirectoryWinnerAddress(list, isCode);
 
   return useMemo(() => {
-    if (!boardIdentifier) return undefined;
+    if (!boardIdentifier || isLegacyEnsBoardAddress(boardIdentifier)) return undefined;
     if (isCode && winnerAddress) {
       return winnerAddress;
     }

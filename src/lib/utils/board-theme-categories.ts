@@ -28,7 +28,7 @@ export const getBoardThemeCategories = (): BoardThemeCategories => {
   const codes = new Set([...vendoredDirectoryLists.directories.map((list) => list.directoryCode), ...SPECIAL_BOARDS.map((board) => board.directoryCode)]);
   const addresses = new Set([
     ...vendoredDirectoryLists.directories.flatMap((list) => list.boards.map((board) => board.address)),
-    ...SPECIAL_BOARDS.flatMap((board) => [board.address, ...(board.publicKey ? [board.publicKey] : []), ...(board.aliases ?? [])]),
+    ...SPECIAL_BOARDS.flatMap((board) => [board.address, ...(board.publicKey ? [board.publicKey] : [])]),
   ]);
   return {
     codes: Object.fromEntries([...codes].map((code) => [code, categoryOf(code)])),

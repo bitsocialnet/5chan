@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   __resetDirectoriesModuleStateForTests,
   findDirectoryByAddress,
-  normalizeBoardAddress,
   useDirectories,
   useDirectoriesMetadata,
   useDirectoriesState,
@@ -48,7 +47,7 @@ let container: HTMLDivElement;
 let fetchMock: ReturnType<typeof vi.fn>;
 let warnSpy: ReturnType<typeof vi.spyOn>;
 
-const HookHarness = ({ address = 'music-posting.eth' }: { address?: string }) => {
+const HookHarness = ({ address = 'music-posting.bso' }: { address?: string }) => {
   const directories = useDirectories();
   const state = useDirectoriesState();
   const addresses = useDirectoryAddresses();
@@ -213,7 +212,7 @@ describe('use-directories', () => {
     __resetDirectoriesModuleStateForTests();
   });
 
-  it('normalizes aliases and finds matching directories by exact or alias address', () => {
+  it('matches directories by exact board name and public key', () => {
     const communities = [
       {
         address: 'music-posting.bso',
@@ -224,12 +223,9 @@ describe('use-directories', () => {
       { address: 'business.eth', title: '/biz/ - Business & Finance' },
     ];
 
-    expect(normalizeBoardAddress('music-posting.eth')).toBe('music-posting');
-    expect(normalizeBoardAddress('business.bso')).toBe('business');
-    expect(normalizeBoardAddress('business.xyz')).toBe('business.xyz');
-
     expect(findDirectoryByAddress(communities, 'music-posting.bso')?.address).toBe('music-posting.bso');
-    expect(findDirectoryByAddress(communities, 'music-posting.eth')?.address).toBe('music-posting.bso');
+    expect(findDirectoryByAddress(communities, 'music-posting.eth')).toBeUndefined();
+    expect(findDirectoryByAddress(communities, 'Music-Posting.bso')).toBeUndefined();
     expect(findDirectoryByAddress(communities, '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy')?.address).toBe('music-posting.bso');
     expect(findDirectoryByAddress([], '12D3KooWNFgjQWX2EUEs7pixdjkWSLh21EZ9NeYnV8iMaCyYhLGJ')).toBeUndefined();
     expect(findDirectoryByAddress(communities, undefined)).toBeUndefined();

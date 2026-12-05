@@ -261,7 +261,7 @@ describe('interaction stores', () => {
     expect(usePostNumberStore.getState().numberToCid).toBe(numberToCidRef);
   });
 
-  it('merges alias-scoped post number maps when the exact board scope is only partially populated', () => {
+  it('keeps board post number maps separate when names differ', () => {
     const numberToCid = {
       'music.eth': {
         1: 'op-cid',
@@ -272,12 +272,9 @@ describe('interaction stores', () => {
       },
     };
 
-    expect(getScopedNumberToCidMap(numberToCid, 'music.bso')).toEqual({
-      1: 'op-cid',
-      2: 'reply-cid',
-      30: 'late-reply-cid',
-    });
-    expect(getCidForPostNumber(numberToCid, 'music.bso', 1)).toBe('op-cid');
+    expect(getScopedNumberToCidMap(numberToCid, 'music.bso')).toEqual({ 30: 'late-reply-cid' });
+    expect(getCidForPostNumber(numberToCid, 'music.eth', 1)).toBe('op-cid');
+    expect(getCidForPostNumber(numberToCid, 'music.bso', 1)).toBeUndefined();
     expect(getCidForPostNumber(numberToCid, 'music.bso', 30)).toBe('late-reply-cid');
   });
 

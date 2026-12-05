@@ -11,9 +11,9 @@ __metadata:
   dependencies:
     "@babel/core": "npm:7.29.7"
     "@bbob/parser": "npm:4.4.1"
-    "@bitsocial/bitsocial-react-hooks": "npm:0.4.2"
-    "@bitsocial/bso-resolver": "npm:0.0.10"
-    "@bitsocial/pubsub-voting": "npm:0.7.8"
+    "@bitsocial/bitsocial-react-hooks": "npm:0.5.0"
+    "@bitsocial/bso-resolver": "npm:0.2.0"
+    "@bitsocial/pubsub-voting": "npm:0.7.17"
     "@capacitor/android": "npm:8.5.3"
     "@capacitor/app": "npm:8.1.2"
     "@capacitor/browser": "npm:8.0.5"
@@ -31,7 +31,8 @@ __metadata:
     "@floating-ui/react": "npm:0.27.20"
     "@noble/curves": "npm:2.0.1"
     "@noble/hashes": "npm:2.0.1"
-    "@pkcprotocol/pkc-js": "npm:0.0.163"
+    "@pkcprotocol/pkc-js": "npm:0.0.171"
+    "@pkcprotocol/pkc-logger": "npm:0.3.1"
     "@playwright/cli": "npm:0.1.22"
     "@react-spring/web": "npm:10.1.2"
     "@reforged/maker-appimage": "npm:5.3.1"
@@ -107,7 +108,7 @@ __metadata:
     tcp-port-used: "npm:1.0.3"
     typescript: "npm:7.0.2"
     util: "npm:0.12.5"
-    viem: "npm:2.57.10"
+    viem: "npm:2.58.8"
     vite: "npm:8.3.5"
     vite-plugin-pwa: "npm:1.3.0"
     vitest: "npm:5.0.5"
@@ -1816,15 +1817,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/bitsocial-react-hooks@npm:0.4.2":
-  version: 0.4.2
-  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.4.2"
+"@bitsocial/bitsocial-react-hooks@npm:0.5.0":
+  version: 0.5.0
+  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.5.0"
   dependencies:
-    "@bitsocial/bso-resolver": "npm:0.0.10"
-    "@noble/curves": "npm:2.2.0"
-    "@noble/hashes": "npm:2.2.0"
-    "@pkcprotocol/pkc-js": "npm:0.0.154"
+    "@bitsocial/bso-resolver": "npm:0.2.0"
+    "@noble/curves": "npm:2.4.0"
+    "@noble/hashes": "npm:2.4.0"
+    "@pkcprotocol/pkc-js": "npm:0.0.171"
     "@pkcprotocol/pkc-logger": "npm:0.1.0"
+    "@pkcprotocol/pkc-logger-v3": "npm:@pkcprotocol/pkc-logger@0.3.1"
     ethers: "npm:5.8.0"
     localforage: "npm:1.10.0"
     multiformats: "npm:13.4.2"
@@ -1837,34 +1839,39 @@ __metadata:
     zustand: "npm:4.5.7"
   peerDependencies:
     react: ">=16.8"
-  checksum: 10c0/66ff7175f2db4ac8073b0d76d7e6d3009d7c8a81c5bb20d797d2743689b22d5ecabd55e5f169e278b2a6a30b4039980b801478f4e009259fbe3bb8386a2953b7
+  checksum: 10c0/2392f31b435332df3516abef94d38b031d87363c25df55dee46c7f3511c26ed82003fd927733caa53a8488d7c3120b79e7ca8f9dbe287560cd4a10de5bb3353c
   languageName: node
   linkType: hard
 
-"@bitsocial/bso-resolver@npm:0.0.10":
-  version: 0.0.10
-  resolution: "@bitsocial/bso-resolver@npm:0.0.10"
+"@bitsocial/bso-resolver@npm:0.2.0":
+  version: 0.2.0
+  resolution: "@bitsocial/bso-resolver@npm:0.2.0"
   dependencies:
-    "@pkcprotocol/pkc-logger": "npm:0.1.0"
-    viem: "npm:2.55.1"
-  checksum: 10c0/6dd612cb374fadb4f23d37eb6f48292032efa64867871a3d2f81b0c1a4d9a4bdb6463afb0d737ec60a78a39505d92aaf42586812356e31e21b49012daf8fd55c
+    viem: "npm:2.58.8"
+  peerDependencies:
+    "@pkcprotocol/pkc-js": ">=0.0.165"
+  peerDependenciesMeta:
+    "@pkcprotocol/pkc-js":
+      optional: true
+  checksum: 10c0/4cb1cb7b8e450143bda399a32480db7ad405b1ae62d35e5392427ea6122a078becfe899efdab86ef29b86ba80ec304690c8ff41daa027ac5eac7f7fea7cd723b
   languageName: node
   linkType: hard
 
-"@bitsocial/pubsub-voting@npm:0.7.8":
-  version: 0.7.8
-  resolution: "@bitsocial/pubsub-voting@npm:0.7.8"
+"@bitsocial/pubsub-voting@npm:0.7.17":
+  version: 0.7.17
+  resolution: "@bitsocial/pubsub-voting@npm:0.7.17"
   dependencies:
     "@ipld/dag-cbor": "npm:10.0.2"
-    "@libp2p/interface": "npm:3.3.0"
+    "@libp2p/interface": "npm:3.4.0"
+    "@pkcprotocol/pkc-logger": "npm:0.3.1"
     better-sqlite3: "npm:12.9.0"
-    helia: "npm:7.1.10"
+    helia: "npm:7.1.16"
     localforage: "npm:1.10.0"
-    multiformats: "npm:14.0.5"
-    p-limit: "npm:7.3.1"
-    viem: "npm:2.56.0"
-    zod: "npm:4.3.6"
-  checksum: 10c0/ba7c46432b4c5342f8f3e38c2cf2fe03cf0ec09c77bb3639bca7e2f912ce666383aca0ecf52b1b584fe42cba924030c70da12d087ace30b173f1e1ec7101b327
+    multiformats: "npm:14.0.7"
+    p-limit: "npm:7.3.3"
+    viem: "npm:2.57.4"
+    zod: "npm:4.6.7"
+  checksum: 10c0/12e5ff1801ed7def4417af63d34ce47f153a040660b7a28073b19ec5cb4399eea2770d5473eaeac3bb50f691db2550eda21d794d5a1cff84d11631a2a21eb999
   languageName: node
   linkType: hard
 
@@ -1987,39 +1994,6 @@ __metadata:
   version: 2.1.0
   resolution: "@chainsafe/is-ip@npm:2.1.0"
   checksum: 10c0/a6c64cfa845979101e808a4398cc7e45ba8ea0a8e30097cdf12306dd084bcc6d92e008221386ae0819f1b53c78bcc634a415537ec970d6ff65cdb62d8445e1d5
-  languageName: node
-  linkType: hard
-
-"@chainsafe/libp2p-noise@npm:^17.0.0":
-  version: 17.0.0
-  resolution: "@chainsafe/libp2p-noise@npm:17.0.0"
-  dependencies:
-    "@chainsafe/as-chacha20poly1305": "npm:^0.1.0"
-    "@chainsafe/as-sha256": "npm:^1.2.0"
-    "@libp2p/crypto": "npm:^5.1.9"
-    "@libp2p/interface": "npm:^3.0.0"
-    "@libp2p/peer-id": "npm:^6.0.0"
-    "@libp2p/utils": "npm:^7.0.0"
-    "@noble/ciphers": "npm:^2.0.1"
-    "@noble/curves": "npm:^2.0.1"
-    "@noble/hashes": "npm:^2.0.1"
-    protons-runtime: "npm:^5.6.0"
-    uint8arraylist: "npm:^2.4.8"
-    uint8arrays: "npm:^5.1.0"
-    wherearewe: "npm:^2.0.1"
-  checksum: 10c0/7a11df5254336fffbe5ad346b3bcb186e600d74bd59813c6a52e4e72db034dea353452d093497623e5a92203d57df29063544f18f8e7d264a4646bcc739643c2
-  languageName: node
-  linkType: hard
-
-"@chainsafe/libp2p-yamux@npm:^8.0.1":
-  version: 8.0.1
-  resolution: "@chainsafe/libp2p-yamux@npm:8.0.1"
-  dependencies:
-    "@libp2p/interface": "npm:^3.0.0"
-    "@libp2p/utils": "npm:^7.0.0"
-    race-signal: "npm:^2.0.0"
-    uint8arraylist: "npm:^2.4.8"
-  checksum: 10c0/af225414d080ec313baa4ef3d591acfa757368574bd13e69708497ada3394639a99183c22628d7daa1bddf931b4557139a1e851a69a325dec04b618e10d76b36
   languageName: node
   linkType: hard
 
@@ -3477,55 +3451,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@helia/bitswap@npm:^4.0.14":
-  version: 4.0.14
-  resolution: "@helia/bitswap@npm:4.0.14"
-  dependencies:
-    "@helia/interface": "npm:^7.1.1"
-    "@helia/libp2p": "npm:^2.1.3"
-    "@helia/utils": "npm:^3.0.5"
-    "@libp2p/interface": "npm:^3.2.3"
-    "@libp2p/logger": "npm:^6.2.8"
-    "@libp2p/peer-collections": "npm:^7.0.21"
-    "@libp2p/peer-id": "npm:^6.0.10"
-    "@libp2p/utils": "npm:^7.2.2"
-    "@multiformats/multiaddr": "npm:^13.0.3"
-    any-signal: "npm:^4.2.0"
-    interface-blockstore: "npm:^7.0.1"
-    interface-store: "npm:^8.0.0"
-    it-drain: "npm:^3.0.12"
-    it-length-prefixed: "npm:^11.0.1"
-    it-map: "npm:^3.1.6"
-    it-pushable: "npm:^3.2.4"
-    it-take: "npm:^3.0.11"
-    it-to-buffer: "npm:^5.0.0"
-    multiformats: "npm:^14.0.0"
-    p-defer: "npm:^4.0.1"
-    progress-events: "npm:^1.1.0"
-    protons-runtime: "npm:^7.0.0"
-    race-event: "npm:^1.6.1"
-    uint8-varint: "npm:^3.0.0"
-    uint8arraylist: "npm:^3.0.2"
-    uint8arrays: "npm:^6.1.1"
-  checksum: 10c0/941a2186a06ad412a31b8034c1c8214966324c22855ea94784f7e9953c226bafdc73fd5032ba7470b44dff0ea5c068cd4810406af4e8864a52a566cbcc488f68
-  languageName: node
-  linkType: hard
-
-"@helia/delegated-routing-client@npm:^1.0.6":
-  version: 1.0.6
-  resolution: "@helia/delegated-routing-client@npm:1.0.6"
-  dependencies:
-    "@helia/delegated-routing-v1-http-api-client": "npm:^9.0.0"
-    "@helia/interface": "npm:^7.1.1"
-    "@libp2p/interface": "npm:^3.2.3"
-    it-first: "npm:^3.0.11"
-    it-map: "npm:^3.1.6"
-    multiformats: "npm:^14.0.0"
-    uint8arrays: "npm:^6.1.1"
-  checksum: 10c0/cab7b5c5b74dfaef291b938ce10ba83936a8d095671c26ed44a1d589f2562536224a46462020e6f2542c029f94caffd394ba56085a5ea1c617d04d510ac51034
-  languageName: node
-  linkType: hard
-
 "@helia/delegated-routing-client@npm:^1.0.7":
   version: 1.0.7
   resolution: "@helia/delegated-routing-client@npm:1.0.7"
@@ -3561,18 +3486,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@helia/fallback-router@npm:^1.1.1":
-  version: 1.1.1
-  resolution: "@helia/fallback-router@npm:1.1.1"
-  dependencies:
-    "@helia/interface": "npm:^7.1.1"
-    "@multiformats/uri-to-multiaddr": "npm:^10.0.0"
-    multiformats: "npm:^14.0.0"
-    uint8arrays: "npm:^6.1.1"
-  checksum: 10c0/d11a2d3769e3f5a4a4cbfd49c623610ba7cfc22a71aa4181d6bcc2019a95df52f12333e207275a92d07e9296fd540331e063d58562f29ebfa29be3a0980a6430
-  languageName: node
-  linkType: hard
-
 "@helia/fallback-router@npm:^1.1.2":
   version: 1.1.2
   resolution: "@helia/fallback-router@npm:1.1.2"
@@ -3585,18 +3498,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@helia/http@npm:^4.0.6":
-  version: 4.0.6
-  resolution: "@helia/http@npm:4.0.6"
-  dependencies:
-    "@helia/delegated-routing-client": "npm:^1.0.6"
-    "@helia/fallback-router": "npm:^1.1.1"
-    "@helia/interface": "npm:^7.1.1"
-    "@helia/trustless-gateway-client": "npm:^1.0.5"
-  checksum: 10c0/60b5e0b05712dd11431abc92b4d832ecc7a34031d691d688b219316658e4309d57a5f1354fac5ed251cdb029a9f9d06a47c3c94717be038d8e3ef06f8e768e68
-  languageName: node
-  linkType: hard
-
 "@helia/http@npm:^4.0.8":
   version: 4.0.8
   resolution: "@helia/http@npm:4.0.8"
@@ -3606,26 +3507,6 @@ __metadata:
     "@helia/interface": "npm:^7.1.2"
     "@helia/trustless-gateway-client": "npm:^1.0.7"
   checksum: 10c0/edb30e0e00dce7aa9d1e3f7ae9e54360707d5dbd27ae867d010de66b6af8f43bcd8d4a9f541a9bba9f1dcdb43265014f22ea758b0d57e6a88f8e3ee020569edd
-  languageName: node
-  linkType: hard
-
-"@helia/interface@npm:^7.1.1":
-  version: 7.1.1
-  resolution: "@helia/interface@npm:7.1.1"
-  dependencies:
-    "@ipshipyard/crypto": "npm:^1.1.0"
-    "@ipshipyard/keychain": "npm:^1.0.2"
-    "@libp2p/interface": "npm:^3.2.3"
-    "@multiformats/dns": "npm:^1.0.13"
-    "@multiformats/multiaddr": "npm:^13.0.3"
-    abort-error: "npm:^1.0.2"
-    birnam: "npm:^1.0.0"
-    interface-blockstore: "npm:^7.0.1"
-    interface-datastore: "npm:^10.0.1"
-    main-event: "npm:^1.0.4"
-    multiformats: "npm:^14.0.0"
-    progress-events: "npm:^1.1.0"
-  checksum: 10c0/7f602add785834bb25a27d26754cfa09f71b7a533282061aa04c243c2653ea4c5e743ec7a3312b425867be020017f1594cbb67d8bb7b459981b085514e29b6d2
   languageName: node
   linkType: hard
 
@@ -3717,66 +3598,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@helia/libp2p@npm:^2.1.3":
-  version: 2.1.3
-  resolution: "@helia/libp2p@npm:2.1.3"
-  dependencies:
-    "@chainsafe/libp2p-noise": "npm:^17.0.0"
-    "@chainsafe/libp2p-yamux": "npm:^8.0.1"
-    "@helia/delegated-routing-client": "npm:^1.0.6"
-    "@helia/delegated-routing-v1-http-api-client": "npm:^9.0.0"
-    "@helia/interface": "npm:^7.1.1"
-    "@ipshipyard/libp2p-auto-tls": "npm:^2.0.1"
-    "@libp2p/autonat": "npm:^3.0.21"
-    "@libp2p/bootstrap": "npm:^12.0.24"
-    "@libp2p/circuit-relay-v2": "npm:^4.2.6"
-    "@libp2p/config": "npm:^1.1.32"
-    "@libp2p/dcutr": "npm:^3.0.21"
-    "@libp2p/http": "npm:^2.0.2"
-    "@libp2p/identify": "npm:^4.1.7"
-    "@libp2p/interface": "npm:^3.2.3"
-    "@libp2p/kad-dht": "npm:^16.3.2"
-    "@libp2p/keychain": "npm:^6.1.2"
-    "@libp2p/mdns": "npm:^12.0.24"
-    "@libp2p/mplex": "npm:^12.0.24"
-    "@libp2p/peer-id": "npm:^6.0.10"
-    "@libp2p/ping": "npm:^3.1.6"
-    "@libp2p/tcp": "npm:^11.0.21"
-    "@libp2p/tls": "npm:^3.1.3"
-    "@libp2p/upnp-nat": "npm:^4.0.21"
-    "@libp2p/webrtc": "npm:^6.0.24"
-    "@libp2p/websockets": "npm:^10.1.14"
-    "@multiformats/multiaddr": "npm:^13.0.3"
-    it-foreach: "npm:^2.1.7"
-    it-map: "npm:^3.1.6"
-    libp2p: "npm:^3.3.3"
-    multiformats: "npm:^14.0.0"
-    uint8arrays: "npm:^6.1.1"
-  checksum: 10c0/678f482ad0f4403b446bf2b581e2eaf2177a203fad68a6771fcc8aa8ef20ecf91ba235cb1722e10dcc449494e0d210bcb25fbaaa789dad70d93035482fdab34c
-  languageName: node
-  linkType: hard
-
-"@helia/trustless-gateway-client@npm:^1.0.5":
-  version: 1.0.5
-  resolution: "@helia/trustless-gateway-client@npm:1.0.5"
-  dependencies:
-    "@helia/interface": "npm:^7.1.1"
-    "@helia/utils": "npm:^3.0.5"
-    "@libp2p/utils": "npm:^7.2.2"
-    "@multiformats/multiaddr": "npm:^13.0.3"
-    "@multiformats/multiaddr-matcher": "npm:^3.0.2"
-    "@multiformats/multiaddr-to-uri": "npm:^12.0.0"
-    "@multiformats/uri-to-multiaddr": "npm:^10.0.0"
-    abort-error: "npm:^1.0.2"
-    birnam: "npm:^1.0.0"
-    multiformats: "npm:^14.0.0"
-    progress-events: "npm:^1.1.0"
-    uint8arraylist: "npm:^3.0.2"
-    uint8arrays: "npm:^6.1.1"
-  checksum: 10c0/c8658455723b2035d44d9a44dde9023ff9dd8714b94a0b5040d464a81f3b438ecb9ad52d36581bed747188918552de5ae3cafce7aea77bae2da0262b6f1002f8
-  languageName: node
-  linkType: hard
-
 "@helia/trustless-gateway-client@npm:^1.0.7":
   version: 1.0.7
   resolution: "@helia/trustless-gateway-client@npm:1.0.7"
@@ -3823,24 +3644,6 @@ __metadata:
     sparse-array: "npm:^1.3.2"
     uint8arrays: "npm:^6.1.1"
   checksum: 10c0/c6a0b6786ad34a534b9b58f89b145490d5d9574654efcd1b2517eb7c6fb7544ce89947afdff112680c00dfcabe456a9feed44129b42a1f69e2b62515bfe31005
-  languageName: node
-  linkType: hard
-
-"@helia/utils@npm:^3.0.5":
-  version: 3.0.5
-  resolution: "@helia/utils@npm:3.0.5"
-  dependencies:
-    "@helia/interface": "npm:^7.1.1"
-    "@libp2p/interface": "npm:^3.2.3"
-    "@libp2p/utils": "npm:^7.2.2"
-    "@multiformats/multiaddr": "npm:^13.0.3"
-    it-filter: "npm:^3.1.6"
-    it-to-buffer: "npm:^5.0.0"
-    multiformats: "npm:^14.0.0"
-    p-defer: "npm:^4.0.1"
-    progress-events: "npm:^1.1.0"
-    race-signal: "npm:^2.0.0"
-  checksum: 10c0/1bce89350407dba46a9554eac542a983ee5eaa5ea345c401680cd952e51f3045817dac71a803e99512c03b56c71c90d4d7a01d24e3c4a616d741c7dd8b0fa631
   languageName: node
   linkType: hard
 
@@ -4544,7 +4347,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@libp2p/crypto@npm:^5.0.0, @libp2p/crypto@npm:^5.0.9, @libp2p/crypto@npm:^5.1.12, @libp2p/crypto@npm:^5.1.13, @libp2p/crypto@npm:^5.1.9":
+"@libp2p/crypto@npm:^5.0.0, @libp2p/crypto@npm:^5.0.9, @libp2p/crypto@npm:^5.1.12, @libp2p/crypto@npm:^5.1.13":
   version: 5.1.13
   resolution: "@libp2p/crypto@npm:5.1.13"
   dependencies:
@@ -4877,20 +4680,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@libp2p/interface@npm:3.3.0, @libp2p/interface@npm:^3.3.0":
-  version: 3.3.0
-  resolution: "@libp2p/interface@npm:3.3.0"
-  dependencies:
-    "@multiformats/dns": "npm:^1.0.6"
-    "@multiformats/multiaddr": "npm:^13.0.3"
-    main-event: "npm:^1.0.1"
-    multiformats: "npm:^14.0.0"
-    progress-events: "npm:^1.1.0"
-    uint8arraylist: "npm:^3.0.2"
-  checksum: 10c0/37f622c68fb359d05559188014846a180bfcd1ae70e31477e2f89d881c36cdb33ce692f0c858cd1366e5d3ba7450e05588113c44a91600509179ab3d4450a262
-  languageName: node
-  linkType: hard
-
 "@libp2p/interface@npm:3.4.0, @libp2p/interface@npm:^3.4.0":
   version: 3.4.0
   resolution: "@libp2p/interface@npm:3.4.0"
@@ -4905,7 +4694,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@libp2p/interface@npm:^3.0.0, @libp2p/interface@npm:^3.0.2, @libp2p/interface@npm:^3.1.0":
+"@libp2p/interface@npm:^3.0.2, @libp2p/interface@npm:^3.1.0":
   version: 3.1.0
   resolution: "@libp2p/interface@npm:3.1.0"
   dependencies:
@@ -4944,6 +4733,20 @@ __metadata:
     progress-events: "npm:^1.1.0"
     uint8arraylist: "npm:^3.0.2"
   checksum: 10c0/195d473be79caeec42a14f852b6ac2d3d394ab545938af0dba169f62df4c8dc79d46b642faf02c9fa6c9443fd9abcda18d950fcc8173179d30b4bf5875c553b9
+  languageName: node
+  linkType: hard
+
+"@libp2p/interface@npm:^3.3.0":
+  version: 3.3.0
+  resolution: "@libp2p/interface@npm:3.3.0"
+  dependencies:
+    "@multiformats/dns": "npm:^1.0.6"
+    "@multiformats/multiaddr": "npm:^13.0.3"
+    main-event: "npm:^1.0.1"
+    multiformats: "npm:^14.0.0"
+    progress-events: "npm:^1.1.0"
+    uint8arraylist: "npm:^3.0.2"
+  checksum: 10c0/37f622c68fb359d05559188014846a180bfcd1ae70e31477e2f89d881c36cdb33ce692f0c858cd1366e5d3ba7450e05588113c44a91600509179ab3d4450a262
   languageName: node
   linkType: hard
 
@@ -5254,18 +5057,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@libp2p/peer-id@npm:^6.0.0, @libp2p/peer-id@npm:^6.0.3, @libp2p/peer-id@npm:^6.0.4":
-  version: 6.0.4
-  resolution: "@libp2p/peer-id@npm:6.0.4"
-  dependencies:
-    "@libp2p/crypto": "npm:^5.1.13"
-    "@libp2p/interface": "npm:^3.1.0"
-    multiformats: "npm:^13.4.0"
-    uint8arrays: "npm:^5.1.0"
-  checksum: 10c0/21b300349e8277baf85c0d1fa28ea63864498e0bd5676338aafb7955a554b6d7f273d29927b8685a2adc48436c2e6f53eb40571b9766eefde9d54bd157e03443
-  languageName: node
-  linkType: hard
-
 "@libp2p/peer-id@npm:^6.0.10, @libp2p/peer-id@npm:^6.0.11":
   version: 6.0.11
   resolution: "@libp2p/peer-id@npm:6.0.11"
@@ -5287,6 +5078,18 @@ __metadata:
     multiformats: "npm:^14.0.0"
     uint8arrays: "npm:^6.1.1"
   checksum: 10c0/ee796fc8fb42bbb32999207e0019abf31b62707936ab05ec4d49cce162395b0f072e0602d7bd4d4db38018c4bb011460fe1149fb42f6e187d6ea636d4aa5371f
+  languageName: node
+  linkType: hard
+
+"@libp2p/peer-id@npm:^6.0.3, @libp2p/peer-id@npm:^6.0.4":
+  version: 6.0.4
+  resolution: "@libp2p/peer-id@npm:6.0.4"
+  dependencies:
+    "@libp2p/crypto": "npm:^5.1.13"
+    "@libp2p/interface": "npm:^3.1.0"
+    multiformats: "npm:^13.4.0"
+    uint8arrays: "npm:^5.1.0"
+  checksum: 10c0/21b300349e8277baf85c0d1fa28ea63864498e0bd5676338aafb7955a554b6d7f273d29927b8685a2adc48436c2e6f53eb40571b9766eefde9d54bd157e03443
   languageName: node
   linkType: hard
 
@@ -5520,7 +5323,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@libp2p/utils@npm:^7.0.0, @libp2p/utils@npm:^7.0.10, @libp2p/utils@npm:^7.0.4":
+"@libp2p/utils@npm:^7.0.10, @libp2p/utils@npm:^7.0.4":
   version: 7.0.10
   resolution: "@libp2p/utils@npm:7.0.10"
   dependencies:
@@ -5897,15 +5700,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/curves@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@noble/curves@npm:2.2.0"
-  dependencies:
-    "@noble/hashes": "npm:2.2.0"
-  checksum: 10c0/e545d3bb03ebedd5c04c2cab81342d64f5ce8a4c1019cfe207f3dc69174bc0ad7cfb50effc31bfa8616b8340900f445dd053da7454190428857c4eedd3b51413
-  languageName: node
-  linkType: hard
-
 "@noble/curves@npm:2.4.0":
   version: 2.4.0
   resolution: "@noble/curves@npm:2.4.0"
@@ -5942,13 +5736,6 @@ __metadata:
   version: 2.0.1
   resolution: "@noble/hashes@npm:2.0.1"
   checksum: 10c0/e81769ce21c3b1c80141a3b99bd001f17edea09879aa936692ae39525477386d696101cd573928a304806efb2b9fa751e1dd83241c67d0c84d30091e85c79bdb
-  languageName: node
-  linkType: hard
-
-"@noble/hashes@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@noble/hashes@npm:2.2.0"
-  checksum: 10c0/cad8630c504d6b9271984f685cd0af9101b40988fc2dfbe17ccdf068a9941f95cc5c9957d89e9ca4b7ca94c15cb35f93510c5d53a09fbcc83ee503b93d0a1034
   languageName: node
   linkType: hard
 
@@ -7319,9 +7106,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pkcprotocol/pkc-js@npm:0.0.163":
-  version: 0.0.163
-  resolution: "@pkcprotocol/pkc-js@npm:0.0.163"
+"@pkcprotocol/pkc-js@npm:0.0.171":
+  version: 0.0.171
+  resolution: "@pkcprotocol/pkc-js@npm:0.0.171"
   dependencies:
     "@enhances/with-resolvers": "npm:0.0.5"
     "@helia/bitswap": "npm:4.0.20"
@@ -7343,7 +7130,7 @@ __metadata:
     "@multiformats/murmur3": "npm:2.2.5"
     "@noble/curves": "npm:2.4.0"
     "@noble/hashes": "npm:2.4.0"
-    "@pkcprotocol/pkc-logger": "npm:0.1.0"
+    "@pkcprotocol/pkc-logger": "npm:0.3.1"
     "@types/better-sqlite3": "npm:7.6.13"
     assert: "npm:2.1.0"
     better-sqlite3: "npm:12.9.0"
@@ -7369,7 +7156,6 @@ __metadata:
     limiter-es6-compat: "npm:2.1.2"
     localforage: "npm:1.10.0"
     lodash.merge: "npm:4.6.2"
-    lru-cache: "npm:10.1.0"
     multiformats: "npm:14.0.7"
     node-forge: "npm:1.4.2"
     open-graph-scraper: "npm:6.11.0"
@@ -7391,7 +7177,16 @@ __metadata:
     uuid: "npm:14.0.3"
     ws: "npm:8.22.0"
     zod: "npm:4.6.7"
-  checksum: 10c0/1c7005129531b402dbcb6c3aad5613ac5b8868374d9560616d23fa97bd9e57c690c2633a87abc53be4366281664012c37ba5907c4f66f140ef246817a2c8d001
+  checksum: 10c0/55cafc51e4cdfe54a1ea0689e50d2e01352dd257979f8b2a952aae967e7a6861730198d448eb211f3a27e095c9db328d94be1f68630b40d97944acd7261880d5
+  languageName: node
+  linkType: hard
+
+"@pkcprotocol/pkc-logger-v3@npm:@pkcprotocol/pkc-logger@0.3.1, @pkcprotocol/pkc-logger@npm:0.3.1":
+  version: 0.3.1
+  resolution: "@pkcprotocol/pkc-logger@npm:0.3.1"
+  dependencies:
+    debug: "npm:4.4.3"
+  checksum: 10c0/902aefb362b36801234d52c466401ae9d300750d5ac89ee7a48e0c1ee3c64612f6db92f40d81d9093de7b1b45e3b5bc69630f30fa1d375815d7053e9ddd43220
   languageName: node
   linkType: hard
 
@@ -13126,45 +12921,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"helia@npm:7.1.10":
-  version: 7.1.10
-  resolution: "helia@npm:7.1.10"
-  dependencies:
-    "@helia/bitswap": "npm:^4.0.14"
-    "@helia/http": "npm:^4.0.6"
-    "@helia/interface": "npm:^7.1.1"
-    "@helia/libp2p": "npm:^2.1.3"
-    "@helia/utils": "npm:^3.0.5"
-    "@ipld/dag-cbor": "npm:^10.0.1"
-    "@ipld/dag-json": "npm:^11.0.0"
-    "@ipld/dag-pb": "npm:^4.1.7"
-    "@ipshipyard/crypto": "npm:^1.1.0"
-    "@ipshipyard/keychain": "npm:^1.0.2"
-    "@libp2p/interface": "npm:^3.2.4"
-    "@libp2p/utils": "npm:^7.2.3"
-    "@multiformats/dns": "npm:^1.0.15"
-    "@multiformats/multiaddr": "npm:^13.0.3"
-    abort-error: "npm:^1.0.2"
-    any-signal: "npm:^4.2.0"
-    birnam: "npm:^1.0.0"
-    blockstore-core: "npm:^7.0.1"
-    cborg: "npm:^6.1.1"
-    datastore-core: "npm:^12.0.1"
-    interface-blockstore: "npm:^7.0.1"
-    interface-datastore: "npm:^10.0.1"
-    it-drain: "npm:^3.0.12"
-    it-filter: "npm:^3.1.6"
-    it-foreach: "npm:^2.1.7"
-    it-merge: "npm:^3.0.14"
-    main-event: "npm:^1.0.4"
-    mortice: "npm:^3.3.1"
-    multiformats: "npm:^14.0.0"
-    progress-events: "npm:^1.1.0"
-    uint8arrays: "npm:^6.1.1"
-  checksum: 10c0/4faf4e43678af6b554823abc89ba1dda757f2d586cb2a8bf8f8e7a829fea4931108463b7a9197afcca500ecabff325f8052b6e7be48e1bb7b53c3dfde0c20e76
-  languageName: node
-  linkType: hard
-
 "helia@npm:7.1.16":
   version: 7.1.16
   resolution: "helia@npm:7.1.16"
@@ -15770,13 +15526,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lru-cache@npm:10.1.0":
-  version: 10.1.0
-  resolution: "lru-cache@npm:10.1.0"
-  checksum: 10c0/778bc8b2626daccd75f24c4b4d10632496e21ba064b126f526c626fbdbc5b28c472013fccd45d7646b9e1ef052444824854aed617b59cd570d01a8b7d651fc1e
-  languageName: node
-  linkType: hard
-
 "lru-cache@npm:^10.0.1, lru-cache@npm:^10.2.0":
   version: 10.4.3
   resolution: "lru-cache@npm:10.4.3"
@@ -17042,9 +16791,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ox@npm:0.14.57":
-  version: 0.14.57
-  resolution: "ox@npm:0.14.57"
+"ox@npm:0.14.67":
+  version: 0.14.67
+  resolution: "ox@npm:0.14.67"
   dependencies:
     "@adraffy/ens-normalize": "npm:^1.11.0"
     "@noble/ciphers": "npm:^1.3.0"
@@ -17059,7 +16808,7 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/b3d7d9c8847c7f4b6858247fd6b4c4c4f1f9be90de7b11d48608fa4740642326f4362e369fd6a150c0e1b34bda6c2721521221d7a700ffee611dbf03e62753c6
+  checksum: 10c0/1c609abc4108e60d3b1031cfed5971c7d704047d934eb7ecd14873fc3a25f4f618c70b3178d64ca4bd2b50924e38b435fd604d5341e87dc62bd5435aba4e4526
   languageName: node
   linkType: hard
 
@@ -17641,12 +17390,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"p-limit@npm:7.3.1":
-  version: 7.3.1
-  resolution: "p-limit@npm:7.3.1"
+"p-limit@npm:7.3.3":
+  version: 7.3.3
+  resolution: "p-limit@npm:7.3.3"
   dependencies:
     yocto-queue: "npm:^1.2.1"
-  checksum: 10c0/49b7d7fcc244d4659fa3b260c7b4e632bc72333c60e76e4cd24c7befdeb9b8e22da644e5064e83df9e2ded75245e3e3b9df0e9cf8500b08db8ebf58ac18c6764
+  checksum: 10c0/47e0125583d81c2f5a32c96dd4a1c63cc3fc106ae8b94d00ec152caabd1f64fe22cfa58ba8b7eef47a89991fa64b3403d1549e1e41470dc787d6074f34015f34
   languageName: node
   linkType: hard
 
@@ -21514,9 +21263,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"viem@npm:2.57.10":
-  version: 2.57.10
-  resolution: "viem@npm:2.57.10"
+"viem@npm:2.58.8":
+  version: 2.58.8
+  resolution: "viem@npm:2.58.8"
   dependencies:
     "@noble/curves": "npm:1.9.1"
     "@noble/hashes": "npm:1.8.0"
@@ -21524,14 +21273,17 @@ __metadata:
     "@scure/bip39": "npm:1.6.0"
     abitype: "npm:1.2.3"
     isows: "npm:1.0.7"
-    ox: "npm:0.14.57"
+    ox: "npm:0.14.67"
     ws: "npm:8.21.0"
   peerDependencies:
+    mppx: ">=0.17.0"
     typescript: ">=5.0.4"
   peerDependenciesMeta:
+    mppx:
+      optional: true
     typescript:
       optional: true
-  checksum: 10c0/daee11cc0bda2f779020bf0456f2426b4c1697c58c72ff17a63c154cc20615af49b50ee9c0cc7c94f99e9f9c2818bf4e3350e0ced817fc204fcdca891a18001c
+  checksum: 10c0/ee3c9258c93200eef9ff19ca60e58a63d32354edfba671eb05ac6454eb988bf173ed07651a1de2acf2caf8f94d6b867e241b27eec791cd9f6bb6d6699f373711
   languageName: node
   linkType: hard
 
@@ -22450,13 +22202,6 @@ __metadata:
   peerDependencies:
     zod: ^3.25.0 || ^4.0.0
   checksum: 10c0/0ccfec48c46de1be440b719cd02044d4abb89ed0e14c13e637cd55bf29102f67ccdba373f25def0fc7130e5f15025be4d557a7edcc95d5a3811599aade689e1b
-  languageName: node
-  linkType: hard
-
-"zod@npm:4.3.6":
-  version: 4.3.6
-  resolution: "zod@npm:4.3.6"
-  checksum: 10c0/860d25a81ab41d33aa25f8d0d07b091a04acb426e605f396227a796e9e800c44723ed96d0f53a512b57be3d1520f45bf69c0cb3b378a232a00787a2609625307
   languageName: node
   linkType: hard
 

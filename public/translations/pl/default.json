@@ -621,5 +621,6 @@
   "pass_auth_message_placeholder": "Wpisz adres swojego portfela, aby zobaczyć wiadomość do podpisania.",
   "download_backup_confirm": "Kopia zapasowa zawiera Twój klucz publikowania. Każdy, kto ma ten plik, może publikować jako Ty i rozpoznać, które posty są Twoje, nawet na tablicach, które Cię anonimizują. Pobrać ją?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) jest teraz nieosiągalny, więc nie można przesyłać plików. Opublikuj bez pliku lub z linkiem do pliku hostowanego gdzie indziej albo spróbuj ponownie później.",
-  "upload_failed_corrupt_image": "Przesyłanie nie powiodło się: twój obraz wydaje się uszkodzony lub niekompletny. Zapisz go ponownie i spróbuj jeszcze raz."
+  "upload_failed_corrupt_image": "Przesyłanie nie powiodło się: twój obraz wydaje się uszkodzony lub niekompletny. Zapisz go ponownie i spróbuj jeszcze raz.",
+  "view_on_5archive": "Zobacz w 5archive"
 }

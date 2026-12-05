@@ -11,7 +11,6 @@ import { useDirectories } from '../../hooks/use-directories';
 import useChallengesStore from '../../stores/use-challenges-store';
 import { alertChallengeVerificationFailed } from '../../lib/utils/challenge-utils';
 import { onFinalPublishError } from '../../lib/utils/publish-error-utils';
-import { areSameBoardAddress } from '../../lib/utils/route-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import capitalize from 'lodash/capitalize';
 import { getSpecialBoardByAddress, TRASH_BOARD_ADDRESS } from '../../lib/special-boards';
@@ -101,14 +100,8 @@ const transferModalReducer = (state: TransferModalState, action: TransferModalAc
 const getTransferBoardLabel = (community: { address?: string; directoryCode?: string; title?: string }): string =>
   community.title || community.directoryCode || community.address || '';
 
-const isSameTransferBoard = (community: { address?: string; aliases?: string[]; publicKey?: string }, sourceCommunityAddress: string | undefined): boolean => {
-  if (!sourceCommunityAddress) return false;
-  return (
-    areSameBoardAddress(community.address, sourceCommunityAddress) ||
-    community.publicKey === sourceCommunityAddress ||
-    Boolean(community.aliases?.includes(sourceCommunityAddress))
-  );
-};
+const isSameTransferBoard = (community: { address?: string; publicKey?: string }, sourceCommunityAddress: string | undefined): boolean =>
+  Boolean(sourceCommunityAddress) && (community.address === sourceCommunityAddress || community.publicKey === sourceCommunityAddress);
 
 const getTransferFieldLabel = (field: PostTransferField, t: (key: string) => string): string => {
   if (field === 'displayName') return capitalize(t('name'));

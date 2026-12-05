@@ -10,9 +10,9 @@ const directories = [
 ];
 
 describe('getSpoilerThumbnail', () => {
-  it('uses board membership, including address aliases and public keys', () => {
+  it('uses board membership, including exact addresses and public keys', () => {
     expect(getSpoilerThumbnail('anime.example.bso', directories)).toBe('assets/spoilers/a.png');
-    expect(getSpoilerThumbnail('anime.example.eth', directories)).toBe('assets/spoilers/a.png');
+    expect(getSpoilerThumbnail('anime.example.eth', directories)).toBe(DEFAULT_SPOILER_THUMBNAIL);
     expect(getSpoilerThumbnail('anime-public-key', directories)).toBe('assets/spoilers/a.png');
     expect(getSpoilerThumbnail('games.example.bso', directories)).toBe('assets/spoilers/v.png');
   });

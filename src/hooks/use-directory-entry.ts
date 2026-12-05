@@ -1,5 +1,5 @@
 import { findDirectoryByAddress, type DirectoryCommunity, useDirectories } from './use-directories';
-import { getDirectoryCodeForBoardAddress, normalizeBoardAddress } from '../lib/utils/directory-list-lookup-utils';
+import { getDirectoryCodeForBoardAddress } from '../lib/utils/directory-list-lookup-utils';
 import { type DirectoryList, type DirectoryListBoard } from '../lib/utils/directory-list-utils';
 import { useDirectoryList } from './use-directory-list';
 
@@ -19,13 +19,8 @@ const getDirectoryCodeFromHint = (directoryCodeHint: string | undefined, directo
   );
 };
 
-const isSameBoardAddress = (left: string | undefined, right: string | undefined): boolean => {
-  if (!left || !right) return false;
-  return left === right || normalizeBoardAddress(left) === normalizeBoardAddress(right);
-};
-
 const findBoardInDirectoryList = (list: DirectoryList | null, address: string | undefined): DirectoryListBoard | undefined =>
-  address ? list?.boards.find((board) => isSameBoardAddress(board.address, address) || board.publicKey === address) : undefined;
+  address ? list?.boards.find((board) => board.address === address || board.publicKey === address) : undefined;
 
 const getCandidateDirectoryEntry = ({
   address,

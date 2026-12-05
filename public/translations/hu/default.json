@@ -621,5 +621,6 @@
   "pass_auth_message_placeholder": "Add meg a pénztárcád címét, hogy megjelenjen az aláírandó üzenet.",
   "download_backup_confirm": "A biztonsági mentés tartalmazza a posztolási kulcsodat. Bárki, akinél a fájl van, posztolhat a nevedben, és megtudhatja, mely posztok a tieid, még azokon a táblákon is, amelyek anonimizálnak. Letöltöd?",
   "spam_blocker_unreachable_upload": "A Bitsocial Spam Blocker ({{host}}) most nem érhető el, ezért nem lehet fájlokat feltölteni. Posztolj fájl nélkül vagy máshol tárolt fájlra mutató linkkel, vagy próbáld újra később.",
-  "upload_failed_corrupt_image": "A feltöltés sikertelen: a képed sérültnek vagy hiányosnak tűnik. Mentsd el újra, és próbáld meg ismét."
+  "upload_failed_corrupt_image": "A feltöltés sikertelen: a képed sérültnek vagy hiányosnak tűnik. Mentsd el újra, és próbáld meg ismét.",
+  "view_on_5archive": "Megtekintés a 5archive-on"
 }

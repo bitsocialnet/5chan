@@ -1,6 +1,5 @@
 import { inject, pageview, track, type BeforeSendEvent } from '@vercel/analytics';
 import { SPECIAL_BOARDS } from '../special-boards';
-import { normalizeBoardAddress } from '../utils/directory-list-lookup-utils';
 import { vendoredDirectoryLists } from '../utils/vendored-directory-lists';
 import { getSessionCampaign, recordVisit } from './campaign';
 import { isAnalyticsEnabled, type PostingAnalyticsEvent } from './shared';
@@ -11,17 +10,17 @@ const publicBoards = new Map<string, string>();
 for (const directory of vendoredDirectoryLists.directories) {
   publicBoards.set(directory.directoryCode, directory.directoryCode);
   for (const board of directory.boards) {
-    publicBoards.set(normalizeBoardAddress(board.address), directory.directoryCode);
+    publicBoards.set(board.address, directory.directoryCode);
     if (board.publicKey) publicBoards.set(board.publicKey, directory.directoryCode);
   }
 }
 for (const board of SPECIAL_BOARDS) {
-  for (const address of [board.directoryCode, board.address, board.publicKey, ...(board.aliases ?? [])]) {
-    if (address) publicBoards.set(normalizeBoardAddress(address), board.directoryCode);
+  for (const address of [board.directoryCode, board.address, board.publicKey]) {
+    if (address) publicBoards.set(address, board.directoryCode);
   }
 }
 
-const getAnalyticsBoard = (address: string): string => publicBoards.get(normalizeBoardAddress(address)) ?? 'other';
+const getAnalyticsBoard = (address: string): string => publicBoards.get(address) ?? 'other';
 const boardCodes = new Set([...publicBoards.values(), 'other']);
 
 const publicPages = new Set(['faq', 'pass', 'rules', 'blotter', 'not-found', 'not-allowed']);
@@ -34,6 +33,7 @@ export const getAnalyticsPath = (pathname: string): string => {
   // Settings are a modal over several route types. Keep their identifiers private.
   const lastPart = parts[parts.length - 1];
   if (lastPart === 'settings' || lastPart === 'board-settings') return '/settings';
+  if (parts[0] === 'thread' && parts.length === 2) return '/other/thread';
   if (parts[0] === 'pending') return '/pending';
   if (parts[0] === 'pass' && parts[1] === 'auth' && parts.length === 2) return '/pass/auth';
   if (publicPages.has(parts[0])) return parts.length === 1 ? `/${parts[0]}` : '/not-found';

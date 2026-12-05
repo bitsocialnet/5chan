@@ -24,8 +24,8 @@ const testState = vi.hoisted(() => ({
   accountCommunityAddresses: [] as string[],
   closeCreateBoardModalMock: vi.fn(),
   directories: [
-    { address: 'music-posting.eth', title: '/mu/ - Music', nsfw: false },
-    { address: 'tech-posting.eth', title: '/g/ - Technology', nsfw: false },
+    { address: 'music-posting.bso', title: '/mu/ - Music', nsfw: false },
+    { address: 'tech-posting.bso', title: '/g/ - Technology', nsfw: false },
   ] as Array<{ address: string; title?: string; nsfw?: boolean; directoryCode?: string }>,
   initSnowMock: vi.fn(),
   isMobile: false,
@@ -74,8 +74,7 @@ vi.mock('../hooks/use-account-community-addresses', () => ({
   useAccountCommunityAddresses: () => testState.accountCommunityAddresses,
 }));
 
-vi.mock('../hooks/use-directories', async (importOriginal) => ({
-  normalizeBoardAddress: (await importOriginal<typeof import('../hooks/use-directories')>()).normalizeBoardAddress,
+vi.mock('../hooks/use-directories', () => ({
   useDirectories: () => testState.directories,
   findDirectoryByAddress: (directories: Array<{ address: string; title?: string; directoryCode?: string }>, address: string) =>
     directories.find((entry) => entry.address === address || entry.directoryCode === address || entry.title === address),
@@ -323,6 +322,7 @@ vi.mock('../components/reply-modal', () => ({
 
 let latestHash = '';
 let latestLocation = '';
+let latestLocationState: unknown;
 let navigateFromTest: ReturnType<typeof useNavigate> | undefined;
 let container: HTMLDivElement;
 let root: Root;
@@ -336,8 +336,9 @@ const LocationProbe = () => {
   React.useLayoutEffect(() => {
     latestLocation = `${location.pathname}${location.search}`;
     latestHash = location.hash;
+    latestLocationState = location.state;
     navigateFromTest = navigate;
-  }, [location.hash, location.pathname, location.search, navigate]);
+  }, [location.hash, location.pathname, location.search, location.state, navigate]);
   return null;
 };
 
@@ -349,7 +350,7 @@ const flushEffects = async (count = 8) => {
   act(() => {});
 };
 
-const renderApp = async (initialEntry: string | { pathname: string; state?: unknown }) => {
+const renderApp = async (initialEntry: string | { pathname: string; search?: string; hash?: string; state?: unknown }) => {
   if (!App) {
     App = (await import('../app')).default;
     ({ loadRouteModules } = await import('../route-modules'));
@@ -418,8 +419,8 @@ describe('App', () => {
     testState.accountComments = {};
     testState.accountCommunityAddresses = [];
     testState.directories = [
-      { address: 'music-posting.eth', title: '/mu/ - Music', nsfw: false },
-      { address: 'tech-posting.eth', title: '/g/ - Technology', nsfw: false },
+      { address: 'music-posting.bso', title: '/mu/ - Music', nsfw: false },
+      { address: 'tech-posting.bso', title: '/g/ - Technology', nsfw: false },
     ];
     testState.isMobile = false;
     testState.isSpecialEnabled = false;
@@ -566,7 +567,7 @@ describe('App', () => {
 
   it('redirects flash board catalog routes to not-found', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', title: '/mu/ - Music', nsfw: false },
+      { address: 'music-posting.bso', title: '/mu/ - Music', nsfw: false },
       { address: 'flash-posting.bso', directoryCode: 'f', title: '/f/ - Flash', nsfw: true },
     ];
 
@@ -608,18 +609,50 @@ describe('App', () => {
   });
 
   it('canonicalizes board address routes to directory codes while preserving query strings', async () => {
-    await renderApp('/music-posting.eth/thread/comment-1?focus=1');
+    await renderApp('/music-posting.bso/thread/comment-1?focus=1');
 
     expect(latestLocation).toBe('/mu/thread/comment-1?focus=1');
     expect(container.querySelector('[data-testid="post-view"]')).toBeTruthy();
   });
 
   it('canonicalizes board address catalog routes while preserving search params', async () => {
-    await renderApp('/music-posting.eth/catalog?s=test');
+    await renderApp('/music-posting.bso/catalog?s=test');
 
     expect(latestLocation).toBe('/mu/catalog?s=test');
     expect(latestHash).toBe('');
   });
+
+  it.each([
+    ['/music-posting.eth/thread', { archiveBoardAddress: 'music-posting.eth' }],
+    ['/unlisted.eth/thread', {}],
+    ['/thread', {}],
+  ])('opens %s links by CID, with settings, query, fragment and navigation state', async (path, archiveState) => {
+    const commentCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    const replyCid = 'Qmb4NxbRDVVJF7w9QtwXuY94jqGAAx7Thx3JPuofDVPKY1';
+    const routeState = { threadTopCid: commentCid };
+    await renderApp({
+      pathname: `${path}/${commentCid}/settings`,
+      search: '?focus=1',
+      hash: `#${replyCid}`,
+      state: routeState,
+    });
+
+    expect(latestLocation).toBe(`/thread/${commentCid}/settings?focus=1`);
+    expect(latestHash).toBe(`#${replyCid}`);
+    expect(latestLocationState).toEqual({ ...routeState, ...archiveState });
+    expect(container.querySelector('[data-testid="post-view"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="post-form"]')).toBeNull();
+  });
+
+  it.each(['/music-posting.eth', '/music-posting.eth/catalog', '/music-posting.eth/board-settings', '/off-topic.eth'])(
+    'rejects the retired board path %s',
+    async (path) => {
+      await renderApp(path);
+
+      expect(latestLocation).toBe('/not-found');
+      expect(container.querySelector('[data-testid="not-found-view"]')).toBeTruthy();
+    },
+  );
 
   it('canonicalizes a direct route for the current resolved directory board', async () => {
     testState.resolvedDirectoryBoardPath = 'biz';

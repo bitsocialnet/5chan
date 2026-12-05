@@ -3,7 +3,6 @@ import { Comment, useAccountComments } from '@bitsocial/bitsocial-react-hooks';
 import { sortRepliesForDisplay } from '../lib/utils/replies-preview-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import { preservePublishedUserID } from '../lib/utils/comment-user-id-utils';
-import { normalizeBoardAddress } from '../lib/utils/directory-list-lookup-utils';
 
 // Keep the hook on its indexed fast path when there are no reply indices to resolve.
 const EMPTY_ACCOUNT_COMMENT_LOOKUP = { commentIndices: [-1] };
@@ -15,11 +14,6 @@ type UseFreshRepliesOptions = {
 const getString = (value: unknown): string | undefined => (typeof value === 'string' && value.length > 0 ? value : undefined);
 
 const getThreadPostCid = (post: Comment | undefined): string | undefined => getString(post?.postCid) ?? getString(post?.cid);
-
-const hasSameCommunityAddress = (a: string | undefined, b: string | undefined): boolean => {
-  if (!a || !b) return a === b;
-  return normalizeBoardAddress(a) === normalizeBoardAddress(b);
-};
 
 const isFreshReplyForOriginalReply = (reply: Comment, freshReply: Comment, post: Comment | undefined): boolean => {
   const replyCid = getString(reply?.cid);
@@ -46,7 +40,7 @@ const isFreshReplyForOriginalReply = (reply: Comment, freshReply: Comment, post:
 
   const expectedCommunityAddress = getCommentCommunityAddress(reply) ?? getCommentCommunityAddress(post);
   const freshCommunityAddress = getCommentCommunityAddress(freshReply);
-  return hasSameCommunityAddress(expectedCommunityAddress, freshCommunityAddress);
+  return expectedCommunityAddress === freshCommunityAddress;
 };
 
 const useFreshReplies = (replies: Comment[] = [], options: UseFreshRepliesOptions = {}) => {
