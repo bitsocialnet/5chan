@@ -103,7 +103,7 @@ describe('pretext-height-estimates', () => {
     };
     const post = {
       cid: 'post-1',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'A short desktop board post',
       postCid: 'post-1',
       state: 'succeeded',
@@ -138,7 +138,7 @@ describe('pretext-height-estimates', () => {
     const visiblePrefix = 'word '.repeat(200);
     const shortPost = {
       cid: 'post-short',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: visiblePrefix,
       postCid: 'post-short',
       state: 'succeeded',
@@ -177,14 +177,14 @@ describe('pretext-height-estimates', () => {
     };
     const post = {
       cid: 'post-preview-parent',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'A longer desktop board post '.repeat(24),
       postCid: 'post-preview-parent',
       state: 'succeeded',
     };
     const previewReply = {
       cid: 'post-preview-reply',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'A preview reply',
       parentCid: 'post-preview-parent',
       postCid: 'post-preview-parent',
@@ -226,7 +226,7 @@ describe('pretext-height-estimates', () => {
     };
     const post = {
       cid: 'post-thumbnail-parent',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'Short OP',
       link: 'https://example.com/op.jpg',
       linkHeight: 1000,
@@ -237,7 +237,7 @@ describe('pretext-height-estimates', () => {
     };
     const previewReplies = Array.from({ length: 8 }, (_, index) => ({
       cid: `post-thumbnail-reply-${index}`,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'A preview reply',
       parentCid: 'post-thumbnail-parent',
       postCid: 'post-thumbnail-parent',
@@ -271,7 +271,7 @@ describe('pretext-height-estimates', () => {
     };
     const reply = {
       cid: 'gallery-reply',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'A desktop reply long enough to wrap beside a floated thumbnail. '.repeat(12),
       parentCid: 'gallery-parent',
       postCid: 'gallery-parent',
@@ -301,7 +301,7 @@ describe('pretext-height-estimates', () => {
     const file = (index: number) => ({ height: 1000, htmlTagName: 'img', url: `https://example.com/${index}.jpg`, width: 1000 });
     const reply = (fileCount: number) => ({
       cid: `gallery-reply-${fileCount}`,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'A mobile reply',
       gallery: Array.from({ length: fileCount }, (_, index) => file(index)),
       parentCid: 'gallery-parent',
@@ -324,7 +324,7 @@ describe('pretext-height-estimates', () => {
     };
     const post = {
       cid: 'post-mobile-preview-parent',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'A mobile board post with preview replies',
       link: 'https://example.com/image.jpg',
       linkHeight: 720,
@@ -334,7 +334,7 @@ describe('pretext-height-estimates', () => {
     };
     const previewReplies = Array.from({ length: 5 }, (_, index) => ({
       cid: `post-mobile-preview-reply-${index}`,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: `Preview reply ${index} ${'text '.repeat(index + 1)}`,
       parentCid: 'post-mobile-preview-parent',
       postCid: 'post-mobile-preview-parent',

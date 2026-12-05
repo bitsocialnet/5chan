@@ -11,19 +11,19 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const testState = vi.hoisted(() => ({
   accountComment: undefined as { communityAddress?: string } | undefined,
-  accountCommunityAddresses: ['music-posting.eth'] as string[],
+  accountCommunityAddresses: ['music-posting.bso'] as string[],
   directories: [
-    { address: 'music-posting.eth', title: '/mu/ - Music' },
-    { address: 'tech-posting.eth', title: '/g/ - Technology' },
+    { address: 'music-posting.bso', title: '/mu/ - Music' },
+    { address: 'tech-posting.bso', title: '/g/ - Technology' },
   ] as Array<{ address: string; title?: string; directoryCode?: string }>,
   initializeVisibilityMock: vi.fn(),
   navigateMock: vi.fn(),
   openBoardsBarEditModalMock: vi.fn(),
   openCreateBoardModalMock: vi.fn(),
   openDirectoryModalMock: vi.fn(),
-  resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
+  resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   showSubscriptionsInBoardsBar: true,
-  subscriptions: ['custom.eth'] as string[],
+  subscriptions: ['custom.bso'] as string[],
   multiboards: [] as Array<{ id: string; name: string; boards: string[] }>,
   visibleDirectories: new Set<string>(['mu']),
 }));
@@ -85,8 +85,8 @@ vi.mock('../../../hooks/use-directories', async () => {
 
 vi.mock('../../../hooks/use-resolved-community-address', () => ({
   useBoardPath: (communityAddress: string | undefined) => {
-    if (communityAddress === 'music-posting.eth') return 'mu';
-    if (communityAddress === 'tech-posting.eth') return 'g';
+    if (communityAddress === 'music-posting.bso') return 'mu';
+    if (communityAddress === 'tech-posting.bso') return 'g';
     return communityAddress;
   },
   useResolvedCommunityAddress: () => testState.resolvedCommunityAddress,
@@ -178,10 +178,10 @@ describe('BoardsBar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.accountComment = undefined;
-    testState.accountCommunityAddresses = ['music-posting.eth'];
+    testState.accountCommunityAddresses = ['music-posting.bso'];
     testState.directories = [
-      { address: 'music-posting.eth', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', title: '/g/ - Technology' },
+      { address: 'music-posting.bso', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', title: '/g/ - Technology' },
     ];
     testState.navigateMock.mockReset();
     testState.multiboards = [];
@@ -189,9 +189,9 @@ describe('BoardsBar', () => {
     testState.openCreateBoardModalMock.mockReset();
     testState.openDirectoryModalMock.mockReset();
     testState.initializeVisibilityMock.mockReset();
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.showSubscriptionsInBoardsBar = true;
-    testState.subscriptions = ['custom.eth'];
+    testState.subscriptions = ['custom.bso'];
     testState.visibleDirectories = new Set(['mu']);
 
     Object.defineProperty(window, 'scrollY', {
@@ -219,7 +219,7 @@ describe('BoardsBar', () => {
     expect(container.textContent).toContain('subs');
     expect(container.textContent).toContain('search');
     expect(container.textContent).toContain('mod');
-    expect(container.textContent).toContain('custom.eth');
+    expect(container.textContent).toContain('custom.bso');
     expect(container.textContent).toContain('mu');
     expect(container.textContent).not.toContain('g /');
 
@@ -415,7 +415,7 @@ describe('BoardsBar', () => {
     const { getAllBoardCodes } = await import('../../../constants/board-codes');
     testState.accountCommunityAddresses = [];
     testState.directories = [
-      { address: 'music-posting.eth', title: '/mu/ - Music' },
+      { address: 'music-posting.bso', title: '/mu/ - Music' },
       { address: 'zines-posting.bso', title: '/zines/ - Zines' },
       // published with a directory code but no title
       { address: 'diyaudio.bso', directoryCode: 'diyaudio' },
@@ -452,7 +452,7 @@ describe('BoardsBar', () => {
     expect(getLinkHref('subs')).toBe('/subs/catalog');
     expect(getLinkHref('mod')).toBe('/mod/catalog');
     expect(getLinkHref('mu')).toBe('/mu/catalog');
-    expect(getLinkHref('custom.eth')).toBe('/custom.eth/catalog');
+    expect(getLinkHref('custom.bso')).toBe('/custom.bso/catalog');
   });
 
   it('opens a saved multiboard from the mobile board select', async () => {
@@ -513,7 +513,7 @@ describe('BoardsBar', () => {
 
   it('keeps the mobile board context for legacy account comments', async () => {
     testState.resolvedCommunityAddress = undefined;
-    testState.accountComment = { communityAddress: 'music-posting.eth' };
+    testState.accountComment = { communityAddress: 'music-posting.bso' };
 
     await renderBoardsBar('/pending/7');
 
@@ -527,7 +527,7 @@ describe('BoardsBar', () => {
 
     await renderBoardsBar({
       pathname: '/pending/7',
-      state: { pendingPost: { communityAddress: 'music-posting.eth', index: 7 } },
+      state: { pendingPost: { communityAddress: 'music-posting.bso', index: 7 } },
     });
 
     expect(container.querySelector<HTMLSelectElement>('select')?.value).toBe('mu');
@@ -536,7 +536,7 @@ describe('BoardsBar', () => {
   it('preserves pending route state when opening settings', async () => {
     const routeState = {
       boardPath: 'mu',
-      pendingPost: { communityAddress: 'music-posting.eth', index: 7 },
+      pendingPost: { communityAddress: 'music-posting.bso', index: 7 },
     };
     await renderBoardsBar({ pathname: '/pending/7', state: routeState });
 

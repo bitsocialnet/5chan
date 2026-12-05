@@ -154,59 +154,59 @@ describe('selector hooks', () => {
 
   it('derives account board addresses and metadata from cached account communities', () => {
     testState.accountCommunities = {
-      'music.eth': { address: 'music.eth', title: '/mu/ - Music' },
-      'tech.eth': { address: 'tech.eth', title: '/g/ - Technology' },
+      'music.bso': { address: 'music.bso', title: '/mu/ - Music' },
+      'tech.bso': { address: 'tech.bso', title: '/g/ - Technology' },
     };
 
-    expect(renderHookValue(() => useAccountCommunityAddresses())).toEqual(['music.eth', 'tech.eth']);
+    expect(renderHookValue(() => useAccountCommunityAddresses())).toEqual(['music.bso', 'tech.bso']);
     expect(renderHookValue(() => useAccountCommunitiesWithMetadata())).toEqual([
-      { address: 'music.eth', title: '/mu/ - Music' },
-      { address: 'tech.eth', title: '/g/ - Technology' },
+      { address: 'music.bso', title: '/mu/ - Music' },
+      { address: 'tech.bso', title: '/g/ - Technology' },
     ]);
   });
 
   it('keeps account board address identity stable when cached community objects change', () => {
     testState.accountCommunities = {
-      'music.eth': { address: 'music.eth', state: 'updating' },
-      'tech.eth': { address: 'tech.eth', state: 'updating' },
+      'music.bso': { address: 'music.bso', state: 'updating' },
+      'tech.bso': { address: 'tech.bso', state: 'updating' },
     };
 
     const initialAddresses = rerenderHookValue(() => useAccountCommunityAddresses());
 
     testState.accountCommunities = {
-      'music.eth': { address: 'music.eth', state: 'succeeded' },
-      'tech.eth': { address: 'tech.eth', state: 'updating' },
+      'music.bso': { address: 'music.bso', state: 'succeeded' },
+      'tech.bso': { address: 'tech.bso', state: 'updating' },
     };
 
     expect(rerenderHookValue(() => useAccountCommunityAddresses())).toBe(initialAddresses);
 
     testState.accountCommunities = {
       ...testState.accountCommunities,
-      'biz.eth': { address: 'biz.eth', state: 'updating' },
+      'biz.bso': { address: 'biz.bso', state: 'updating' },
     };
 
     const addressesWithNewBoard = rerenderHookValue(() => useAccountCommunityAddresses());
     expect(addressesWithNewBoard).not.toBe(initialAddresses);
-    expect(addressesWithNewBoard).toEqual(['biz.eth', 'music.eth', 'tech.eth']);
+    expect(addressesWithNewBoard).toEqual(['biz.bso', 'music.bso', 'tech.bso']);
   });
 
   it('keeps moderated board address identity stable when transient community state changes', () => {
     testState.account = {
       author: { address: '0xme' },
-      subscriptions: ['sub.eth'],
+      subscriptions: ['sub.bso'],
     };
     testState.accountCommunities = {
-      'owned.eth': { address: 'owned.eth', state: 'updating' },
+      'owned.bso': { address: 'owned.bso', state: 'updating' },
     };
-    testState.directories = [{ address: 'dir.eth' }, { address: 'sub.eth' }];
+    testState.directories = [{ address: 'dir.bso' }, { address: 'sub.bso' }];
     testState.liveCommunities = {
-      'dir.eth': {
-        address: 'dir.eth',
+      'dir.bso': {
+        address: 'dir.bso',
         state: 'fetching-ipns',
         roles: { '0xme': { role: 'moderator' } },
       },
-      'sub.eth': {
-        address: 'sub.eth',
+      'sub.bso': {
+        address: 'sub.bso',
         state: 'fetching-ipns',
         roles: { '0xme': { role: 'member' } },
       },
@@ -218,16 +218,16 @@ describe('selector hooks', () => {
     };
 
     const initialAddresses = rerenderHookValue(useModeratedAddresses);
-    expect(initialAddresses).toEqual(['owned.eth', 'dir.eth']);
+    expect(initialAddresses).toEqual(['owned.bso', 'dir.bso']);
 
     testState.liveCommunities = {
-      'dir.eth': {
-        address: 'dir.eth',
+      'dir.bso': {
+        address: 'dir.bso',
         state: 'succeeded',
         roles: { '0xme': { role: 'moderator' } },
       },
-      'sub.eth': {
-        address: 'sub.eth',
+      'sub.bso': {
+        address: 'sub.bso',
         state: 'succeeded',
         roles: { '0xme': { role: 'member' } },
       },
@@ -237,8 +237,8 @@ describe('selector hooks', () => {
 
     testState.liveCommunities = {
       ...testState.liveCommunities,
-      'sub.eth': {
-        address: 'sub.eth',
+      'sub.bso': {
+        address: 'sub.bso',
         state: 'succeeded',
         roles: { '0xme': { role: 'admin' } },
       },
@@ -246,7 +246,7 @@ describe('selector hooks', () => {
 
     const addressesWithNewRole = rerenderHookValue(useModeratedAddresses);
     expect(addressesWithNewRole).not.toBe(initialAddresses);
-    expect(addressesWithNewRole).toEqual(['owned.eth', 'dir.eth', 'sub.eth']);
+    expect(addressesWithNewRole).toEqual(['owned.bso', 'dir.bso', 'sub.bso']);
   });
 
   it('computes moderator privileges and whether the current account authored the comment', () => {
@@ -258,7 +258,7 @@ describe('selector hooks', () => {
       },
     };
 
-    expect(renderHookValue(() => useAuthorPrivileges({ commentAuthorAddress: '0xauthor', communityAddress: 'music.eth' }))).toEqual({
+    expect(renderHookValue(() => useAuthorPrivileges({ commentAuthorAddress: '0xauthor', communityAddress: 'music.bso' }))).toEqual({
       isCommentAuthorMod: true,
       isAccountMod: true,
       isAccountCommentAuthor: false,
@@ -266,7 +266,7 @@ describe('selector hooks', () => {
       accountAuthorRole: 'admin',
     });
 
-    expect(renderHookValue(() => useAuthorPrivileges({ commentAuthorAddress: '0xme', communityAddress: 'music.eth' }))).toEqual({
+    expect(renderHookValue(() => useAuthorPrivileges({ commentAuthorAddress: '0xme', communityAddress: 'music.bso' }))).toEqual({
       isCommentAuthorMod: true,
       isAccountMod: true,
       isAccountCommentAuthor: true,
@@ -293,8 +293,8 @@ describe('selector hooks', () => {
 
   it('prefers live pseudonymity metadata and falls back to directory entries', () => {
     testState.directoryLookup = {
-      'music.eth': {
-        address: 'music.eth',
+      'music.bso': {
+        address: 'music.bso',
         features: { pseudonymityMode: 'directory-mode' },
       },
     };
@@ -302,13 +302,13 @@ describe('selector hooks', () => {
       features: { pseudonymityMode: 'live-mode' },
     };
 
-    expect(renderHookValue(() => useBoardPseudonymityMode('music.eth'))).toBe('live-mode');
+    expect(renderHookValue(() => useBoardPseudonymityMode('music.bso'))).toBe('live-mode');
 
     testState.communitySnapshot = {
       features: {},
     };
 
-    expect(renderHookValue(() => useBoardPseudonymityMode('music.eth'))).toBe('directory-mode');
+    expect(renderHookValue(() => useBoardPseudonymityMode('music.bso'))).toBe('directory-mode');
   });
 
   it('treats a board as having an archive unless its live record sets features.noArchive', () => {
@@ -329,18 +329,18 @@ describe('selector hooks', () => {
   });
 
   it('filters directory addresses according to the all-feed mode', () => {
-    testState.directories = [{ address: 'music.eth', nsfw: false }, { address: 'flash.eth', nsfw: true }, { address: 'tech.eth' }];
+    testState.directories = [{ address: 'music.bso', nsfw: false }, { address: 'flash.bso', nsfw: true }, { address: 'tech.bso' }];
 
-    expect(renderHookValue(() => useFilteredDirectoryAddresses())).toEqual(['music.eth', 'flash.eth', 'tech.eth']);
+    expect(renderHookValue(() => useFilteredDirectoryAddresses())).toEqual(['music.bso', 'flash.bso', 'tech.bso']);
 
     act(() => {
       useAllFeedFilterStore.getState().setFilter('nsfw');
     });
-    expect(renderHookValue(() => useFilteredDirectoryAddresses())).toEqual(['flash.eth']);
+    expect(renderHookValue(() => useFilteredDirectoryAddresses())).toEqual(['flash.bso']);
 
     act(() => {
       useAllFeedFilterStore.getState().setFilter('sfw');
     });
-    expect(renderHookValue(() => useFilteredDirectoryAddresses())).toEqual(['music.eth', 'tech.eth']);
+    expect(renderHookValue(() => useFilteredDirectoryAddresses())).toEqual(['music.bso', 'tech.bso']);
   });
 });

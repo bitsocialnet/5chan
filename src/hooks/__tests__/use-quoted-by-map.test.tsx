@@ -19,7 +19,7 @@ let latestValue: ReturnType<typeof useQuotedByMap>;
 let root: Root;
 
 const HookHarness = () => {
-  latestValue = useQuotedByMap(testState.replies as never, 'music.eth');
+  latestValue = useQuotedByMap(testState.replies as never, 'music.bso');
   return null;
 };
 
@@ -34,7 +34,7 @@ describe('useQuotedByMap', () => {
     testState.replies = [];
     usePostNumberStore.setState({
       cidToNumber: { 'op-cid': 1 },
-      numberToCid: { 'music.eth': { 1: 'op-cid' } },
+      numberToCid: { 'music.bso': { 1: 'op-cid' } },
     });
 
     container = document.createElement('div');
@@ -53,7 +53,7 @@ describe('useQuotedByMap', () => {
         cid: 'reply-cid',
         content: 'replying to >>1',
         state: 'succeeded',
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 

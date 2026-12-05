@@ -124,7 +124,7 @@ describe('DataSettings', () => {
       name: 'Account 1',
       author: { address: '0x123', shortAddress: '0x1...3' },
       signer: { address: '12D3KooWSigner' },
-      subscriptions: ['business.eth'],
+      subscriptions: ['business.bso'],
     });
     hookMocks.useAccounts.mockReturnValue({
       accounts: [{ id: 'test-id', name: 'Account 1', author: { shortAddress: '0x1...3' } }],
@@ -480,9 +480,9 @@ describe('DataSettings', () => {
       account: {
         name: 'Imported',
         author: { address: '0x999' },
-        subscriptions: ['business.eth'],
+        subscriptions: ['business.bso'],
         communities: {
-          'business.eth': { title: '/biz/' },
+          'business.bso': { title: '/biz/' },
           'music-posting.bso': { title: '/mu/' },
         },
       },
@@ -510,7 +510,7 @@ describe('DataSettings', () => {
     expect(createdInput?.isConnected).toBe(false);
     expect(hookMocks.importAccount).toHaveBeenCalledOnce();
     const importedPayload = JSON.parse(hookMocks.importAccount.mock.calls[0][0]);
-    expect(importedPayload.account.subscriptions).toEqual(['business.eth', 'music-posting.bso']);
+    expect(importedPayload.account.subscriptions).toEqual(['business.bso', 'music-posting.bso']);
     expect(importedPayload.account.pkcOptions.httpRoutersOptions).toEqual(LEGACY_DEFAULT_HTTP_ROUTERS);
     expect(hookMocks.setActiveAccount).toHaveBeenCalledWith('Imported');
     expect(alertSpy).toHaveBeenCalledWith('backup_imported');

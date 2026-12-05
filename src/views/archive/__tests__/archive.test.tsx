@@ -19,14 +19,14 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
-  directories: [{ address: 'music-posting.eth', title: '/mu/ - Music' }],
+  directories: [{ address: 'music-posting.bso', title: '/mu/ - Music' }],
   feed: [] as TestComment[],
   hasMore: false,
   feedState: undefined as string | undefined,
   isMobile: false,
   loadMoreMock: vi.fn(),
   feedOptions: undefined as { sortType?: string } | undefined,
-  resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
+  resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   community: {
     error: undefined as Error | undefined,
     features: undefined as { noArchive?: boolean } | undefined,

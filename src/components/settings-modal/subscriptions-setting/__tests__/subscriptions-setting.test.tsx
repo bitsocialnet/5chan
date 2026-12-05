@@ -90,7 +90,7 @@ describe('SubscriptionsSetting', () => {
   it('unsubscribes from all boards after confirmation', async () => {
     accountState.value = {
       name: 'Account 1',
-      subscriptions: ['music-posting.bso', 'business.eth'],
+      subscriptions: ['music-posting.bso', 'business.bso'],
     };
 
     render();
@@ -110,7 +110,7 @@ describe('SubscriptionsSetting', () => {
     confirmSpy.mockReturnValueOnce(false);
     accountState.value = {
       name: 'Account 1',
-      subscriptions: ['music-posting.bso', 'business.eth'],
+      subscriptions: ['music-posting.bso', 'business.bso'],
     };
 
     render();

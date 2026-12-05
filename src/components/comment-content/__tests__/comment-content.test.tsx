@@ -64,7 +64,7 @@ const testState = vi.hoisted(() => ({
   formattedTimeAgo: '2 hours ago',
   directories: [
     { address: 'site-feedback.bso', directoryCode: 'q', title: '/q/ - 5chan Feedback' },
-    { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+    { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
   ],
   isMobile: false,
   params: {} as Record<string, string>,
@@ -318,7 +318,7 @@ describe('CommentContent', () => {
   });
 
   it('hides the sage marker of replies only on boards whose bump order reads it', async () => {
-    const reply = { cid: 'reply-1', communityAddress: 'music-posting.eth', content: 'quiet reply\nsage', parentCid: 'post-1', postCid: 'post-1' };
+    const reply = { cid: 'reply-1', communityAddress: 'music-posting.bso', content: 'quiet reply\nsage', parentCid: 'post-1', postCid: 'post-1' };
 
     await renderContent(reply);
     expect(queryMarkdownText()).toEqual(['quiet reply\nsage']);
@@ -330,31 +330,31 @@ describe('CommentContent', () => {
     await renderContent({ ...reply });
     expect(queryMarkdownText()).toEqual(['quiet reply']);
 
-    await renderContent({ cid: 'post-1', communityAddress: 'music-posting.eth', content: 'thread\nsage', postCid: 'post-1' });
+    await renderContent({ cid: 'post-1', communityAddress: 'music-posting.bso', content: 'thread\nsage', postCid: 'post-1' });
     expect(queryMarkdownText()).toEqual(['thread\nsage']);
   });
 
   it('drops blank lines around a comment, including those left by a hidden marker', async () => {
-    await renderContent({ cid: 'post-1', communityAddress: 'music-posting.eth', content: '\n\n  some text\n\nmore\n\n\n\n \n', postCid: 'post-1' });
+    await renderContent({ cid: 'post-1', communityAddress: 'music-posting.bso', content: '\n\n  some text\n\nmore\n\n\n\n \n', postCid: 'post-1' });
     expect(queryMarkdownText()).toEqual(['some text\n\nmore']);
 
-    await renderContent({ cid: 'post-2', communityAddress: 'music-posting.eth', content: '\u3000\u3000∧＿∧\n\u3000（´∀｀）\n\n', postCid: 'post-2' });
+    await renderContent({ cid: 'post-2', communityAddress: 'music-posting.bso', content: '\u3000\u3000∧＿∧\n\u3000（´∀｀）\n\n', postCid: 'post-2' });
     expect(queryMarkdownText()).toEqual(['\u3000\u3000∧＿∧\n\u3000（´∀｀）']);
 
     testState.boardRecord = {
       pageSorts: { posts: { active: { name: '@pkcprotocol/active-page-sort', publicOptions: { noBumpKeywords: 'sage' } } } },
       posts: { pages: { active: { comments: [{ cid: 'post-1' }], nextCid: 'next' } }, pageCids: { active: 'first' } },
     };
-    await renderContent({ cid: 'reply-1', communityAddress: 'music-posting.eth', content: 'quiet reply\n\n\n\nsage', parentCid: 'post-1', postCid: 'post-1' });
+    await renderContent({ cid: 'reply-1', communityAddress: 'music-posting.bso', content: 'quiet reply\n\n\n\nsage', parentCid: 'post-1', postCid: 'post-1' });
     expect(queryMarkdownText()).toEqual(['quiet reply']);
   });
 
   it('marks quotes of purged same-thread replies once the thread is completely loaded', async () => {
-    testState.numberToCid = { 'music-posting.eth': { 158: 'thread-cid', 162: 'reply-162' } };
+    testState.numberToCid = { 'music-posting.bso': { 158: 'thread-cid', 162: 'reply-162' } };
     testState.postNumbers = { 'thread-cid': 158, 'reply-162': 162 };
     const reply = {
       cid: 'reply-162',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: '>>161\nBig if true',
       number: 162,
       parentCid: 'thread-cid',
@@ -456,7 +456,7 @@ describe('CommentContent', () => {
       {
         author: { address: '0xmod' },
         cid: 'post-1',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: '[b]bold[/b] [color=red][size=24][url=https://example.com]large red[/url][/size][/color] [x]literal[/x]',
         postCid: 'post-1',
       },
@@ -475,7 +475,7 @@ describe('CommentContent', () => {
       {
         author: { address: '0xuser' },
         cid: 'post-2',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: '[b]plain[/b]',
         postCid: 'post-2',
       },
@@ -514,7 +514,7 @@ describe('CommentContent', () => {
     const comment = {
       author: { address: '0xmod' },
       cid: 'post-1',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: '[color=red]hello[/color]',
       postCid: 'post-1',
     };
@@ -585,13 +585,13 @@ describe('CommentContent', () => {
       },
       authorBanExpiresAt: 1700000000,
       cid: 'post-1',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'body',
       postCid: 'post-1',
     });
 
     expect(container.textContent).toContain('(user_banned_for_this_post)');
-    expect(container.querySelector('[data-testid="tooltip"]')?.getAttribute('title')).toContain('ban:short:music-posting.eth:2024-01-01 12:00:00');
+    expect(container.querySelector('[data-testid="tooltip"]')?.getAttribute('title')).toContain('ban:short:music-posting.bso:2024-01-01 12:00:00');
   });
 
   it("does not label the banned author's other posts", async () => {
@@ -602,7 +602,7 @@ describe('CommentContent', () => {
         },
       },
       cid: 'post-2',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'body',
       postCid: 'post-2',
     });
@@ -651,7 +651,7 @@ describe('CommentContent', () => {
       pendingApproval: true,
       postCid: 'post-1',
       reason: 'rules violation',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
 
     expect(container.textContent).toContain('pending_mod_approval');
@@ -660,7 +660,7 @@ describe('CommentContent', () => {
     const pendingReasonMarkdown = container.querySelectorAll('[data-testid="markdown"]')[1];
     expect(pendingReasonMarkdown?.parentElement?.className).toContain('pendingApprovalReason');
     const tooltip = container.querySelector('[data-testid="tooltip"]');
-    expect(tooltip?.getAttribute('title')).toContain('ban:short:music-posting.eth:2024-01-01 12:00:00');
+    expect(tooltip?.getAttribute('title')).toContain('ban:short:music-posting.bso:2024-01-01 12:00:00');
 
     testState.stateString = 'Failed to publish';
     await renderContent({

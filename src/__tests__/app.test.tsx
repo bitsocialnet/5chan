@@ -487,7 +487,7 @@ describe('App', () => {
     await act(async () => {
       usePendingPostNavigationStore.getState().beginPendingPostNavigation(0);
       navigateFromTest?.('/pending/0', {
-        state: { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.eth', index: 0 } },
+        state: { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.bso', index: 0 } },
       });
     });
     await flushEffects();
@@ -503,7 +503,7 @@ describe('App', () => {
 
     await renderApp({
       pathname: '/pending/0',
-      state: { pendingPost: { communityAddress: 'music-posting.eth', index: 0 } },
+      state: { pendingPost: { communityAddress: 'music-posting.bso', index: 0 } },
     });
 
     expect(container.querySelector('[data-testid="pending-post-view"]')).toBeTruthy();
@@ -594,7 +594,7 @@ describe('App', () => {
   });
 
   it('rejects legacy rules subpaths instead of treating them as board routes', async () => {
-    await renderApp('/rules/music-posting.eth');
+    await renderApp('/rules/music-posting.bso');
 
     expect(latestLocation).toBe('/not-found');
     expect(container.querySelector('[data-testid="not-found-view"]')).toBeTruthy();
@@ -684,7 +684,7 @@ describe('App', () => {
   });
 
   it('shows the mod empty state from the global mod queue when the account moderates no boards', async () => {
-    testState.accountCommunityAddresses = ['music-posting.eth'];
+    testState.accountCommunityAddresses = ['music-posting.bso'];
     await renderApp('/mod/queue');
 
     expect(container.querySelector('[data-testid="mod-queue-view"]')).toBeTruthy();
@@ -745,9 +745,9 @@ describe('App', () => {
   });
 
   it('enforces board-scoped mod queue access by account role', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.communities = {
-      'music-posting.eth': {
+      'music-posting.bso': {
         state: 'succeeded',
         roles: {
           '0x123': { role: 'moderator' },
@@ -762,7 +762,7 @@ describe('App', () => {
     root = createRoot(container);
 
     testState.communities = {
-      'music-posting.eth': {
+      'music-posting.bso': {
         state: 'succeeded',
         roles: {
           '0x123': { role: 'user' },
@@ -812,7 +812,7 @@ describe('App', () => {
     for (const [entry, view] of [
       ['/mu', 'feed-cache-container'],
       ['/mu/thread/comment-1', 'post-view'],
-      [{ pathname: '/pending/0', state: { pendingPost: { communityAddress: 'music-posting.eth', index: 0 } } }, 'pending-post-view'],
+      [{ pathname: '/pending/0', state: { pendingPost: { communityAddress: 'music-posting.bso', index: 0 } } }, 'pending-post-view'],
     ] as const) {
       const pathname = typeof entry === 'string' ? entry : entry.pathname;
       expect(rendersBoardRoutes(pathname)).toBe(true);

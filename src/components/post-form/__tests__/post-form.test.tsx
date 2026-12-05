@@ -15,16 +15,16 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const testState = vi.hoisted(() => ({
   account: {
-    author: { address: 'alice.eth', displayName: 'Alice' },
-    subscriptions: ['music-posting.eth'],
+    author: { address: 'alice.bso', displayName: 'Alice' },
+    subscriptions: ['music-posting.bso'],
   } as { author?: { address?: string; displayName?: string }; id?: string; subscriptions?: string[] },
   accountComment: undefined as { communityAddress?: string } | undefined,
   bestAvailableYouTubeThumbnailMock: undefined as undefined | ((link: string) => Promise<string | undefined>),
-  accountCommunityAddresses: ['mod.eth'] as string[],
+  accountCommunityAddresses: ['mod.bso'] as string[],
   comments: {} as Record<string, { commentModeration?: { archived?: boolean }; deleted?: boolean; locked?: boolean; postCid?: string; removed?: boolean }>,
   directories: [
-    { address: 'music-posting.eth', features: {}, title: '/mu/ - Music' },
-    { address: 'mod.eth', features: {}, title: '/mod/ - Moderation' },
+    { address: 'music-posting.bso', features: {}, title: '/mu/ - Music' },
+    { address: 'mod.bso', features: {}, title: '/mod/ - Moderation' },
   ] as Array<{ address: string; directoryCode?: string; features?: Record<string, unknown>; title?: string }>,
   directoryListsByCode: {} as Record<
     string,
@@ -75,7 +75,7 @@ const testState = vi.hoisted(() => ({
   showLinkField: false,
   showUploadControls: true,
   communities: {
-    'music-posting.eth': { address: 'music-posting.eth' },
+    'music-posting.bso': { address: 'music-posting.bso' },
   } as Record<string, unknown>,
   uploadMode: 'always',
 }));
@@ -604,15 +604,15 @@ describe('PostForm', () => {
     usePostFormDraftsStore.setState({ forms: {} });
     usePendingPostNavigationStore.getState().clearPendingPostNavigation();
     testState.account = {
-      author: { address: 'alice.eth', displayName: 'Alice' },
-      subscriptions: ['music-posting.eth'],
+      author: { address: 'alice.bso', displayName: 'Alice' },
+      subscriptions: ['music-posting.bso'],
     };
     testState.accountComment = undefined;
     testState.bestAvailableYouTubeThumbnailMock = undefined;
-    testState.accountCommunityAddresses = ['mod.eth'];
+    testState.accountCommunityAddresses = ['mod.bso'];
     testState.comments = {};
     testState.directories = [
-      { address: 'music-posting.eth', features: {}, title: '/mu/ - Music' },
+      { address: 'music-posting.bso', features: {}, title: '/mu/ - Music' },
       { address: 'politically-incorrect.bso', directoryCode: 'pol', features: { hasFlags: true }, title: '/pol/ - Politically Incorrect' },
       { address: 'sports-posting.bso', directoryCode: 'sp', features: { hasFlags: true }, title: '/sp/ - Sports' },
       { address: 'random-nsfw.bso', features: {}, title: '/b/ - Random' },
@@ -626,7 +626,7 @@ describe('PostForm', () => {
       { address: 'site-feedback.bso', directoryCode: 'q', features: {}, title: '/q/ - 5chan Feedback' },
       { address: 'silly-stuff.bso', features: {}, title: '/s5s/ - Silly Stuff' },
       { address: 'traditional-games.bso', features: {}, title: '/tg/ - Traditional Games' },
-      { address: 'mod.eth', features: {}, title: '/mod/ - Moderation' },
+      { address: 'mod.bso', features: {}, title: '/mod/ - Moderation' },
     ];
     testState.directoryListsByCode = {};
     testState.editedComment = undefined;
@@ -656,7 +656,7 @@ describe('PostForm', () => {
     testState.showUploadControls = true;
     testState.uploadMode = 'always';
     testState.communities = {
-      'music-posting.eth': { address: 'music-posting.eth' },
+      'music-posting.bso': { address: 'music-posting.bso' },
       'traditional-games.bso': { address: 'traditional-games.bso' },
     };
     testState.chooseFileMock.mockReset();
@@ -696,7 +696,7 @@ describe('PostForm', () => {
   });
 
   it('records validation failure without draft contents and sends nothing for composing', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
     await clickByText(container.querySelector('table') as HTMLTableElement, 'post');
@@ -796,7 +796,7 @@ describe('PostForm', () => {
     expect(globalThis.alert).not.toHaveBeenCalled();
     expect(container.textContent).toContain('error: no_board_selected_warning');
 
-    await dispatchChange(select as HTMLSelectElement, 'music-posting.eth');
+    await dispatchChange(select as HTMLSelectElement, 'music-posting.bso');
     await dispatchInput(nameInput as HTMLInputElement, 'Alice Cooper');
     await dispatchInput(subjectInput as HTMLInputElement, 'A thread');
 
@@ -814,15 +814,15 @@ describe('PostForm', () => {
     await clickByText(table as HTMLTableElement, 'post');
 
     expect(testState.publishPostMock).toHaveBeenCalledTimes(1);
-    expect(testState.setPublishPostOptionsMock).toHaveBeenCalledWith({ communityAddress: 'music-posting.eth' });
+    expect(testState.setPublishPostOptionsMock).toHaveBeenCalledWith({ communityAddress: 'music-posting.bso' });
   });
 
   it('does not reuse the previous account display name after switching to an anonymous account', async () => {
     testState.account = {
       author: { address: 'dev-account.bso', displayName: 'Old Dev Name' },
-      subscriptions: ['music-posting.eth'],
+      subscriptions: ['music-posting.bso'],
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -833,7 +833,7 @@ describe('PostForm', () => {
 
     testState.account = {
       author: { address: 'anonymous-account' },
-      subscriptions: ['music-posting.eth'],
+      subscriptions: ['music-posting.bso'],
     };
     await renderPostForm('/mu');
 
@@ -852,10 +852,10 @@ describe('PostForm', () => {
 
   it('publishes a tripcode name without its password and keeps the password out of the account', async () => {
     testState.account = {
-      author: { address: 'alice.eth', displayName: 'Alice' },
-      subscriptions: ['music-posting.eth'],
+      author: { address: 'alice.bso', displayName: 'Alice' },
+      subscriptions: ['music-posting.bso'],
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -881,10 +881,10 @@ describe('PostForm', () => {
     ['Alice#  ', []],
   ])('signs %j with the password as typed, and with none of only spaces', async (nameField, tripcodeSecretArgs) => {
     testState.account = {
-      author: { address: 'alice.eth', displayName: 'Alice' },
-      subscriptions: ['music-posting.eth'],
+      author: { address: 'alice.bso', displayName: 'Alice' },
+      subscriptions: ['music-posting.bso'],
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -917,7 +917,7 @@ describe('PostForm', () => {
         .reverse()
         .find((element) => element.textContent?.includes('youtube_thumbnail_link_conversion_notice'));
 
-    await dispatchChange(select, 'music-posting.eth');
+    await dispatchChange(select, 'music-posting.bso');
 
     vi.useFakeTimers();
     try {
@@ -977,7 +977,7 @@ describe('PostForm', () => {
     const textarea = table.querySelector('textarea') as HTMLTextAreaElement;
     const linkInput = table.querySelectorAll<HTMLInputElement>('input[type="text"]')[3];
 
-    await dispatchChange(select, 'music-posting.eth');
+    await dispatchChange(select, 'music-posting.bso');
     await dispatchInput(textarea, 'test');
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
     await dispatchInput(linkInput, vimeoLink);
@@ -995,9 +995,9 @@ describe('PostForm', () => {
   });
 
   it('requires a link when live community features require post links', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requirePostLink: true },
     };
 
@@ -1026,9 +1026,9 @@ describe('PostForm', () => {
   });
 
   it('requires a media link when live community features require post links to be media', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requirePostLink: true, requirePostLinkIsMedia: true },
     };
 
@@ -1136,7 +1136,7 @@ describe('PostForm', () => {
     const linkInput = table.querySelectorAll<HTMLInputElement>('input[type="text"]')[3];
     const postButton = Array.from(table.querySelectorAll('button')).find((button) => button.textContent === 'post') as HTMLButtonElement;
 
-    await dispatchChange(select, 'music-posting.eth');
+    await dispatchChange(select, 'music-posting.bso');
     await dispatchInput(textarea, 'Video body');
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
     await dispatchInput(linkInput, youtubeLink);
@@ -1174,7 +1174,7 @@ describe('PostForm', () => {
     const textarea = table.querySelector('textarea') as HTMLTextAreaElement;
     const postButton = Array.from(table.querySelectorAll('button')).find((button) => button.textContent === 'post') as HTMLButtonElement;
 
-    await dispatchChange(select, 'music-posting.eth');
+    await dispatchChange(select, 'music-posting.bso');
     await dispatchInput(textarea, 'Thread body');
 
     await clickByText(table, 'post');
@@ -1204,7 +1204,7 @@ describe('PostForm', () => {
     const textarea = table.querySelector('textarea') as HTMLTextAreaElement;
     const linkInput = table.querySelectorAll<HTMLInputElement>('input[type="text"]')[3];
 
-    await dispatchChange(select, 'music-posting.eth');
+    await dispatchChange(select, 'music-posting.bso');
     await dispatchInput(textarea, 'Twimg thread');
     await dispatchInput(linkInput, twimgLink);
     await clickByText(table, 'post');
@@ -1232,7 +1232,7 @@ describe('PostForm', () => {
     const select = table.querySelector('select') as HTMLSelectElement;
     const linkInput = table.querySelectorAll<HTMLInputElement>('input[type="text"]')[3];
 
-    await dispatchChange(select, 'music-posting.eth');
+    await dispatchChange(select, 'music-posting.bso');
 
     const blurLinkInput = async () => {
       await act(async () => {
@@ -1287,7 +1287,7 @@ describe('PostForm', () => {
 
     expect(container.textContent).not.toContain(OEKAKI_WEB_WARNING_TEXT);
 
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
 
@@ -1318,7 +1318,7 @@ describe('PostForm', () => {
   });
 
   it('restores each location post form visibility and draft after navigation', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     await renderNavigablePostForm('/biz');
     await clickByText(container, 'start_new_thread');
 
@@ -1377,7 +1377,7 @@ describe('PostForm', () => {
   });
 
   it('restores the correct post draft when only the location search changes', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     await renderNavigablePostForm('/biz?search=first');
     await clickByText(container, 'start_new_thread');
     await dispatchInput(container.querySelector<HTMLTextAreaElement>('textarea') as HTMLTextAreaElement, 'first search draft');
@@ -1699,7 +1699,7 @@ describe('PostForm', () => {
   });
 
   it('treats fortune as unsupported outside /b/ and /s5s/', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -1769,13 +1769,13 @@ describe('PostForm', () => {
 
   it('shows BBCode controls only for board mods and inserts tags into the post textarea', async () => {
     testState.account = {
-      author: { address: 'mod.eth', displayName: 'Alice' },
-      subscriptions: ['music-posting.eth'],
+      author: { address: 'mod.bso', displayName: 'Alice' },
+      subscriptions: ['music-posting.bso'],
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.rolesByCommunity = {
-      'music-posting.eth': {
-        'mod.eth': { role: 'moderator' },
+      'music-posting.bso': {
+        'mod.bso': { role: 'moderator' },
       },
     };
 
@@ -1863,11 +1863,11 @@ describe('PostForm', () => {
   it('uses the 5chan dev label for known developer moderator posts', async () => {
     testState.account = {
       author: { address: 'bitsocialist.bso', displayName: 'Tom' },
-      subscriptions: ['music-posting.eth'],
+      subscriptions: ['music-posting.bso'],
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.rolesByCommunity = {
-      'music-posting.eth': {
+      'music-posting.bso': {
         'bitsocialist.bso': { role: 'owner' },
       },
     };
@@ -1883,9 +1883,9 @@ describe('PostForm', () => {
     const attachment = { kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' };
     const challenges = [{ type: 'url/iframe', challenge: 'https://spamblocker.example/api/v1/precheck' }];
     testState.uploadMode = 'random';
-    testState.directories[0] = { address: 'music-posting.eth', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', challenges };
+    testState.directories[0] = { address: 'music-posting.bso', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' };
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = { address: 'music-posting.bso', challenges };
     testState.chooseFileMock.mockResolvedValue(attachment);
     testState.account = { ...testState.account, id: 'account-1' };
 
@@ -1915,8 +1915,8 @@ describe('PostForm', () => {
       boardPath: 'mu',
       nonokoRedirectPath: null,
       phase: 'spam_check',
-      post: { communityAddress: 'music-posting.eth', content: 'uploaded body' },
-      publishOptions: { communityAddress: 'music-posting.eth', content: 'uploaded body' },
+      post: { communityAddress: 'music-posting.bso', content: 'uploaded body' },
+      publishOptions: { communityAddress: 'music-posting.bso', content: 'uploaded body' },
     });
     expect(pendingUploadPost?.publishOptions.link).toBeUndefined();
     expect(testState.navigateMock).toHaveBeenCalledWith('/pending/upload', {
@@ -1935,11 +1935,11 @@ describe('PostForm', () => {
       mimeType: name.endsWith('.png') ? 'image/png' : 'video/webm',
     }));
     testState.uploadMode = 'random';
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxPostGalleryItems: 2 } };
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = { address: 'music-posting.bso', features: { maxPostGalleryItems: 2 } };
     testState.chooseFilesMock.mockResolvedValue(files);
 
-    await renderPostForm('/music-posting.eth');
+    await renderPostForm('/music-posting.bso');
     await clickByText(container, 'start_new_thread');
     const table = container.querySelector('table') as HTMLTableElement;
     await clickByText(table, 'choose_file');
@@ -1959,11 +1959,11 @@ describe('PostForm', () => {
   it('keeps the files chosen before when more are chosen than the board takes', async () => {
     const file = (name: string) => ({ kind: 'file', file: new File(['x'], name, { type: 'image/png' }), name, mimeType: 'image/png' });
     testState.uploadMode = 'random';
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxPostGalleryItems: 1 } };
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = { address: 'music-posting.bso', features: { maxPostGalleryItems: 1 } };
     testState.chooseFilesMock.mockResolvedValueOnce([file('kept.png')]).mockResolvedValueOnce([file('a.png'), file('b.png'), file('c.png')]);
 
-    await renderPostForm('/music-posting.eth');
+    await renderPostForm('/music-posting.bso');
     await clickByText(container, 'start_new_thread');
     const table = container.querySelector('table') as HTMLTableElement;
     await clickByText(table, 'choose_file');
@@ -1971,14 +1971,14 @@ describe('PostForm', () => {
 
     expect(container.textContent).toContain('error: too_many_files_alert:2');
     expect(table.textContent).toContain('kept.png');
-    expect(usePostFormDraftsStore.getState().forms['/music-posting.eth']?.draft).toMatchObject({ attachment: { name: 'kept.png' }, galleryAttachments: undefined });
+    expect(usePostFormDraftsStore.getState().forms['/music-posting.bso']?.draft).toMatchObject({ attachment: { name: 'kept.png' }, galleryAttachments: undefined });
   });
 
   it('offers one file on a directory route even when the board hosting it takes a gallery', async () => {
     const attachment = { kind: 'file', file: new File(['x'], 'only.png', { type: 'image/png' }), name: 'only.png', mimeType: 'image/png' };
     testState.uploadMode = 'random';
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxPostGalleryItems: 2 } };
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = { address: 'music-posting.bso', features: { maxPostGalleryItems: 2 } };
     testState.chooseFileMock.mockResolvedValue(attachment);
 
     await renderPostForm('/mu');
@@ -2004,21 +2004,21 @@ describe('PostForm', () => {
       { url: 'https://forgeimg.net/abc/second.png', htmlTagName: 'img' as const },
       { url: 'https://forgeimg.net/abc/third.png', htmlTagName: 'img' as const },
     ];
-    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: {} };
-    testState.communities['mod.eth'] = { address: 'mod.eth', features: { maxPostGalleryItems: 2 } };
+    testState.communities['music-posting.bso'] = { address: 'music-posting.bso', features: {} };
+    testState.communities['mod.bso'] = { address: 'mod.bso', features: { maxPostGalleryItems: 2 } };
     // The form keeps the uploaded files after the board it posted to did not take the thread.
-    usePostFormDraftsStore.getState().updateDraft('/all', { communityAddress: 'mod.eth', link, gallery });
+    usePostFormDraftsStore.getState().updateDraft('/all', { communityAddress: 'mod.bso', link, gallery });
 
     await renderPostForm('/all');
     await clickByText(container, 'start_new_thread');
     const table = container.querySelector('table') as HTMLTableElement;
-    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'music-posting.eth');
+    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'music-posting.bso');
     await clickByText(table, 'post');
 
     expect(container.textContent).toContain('error: too_many_files_alert:1');
     expect(testState.publishPostMock).not.toHaveBeenCalled();
 
-    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'mod.eth');
+    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'mod.bso');
     await clickByText(table, 'post');
 
     expect(testState.publishPostMock).toHaveBeenCalledWith(expect.objectContaining({ link, gallery }), expect.objectContaining({ finish: expect.any(Function) }));
@@ -2038,12 +2038,12 @@ describe('PostForm', () => {
     vi.stubGlobal('Image', SizedImage);
     const files = ['reply.png', 'extra.png'].map((name) => ({ kind: 'file', file: new File(['x'], name, { type: 'image/png' }), name, mimeType: 'image/png' }));
     testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxReplyGalleryItems: 1 } };
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = { address: 'music-posting.bso', features: { maxReplyGalleryItems: 1 } };
     testState.chooseFilesMock.mockResolvedValue(files);
     testState.uploadAttachmentMock.mockImplementation(async (media: { name: string }) => ({ url: `https://forgeimg.net/abc/${media.name}`, fileName: media.name }));
 
-    await renderPostForm('/music-posting.eth/thread/thread-cid');
+    await renderPostForm('/music-posting.bso/thread/thread-cid');
     await clickByText(container, 'post_a_reply');
     const table = container.querySelector('table') as HTMLTableElement;
     await clickByText(table, 'choose_file');
@@ -2075,10 +2075,10 @@ describe('PostForm', () => {
     const openReplyWithFiles = async () => {
       vi.stubGlobal('Image', SizedImage);
       testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-      testState.resolvedCommunityAddress = 'music-posting.eth';
-      testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { maxReplyGalleryItems: 1 } };
+      testState.resolvedCommunityAddress = 'music-posting.bso';
+      testState.communities['music-posting.bso'] = { address: 'music-posting.bso', features: { maxReplyGalleryItems: 1 } };
       testState.chooseFilesMock.mockResolvedValue(files);
-      await renderPostForm('/music-posting.eth/thread/thread-cid');
+      await renderPostForm('/music-posting.bso/thread/thread-cid');
       await clickByText(container, 'post_a_reply');
       const table = container.querySelector('table') as HTMLTableElement;
       await clickByText(table, 'choose_file');
@@ -2125,7 +2125,7 @@ describe('PostForm', () => {
 
       await dispatchInput(table.querySelector<HTMLInputElement>('input[aria-label="link"]') as HTMLInputElement, 'https://example.com/page');
 
-      expect(usePostFormDraftsStore.getState().forms['/music-posting.eth/thread/thread-cid']?.draft).toMatchObject({
+      expect(usePostFormDraftsStore.getState().forms['/music-posting.bso/thread/thread-cid']?.draft).toMatchObject({
         attachment: undefined,
         galleryAttachments: undefined,
         gallery: undefined,
@@ -2138,7 +2138,7 @@ describe('PostForm', () => {
     const file = new File(['png'], 'chosen.png', { type: 'image/png' });
     const attachment = { kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' };
     testState.uploadMode = 'random';
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.chooseFileMock.mockResolvedValue(attachment);
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -2167,7 +2167,7 @@ describe('PostForm', () => {
   it('attaches a file dropped on the form, then hands it to the pending post once the post is submitted', async () => {
     const file = new File(['png'], 'dropped.png', { type: 'image/png' });
     testState.uploadMode = 'random';
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -2238,7 +2238,7 @@ describe('PostForm', () => {
     const file = new File(['png'], 'chosen.png', { type: 'image/png' });
     testState.uploadMode = 'random';
     testState.showLinkField = true;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.chooseFileMock.mockResolvedValue({ kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' });
 
     await renderPostForm('/mu');
@@ -2269,7 +2269,7 @@ describe('PostForm', () => {
     const second = { kind: 'file', file: new File(['gif'], 'second.gif', { type: 'image/gif' }), name: 'second.gif', mimeType: 'image/gif' };
     testState.uploadMode = 'random';
     testState.chooseFileMock.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -2290,7 +2290,7 @@ describe('PostForm', () => {
     const attachment = { kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' };
     testState.uploadMode = 'random';
     testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.chooseFileMock.mockResolvedValue(attachment);
     testState.uploadAttachmentMock.mockResolvedValue(null);
 
@@ -2310,7 +2310,7 @@ describe('PostForm', () => {
     let finishUpload: (value: { url: string; fileName: string }) => void = () => undefined;
     testState.uploadMode = 'random';
     testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.chooseFileMock.mockResolvedValue({ kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' });
     testState.uploadAttachmentMock.mockImplementation(
       () =>
@@ -2345,8 +2345,8 @@ describe('PostForm', () => {
     const challenges = [{ type: 'url/iframe', challenge: 'https://spamblocker.example/api/v1/precheck' }];
     testState.uploadMode = 'random';
     testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = { address: 'music-posting.eth', challenges };
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = { address: 'music-posting.bso', challenges };
     testState.chooseFileMock.mockResolvedValue(attachment);
     testState.precheckMock.mockImplementation(async () => {
       expect(testState.uploadAttachmentMock).not.toHaveBeenCalled();
@@ -2361,7 +2361,7 @@ describe('PostForm', () => {
     await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'checked reply');
     await clickByText(table, 'post');
 
-    expect(testState.precheckHookOptions).toEqual({ communityAddress: 'music-posting.eth' });
+    expect(testState.precheckHookOptions).toEqual({ communityAddress: 'music-posting.bso' });
     expect(testState.precheckMock).toHaveBeenCalledWith({
       challenges,
       publication: expect.objectContaining({ content: 'checked reply', parentCid: 'thread-cid' }),
@@ -2377,7 +2377,7 @@ describe('PostForm', () => {
     const file = new File(['png'], 'reply.png', { type: 'image/png' });
     testState.uploadMode = 'random';
     testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.chooseFileMock.mockResolvedValue({ kind: 'file', file, name: 'reply.png', mimeType: 'image/png' });
     testState.precheckMock.mockResolvedValue({ status: 'stopped', message: 'You are blocked from posting' });
 
@@ -2409,7 +2409,7 @@ describe('PostForm', () => {
     const file = new File(['png'], 'chosen.png', { type: 'image/png' });
     testState.uploadMode = 'random';
     testState.chooseFileMock.mockResolvedValue({ kind: 'file', file, name: 'chosen.png', mimeType: 'image/png' });
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
     await clickByText(container.querySelector('table') as HTMLTableElement, 'choose_file');
@@ -2505,7 +2505,7 @@ describe('PostForm', () => {
   });
 
   it('shows the rules and FAQ prompt at the bottom of the form with a board-specific rules link', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -2545,7 +2545,7 @@ describe('PostForm', () => {
   });
 
   it('does not show the code tag prompt off code-tag boards', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
 
@@ -2601,7 +2601,7 @@ describe('PostForm', () => {
 
   it('redirects to the pending route when a post publish index is already available on mount', async () => {
     testState.postIndex = 7;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
@@ -2614,9 +2614,9 @@ describe('PostForm', () => {
   });
 
   it('navigates as soon as the pending comment is created without waiting for index state', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     const pendingPost = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'Thread body',
       index: 7,
     };
@@ -2651,7 +2651,7 @@ describe('PostForm', () => {
 
   it('restores the preserved draft with an inline error after duplicate media rejection', async () => {
     const pendingPost = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'Thread body',
       index: 7,
       link: 'https://files.catbox.moe/98w833.png',
@@ -2665,7 +2665,7 @@ describe('PostForm', () => {
 
     const table = container.querySelector('table') as HTMLTableElement;
     const linkInput = table.querySelectorAll<HTMLInputElement>('input[type="text"]')[3];
-    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'music-posting.eth');
+    await dispatchChange(table.querySelector('select') as HTMLSelectElement, 'music-posting.bso');
     await dispatchInput(table.querySelector('textarea') as HTMLTextAreaElement, 'Thread body');
     await dispatchInput(linkInput, 'https://files.catbox.moe/98w833.png');
     await clickByText(table, 'post');
@@ -2679,7 +2679,7 @@ describe('PostForm', () => {
     expect(usePendingPostNavigationStore.getState().pendingPostNavigationIndex).toBeNull();
     expect(usePostFormDraftsStore.getState().forms['/all']).toMatchObject({
       draft: {
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'Thread body',
         link: 'https://files.catbox.moe/98w833.png',
       },
@@ -2694,9 +2694,9 @@ describe('PostForm', () => {
   });
 
   it('clears the preserved draft after challenge verification accepts the post', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     const pendingPost = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'Thread body',
       index: 7,
     };
@@ -2717,9 +2717,9 @@ describe('PostForm', () => {
   });
 
   it('does not navigate again when the completed index matches the synchronous handoff', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     const pendingPost = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       content: 'Thread body',
       index: 7,
     };
@@ -2753,7 +2753,7 @@ describe('PostForm', () => {
       throw new Error('navigation failed');
     });
     const pendingPost = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       index: 7,
     };
 
@@ -2768,14 +2768,14 @@ describe('PostForm', () => {
   });
 
   it('redirects new posts to the board index when nonoko is used', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.publishPostMock.mockImplementation(() => {
       testState.onPendingPost?.(8, {
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         index: 8,
       });
       testState.onPendingPost?.(7, {
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         index: 7,
       });
     });
@@ -2798,10 +2798,10 @@ describe('PostForm', () => {
   });
 
   it('clears the optimistic handoff when publishing fails after navigation', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.publishPostMock.mockImplementation(() => {
       testState.onPendingPost?.(7, {
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         index: 7,
       });
       testState.onPublishError?.(new Error('persistence failed'));
@@ -2819,7 +2819,7 @@ describe('PostForm', () => {
       state: {
         boardPath: 'mu',
         pendingPost: {
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
           index: 7,
         },
       },
@@ -2831,12 +2831,12 @@ describe('PostForm', () => {
   });
 
   it('does not let a late publish error clear a newer optimistic handoff', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
     testState.onPendingPost?.(7, {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       index: 7,
     });
     const oldPublishError = testState.onPublishError;
@@ -2848,12 +2848,12 @@ describe('PostForm', () => {
   });
 
   it('does not let an older publish abandonment clear a newer optimistic handoff', async () => {
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu');
     await clickByText(container, 'start_new_thread');
     testState.onPendingPost?.(7, {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       index: 7,
     });
     const oldAbandonPost = testState.onAbandonPost;
@@ -2873,7 +2873,7 @@ describe('PostForm', () => {
       },
     };
     testState.replyIndex = 4;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu/thread/thread-cid');
     await clickByText(container, 'post_a_reply');
@@ -2889,7 +2889,7 @@ describe('PostForm', () => {
         postCid: 'thread-cid',
       },
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.publishReplyMock.mockImplementation(() => {
       testState.replyIndex = 4;
     });
@@ -2916,7 +2916,7 @@ describe('PostForm', () => {
   // hold an earlier reply's link and spoiler or have been reset.
   it("publishes the inline reply's own link and spoiler, not the ones its publish store entry holds or lost", async () => {
     testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     const storedEntry = { link: 'https://example.com/earlier-reply.png', spoiler: true };
 
     await renderPostForm('/mu/thread/thread-cid');
@@ -2946,7 +2946,7 @@ describe('PostForm', () => {
       },
     };
     testState.isOffline = true;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu/thread/thread-cid');
     await clickByText(container, 'post_a_reply');
@@ -2981,7 +2981,7 @@ describe('PostForm', () => {
     const file = new File(['png'], 'reply.png', { type: 'image/png' });
     const attachment = { kind: 'file', file, name: 'reply.png', mimeType: 'image/png' };
     testState.comments = { 'thread-cid': { postCid: 'thread-cid' } };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.chooseFileMock.mockResolvedValue(attachment);
     testState.uploadAttachmentMock.mockResolvedValue({ url: 'https://forgeimg.net/abc/reply.png', fileName: 'reply.png' });
 
@@ -3006,9 +3006,9 @@ describe('PostForm', () => {
         postCid: 'thread-cid',
       },
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requirePostLink: true },
     };
 
@@ -3031,9 +3031,9 @@ describe('PostForm', () => {
         postCid: 'thread-cid',
       },
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLink: true },
     };
 
@@ -3067,9 +3067,9 @@ describe('PostForm', () => {
         postCid: 'thread-cid',
       },
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { noReplyLinks: true },
     };
 
@@ -3096,7 +3096,7 @@ describe('PostForm', () => {
         postCid: 'thread-cid',
       },
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu/thread/thread-cid');
     await clickByText(container, 'post_a_reply');
@@ -3127,7 +3127,7 @@ describe('PostForm', () => {
         postCid: 'thread-cid',
       },
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await renderPostForm('/mu/thread/thread-cid');
     await clickByText(container, 'post_a_reply');

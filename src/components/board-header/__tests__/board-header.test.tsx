@@ -13,25 +13,25 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const testState = vi.hoisted(() => ({
   accountComment: undefined as { communityAddress?: string } | undefined,
-  community: { address: 'music-posting.eth' } as { address?: string; name?: string; publicKey?: string } | undefined,
-  communityIdentifier: { name: 'music-posting.eth' } as { name?: string; publicKey?: string } | undefined,
-  directories: [{ address: 'music-posting.eth', title: '/mu/ - Music' }] as Array<{ address: string; title?: string }>,
+  community: { address: 'music-posting.bso' } as { address?: string; name?: string; publicKey?: string } | undefined,
+  communityIdentifier: { name: 'music-posting.bso' } as { name?: string; publicKey?: string } | undefined,
+  directories: [{ address: 'music-posting.bso', title: '/mu/ - Music' }] as Array<{ address: string; title?: string }>,
   isMobile: false,
   navigateMock: vi.fn(),
   offlineIconClass: 'offline',
   offlineTitle: 'Board offline',
-  resolvedAddress: 'music-posting.eth' as string | undefined,
+  resolvedAddress: 'music-posting.bso' as string | undefined,
   resolvedAddressListeners: [] as Array<() => void>,
   shouldShowSnow: false,
   stableCommunity: {
-    address: 'music-posting.eth',
-    shortAddress: 'music-posting.eth',
+    address: 'music-posting.bso',
+    shortAddress: 'music-posting.bso',
     title: '/mu/ - Music',
   } as { address?: string; shortAddress?: string; title?: string } | undefined,
   subscriptionsCount: 2,
   multiboards: [] as Array<{ id: string; name: string; boards: string[] }>,
   communities: {
-    'music-posting.eth': { address: 'music-posting.eth' },
+    'music-posting.bso': { address: 'music-posting.bso' },
   } as Record<string, unknown>,
   useIsCommunityOfflineValue: {
     isOffline: false,
@@ -163,25 +163,25 @@ describe('BoardHeader', () => {
     vi.clearAllMocks();
     useSearchSummaryStore.setState({ providerId: null, query: '', postStatus: 'active', status: 'pending', total: null });
     testState.accountComment = undefined;
-    testState.community = { address: 'music-posting.eth' };
-    testState.communityIdentifier = { name: 'music-posting.eth' };
-    testState.directories = [{ address: 'music-posting.eth', title: '/mu/ - Music' }];
+    testState.community = { address: 'music-posting.bso' };
+    testState.communityIdentifier = { name: 'music-posting.bso' };
+    testState.directories = [{ address: 'music-posting.bso', title: '/mu/ - Music' }];
     testState.isMobile = false;
     testState.navigateMock.mockReset();
     testState.offlineIconClass = 'offline';
     testState.offlineTitle = 'Board offline';
-    testState.resolvedAddress = 'music-posting.eth';
+    testState.resolvedAddress = 'music-posting.bso';
     testState.resolvedAddressListeners = [];
     testState.shouldShowSnow = false;
     testState.stableCommunity = {
-      address: 'music-posting.eth',
-      shortAddress: 'music-posting.eth',
+      address: 'music-posting.bso',
+      shortAddress: 'music-posting.bso',
       title: '/mu/ - Music',
     };
     testState.subscriptionsCount = 2;
     testState.multiboards = [];
     testState.communities = {
-      'music-posting.eth': { address: 'music-posting.eth' },
+      'music-posting.bso': { address: 'music-posting.bso' },
     };
     testState.useIsCommunityOfflineValue = {
       isOffline: false,
@@ -213,13 +213,13 @@ describe('BoardHeader', () => {
   it('titles a custom board list and reopens the picker on its boards from its board row', async () => {
     useMultiboardModalStore.setState({ modal: null });
 
-    await renderHeader('/all?c=mu,nope,music-posting.bso');
+    await renderHeader('/all?c=mu,nope,jazz-posting.bso');
 
-    expect(container.textContent).toContain('/all/ - /mu/+/nope/+music-posting.bso');
+    expect(container.textContent).toContain('/all/ - /mu/+/nope/+jazz-posting.bso');
     const links = Array.from(container.querySelectorAll('[class*="boardCategoryList"] a')).map((link) => [link.textContent, link.getAttribute('href')]);
     expect(links).toEqual([
       ['mu', '/mu'],
-      ['music-posting.bso', '/music-posting.bso'],
+      ['jazz-posting.bso', '/jazz-posting.bso'],
     ]);
     const editButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Edit');
 
@@ -227,7 +227,7 @@ describe('BoardHeader', () => {
       editButton?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
-    expect(useMultiboardModalStore.getState().modal).toEqual({ kind: 'editor', boards: ['mu', 'nope', 'music-posting.bso'] });
+    expect(useMultiboardModalStore.getState().modal).toEqual({ kind: 'editor', boards: ['mu', 'nope', 'jazz-posting.bso'] });
     useMultiboardModalStore.setState({ modal: null });
   });
 
@@ -336,7 +336,7 @@ describe('BoardHeader', () => {
     await renderHeader('/mu');
 
     expect(container.textContent).toContain('/mu/ - Music');
-    expect(container.textContent).toContain('music-posting.eth');
+    expect(container.textContent).toContain('music-posting.bso');
     expect(container.querySelector('[data-testid="tooltip"]')?.getAttribute('data-content')).toBe('Board offline');
     expect(container.querySelector('img')?.getAttribute('src')).toBe('banner-a.png');
   });
@@ -362,11 +362,20 @@ describe('BoardHeader', () => {
   it('keeps the raw address subtitle for direct board-address routes', async () => {
     testState.directories = [];
 
-    await renderHeader('/music-posting.eth');
+    await renderHeader('/music-posting.bso');
 
     const addressSubtitle = container.querySelector('span[title="board_address_tooltip"]');
-    expect(addressSubtitle?.textContent).toBe('music-posting.eth');
+    expect(addressSubtitle?.textContent).toBe('music-posting.bso');
     expect(container.querySelector('a[href$="/directory"]')).toBeNull();
+  });
+
+  it('titles an untitled board by its .bso name without the suffix', async () => {
+    testState.directories = [];
+    testState.stableCommunity = { address: 'music-posting.bso', shortAddress: 'music-posting.bso' };
+
+    await renderHeader('/music-posting.bso');
+
+    expect(container.querySelector('[class*="boardTitle"]')?.textContent).toBe('music-posting');
   });
 
   it('keeps the banner stable while a directory route resolves different board candidates', async () => {
@@ -388,10 +397,10 @@ describe('BoardHeader', () => {
     testState.accountComment = undefined;
     testState.resolvedAddress = undefined;
 
-    await renderHeader({ pathname: '/pending/0', state: { pendingPost: { communityAddress: 'music-posting.eth', index: 0 } } });
+    await renderHeader({ pathname: '/pending/0', state: { pendingPost: { communityAddress: 'music-posting.bso', index: 0 } } });
 
     expect(container.textContent).toContain('/mu/ - Music');
-    expect(container.textContent).toContain('music-posting.eth');
+    expect(container.textContent).toContain('music-posting.bso');
   });
 
   it('renders hidden special board metadata without a directory entry', async () => {

@@ -21,7 +21,7 @@ describe('pattern-utils', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.communities = {
-      'music-posting.eth': {
+      'music-posting.bso': {
         roles: {
           'author-1': { role: 'moderator' },
           'author-2': { role: 'owner' },
@@ -72,18 +72,18 @@ describe('pattern-utils', () => {
   it('matches roles with moderator aliases and rejects missing role metadata', () => {
     const modComment = {
       author: { address: 'author-1' },
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
     const ownerComment = {
       author: { address: 'author-2' },
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     expect(userHasRole(modComment as never, 'moderator')).toBe(true);
     expect(userHasRole(modComment as never, 'mod')).toBe(true);
     expect(userHasRole(ownerComment as never, 'owner')).toBe(true);
     expect(userHasRole(ownerComment as never, 'admin')).toBe(false);
-    expect(userHasRole({ author: { address: 'missing' }, communityAddress: 'unknown.eth' } as never, 'moderator')).toBe(false);
+    expect(userHasRole({ author: { address: 'missing' }, communityAddress: 'unknown.bso' } as never, 'moderator')).toBe(false);
   });
 
   it('parses mixed special filters and content filters', () => {
@@ -109,7 +109,7 @@ describe('pattern-utils', () => {
         shortAddress: 'auth1',
       },
       content: 'That feel when the girlfriend texts back',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       title: 'TFW',
     };
 

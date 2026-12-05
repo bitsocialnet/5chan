@@ -29,7 +29,7 @@ describe('url-utils', () => {
   });
 
   it('extracts hostnames and validates urls', () => {
-    expect(getHostname('https://www.5chan.app/#/music.eth')).toBe('5chan.app');
+    expect(getHostname('https://www.5chan.app/#/music.bso')).toBe('5chan.app');
     expect(getHostname('not-a-url')).toBe('');
     expect(isValidURL('https://5chan.app')).toBe(true);
     expect(isValidURL('http://5chan.app')).toBe(true);
@@ -117,32 +117,32 @@ describe('url-utils', () => {
   });
 
   it('copies path-based share links for threads and catalog pages using the share subdomain', async () => {
-    await copyShareLinkToClipboard('music.eth', 'thread', 'cid-123');
-    expect(testState.copyToClipboardMock).toHaveBeenCalledWith('https://s.5chan.app/music.eth/thread/cid-123');
+    await copyShareLinkToClipboard('music.bso', 'thread', 'cid-123');
+    expect(testState.copyToClipboardMock).toHaveBeenCalledWith('https://s.5chan.app/music.bso/thread/cid-123');
 
-    await copyShareLinkToClipboard('music.eth', 'catalog');
-    expect(testState.copyToClipboardMock).toHaveBeenCalledWith('https://s.5chan.app/music.eth/catalog');
+    await copyShareLinkToClipboard('music.bso', 'catalog');
+    expect(testState.copyToClipboardMock).toHaveBeenCalledWith('https://s.5chan.app/music.bso/catalog');
 
     const copyThreadWithoutCid = copyShareLinkToClipboard as (boardIdentifier: string, linkType: 'thread', cid?: string) => Promise<void>;
-    await expect(copyThreadWithoutCid('music.eth', 'thread')).rejects.toThrow('copyShareLinkToClipboard: thread links require a cid');
+    await expect(copyThreadWithoutCid('music.bso', 'thread')).rejects.toThrow('copyShareLinkToClipboard: thread links require a cid');
   });
 
   it('recognizes supported 5chan urls and rejects unrelated domains', () => {
-    expect(is5chanLink('https://5chan.app/music.eth')).toBe(true);
-    expect(is5chanLink('https://5chan.app/music.eth/thread/cid-123')).toBe(true);
-    expect(is5chanLink('https://5chan.app/#/music.eth/catalog')).toBe(true);
-    expect(is5chanLink('https://5chan.app/p/music.eth/c/cid-123')).toBe(true);
+    expect(is5chanLink('https://5chan.app/music.bso')).toBe(true);
+    expect(is5chanLink('https://5chan.app/music.bso/thread/cid-123')).toBe(true);
+    expect(is5chanLink('https://5chan.app/#/music.bso/catalog')).toBe(true);
+    expect(is5chanLink('https://5chan.app/p/music.bso/c/cid-123')).toBe(true);
     expect(is5chanLink('https://5chan.app/all/catalog')).toBe(true);
-    expect(is5chanLink('https://s.5chan.app/music.eth/thread/cid-123')).toBe(true);
-    expect(is5chanLink('https://s.5chan.app/music.eth/catalog')).toBe(true);
-    expect(is5chanLink('https://example.com/music.eth')).toBe(false);
+    expect(is5chanLink('https://s.5chan.app/music.bso/thread/cid-123')).toBe(true);
+    expect(is5chanLink('https://s.5chan.app/music.bso/catalog')).toBe(true);
+    expect(is5chanLink('https://example.com/music.bso')).toBe(false);
   });
 
   it('transforms legacy and hash-based share links into internal routes', () => {
-    expect(transform5chanLinkToInternal('https://5chan.app/p/music.eth/c/cid-123?redirect=https://example.com')).toBe('/music.eth/thread/cid-123');
-    expect(transform5chanLinkToInternal('https://5chan.app/p/music.eth?foo=1')).toBe('/music.eth?foo=1');
-    expect(transform5chanLinkToInternal('https://5chan.app/#/music.eth/catalog')).toBe('/music.eth/catalog');
-    expect(transform5chanLinkToInternal('https://example.com/music.eth')).toBeNull();
+    expect(transform5chanLinkToInternal('https://5chan.app/p/music.bso/c/cid-123?redirect=https://example.com')).toBe('/music.bso/thread/cid-123');
+    expect(transform5chanLinkToInternal('https://5chan.app/p/music.bso?foo=1')).toBe('/music.bso?foo=1');
+    expect(transform5chanLinkToInternal('https://5chan.app/#/music.bso/catalog')).toBe('/music.bso/catalog');
+    expect(transform5chanLinkToInternal('https://example.com/music.bso')).toBeNull();
   });
 
   it('validates cross-board quote patterns for board codes, domains, and ipns keys', () => {
@@ -152,9 +152,9 @@ describe('url-utils', () => {
     expect(isValidCrossboardPattern(`>>>/biz/${'a'.repeat(46)}`)).toBe(true);
     expect(isValidCrossboardPattern('>>>/biz/123')).toBe(true);
     expect(isValidCrossboardPattern('>>>/biz/test')).toBe(true);
-    expect(isValidCrossboardPattern(`>>>/board.eth/${'b'.repeat(46)}`)).toBe(true);
-    expect(isValidCrossboardPattern('>>>/board.eth/123')).toBe(true);
-    expect(isValidCrossboardPattern('>>>/board.eth/test')).toBe(true);
+    expect(isValidCrossboardPattern(`>>>/board.bso/${'b'.repeat(46)}`)).toBe(true);
+    expect(isValidCrossboardPattern('>>>/board.bso/123')).toBe(true);
+    expect(isValidCrossboardPattern('>>>/board.bso/test')).toBe(true);
     expect(isValidCrossboardPattern(`>>>/${ipnsKey}`)).toBe(true);
     expect(isValidCrossboardPattern(`>>>/${ipnsKey}/test`)).toBe(true);
     expect(isValidCrossboardPattern('>>>/invalid/thread/extra')).toBe(false);

@@ -38,17 +38,17 @@ describe('comment-transfer', () => {
   });
 
   it('only allows movable posts outside the trash board to move to trash', () => {
-    expect(canMoveCommentToTrash({ cid: 'source', communityAddress: 'music-posting.eth' } as never)).toBe(true);
+    expect(canMoveCommentToTrash({ cid: 'source', communityAddress: 'music-posting.bso' } as never)).toBe(true);
     expect(canMoveCommentToTrash({ cid: 'source', communityAddress: TRASH_BOARD_ADDRESS } as never)).toBe(false);
     expect(canMoveCommentToTrash({ cid: 'source', communityAddress: TRASH_BOARD_PUBLIC_KEY } as never)).toBe(false);
-    expect(canMoveCommentToTrash({ cid: 'reply', parentCid: 'source', communityAddress: 'music-posting.eth' } as never)).toBe(false);
+    expect(canMoveCommentToTrash({ cid: 'reply', parentCid: 'source', communityAddress: 'music-posting.bso' } as never)).toBe(false);
   });
 
   it('copies selected post fields while excluding flag and transferred flairs', () => {
     const payload = getTransferPublishPayload(
       {
         cid: 'source',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'wrong board',
         flairs: [{ text: 'flag:country:auto', type: 'country' }, { text: 'flash:loop' }, TRANSFERRED_COMMENT_FLAIR],
         link: 'https://example.com/file.swf',
@@ -56,11 +56,11 @@ describe('comment-transfer', () => {
         title: 'Flash',
       } as never,
       selectedFields,
-      'flash-posting.eth',
+      'flash-posting.bso',
     );
 
     expect(payload).toMatchObject({
-      communityAddress: 'flash-posting.eth',
+      communityAddress: 'flash-posting.bso',
       content: 'wrong board',
       flairs: [{ text: 'flash:loop' }],
       link: 'https://example.com/file.swf',
@@ -70,8 +70,8 @@ describe('comment-transfer', () => {
   });
 
   it('uses the canonical name and public key when publishing transfers to a special board', () => {
-    expect(getTransferPublishIdentity({ address: 'tech-posting.eth', directoryCode: 'g' }, 'tech-posting.eth')).toEqual({
-      communityAddress: 'tech-posting.eth',
+    expect(getTransferPublishIdentity({ address: 'tech-posting.bso', directoryCode: 'g' }, 'tech-posting.bso')).toEqual({
+      communityAddress: 'tech-posting.bso',
     });
     expect(getTransferPublishIdentity({ address: TRASH_BOARD_ADDRESS, directoryCode: TRASH_BOARD_CODE, publicKey: TRASH_BOARD_PUBLIC_KEY }, TRASH_BOARD_ADDRESS)).toEqual(
       {
@@ -84,7 +84,7 @@ describe('comment-transfer', () => {
     const payload = getTransferPublishPayload(
       {
         cid: 'source',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'wrong board',
       } as never,
       selectedFields,
@@ -105,14 +105,14 @@ describe('comment-transfer', () => {
       getTransferPublishPayload(
         {
           cid: 'source',
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
           content: '\n  wrong board  \n',
         } as never,
         selectedFields,
-        'tech-posting.eth',
+        'tech-posting.bso',
       ),
     ).toMatchObject({
-      communityAddress: 'tech-posting.eth',
+      communityAddress: 'tech-posting.bso',
       content: '\n  wrong board  \n',
     });
 
@@ -120,11 +120,11 @@ describe('comment-transfer', () => {
       getTransferPublishPayload(
         {
           cid: 'source',
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
           content: '   ',
         } as never,
         selectedFields,
-        'tech-posting.eth',
+        'tech-posting.bso',
       ),
     ).not.toHaveProperty('content');
   });
@@ -156,15 +156,15 @@ describe('comment-transfer', () => {
     const trashBoard = { address: TRASH_BOARD_ADDRESS, directoryCode: TRASH_BOARD_CODE, title: TRASH_BOARD_TITLE };
     expect(getTransferBoardReference(trashBoard, TRASH_BOARD_ADDRESS, 123)).toBe('>>>/trash/123');
     expect(getTransferBoardReference(trashBoard, TRASH_BOARD_ADDRESS)).toBe('>>>/trash/');
-    expect(getTransferBoardReference(undefined, 'target-board.eth', 123)).toBe('target-board.eth');
+    expect(getTransferBoardReference(undefined, 'target-board.bso', 123)).toBe('target-board.bso');
   });
 
   it('formats source board references and rules links from directory metadata', () => {
-    expect(getTransferSourceBoardReference({ address: 'japanese-culture.eth', directoryCode: 'jp', title: '/jp/ - Otaku Culture' }, 'fallback.eth')).toBe('/jp/');
-    expect(getTransferSourceBoardRulesLink({ address: 'japanese-culture.eth', directoryCode: 'jp', title: '/jp/ - Otaku Culture' })).toBe('[rules](/rules#jp)');
-    expect(getTransferSourceBoardReference({ address: TRASH_BOARD_ADDRESS, directoryCode: TRASH_BOARD_CODE, title: TRASH_BOARD_TITLE }, 'fallback.eth')).toBe('/trash/');
+    expect(getTransferSourceBoardReference({ address: 'japanese-culture.bso', directoryCode: 'jp', title: '/jp/ - Otaku Culture' }, 'fallback.bso')).toBe('/jp/');
+    expect(getTransferSourceBoardRulesLink({ address: 'japanese-culture.bso', directoryCode: 'jp', title: '/jp/ - Otaku Culture' })).toBe('[rules](/rules#jp)');
+    expect(getTransferSourceBoardReference({ address: TRASH_BOARD_ADDRESS, directoryCode: TRASH_BOARD_CODE, title: TRASH_BOARD_TITLE }, 'fallback.bso')).toBe('/trash/');
     expect(getTransferSourceBoardRulesLink({ address: TRASH_BOARD_ADDRESS, directoryCode: TRASH_BOARD_CODE, title: TRASH_BOARD_TITLE })).toBe('the rules');
-    expect(getTransferSourceBoardReference(undefined, 'source-board.eth')).toBe('source-board.eth');
+    expect(getTransferSourceBoardReference(undefined, 'source-board.bso')).toBe('source-board.bso');
     expect(getTransferSourceBoardRulesLink(undefined)).toBe('the rules');
   });
 

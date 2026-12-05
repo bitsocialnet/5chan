@@ -145,19 +145,19 @@ describe('Home', () => {
     testState.closeDirectoryModalMock.mockReset();
     testState.navigateMock.mockReset();
     testState.directories = [
-      { address: 'music-posting.eth', title: '/mu/ - Music', directoryCode: 'mu' },
-      { address: 'tech-posting.eth', title: '/g/ - Technology', directoryCode: 'g' },
+      { address: 'music-posting.bso', title: '/mu/ - Music', directoryCode: 'mu' },
+      { address: 'tech-posting.bso', title: '/g/ - Technology', directoryCode: 'g' },
     ];
-    testState.directoryAddresses = ['music-posting.eth', 'tech-posting.eth'];
+    testState.directoryAddresses = ['music-posting.bso', 'tech-posting.bso'];
     testState.directoryListCodes = [];
     testState.directoryListsByCode = {};
     testState.communities = {
-      'music-posting.eth': { address: 'music-posting.eth' },
-      'tech-posting.eth': { address: 'tech-posting.eth' },
+      'music-posting.bso': { address: 'music-posting.bso' },
+      'tech-posting.bso': { address: 'tech-posting.bso' },
     };
     testState.communityStats = {
-      'music-posting.eth': { allPostCount: 5, allReplyCount: 3, weekActiveUserCount: 2 },
-      'tech-posting.eth': { allPostCount: 7, allReplyCount: 4, weekActiveUserCount: 5 },
+      'music-posting.bso': { allPostCount: 5, allReplyCount: 3, weekActiveUserCount: 2 },
+      'tech-posting.bso': { allPostCount: 7, allReplyCount: 4, weekActiveUserCount: 5 },
     };
     testState.feedStateString = 'Downloading boards';
     testState.providerSnapshot = null;
@@ -208,7 +208,7 @@ describe('Home', () => {
     expect(document.title).toBe('5chan');
     expect(container.querySelector('[data-testid="boards-list"]')?.textContent).toBe('boards:2');
     expect(container.querySelector('[data-testid="popular-threads-box"]')?.textContent).toBe('popular:2:2');
-    expect(container.querySelector('[data-testid="stats-metadata-loader"]')?.getAttribute('data-addresses')).toBe('music-posting.eth,tech-posting.eth');
+    expect(container.querySelector('[data-testid="stats-metadata-loader"]')?.getAttribute('data-addresses')).toBe('music-posting.bso,tech-posting.bso');
     expect(container.querySelectorAll('[data-testid="stats-collector"]')).toHaveLength(2);
     expect(testState.directoryListCodes).toEqual([]);
     expect(container.textContent).toContain('stats');
@@ -227,7 +227,7 @@ describe('Home', () => {
 
     await renderHome();
 
-    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['music-posting.eth', 'tech-posting.eth']);
+    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['music-posting.bso', 'tech-posting.bso']);
     expect(container.querySelector('.yellowOfflineIcon')).not.toBeNull();
     expect(container.querySelector('[data-testid="tooltip"]')?.getAttribute('data-content')).toBe('Downloading boards');
     expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('Downloading boards');
@@ -237,12 +237,12 @@ describe('Home', () => {
 
   it('shows partial stats while some boards are still loading', async () => {
     testState.communityStats = {
-      'music-posting.eth': { allPostCount: 5, weekActiveUserCount: 2 },
+      'music-posting.bso': { allPostCount: 5, weekActiveUserCount: 2 },
     };
 
     await renderHome();
 
-    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['music-posting.eth', 'tech-posting.eth']);
+    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['music-posting.bso', 'tech-posting.bso']);
     expect(container.querySelector('.yellowOfflineIcon')).not.toBeNull();
     expect(container.querySelector('[data-testid="tooltip"]')?.getAttribute('data-content')).toBe('Downloading boards');
     expect(container.querySelectorAll('[data-testid="loading-ellipsis"]')).toHaveLength(0);
@@ -256,9 +256,9 @@ describe('Home', () => {
     testState.statsScope = 'all';
     testState.directories = [
       { address: 'business-and-finance.bso', title: '/biz/ - Business & Finance', directoryCode: 'biz' },
-      { address: 'tech-posting.eth', title: '/g/ - Technology', directoryCode: 'g' },
+      { address: 'tech-posting.bso', title: '/g/ - Technology', directoryCode: 'g' },
     ];
-    testState.directoryAddresses = ['business-and-finance.bso', 'tech-posting.eth'];
+    testState.directoryAddresses = ['business-and-finance.bso', 'tech-posting.bso'];
     testState.directoryListsByCode = {
       biz: {
         boards: [
@@ -269,15 +269,15 @@ describe('Home', () => {
     };
     testState.communityStats = {
       'backup-business.bso': { allPostCount: 11, allReplyCount: 13, weekActiveUserCount: 3 },
-      'tech-posting.eth': { allPostCount: 7, allReplyCount: 2, weekActiveUserCount: 4 },
+      'tech-posting.bso': { allPostCount: 7, allReplyCount: 2, weekActiveUserCount: 4 },
     };
 
     await renderHome();
 
     const collectorAddresses = Array.from(container.querySelectorAll('[data-testid="stats-collector"]')).map((collector) => collector.getAttribute('data-address'));
     expect(testState.directoryListCodes).toEqual(['biz', 'g']);
-    expect(collectorAddresses).toEqual(['business-and-finance.bso', 'backup-business.bso', 'tech-posting.eth']);
-    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['business-and-finance.bso', 'backup-business.bso', 'tech-posting.eth']);
+    expect(collectorAddresses).toEqual(['business-and-finance.bso', 'backup-business.bso', 'tech-posting.bso']);
+    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['business-and-finance.bso', 'backup-business.bso', 'tech-posting.bso']);
     expect(container.querySelector('.yellowOfflineIcon')).not.toBeNull();
     expect(container.querySelectorAll('[data-testid="loading-ellipsis"]')).toHaveLength(0);
     expect(container.textContent).not.toContain('loaded 2/3 boards p2p');
@@ -288,8 +288,8 @@ describe('Home', () => {
 
   it('shows zero totals after every directory has loaded zero-count stats', async () => {
     testState.communityStats = {
-      'music-posting.eth': { allPostCount: 0, weekActiveUserCount: 0 },
-      'tech-posting.eth': { allPostCount: 0, weekActiveUserCount: 0 },
+      'music-posting.bso': { allPostCount: 0, weekActiveUserCount: 0 },
+      'tech-posting.bso': { allPostCount: 0, weekActiveUserCount: 0 },
     };
 
     await renderHome();
@@ -304,8 +304,8 @@ describe('Home', () => {
 
   it('does not keep aggregate stats loading after a directory stats fetch fails', async () => {
     testState.communityStats = {
-      'music-posting.eth': { allPostCount: 5, weekActiveUserCount: 2 },
-      'tech-posting.eth': { state: 'failed' },
+      'music-posting.bso': { allPostCount: 5, weekActiveUserCount: 2 },
+      'tech-posting.bso': { state: 'failed' },
     };
 
     await renderHome();
@@ -340,7 +340,7 @@ describe('Home', () => {
 
   it('leaves load speed out of the scope options when a stats provider reports the stats', async () => {
     testState.providerSnapshot = {
-      boards: new Map([['music-posting.eth', { stats: { allPostCount: 1, allReplyCount: 0, weekActiveUserCount: 1 }, threads: [] }]]),
+      boards: new Map([['music-posting.bso', { stats: { allPostCount: 1, allReplyCount: 0, weekActiveUserCount: 1 }, threads: [] }]]),
       generatedAt: 1,
       providerId: 'stats-bitsocial-net',
     };
@@ -360,9 +360,9 @@ describe('Home', () => {
   it('shows provider-reported stats without collecting them over P2P', async () => {
     testState.providerSnapshot = {
       boards: new Map([
-        ['music-posting.eth', { stats: { allPostCount: 10, allReplyCount: 20, weekActiveUserCount: 3 }, threads: [] }],
-        ['tech-posting.eth', { stats: null, threads: [] }],
-        ['unlisted.eth', { stats: { allPostCount: 99, allReplyCount: 0, weekActiveUserCount: 9 }, threads: [] }],
+        ['music-posting.bso', { stats: { allPostCount: 10, allReplyCount: 20, weekActiveUserCount: 3 }, threads: [] }],
+        ['tech-posting.bso', { stats: null, threads: [] }],
+        ['unlisted.bso', { stats: { allPostCount: 99, allReplyCount: 0, weekActiveUserCount: 9 }, threads: [] }],
       ]),
       generatedAt: 1,
       providerId: 'stats-bitsocial-net',
@@ -408,12 +408,12 @@ describe('Home', () => {
 
     await act(async () => {
       if (input) {
-        input.value = 'music-posting.eth';
+        input.value = 'music-posting.bso';
       }
       form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
 
-    expect(testState.navigateMock).toHaveBeenCalledWith('/search?q=music-posting.eth');
+    expect(testState.navigateMock).toHaveBeenCalledWith('/search?q=music-posting.bso');
   });
 
   it('navigates ordinary search terms to the archive search route', async () => {

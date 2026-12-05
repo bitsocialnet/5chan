@@ -85,33 +85,33 @@ describe('update-favicon', () => {
         isInAllView: false,
         isInSubscriptionsView: false,
         isInModView: false,
-        communityAddress: 'music.eth',
-        directories: [{ address: 'music.eth', nsfw: false }],
+        communityAddress: 'music.bso',
+        directories: [{ address: 'music.bso', nsfw: false }],
       }),
     ).toBe(false);
 
     expect(
       isSfwBoard({
-        pathname: '/music.eth',
+        pathname: '/music.bso',
         isInAllView: false,
         isInSubscriptionsView: false,
         isInModView: false,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
         directories: [
-          { address: 'music.eth', nsfw: false },
-          { address: 'flash.eth', nsfw: true },
+          { address: 'music.bso', nsfw: false },
+          { address: 'flash.bso', nsfw: true },
         ],
       }),
     ).toBe(true);
 
     expect(
       isSfwBoard({
-        pathname: '/flash.eth',
+        pathname: '/flash.bso',
         isInAllView: false,
         isInSubscriptionsView: false,
         isInModView: false,
-        communityAddress: 'flash.eth',
-        directories: [{ address: 'flash.eth', nsfw: true }],
+        communityAddress: 'flash.bso',
+        directories: [{ address: 'flash.bso', nsfw: true }],
       }),
     ).toBe(false);
 
@@ -131,15 +131,15 @@ describe('update-favicon', () => {
     const { isSfwBoard } = await import('../update-favicon');
 
     const base = {
-      pathname: '/flash.eth',
+      pathname: '/flash.bso',
       isInAllView: false,
       isInSubscriptionsView: false,
       isInModView: false,
-      communityAddress: 'flash.eth',
+      communityAddress: 'flash.bso',
     };
 
     // An undeclared board stays on the directory verdict.
-    expect(isSfwBoard({ ...base, communityNsfw: undefined, directories: [{ address: 'flash.eth', nsfw: true }] })).toBe(false);
+    expect(isSfwBoard({ ...base, communityNsfw: undefined, directories: [{ address: 'flash.bso', nsfw: true }] })).toBe(false);
 
     // A board outside the directory that the protocol declares NSFW is no longer treated as sfw.
     expect(isSfwBoard({ ...base, communityNsfw: true, directories: [] })).toBe(false);
