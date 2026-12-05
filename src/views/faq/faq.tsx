@@ -693,8 +693,8 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'What are .bso addresses?',
         answer: (
           <>
-            <code>.bso</code> names are readable Bitsocial names that resolve to public keys through Bitsocial TXT records. 5chan also recognizes some legacy or
-            compatible crypto-domain aliases, but the current Bitsocial-first naming is <code>.bso</code>.
+            <code>.bso</code> names are readable Bitsocial names that resolve to public keys through Bitsocial TXT records in the <code>.bso</code> registry on Ethereum.
+            A <code>.bso</code> name is not an alias of any other name.
           </>
         ),
       },
