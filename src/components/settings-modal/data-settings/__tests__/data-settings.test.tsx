@@ -431,7 +431,7 @@ describe('DataSettings', () => {
 
   it('still imports a file chosen after the window regains focus', async () => {
     fileReaderState.result = JSON.stringify({ account: { name: 'Imported', author: { address: '0x999' } } });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
@@ -487,7 +487,7 @@ describe('DataSettings', () => {
         },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();
@@ -524,6 +524,26 @@ describe('DataSettings', () => {
     );
   });
 
+  it('selects the account the import updated when the backup is of a key already on this device', async () => {
+    fileReaderState.result = JSON.stringify({ account: { name: 'Renamed elsewhere', author: { address: '0x999' } } });
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported earlier' });
+    hookMocks.setActiveAccount.mockResolvedValue(undefined);
+
+    render();
+
+    await act(async () => {
+      getButtonByText('import_backup').click();
+    });
+    await act(async () => {
+      selectImportFile(new File(['{}'], 'account.json', { type: 'application/json' }));
+      await Promise.resolve();
+    });
+    await flushMicrotasks();
+
+    expect(hookMocks.setActiveAccount).toHaveBeenCalledWith('Imported earlier');
+    expect(alertSpy).toHaveBeenCalledWith('backup_imported');
+  });
+
   it('preserves explicit HTTP routers when importing a backup', async () => {
     fileReaderState.result = JSON.stringify({
       account: {
@@ -535,7 +555,7 @@ describe('DataSettings', () => {
         },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();
@@ -572,7 +592,7 @@ describe('DataSettings', () => {
         },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();
@@ -598,7 +618,7 @@ describe('DataSettings', () => {
     expect(importedPayload.account.pkcOptions).not.toHaveProperty('ipfsGatewayUrls');
   });
 
-  it('activates the imported copy when its stored name is already taken', async () => {
+  it('activates the imported copy by the name the import gave it when its stored name is taken', async () => {
     hookMocks.useAccounts.mockReturnValue({
       accounts: [
         { id: 'test-id', name: 'Account 1', author: { shortAddress: '0x1...3' } },
@@ -614,7 +634,7 @@ describe('DataSettings', () => {
         author: { address: '0xabc' },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported 3' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();

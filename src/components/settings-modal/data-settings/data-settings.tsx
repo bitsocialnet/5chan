@@ -7,7 +7,7 @@ import { Capacitor } from '@capacitor/core';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isElectronRuntime } from '../../../lib/p2p-browser-config';
 import useTripcodeStore from '../../../stores/use-tripcode-store';
-import { getImportedAccountActiveName, processImportedAccount } from '../../../lib/utils/account-import-utils';
+import { processImportedAccount } from '../../../lib/utils/account-import-utils';
 import { copyToClipboard } from '../../../lib/utils/clipboard-utils';
 import { selectFileViaInput } from '../../../lib/utils/file-picker-utils';
 
@@ -112,12 +112,9 @@ const DataSettingsEditor = ({
 
       const result = await withErrorHandling(async () => {
         const modifiedAccountJson = processImportedAccount(fileContent, isElectron);
-        const accountData = JSON.parse(modifiedAccountJson) as { account?: { name?: string } };
-        const importedAccountActiveName = getImportedAccountActiveName(accountData.account?.name, accounts);
-        await importAccount(modifiedAccountJson);
-        if (importedAccountActiveName) {
-          await setActiveAccount(importedAccountActiveName);
-        }
+        // a backup of a key already on this device updates that copy, any other key adds one
+        const importedAccount = await importAccount(modifiedAccountJson);
+        await setActiveAccount(importedAccount.name);
         return true;
       }, reportError);
       if (result === undefined) return;

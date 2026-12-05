@@ -11,7 +11,7 @@ __metadata:
   dependencies:
     "@babel/core": "npm:7.29.7"
     "@bbob/parser": "npm:4.4.1"
-    "@bitsocial/bitsocial-react-hooks": "npm:0.5.0"
+    "@bitsocial/bitsocial-react-hooks": "npm:0.5.1"
     "@bitsocial/bso-resolver": "npm:0.2.0"
     "@bitsocial/pubsub-voting": "npm:0.7.17"
     "@capacitor/android": "npm:8.5.3"
@@ -1817,9 +1817,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/bitsocial-react-hooks@npm:0.5.0":
-  version: 0.5.0
-  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.5.0"
+"@bitsocial/bitsocial-react-hooks@npm:0.5.1":
+  version: 0.5.1
+  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.5.1"
   dependencies:
     "@bitsocial/bso-resolver": "npm:0.2.0"
     "@noble/curves": "npm:2.4.0"
@@ -1839,7 +1839,7 @@ __metadata:
     zustand: "npm:4.5.7"
   peerDependencies:
     react: ">=16.8"
-  checksum: 10c0/2392f31b435332df3516abef94d38b031d87363c25df55dee46c7f3511c26ed82003fd927733caa53a8488d7c3120b79e7ca8f9dbe287560cd4a10de5bb3353c
+  checksum: 10c0/5710412c5cd59cf1c570add8edde29a507d1608adf2474e9f5f95b7968fa07267e2f88c3f92e025e95f2476223592a00edf7f47c2680d3a667ef99adbe4b20b3
   languageName: node
   linkType: hard
 
