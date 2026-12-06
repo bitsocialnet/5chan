@@ -41,7 +41,7 @@ let root: Root;
 let runPrecheck: ReturnType<typeof useSpamBlockerPrecheck>;
 
 const Harness = () => {
-  runPrecheck = useSpamBlockerPrecheck({ communityAddress: 'music-posting.eth' });
+  runPrecheck = useSpamBlockerPrecheck({ communityAddress: 'music-posting.bso' });
   return null;
 };
 
@@ -410,7 +410,7 @@ describe('useSpamBlockerPrecheck', () => {
     });
 
     await expect(runPrecheck({ challenges, publication: { content: 'trusted post' } })).resolves.toEqual({ status: 'skipped' });
-    expect(testState.accountCommentsLookups.at(-1)).toEqual({ communityAddress: 'music-posting.eth' });
+    expect(testState.accountCommentsLookups.at(-1)).toEqual({ communityAddress: 'music-posting.bso' });
     expect(useChallengesStore.getState().challenges).toHaveLength(0);
   });
 

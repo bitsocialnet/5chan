@@ -18,7 +18,7 @@ describe('canAccessBoardModQueue', () => {
   it('allows access to the global queue when at least one moderated board is cached', () => {
     expect(
       canAccessBoardModQueue({
-        accountCommunityAddresses: ['music-posting.eth'],
+        accountCommunityAddresses: ['music-posting.bso'],
       }),
     ).toBe(true);
   });
@@ -53,8 +53,8 @@ describe('canAccessBoardModQueue', () => {
   it('rejects access when neither the role nor moderated board list matches', () => {
     expect(
       canAccessBoardModQueue({
-        boardAddress: 'music-posting.eth',
-        accountCommunityAddresses: ['tech-posting.eth'],
+        boardAddress: 'music-posting.bso',
+        accountCommunityAddresses: ['tech-posting.bso'],
       }),
     ).toBe(false);
   });

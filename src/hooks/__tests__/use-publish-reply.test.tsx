@@ -68,7 +68,7 @@ let latestValue: ReturnType<typeof usePublishReply>;
 let root: Root;
 
 const HookHarness = () => {
-  latestValue = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.eth' });
+  latestValue = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.bso' });
   return null;
 };
 
@@ -88,7 +88,7 @@ describe('usePublishReply', () => {
     testState.publishAuthorBlockedReason = undefined;
     useChallengesStore.setState({ challenges: [] });
     // 'quoted-cid' (post #12) lives under the reply's own thread (postCid falls back to 'parent-cid').
-    usePostNumberStore.setState({ cidToNumber: {}, numberToCid: { 'music.eth': { 12: 'quoted-cid' } }, cidToPostCid: { 'quoted-cid': 'parent-cid' } });
+    usePostNumberStore.setState({ cidToNumber: {}, numberToCid: { 'music.bso': { 12: 'quoted-cid' } }, cidToPostCid: { 'quoted-cid': 'parent-cid' } });
     usePublishReplyStore.setState({
       author: {},
       challengeRequest: {},
@@ -121,8 +121,8 @@ describe('usePublishReply', () => {
     await act(async () => {
       root.render(null);
     });
-    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.eth' });
-    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.eth' });
+    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.bso' });
+    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.bso' });
     expect(testState.analyticsMock.mock.calls).toEqual([['post_challenge_failed', { kind: 'reply' }]]);
   });
 
@@ -131,7 +131,7 @@ describe('usePublishReply', () => {
     await act(async () => {
       latestValue.publishReply({ content: 'private draft' }, attempt);
     });
-    await testState.lastPublishOptions?.onChallengeVerification?.({ challengeSuccess: true }, { communityAddress: 'music.eth' });
+    await testState.lastPublishOptions?.onChallengeVerification?.({ challengeSuccess: true }, { communityAddress: 'music.bso' });
     expect(testState.analyticsMock).not.toHaveBeenCalled();
   });
 
@@ -161,7 +161,7 @@ describe('usePublishReply', () => {
     expect(typeof latestValue.publishReply).toBe('function');
     expect(testState.lastPublishOptions).toMatchObject({
       author: { displayName: 'Bob' },
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       content: 'Replying to >>12',
       link: undefined,
       parentCid: 'parent-cid',
@@ -209,7 +209,7 @@ describe('usePublishReply', () => {
     testState.resolveExternalQuoteTargetMock.mockResolvedValue({
       cid: 'external-cid',
       route: '/music/thread/external-cid',
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
     });
     // The resolver registers whatever it finds; here #44 turns out to be an unloaded reply under
     // this same thread, so its cid is allowed in the published quotedCids.
@@ -300,11 +300,11 @@ describe('usePublishReply', () => {
     let inlineForm: ReturnType<typeof usePublishReply> | undefined;
     let replyModal: ReturnType<typeof usePublishReply> | undefined;
     const InlineForm = () => {
-      inlineForm = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.eth' });
+      inlineForm = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.bso' });
       return null;
     };
     const ReplyModal = () => {
-      replyModal = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.eth', storeKey: 'parent-cid:reply-modal' });
+      replyModal = usePublishReply({ cid: 'parent-cid', communityAddress: 'music.bso', storeKey: 'parent-cid:reply-modal' });
       return null;
     };
     act(() => {
@@ -361,7 +361,7 @@ describe('usePublishReply', () => {
     expect(callbacks.author.displayName).toBe(getProofName('1'));
 
     const published = {
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       parentCid: 'parent-cid',
       postCid: 'parent-cid',
       content: 'Trip reply',
@@ -386,7 +386,7 @@ describe('usePublishReply', () => {
       return true;
     });
     const published = {
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       parentCid: 'parent-cid',
       postCid: 'parent-cid',
       content: 'Trip reply',
@@ -433,7 +433,7 @@ describe('usePublishReply', () => {
     });
     const callbacks = testState.lastPublishOptions as Record<string, any>;
     const published = {
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       parentCid: 'parent-cid',
       postCid: 'parent-cid',
       content: 'Trip reply',

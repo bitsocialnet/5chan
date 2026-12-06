@@ -282,8 +282,8 @@ describe('misc utils', () => {
   });
 
   it('formats ids, truncates long strings, and localizes time labels', () => {
-    expect(formatUserIDForDisplay('board.eth')).toBe('board.eth');
-    expect(formatUserIDForDisplay('averyverylongdomainname.eth', 12)).toBe('averyvery...');
+    expect(formatUserIDForDisplay('board.bso')).toBe('board.bso');
+    expect(formatUserIDForDisplay('averyverylongdomainname.bso', 12)).toBe('averyvery...');
     expect(formatUserIDForDisplay('0123456789abcdef')).toBe('01234567');
     expect(truncateWithEllipsisInMiddle('abcdefghijklmnopqrstuvwxyz', 10)).toBe('abc...xyz');
     expect(truncateWithEllipsisInMiddle('abc', 10)).toBe('abc');

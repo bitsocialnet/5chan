@@ -44,10 +44,10 @@ describe('challenge-utils', () => {
         challengeErrors: ['first error', 'second error'],
         challengeSuccess: false,
       } as never,
-      { communityAddress: 'unknown-board.eth' },
+      { communityAddress: 'unknown-board.bso' },
     );
 
-    expect(alertMock).toHaveBeenCalledWith('Error from unknown-board.eth:\n- first error\n- second error');
+    expect(alertMock).toHaveBeenCalledWith('Error from unknown-board.bso:\n- first error\n- second error');
   });
 
   it('lists each failed challenge of a board on its own line and drops repeats', () => {

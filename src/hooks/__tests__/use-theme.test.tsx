@@ -217,9 +217,9 @@ describe('useTheme', () => {
 
   it('keeps the board theme while an optimistic pending post is being persisted', async () => {
     testState.boardIdentifier = undefined;
-    testState.directories = [{ address: 'music-posting.eth', nsfw: true }];
+    testState.directories = [{ address: 'music-posting.bso', nsfw: true }];
     testState.locationPathname = '/pending/0';
-    testState.locationState = { pendingPost: { communityAddress: 'music-posting.eth' } };
+    testState.locationState = { pendingPost: { communityAddress: 'music-posting.bso' } };
     testState.resolvedAddress = undefined;
 
     await renderHook();

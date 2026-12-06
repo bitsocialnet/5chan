@@ -19,30 +19,30 @@ describe('mod queue utils', () => {
 
   it('keeps all queue comments unless they were locally dismissed', () => {
     const feed = [
-      { cid: 'pending', communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'approved', approved: true, communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'rejected', approved: false, communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'removed', communityAddress: 'tech.eth', pendingApproval: true, removed: true },
-      { cid: 'published', communityAddress: 'tech.eth', pendingApproval: false },
+      { cid: 'pending', communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'approved', approved: true, communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'rejected', approved: false, communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'removed', communityAddress: 'tech.bso', pendingApproval: true, removed: true },
+      { cid: 'published', communityAddress: 'tech.bso', pendingApproval: false },
     ];
 
     expect(filterVisibleModQueueFeed(feed, null, new Set(['approved']))).toEqual([
-      { cid: 'pending', communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'rejected', approved: false, communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'removed', communityAddress: 'tech.eth', pendingApproval: true, removed: true },
-      { cid: 'published', communityAddress: 'tech.eth', pendingApproval: false },
+      { cid: 'pending', communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'rejected', approved: false, communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'removed', communityAddress: 'tech.bso', pendingApproval: true, removed: true },
+      { cid: 'published', communityAddress: 'tech.bso', pendingApproval: false },
     ]);
   });
 
   it('applies the selected board filter after removing dismissed items', () => {
     const feed = [
-      { cid: 'tech-pending', communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'g-pending', communityAddress: 'g.eth', pendingApproval: true },
-      { cid: 'tech-approved', approved: true, communityAddress: 'tech.eth', pendingApproval: true },
+      { cid: 'tech-pending', communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'g-pending', communityAddress: 'g.bso', pendingApproval: true },
+      { cid: 'tech-approved', approved: true, communityAddress: 'tech.bso', pendingApproval: true },
     ];
 
-    expect(filterVisibleModQueueFeed(feed, 'tech.eth', new Set(['tech-pending']))).toEqual([
-      { cid: 'tech-approved', approved: true, communityAddress: 'tech.eth', pendingApproval: true },
+    expect(filterVisibleModQueueFeed(feed, 'tech.bso', new Set(['tech-pending']))).toEqual([
+      { cid: 'tech-approved', approved: true, communityAddress: 'tech.bso', pendingApproval: true },
     ]);
   });
 
@@ -59,7 +59,7 @@ describe('mod queue utils', () => {
   });
 
   it('dedupes mod queue board filters by directory path', () => {
-    expect(getModQueueBoardFilterGroups(['a-backup', 'custom.eth', 'g-primary', 'a-primary'], directories, [['g', 'a']])).toEqual([
+    expect(getModQueueBoardFilterGroups(['a-backup', 'custom.bso', 'g-primary', 'a-primary'], directories, [['g', 'a']])).toEqual([
       {
         addresses: ['g-primary'],
         boardPath: 'g',
@@ -73,9 +73,9 @@ describe('mod queue utils', () => {
         isDirectory: true,
       },
       {
-        addresses: ['custom.eth'],
-        boardPath: 'custom.eth',
-        filterKey: 'custom.eth',
+        addresses: ['custom.bso'],
+        boardPath: 'custom.bso',
+        filterKey: 'custom.bso',
         isDirectory: false,
       },
     ]);
@@ -106,18 +106,18 @@ describe('mod queue utils', () => {
   });
 
   it('does not resurface stale pending history after the live feed drops it', () => {
-    const feed = [{ cid: 'live-pending', communityAddress: 'tech.eth', pendingApproval: true }];
+    const feed = [{ cid: 'live-pending', communityAddress: 'tech.bso', pendingApproval: true }];
     const history = [
-      { cid: 'stale-pending', communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'live-pending', communityAddress: 'tech.eth', pendingApproval: true },
-      { cid: 'approved', approved: true, communityAddress: 'tech.eth', pendingApproval: false },
-      { cid: 'rejected', approved: false, communityAddress: 'tech.eth', pendingApproval: false },
-      { cid: 'other-board-approved', approved: true, communityAddress: 'g.eth', pendingApproval: false },
+      { cid: 'stale-pending', communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'live-pending', communityAddress: 'tech.bso', pendingApproval: true },
+      { cid: 'approved', approved: true, communityAddress: 'tech.bso', pendingApproval: false },
+      { cid: 'rejected', approved: false, communityAddress: 'tech.bso', pendingApproval: false },
+      { cid: 'other-board-approved', approved: true, communityAddress: 'g.bso', pendingApproval: false },
     ];
 
-    expect(getVisibleQueuedCommentHistory(feed, history, ['tech.eth'])).toEqual([
-      { cid: 'approved', approved: true, communityAddress: 'tech.eth', pendingApproval: false },
-      { cid: 'rejected', approved: false, communityAddress: 'tech.eth', pendingApproval: false },
+    expect(getVisibleQueuedCommentHistory(feed, history, ['tech.bso'])).toEqual([
+      { cid: 'approved', approved: true, communityAddress: 'tech.bso', pendingApproval: false },
+      { cid: 'rejected', approved: false, communityAddress: 'tech.bso', pendingApproval: false },
     ]);
   });
 
@@ -131,7 +131,7 @@ describe('mod queue utils', () => {
     expect(
       getQueuedCommentRouteState({
         cid: 'reply-cid',
-        communityAddress: 'g.eth',
+        communityAddress: 'g.bso',
         content: 'pending reply body',
         parentCid: 'thread-cid',
         pendingApproval: true,
@@ -143,7 +143,7 @@ describe('mod queue utils', () => {
         author: undefined,
         cid: 'reply-cid',
         commentModeration: undefined,
-        communityAddress: 'g.eth',
+        communityAddress: 'g.bso',
         content: 'pending reply body',
         deleted: undefined,
         link: undefined,

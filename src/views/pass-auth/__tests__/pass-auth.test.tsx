@@ -106,7 +106,7 @@ describe('PassAuth', () => {
 
   it('rejects something that is not a wallet address before checking the signature', async () => {
     render();
-    act(() => setInputValue('#pass-auth-wallet', 'vitalik.eth'));
+    act(() => setInputValue('#pass-auth-wallet', 'vitalik.bso'));
     act(() => setInputValue('#pass-auth-signature', '0xsig'));
 
     await submit();

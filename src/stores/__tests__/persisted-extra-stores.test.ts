@@ -102,7 +102,7 @@ describe('persisted extra stores', () => {
       JSON.stringify({
         state: {
           alertThresholdHours: 3,
-          selectedBoardFilter: 'music.eth',
+          selectedBoardFilter: 'music.bso',
         },
         version: 0,
       }),

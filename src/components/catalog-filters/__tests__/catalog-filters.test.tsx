@@ -20,7 +20,7 @@ type FilterItem = {
 };
 
 const testState = vi.hoisted(() => ({
-  currentCommunityAddress: 'music-posting.eth' as string | null,
+  currentCommunityAddress: 'music-posting.bso' as string | null,
   filterItems: [] as FilterItem[],
   resetCountsMock: vi.fn(),
   resetFeedMock: vi.fn(),
@@ -138,19 +138,19 @@ describe('CatalogFilters', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
-    testState.currentCommunityAddress = 'music-posting.eth';
+    testState.currentCommunityAddress = 'music-posting.bso';
     testState.filterItems = [
       createFilterItem({
         count: 2,
-        communityCounts: new Map([['music-posting.eth', 2]]),
-        communityFilteredCids: new Map([['music-posting.eth', new Set(['alpha-cid'])]]),
+        communityCounts: new Map([['music-posting.bso', 2]]),
+        communityFilteredCids: new Map([['music-posting.bso', new Set(['alpha-cid'])]]),
         text: 'alpha',
       }),
       createFilterItem({
         count: 4,
         hide: false,
-        communityCounts: new Map([['music-posting.eth', 4]]),
-        communityFilteredCids: new Map([['music-posting.eth', new Set(['beta-cid'])]]),
+        communityCounts: new Map([['music-posting.bso', 4]]),
+        communityFilteredCids: new Map([['music-posting.bso', new Set(['beta-cid'])]]),
         text: 'beta',
         top: true,
       }),

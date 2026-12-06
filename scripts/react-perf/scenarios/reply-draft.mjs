@@ -13,7 +13,7 @@ export default {
     // Open a local draft through the real store; no publish action is invoked.
     await page.evaluate(async () => {
       const { default: store } = await import('/src/stores/use-reply-modal-store.ts');
-      store.getState().openReplyModalEmpty('/subs', 'benchmark-root', 1, 'music-posting.eth');
+      store.getState().openReplyModalEmpty('/subs', 'benchmark-root', 1, 'music-posting.bso');
     });
     const input = page.locator('[aria-labelledby="reply-modal-title"] textarea');
     await input.waitFor({ timeout: 10000 });
@@ -33,7 +33,7 @@ export default {
         async () => {
           await page.evaluate(async () => {
             const { default: store } = await import('/src/stores/use-reply-modal-store.ts');
-            store.getState().openReplyModal('/subs', 'quoted-reply', 42, 'benchmark-root', 1, 'music-posting.eth');
+            store.getState().openReplyModal('/subs', 'quoted-reply', 42, 'benchmark-root', 1, 'music-posting.bso');
           });
           await page.waitForFunction(() => document.querySelector('[aria-labelledby="reply-modal-title"] textarea')?.value.includes('>>42'));
           assert.ok((await input.inputValue()).includes('Alice'));

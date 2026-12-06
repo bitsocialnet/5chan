@@ -84,12 +84,12 @@ describe('useFreshReplies', () => {
         content: 'stale reply',
         index: 3,
         number: undefined,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
       {
         cid: 'network-reply-cid',
         content: 'network reply',
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
     testState.accountComments = [
@@ -98,7 +98,7 @@ describe('useFreshReplies', () => {
         content: 'fresh reply',
         index: 3,
         number: 27,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 
@@ -126,12 +126,12 @@ describe('useFreshReplies', () => {
       {
         content: 'stale failed reply',
         index: 0,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
       {
         content: 'duplicate stale failed reply',
         index: 0,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
     testState.accountComments = [
@@ -139,7 +139,7 @@ describe('useFreshReplies', () => {
         content: 'retried pending reply',
         index: 0,
         number: 99,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 
@@ -155,12 +155,12 @@ describe('useFreshReplies', () => {
       {
         cid: 'reply-cid',
         content: 'stale reply',
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
       {
         cid: 'network-reply-cid',
         content: 'network reply',
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
     testState.accountComments = [
@@ -169,7 +169,7 @@ describe('useFreshReplies', () => {
         content: 'fresh reply',
         index: 5,
         number: 27,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 
@@ -188,7 +188,7 @@ describe('useFreshReplies', () => {
         author: { address: 'board-assigned-address', shortAddress: 'P3ST67vtJzHU' },
         cid: 'reply-cid',
         content: 'published reply',
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
     testState.accountComments = [
@@ -197,7 +197,7 @@ describe('useFreshReplies', () => {
         cid: 'reply-cid',
         content: 'published reply',
         index: 5,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 
@@ -215,20 +215,20 @@ describe('useFreshReplies', () => {
         cid: 'reply-8',
         index: 8,
         number: 8,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
       {
         cid: 'reply-12',
         index: 12,
         number: 12,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
       {
         cid: 'pending-reply',
         index: 11,
         number: undefined,
         pendingApproval: true,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
     testState.accountComments = [
@@ -236,7 +236,7 @@ describe('useFreshReplies', () => {
         cid: 'reply-11',
         index: 11,
         number: 11,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 
@@ -251,17 +251,17 @@ describe('useFreshReplies', () => {
       {
         cid: 'reply-8',
         number: 8,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
       {
         cid: 'reply-12',
         number: 12,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
       {
         cid: 'reply-11',
         number: 11,
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 
@@ -273,7 +273,7 @@ describe('useFreshReplies', () => {
   it('does not replace a failed reply placeholder with a same-index post from another thread', () => {
     testState.post = {
       cid: 'g-thread-cid',
-      communityAddress: 'technology.eth',
+      communityAddress: 'technology.bso',
     };
     testState.replies = [
       {
@@ -281,7 +281,7 @@ describe('useFreshReplies', () => {
         index: 4,
         parentCid: 'g-thread-cid',
         postCid: 'g-thread-cid',
-        communityAddress: 'technology.eth',
+        communityAddress: 'technology.bso',
       },
     ];
     testState.accountComments = [
@@ -290,7 +290,7 @@ describe('useFreshReplies', () => {
         content: 'mu op',
         index: 4,
         postCid: 'mu-thread-cid',
-        communityAddress: 'music.eth',
+        communityAddress: 'music.bso',
       },
     ];
 

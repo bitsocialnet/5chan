@@ -47,7 +47,7 @@ describe('useCommunitiesLoadingStartTimestamps', () => {
     };
 
     await act(async () => {
-      root.render(createElement(HookHarness, { addresses: ['music.eth', 'tech.eth'] }));
+      root.render(createElement(HookHarness, { addresses: ['music.bso', 'tech.bso'] }));
     });
     await flushEffects();
 
@@ -56,7 +56,7 @@ describe('useCommunitiesLoadingStartTimestamps', () => {
     vi.setSystemTime(new Date('2024-01-01T00:10:00Z'));
 
     await act(async () => {
-      root.render(createElement(HookHarness, { addresses: ['music.eth', 'biz.eth'] }));
+      root.render(createElement(HookHarness, { addresses: ['music.bso', 'biz.bso'] }));
     });
     await flushEffects();
 

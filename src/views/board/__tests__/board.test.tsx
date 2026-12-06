@@ -76,11 +76,11 @@ const testState = vi.hoisted(() => ({
   accountComments: [] as Array<TestComment | undefined>,
   accountCommentsCalls: [] as Array<{ commentIndices?: number[]; communityAddress?: string; newerThan?: number; sortType?: 'new' | 'old' } | undefined>,
   accountCommunityAddresses: [] as string[],
-  communityKeysWithMore: ['music-posting.eth'] as string[],
-  directories: [{ address: 'music-posting.eth', title: '/mu/ - Music' }] as Array<{ address: string; publicKey?: string; title?: string; directoryCode?: string }>,
+  communityKeysWithMore: ['music-posting.bso'] as string[],
+  directories: [{ address: 'music-posting.bso', title: '/mu/ - Music' }] as Array<{ address: string; publicKey?: string; title?: string; directoryCode?: string }>,
   directoryByAddress: {
-    'music-posting.eth': {
-      address: 'music-posting.eth',
+    'music-posting.bso': {
+      address: 'music-posting.bso',
       features: { postsPerPage: 2 },
     },
   } as Record<string, { address: string; directoryCode?: string; features?: Record<string, unknown>; title?: string }>,
@@ -89,7 +89,7 @@ const testState = vi.hoisted(() => ({
   feedOptionsCalls: [] as Array<{ communities?: unknown[]; communitiesLength?: number; newerThan?: number; postsPerPage?: number; sortType?: string }>,
   feedState: undefined as string | undefined,
   feedStateString: 'syncing' as string | undefined,
-  filteredDirectoryAddresses: ['music-posting.eth'] as string[],
+  filteredDirectoryAddresses: ['music-posting.bso'] as string[],
   hasMore: false,
   respectPostsPerPageForNewerThan: new Set<number>(),
   lastVirtuosoDefaultItemHeight: undefined as number | undefined,
@@ -109,17 +109,17 @@ const testState = vi.hoisted(() => ({
   },
   resetMock: vi.fn(),
   registerCommentsMock: vi.fn(),
-  resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
+  resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   setEnableInfiniteScrollMock: vi.fn(),
   setResetFunctionMock: vi.fn(),
   community: {
     error: undefined as Error | undefined,
-    shortAddress: 'music-posting.eth',
+    shortAddress: 'music-posting.bso',
     state: 'ready',
     title: '/mu/ - Music',
   } as TestCommunity,
   communitySnapshot: {
-    shortAddress: 'music-posting.eth',
+    shortAddress: 'music-posting.bso',
     title: '/mu/ - Music',
   } as { shortAddress?: string; title?: string },
 }));
@@ -455,11 +455,11 @@ describe('Board', () => {
     testState.accountComments = [];
     testState.accountCommentsCalls = [];
     testState.accountCommunityAddresses = [];
-    testState.communityKeysWithMore = ['music-posting.eth'];
-    testState.directories = [{ address: 'music-posting.eth', title: '/mu/ - Music' }];
+    testState.communityKeysWithMore = ['music-posting.bso'];
+    testState.directories = [{ address: 'music-posting.bso', title: '/mu/ - Music' }];
     testState.directoryByAddress = {
-      'music-posting.eth': {
-        address: 'music-posting.eth',
+      'music-posting.bso': {
+        address: 'music-posting.bso',
         features: { postsPerPage: 2 },
       },
     };
@@ -468,7 +468,7 @@ describe('Board', () => {
     testState.feedOptionsCalls = [];
     testState.feedState = undefined;
     testState.feedStateString = 'syncing';
-    testState.filteredDirectoryAddresses = ['music-posting.eth'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso'];
     testState.hasMore = false;
     testState.respectPostsPerPageForNewerThan = new Set();
     testState.lastVirtuosoDefaultItemHeight = undefined;
@@ -484,15 +484,15 @@ describe('Board', () => {
       maxGuiPages: 3,
       paginationFeedPostsPerPage: 6,
     };
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'ready',
       title: '/mu/ - Music',
     };
     testState.communitySnapshot = {
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       title: '/mu/ - Music',
     };
     testState.loadMoreMock.mockReset();
@@ -553,8 +553,8 @@ describe('Board', () => {
     const getReplyCounts = () => Array.from(container.querySelectorAll('[data-testid="post"]')).map((element) => element.getAttribute('data-reply-count'));
     const boardOptions = { boardProps: { boardIdentifier: 'mu', viewType: 'board' as const }, initialEntry: '/mu', routePath: '/:boardIdentifier/*' };
     testState.feed = [
-      { cid: 'busy-post', communityAddress: 'music-posting.eth', replyCount: 5, updatedAt: 100 },
-      { cid: 'quiet-post', communityAddress: 'music-posting.eth', replyCount: 0, updatedAt: 100 },
+      { cid: 'busy-post', communityAddress: 'music-posting.bso', replyCount: 5, updatedAt: 100 },
+      { cid: 'quiet-post', communityAddress: 'music-posting.bso', replyCount: 0, updatedAt: 100 },
     ];
     testState.updatedFeed = testState.feed;
     await renderBoard(boardOptions);
@@ -616,10 +616,10 @@ describe('Board', () => {
         pages: { [sortTypes[0]]: { comments: [], nextCid: 'next' } },
       },
     });
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
     communitiesStore.setState({
       communities: {
-        'music-posting.eth': makeBoard('music-posting.eth', ['hot', 'active']),
+        'music-posting.bso': makeBoard('music-posting.bso', ['hot', 'active']),
         'sports-posting.bso': makeBoard('sports-posting.bso', ['hot']),
       },
     });
@@ -708,7 +708,7 @@ describe('Board', () => {
   });
 
   it('saves the last Virtuoso snapshot on Activity hide and restores it when returning with POP navigation', async () => {
-    testState.feed = [{ cid: 'post-activity', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'post-activity', communityAddress: 'music-posting.bso' }];
     const CachedBoardHarness = () => {
       const { pathname } = useLocation();
       const navigate = useNavigate();
@@ -740,7 +740,7 @@ describe('Board', () => {
   });
 
   it('retains pagination scroll on Activity reactivation and settings navigation but scrolls for real page changes', async () => {
-    testState.feed = [1, 2, 3, 4].map((number) => ({ cid: `post-${number}`, communityAddress: 'music-posting.eth' }));
+    testState.feed = [1, 2, 3, 4].map((number) => ({ cid: `post-${number}`, communityAddress: 'music-posting.bso' }));
     const CachedBoardHarness = () => {
       const { pathname } = useLocation();
       const navigate = useNavigate();
@@ -827,7 +827,7 @@ describe('Board', () => {
   };
 
   it('refreshes a board opened again by a link, keeping its threads until the new list arrives, but not on back', async () => {
-    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.bso' }];
     await renderCachedBoardWithLinks();
     expect(getShownPosts()).toEqual(['old-post']);
 
@@ -842,15 +842,15 @@ describe('Board', () => {
     expect(getShownPosts()).toEqual(['old-post']);
 
     testState.feed = [
-      { cid: 'new-post', communityAddress: 'music-posting.eth' },
-      { cid: 'old-post', communityAddress: 'music-posting.eth' },
+      { cid: 'new-post', communityAddress: 'music-posting.bso' },
+      { cid: 'old-post', communityAddress: 'music-posting.bso' },
     ];
     await settleReset();
     expect(getShownPosts()).toEqual(['new-post', 'old-post']);
   });
 
   it('drops the threads kept through a link refresh once the refreshed board has none left', async () => {
-    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.bso' }];
     testState.feedState = 'succeeded';
     await renderCachedBoardWithLinks();
 
@@ -865,7 +865,7 @@ describe('Board', () => {
   });
 
   it('drops the threads kept through a link refresh once the refreshed feed failed to load', async () => {
-    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'old-post', communityAddress: 'music-posting.bso' }];
     testState.hasMore = true;
     await renderCachedBoardWithLinks();
 
@@ -884,23 +884,23 @@ describe('Board', () => {
   it('renders the current page feed, inserts recent account comments, and wires footer actions', async () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     testState.feed = [
-      { cid: 'pinned-post', pinned: true, communityAddress: 'music-posting.eth' },
-      { cid: 'older-post', communityAddress: 'music-posting.eth' },
-      { cid: 'oldest-post', communityAddress: 'music-posting.eth' },
+      { cid: 'pinned-post', pinned: true, communityAddress: 'music-posting.bso' },
+      { cid: 'older-post', communityAddress: 'music-posting.bso' },
+      { cid: 'oldest-post', communityAddress: 'music-posting.bso' },
     ];
     testState.accountComments = [
       {
         cid: 'fresh-post',
         postCid: 'fresh-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
       },
       {
         cid: 'fresh-reply',
         postCid: 'another-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
       },
     ];
@@ -911,7 +911,7 @@ describe('Board', () => {
     expect(document.title).toBe('/mu/ - 5chan');
     expect(testState.setResetFunctionMock).toHaveBeenCalledWith(expect.any(Function));
     expect(testState.accountCommentsCalls).toContainEqual({
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       newerThan: 3600,
       sortType: 'old',
     });
@@ -945,7 +945,7 @@ describe('Board', () => {
         cid: 'fresh-post',
         postCid: 'fresh-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
       },
     ];
@@ -959,13 +959,13 @@ describe('Board', () => {
 
   it('hides local account comments while a manual refresh is pending', async () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
-    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: currentTimestamp - 60 }];
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: currentTimestamp - 60 }];
     testState.accountComments = [
       {
         cid: 'fresh-post',
         postCid: 'fresh-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
       },
     ];
@@ -1003,8 +1003,8 @@ describe('Board', () => {
   it('keeps local account comments hidden after refresh settles until the canonical feed repopulates', async () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     const canonicalFeed = [
-      { cid: 'fresh-post', communityAddress: 'music-posting.eth', postCid: 'fresh-post', timestamp: currentTimestamp },
-      { cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: currentTimestamp - 60 },
+      { cid: 'fresh-post', communityAddress: 'music-posting.bso', postCid: 'fresh-post', timestamp: currentTimestamp },
+      { cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: currentTimestamp - 60 },
     ];
     testState.feed = [canonicalFeed[1]];
     testState.accountComments = [
@@ -1012,7 +1012,7 @@ describe('Board', () => {
         cid: 'fresh-post',
         postCid: 'fresh-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
       },
     ];
@@ -1047,13 +1047,13 @@ describe('Board', () => {
 
   it('releases the manual refresh hold when feed reset rejects', async () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
-    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: currentTimestamp - 60 }];
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: currentTimestamp - 60 }];
     testState.accountComments = [
       {
         cid: 'fresh-post',
         postCid: 'fresh-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
       },
     ];
@@ -1093,7 +1093,7 @@ describe('Board', () => {
         pageCids: {},
         pages: {},
       },
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
       updatedAt: currentTimestamp,
@@ -1103,7 +1103,7 @@ describe('Board', () => {
         cid: 'fresh-post',
         postCid: 'fresh-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
       },
     ];
@@ -1156,7 +1156,7 @@ describe('Board', () => {
     // resetFeed drops the feed's per-board progress, so every board reads as loading until the next calculation.
     testState.resetMock.mockReset();
     testState.resetMock.mockImplementation(() => {
-      testState.communityKeysWithMore = ['music-posting.eth'];
+      testState.communityKeysWithMore = ['music-posting.bso'];
       return Promise.resolve();
     });
 
@@ -1184,7 +1184,7 @@ describe('Board', () => {
 
   it('releases the refresh hold when a board that had threads is empty after the refresh', async () => {
     testState.feedStateString = undefined;
-    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.bso' }];
     testState.communityKeysWithMore = [];
 
     await renderBoard({ initialEntry: '/mu', routePath: '/:boardIdentifier/*' });
@@ -1194,7 +1194,7 @@ describe('Board', () => {
     testState.resetMock.mockReset();
     testState.resetMock.mockImplementation(() => {
       testState.feed = [];
-      testState.communityKeysWithMore = ['music-posting.eth'];
+      testState.communityKeysWithMore = ['music-posting.bso'];
       return Promise.resolve();
     });
 
@@ -1214,7 +1214,7 @@ describe('Board', () => {
         pageCids: {},
         pages: {},
       },
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
       updatedAt: 1781773422,
@@ -1236,7 +1236,7 @@ describe('Board', () => {
       },
       subscriptions: [],
     };
-    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: currentTimestamp - 60 }];
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: currentTimestamp - 60 }];
     testState.accountComments = [
       {
         accountId: 'active-account',
@@ -1244,7 +1244,7 @@ describe('Board', () => {
           community: { displayName: 'Anonymous' },
         },
         cid: 'fresh-dev-post',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: '[color=red]hello[/color]',
         postCid: 'fresh-dev-post',
         state: 'succeeded',
@@ -1278,11 +1278,11 @@ describe('Board', () => {
       paginationFeedPostsPerPage: 6,
     };
     testState.feed = [
-      { cid: 'first-visible-post', communityAddress: 'music-posting.eth', lastReplyTimestamp: currentTimestamp - 200, timestamp: currentTimestamp - 200 },
-      { cid: 'second-visible-post', communityAddress: 'music-posting.eth', lastReplyTimestamp: currentTimestamp - 100, timestamp: currentTimestamp - 100 },
+      { cid: 'first-visible-post', communityAddress: 'music-posting.bso', lastReplyTimestamp: currentTimestamp - 200, timestamp: currentTimestamp - 200 },
+      { cid: 'second-visible-post', communityAddress: 'music-posting.bso', lastReplyTimestamp: currentTimestamp - 100, timestamp: currentTimestamp - 100 },
       { cid: 'later-appended-newer-post', communityAddress: 'sports-posting.bso', postCid: 'later-appended-newer-post', timestamp: currentTimestamp },
     ];
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
 
     await renderBoard({
       boardProps: { viewType: 'all' },
@@ -1509,14 +1509,14 @@ describe('Board', () => {
   it('inserts a nonoko pending account comment after pinned posts on the redirected board index', async () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     testState.feed = [
-      { cid: 'pinned-post', pinned: true, communityAddress: 'music-posting.eth' },
-      { cid: 'older-post', communityAddress: 'music-posting.eth' },
-      { cid: 'oldest-post', communityAddress: 'music-posting.eth' },
+      { cid: 'pinned-post', pinned: true, communityAddress: 'music-posting.bso' },
+      { cid: 'older-post', communityAddress: 'music-posting.bso' },
+      { cid: 'oldest-post', communityAddress: 'music-posting.bso' },
     ];
     testState.accountComments = [];
     testState.accountComments[7] = {
       content: 'pending thread body',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       index: 7,
       state: 'publishing-challenge',
       timestamp: currentTimestamp,
@@ -1538,7 +1538,7 @@ describe('Board', () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     testState.accountComments[7] = {
       content: 'pending thread body',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       index: 7,
       state: 'publishing-challenge',
       timestamp: currentTimestamp,
@@ -1558,9 +1558,9 @@ describe('Board', () => {
 
   it('redirects oversized board pages back to the last available page', async () => {
     testState.feed = [
-      { cid: 'first-post', communityAddress: 'music-posting.eth' },
-      { cid: 'second-post', communityAddress: 'music-posting.eth' },
-      { cid: 'third-post', communityAddress: 'music-posting.eth' },
+      { cid: 'first-post', communityAddress: 'music-posting.bso' },
+      { cid: 'second-post', communityAddress: 'music-posting.bso' },
+      { cid: 'third-post', communityAddress: 'music-posting.bso' },
     ];
 
     await renderBoard({ initialEntry: '/mu/4', routePath: '/:boardIdentifier/*' });
@@ -1570,8 +1570,8 @@ describe('Board', () => {
 
   it('registers visible feed posts with the post-number store', async () => {
     testState.feed = [
-      { cid: 'first-post', communityAddress: 'music-posting.eth' },
-      { cid: 'second-post', communityAddress: 'music-posting.eth' },
+      { cid: 'first-post', communityAddress: 'music-posting.bso' },
+      { cid: 'second-post', communityAddress: 'music-posting.bso' },
     ];
 
     await renderBoard({ initialEntry: '/mu', routePath: '/:boardIdentifier/*' });
@@ -1587,8 +1587,8 @@ describe('Board', () => {
     });
 
     testState.feed = [
-      { cid: 'first-post', communityAddress: 'music-posting.eth' },
-      { cid: 'second-post', communityAddress: 'music-posting.eth' },
+      { cid: 'first-post', communityAddress: 'music-posting.bso' },
+      { cid: 'second-post', communityAddress: 'music-posting.bso' },
     ];
 
     await renderBoard({
@@ -1604,7 +1604,7 @@ describe('Board', () => {
 
   it('preserves fractional DOM sizes on mobile all feeds without using height estimates', async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390, writable: true });
-    testState.feed = [{ cid: 'first-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'first-post', communityAddress: 'music-posting.bso' }];
 
     await renderBoard({ boardProps: { viewType: 'all' }, initialEntry: '/all', routePath: '/all/*' });
 
@@ -1618,7 +1618,7 @@ describe('Board', () => {
 
   it('preserves explicit Pretext sizing on mobile all feeds', async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390, writable: true });
-    testState.feed = [{ cid: 'first-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'first-post', communityAddress: 'music-posting.bso' }];
 
     await renderBoard({ boardProps: { viewType: 'all' }, initialEntry: '/all?pretextFeed=item-size', routePath: '/all/*' });
 
@@ -1637,8 +1637,8 @@ describe('Board', () => {
     });
 
     testState.feed = [
-      { cid: 'first-post', communityAddress: 'music-posting.eth' },
-      { cid: 'second-post', communityAddress: 'music-posting.eth' },
+      { cid: 'first-post', communityAddress: 'music-posting.bso' },
+      { cid: 'second-post', communityAddress: 'music-posting.bso' },
     ];
 
     await renderBoard({
@@ -1681,7 +1681,7 @@ describe('Board', () => {
   });
 
   it('passes multiboard time filters to useFeed and honors cached overrides', async () => {
-    testState.feed = [{ cid: 'all-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'all-post', communityAddress: 'music-posting.bso' }];
 
     await renderBoard({
       boardProps: { viewType: 'all', timeFilterNameFromCache: '1w' },
@@ -1701,12 +1701,12 @@ describe('Board', () => {
   });
 
   it('shows failed beside the retry status while an unreachable board retries', async () => {
-    testState.directories = [{ address: 'music-posting.eth', publicKey: '12D3KooWUnreachableBoard', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', publicKey: '12D3KooWUnreachableBoard', title: '/mu/ - Music' }];
     testState.hasMore = true;
     testState.feedStateString = 'Downloading board from peers';
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'fetching-ipns',
       title: '/mu/ - Music',
     };
@@ -1724,7 +1724,7 @@ describe('Board', () => {
   });
 
   it('shows failed without a loading status when every board of an empty multi-board feed failed to load', async () => {
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
     testState.feedState = 'failed';
     testState.feedStateString = 'Downloading 2 boards';
     testState.hasMore = true;
@@ -1743,7 +1743,7 @@ describe('Board', () => {
 
   it('does not show no threads while an empty all feed is still loading', async () => {
     testState.feedState = 'initializing';
-    testState.feedStateString = 'Downloading 1 board (music-posting.eth)';
+    testState.feedStateString = 'Downloading 1 board (music-posting.bso)';
     testState.hasMore = true;
 
     await renderBoard({
@@ -1753,7 +1753,7 @@ describe('Board', () => {
     });
 
     expect(container.textContent).not.toContain('no_threads');
-    expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('Downloading 1 board (music-posting.eth)');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')?.textContent).toBe('Downloading 1 board (music-posting.bso)');
   });
 
   it('shows no threads after an empty all feed finishes loading', async () => {
@@ -1771,7 +1771,7 @@ describe('Board', () => {
 
   it('automatically expands an empty dynamic all feed to the narrowest window with threads', async () => {
     const now = Math.floor(Date.now() / 1000);
-    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 }];
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 }];
 
     await renderBoard({
       boardProps: { viewType: 'all' },
@@ -1785,7 +1785,7 @@ describe('Board', () => {
 
   it('does not automatically expand an explicitly selected all-feed time filter', async () => {
     const now = Math.floor(Date.now() / 1000);
-    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 }];
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 }];
 
     await renderBoard({
       boardProps: { viewType: 'all' },
@@ -1799,7 +1799,7 @@ describe('Board', () => {
 
   it('waits for the dynamic all feed to finish loading before expanding it', async () => {
     const now = Math.floor(Date.now() / 1000);
-    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 }];
+    testState.feed = [{ cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 }];
     testState.feedState = 'fetching-ipns';
     testState.hasMore = true;
 
@@ -1817,8 +1817,8 @@ describe('Board', () => {
     const now = Math.floor(Date.now() / 1000);
     localStorage.setItem(LAST_VISIT_STORAGE_KEY, String((now - 3 * 24 * 60 * 60) * 1000));
     testState.feed = [
-      { cid: 'recent-post', communityAddress: 'music-posting.eth', timestamp: now - 2 * 24 * 60 * 60 },
-      { cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 },
+      { cid: 'recent-post', communityAddress: 'music-posting.bso', timestamp: now - 2 * 24 * 60 * 60 },
+      { cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 },
     ];
 
     await renderBoard({
@@ -1841,8 +1841,8 @@ describe('Board', () => {
     const now = Math.floor(Date.now() / 1000);
     localStorage.setItem(LAST_VISIT_STORAGE_KEY, String((now - 3 * 24 * 60 * 60) * 1000));
     testState.feed = [
-      { cid: 'recent-post', communityAddress: 'music-posting.eth', timestamp: now - 2 * 24 * 60 * 60 },
-      { cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 },
+      { cid: 'recent-post', communityAddress: 'music-posting.bso', timestamp: now - 2 * 24 * 60 * 60 },
+      { cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 },
     ];
 
     await renderBoard({
@@ -1865,10 +1865,10 @@ describe('Board', () => {
   it('keeps broader suggestion feeds on the base page size so their identities stay stable while scrolling', async () => {
     const now = Math.floor(Date.now() / 1000);
     testState.feed = [
-      { cid: 'post-1', communityAddress: 'music-posting.eth', timestamp: now - 2 * 24 * 60 * 60 },
-      { cid: 'post-2', communityAddress: 'music-posting.eth', timestamp: now - 3 * 24 * 60 * 60 },
-      { cid: 'post-3', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 },
-      { cid: 'post-4', communityAddress: 'music-posting.eth', timestamp: now - 20 * 24 * 60 * 60 },
+      { cid: 'post-1', communityAddress: 'music-posting.bso', timestamp: now - 2 * 24 * 60 * 60 },
+      { cid: 'post-2', communityAddress: 'music-posting.bso', timestamp: now - 3 * 24 * 60 * 60 },
+      { cid: 'post-3', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 },
+      { cid: 'post-4', communityAddress: 'music-posting.bso', timestamp: now - 20 * 24 * 60 * 60 },
     ];
     testState.pageSizes = {
       guiPostsPerPage: 2,
@@ -1893,7 +1893,7 @@ describe('Board', () => {
   });
 
   it('disables suggestion probe feeds for hidden cached multiboard views', async () => {
-    testState.feed = [{ cid: 'recent-post', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'recent-post', communityAddress: 'music-posting.bso' }];
 
     await renderBoard({
       boardProps: { viewType: 'all', isVisible: false },
@@ -1913,8 +1913,8 @@ describe('Board', () => {
   it('waits to probe broader multiboard suggestions until the current time window is exhausted', async () => {
     const now = Math.floor(Date.now() / 1000);
     testState.feed = [
-      { cid: 'recent-post', communityAddress: 'music-posting.eth', timestamp: now - 12 * 60 * 60 },
-      { cid: 'older-post', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 },
+      { cid: 'recent-post', communityAddress: 'music-posting.bso', timestamp: now - 12 * 60 * 60 },
+      { cid: 'older-post', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 },
     ];
     testState.feedState = 'fetching-ipns';
     testState.hasMore = true;
@@ -1938,7 +1938,7 @@ describe('Board', () => {
   it('surfaces board load errors when the feed is empty', async () => {
     testState.community = {
       error: new Error('board failed'),
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'failed',
       title: '/mu/ - Music',
     };
@@ -1954,7 +1954,7 @@ describe('Board', () => {
     testState.feedStateString = undefined;
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'fetching-community-ipfs',
       title: '/mu/ - Music',
     };
@@ -1970,7 +1970,7 @@ describe('Board', () => {
     testState.hasMore = true;
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
     };
@@ -1985,7 +1985,7 @@ describe('Board', () => {
     testState.feedStateString = undefined;
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
     };
@@ -2003,7 +2003,7 @@ describe('Board', () => {
     testState.hasMore = true;
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
     };
@@ -2076,7 +2076,7 @@ describe('Board', () => {
     testState.hasMore = true;
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
     };
@@ -2095,7 +2095,7 @@ describe('Board', () => {
     testState.hasMore = false;
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
     };
@@ -2113,7 +2113,7 @@ describe('Board', () => {
     testState.hasMore = false;
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'succeeded',
       title: '/mu/ - Music',
     };

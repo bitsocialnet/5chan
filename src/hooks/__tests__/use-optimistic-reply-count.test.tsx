@@ -32,7 +32,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 
 const THREAD_CID = 'thread-cid';
-const COMMUNITY = 'music.eth';
+const COMMUNITY = 'music.bso';
 
 const makeThread = (overrides: Record<string, unknown> = {}) => ({
   cid: THREAD_CID,

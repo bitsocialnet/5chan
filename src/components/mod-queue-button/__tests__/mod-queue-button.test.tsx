@@ -9,7 +9,7 @@ import { ModQueueButton } from '../mod-queue-button';
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  candidateCommunityAddresses: ['music-posting.eth', 'tech-posting.eth', 'subscribed.eth'],
+  candidateCommunityAddresses: ['music-posting.bso', 'tech-posting.bso', 'subscribed.bso'],
   loaderCandidates: [] as string[][],
 }));
 
@@ -28,7 +28,7 @@ vi.mock('../../../hooks/use-moderated-community-addresses', () => ({
 }));
 
 vi.mock('../../../hooks/use-directories', () => ({
-  useDirectories: () => [{ address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' }],
+  useDirectories: () => [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }],
 }));
 
 vi.mock('../../../hooks/use-community-identifiers', () => ({

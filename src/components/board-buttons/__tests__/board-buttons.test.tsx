@@ -33,13 +33,13 @@ const testState = vi.hoisted(() => ({
   boardHasArchive: true,
   commentsByCid: {} as Record<string, any>,
   directories: [
-    { address: 'music-posting.eth', features: {}, name: 'music-posting.eth', publicKey: 'music-public-key', title: '/mu/ - Music' },
-    { address: 'tech-posting.eth', features: { requirePostLinkIsMedia: true }, title: '/g/ - Technology' },
+    { address: 'music-posting.bso', features: {}, name: 'music-posting.bso', publicKey: 'music-public-key', title: '/mu/ - Music' },
+    { address: 'tech-posting.bso', features: { requirePostLinkIsMedia: true }, title: '/g/ - Technology' },
   ] as DirectoryEntry[],
   enableInfiniteScroll: false,
   filter: 'all' as 'all' | 'nsfw' | 'sfw',
   filteredCount: 0,
-  filteredDirectoryAddresses: ['music-posting.eth', 'tech-posting.eth'] as string[],
+  filteredDirectoryAddresses: ['music-posting.bso', 'tech-posting.bso'] as string[],
   hiddenThreadsByScope: {} as Record<string, Array<{ cid: string }>>,
   imageSize: 'Small' as 'Small' | 'Large',
   isMobile: true,
@@ -47,7 +47,7 @@ const testState = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   pageNumber: 7 as number | null,
   resetMock: vi.fn(),
-  resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
+  resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   searchText: '',
   setAlertThresholdMock: vi.fn(),
   setFilterMock: vi.fn(),
@@ -296,19 +296,19 @@ describe('BoardButtons', () => {
     testState.boardHasArchive = true;
     testState.commentsByCid = {};
     testState.directories = [
-      { address: 'music-posting.eth', features: {}, name: 'music-posting.eth', publicKey: 'music-public-key', title: '/mu/ - Music' },
-      { address: 'tech-posting.eth', features: { requirePostLinkIsMedia: true }, title: '/g/ - Technology' },
+      { address: 'music-posting.bso', features: {}, name: 'music-posting.bso', publicKey: 'music-public-key', title: '/mu/ - Music' },
+      { address: 'tech-posting.bso', features: { requirePostLinkIsMedia: true }, title: '/g/ - Technology' },
     ];
     testState.enableInfiniteScroll = false;
     testState.filter = 'all';
     testState.filteredCount = 0;
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'tech-posting.eth'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'tech-posting.bso'];
     testState.hiddenThreadsByScope = {};
     testState.imageSize = 'Small';
     testState.isMobile = true;
     testState.linkCount = 3;
     testState.pageNumber = 7;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.searchText = '';
     testState.showOPComment = false;
     testState.sortType = 'active';
@@ -395,14 +395,14 @@ describe('BoardButtons', () => {
   });
 
   it('does not render the directory button on a full board address route', async () => {
-    await renderWithRoute(createElement(DesktopBoardButtons), '/music-posting.eth');
+    await renderWithRoute(createElement(DesktopBoardButtons), '/music-posting.bso');
 
     expect(container.textContent).not.toContain('directory');
   });
 
   it('does not render catalog or OP search controls on flash upload boards', async () => {
     testState.directories = [
-      { address: 'music-posting.eth', features: {}, name: 'music-posting.eth', publicKey: 'music-public-key', title: '/mu/ - Music' },
+      { address: 'music-posting.bso', features: {}, name: 'music-posting.bso', publicKey: 'music-public-key', title: '/mu/ - Music' },
       { address: 'flash-posting.bso', directoryCode: 'f', title: '/f/ - Flash' },
     ];
     testState.resolvedCommunityAddress = 'flash-posting.bso';
@@ -489,17 +489,17 @@ describe('BoardButtons', () => {
     await renderWithRoute(createElement(DesktopBoardButtons), '/mu');
     await clickButton('add_to_multiboard');
     // Opened by code; a multiboard may hold the same board by its address instead.
-    expect(useMultiboardModalStore.getState().modal).toEqual({ kind: 'add', board: 'mu', boardLabel: '/mu/', aliases: ['music-posting.eth'] });
+    expect(useMultiboardModalStore.getState().modal).toEqual({ kind: 'add', board: 'mu', boardLabel: '/mu/', aliases: ['music-posting.bso'] });
 
     testState.directories = [];
-    await renderWithRoute(createElement(DesktopBoardButtons), '/music-posting.eth');
+    await renderWithRoute(createElement(DesktopBoardButtons), '/music-posting.bso');
     await clickButton('add_to_multiboard');
-    expect(useMultiboardModalStore.getState().modal).toEqual({ kind: 'add', board: 'music-posting.eth', boardLabel: 'music-posting.eth', aliases: [] });
+    expect(useMultiboardModalStore.getState().modal).toEqual({ kind: 'add', board: 'music-posting.bso', boardLabel: 'music-posting.bso', aliases: [] });
     useMultiboardModalStore.setState({ modal: null });
   });
 
   it('renders the desktop hidden-thread catalog control immediately after refresh', async () => {
-    testState.hiddenThreadsByScope[getScopeKey(['music-posting.eth'])] = [{ cid: 'hidden-thread' }];
+    testState.hiddenThreadsByScope[getScopeKey(['music-posting.bso'])] = [{ cid: 'hidden-thread' }];
 
     await renderWithRoute(createElement(DesktopBoardButtons), '/mu/catalog');
 
@@ -511,12 +511,12 @@ describe('BoardButtons', () => {
 
     await clickButton('Show');
 
-    expect(useHiddenCatalogThreadsStore.getState().shownScopeKey).toBe(getScopeKey(['music-posting.eth']));
+    expect(useHiddenCatalogThreadsStore.getState().shownScopeKey).toBe(getScopeKey(['music-posting.bso']));
     expect(container.querySelector<HTMLElement>('[data-testid="hidden-threads-control"]')?.textContent).toContain('Back');
   });
 
   it('renders the mobile hidden-thread catalog control below the refresh row', async () => {
-    testState.hiddenThreadsByScope[getScopeKey(['music-posting.eth'])] = [{ cid: 'hidden-thread' }, { cid: 'second-hidden-thread' }];
+    testState.hiddenThreadsByScope[getScopeKey(['music-posting.bso'])] = [{ cid: 'hidden-thread' }, { cid: 'second-hidden-thread' }];
 
     await renderWithRoute(createElement(MobileBoardButtons), '/mu/catalog');
 
@@ -528,7 +528,7 @@ describe('BoardButtons', () => {
   });
 
   it('counts hidden threads for every board in the all catalog scope', async () => {
-    testState.hiddenThreadsByScope[getScopeKey(['music-posting.eth', 'tech-posting.eth'])] = [{ cid: 'hidden-music' }, { cid: 'hidden-tech' }];
+    testState.hiddenThreadsByScope[getScopeKey(['music-posting.bso', 'tech-posting.bso'])] = [{ cid: 'hidden-music' }, { cid: 'hidden-tech' }];
 
     await renderWithRoute(createElement(DesktopBoardButtons), '/all/catalog?t=24h');
 
@@ -536,7 +536,7 @@ describe('BoardButtons', () => {
   });
 
   it('uses the catalog-provided hidden count when the blocked cid lookup has not resolved yet', async () => {
-    useHiddenCatalogThreadsStore.getState().setScopeHiddenThreadsCount(getScopeKey(['music-posting.eth']), 1);
+    useHiddenCatalogThreadsStore.getState().setScopeHiddenThreadsCount(getScopeKey(['music-posting.bso']), 1);
 
     await renderWithRoute(createElement(DesktopBoardButtons), '/mu/catalog');
 
@@ -600,7 +600,7 @@ describe('BoardButtons', () => {
       expect.arrayContaining([
         expect.objectContaining({
           commentCid: 'comment-1',
-          community: { name: 'music-posting.eth', publicKey: 'music-public-key' },
+          community: { name: 'music-posting.bso', publicKey: 'music-public-key' },
         }),
       ]),
     );
@@ -736,15 +736,15 @@ describe('BoardButtons', () => {
 
   it('shows [Board Settings] only to board owners, admins, or the node hosting the board', async () => {
     testState.isMobile = false;
-    testState.communitiesByAddress = { 'music-posting.eth': { roles: { 'account-address': { role: 'moderator' } } } };
+    testState.communitiesByAddress = { 'music-posting.bso': { roles: { 'account-address': { role: 'moderator' } } } };
     await renderWithRoute(createElement(DesktopBoardButtons), '/mu');
     expect(findButtonLink('board_settings')).toBeUndefined();
 
-    testState.communitiesByAddress = { 'music-posting.eth': { roles: { 'account-address': { role: 'admin' } } } };
+    testState.communitiesByAddress = { 'music-posting.bso': { roles: { 'account-address': { role: 'admin' } } } };
     await renderWithRoute(createElement(DesktopBoardButtons), '/mu');
     expect(findButtonLink('board_settings')?.getAttribute('href')).toBe('/mu/board-settings');
 
-    testState.communitiesByAddress = { 'music-posting.eth': { settings: { fetchThumbnailUrls: true } } };
+    testState.communitiesByAddress = { 'music-posting.bso': { settings: { fetchThumbnailUrls: true } } };
     await renderWithRoute(createElement(MobileBoardButtons), '/mu');
     expect(findButtonLink('board_settings')?.getAttribute('href')).toBe('/mu/board-settings');
 

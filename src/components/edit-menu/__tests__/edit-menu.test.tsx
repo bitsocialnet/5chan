@@ -194,7 +194,7 @@ const basePost = {
   postCid: 'post-1',
   removed: false,
   spoiler: false,
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   commentModeration: {
     archived: false,
   },
@@ -345,13 +345,13 @@ describe('EditMenu', () => {
       },
       commentCid: 'comment-1',
       deleted: true,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
     expect(testState.authorOptions?.content).toBeUndefined();
     expect(testState.authorOptions?.spoiler).toBeUndefined();
     expect(testState.authorPrivilegesOptions).toMatchObject({
       commentAuthorAddress: '0xauthor',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       postCid: 'post-1',
     });
   });
@@ -382,7 +382,7 @@ describe('EditMenu', () => {
     expect(testState.publishCommentModerationMock).not.toHaveBeenCalled();
     expect(testState.authorOptions).toMatchObject({
       commentCid: 'comment-1',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       deleted: true,
     });
     expect(testState.authorOptions?.content).toBeUndefined();
@@ -415,7 +415,7 @@ describe('EditMenu', () => {
     expect(testState.publishCommentModerationMock).not.toHaveBeenCalled();
     expect(testState.authorOptions).toMatchObject({
       commentCid: 'comment-1',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       deleted: false,
     });
   });
@@ -474,7 +474,7 @@ describe('EditMenu', () => {
         shortAddress: '0xmod',
       },
       commentCid: 'comment-1',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
     expect(testState.modOptions?.commentModeration).toMatchObject({
       archived: true,
@@ -782,7 +782,7 @@ describe('EditMenu', () => {
       commentCid: 'comment-1',
       content: 'Updated by moderator',
       deleted: false,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
   });
 

@@ -189,7 +189,7 @@ describe('interaction stores', () => {
     });
 
     it('queues a challenge whose publication has no state events, like the spam blocker pre-check', () => {
-      const precheck = { communityAddress: 'music-posting.eth', publishChallengeAnswers: vi.fn() };
+      const precheck = { communityAddress: 'music-posting.bso', publishChallengeAnswers: vi.fn() };
       addChallengeFor(precheck);
       expect(queuedPublications()).toEqual([precheck]);
     });
@@ -198,11 +198,11 @@ describe('interaction stores', () => {
   it('shows the disclaimer modal until accepted, then navigates directly on later opens', () => {
     const navigate = vi.fn();
 
-    useDisclaimerModalStore.getState().showDisclaimerModal('board.eth', navigate, 'biz');
+    useDisclaimerModalStore.getState().showDisclaimerModal('board.bso', navigate, 'biz');
 
     expect(useDisclaimerModalStore.getState()).toMatchObject({
       showModal: true,
-      targetAddress: 'board.eth',
+      targetAddress: 'board.bso',
       targetBoardPath: 'biz',
     });
     expect(navigate).not.toHaveBeenCalled();
@@ -213,9 +213,9 @@ describe('interaction stores', () => {
     expect(useDisclaimerModalStore.getState().showModal).toBe(false);
 
     navigate.mockClear();
-    useDisclaimerModalStore.getState().showDisclaimerModal('music-posting.eth', navigate);
+    useDisclaimerModalStore.getState().showDisclaimerModal('music-posting.bso', navigate);
     expect(useDisclaimerModalStore.getState().showModal).toBe(false);
-    expect(navigate).toHaveBeenCalledWith('/music-posting.eth');
+    expect(navigate).toHaveBeenCalledWith('/music-posting.bso');
   });
 
   it('still navigates when saving disclaimer acceptance fails', () => {
@@ -224,7 +224,7 @@ describe('interaction stores', () => {
       throw new Error('storage is locked');
     });
 
-    useDisclaimerModalStore.getState().showDisclaimerModal('board.eth', navigate, 'board-path');
+    useDisclaimerModalStore.getState().showDisclaimerModal('board.bso', navigate, 'board-path');
     useDisclaimerModalStore.getState().acceptDisclaimer(navigate);
 
     expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to save disclaimer acceptance to localStorage:', expect.any(Error));
@@ -236,19 +236,19 @@ describe('interaction stores', () => {
 
   it('registers post numbers per board and ignores unchanged or invalid comments', () => {
     const comments = [
-      { cid: 'cid-1', number: 1, communityAddress: 'music.eth' },
-      { cid: 'cid-2', number: 2, communityAddress: 'music.eth' },
-      { cid: 'cid-1-tech', number: 1, communityAddress: 'tech.eth' },
-      { cid: '', number: 3, communityAddress: 'music.eth' },
-      { cid: 'cid-no-number', communityAddress: 'music.eth' },
+      { cid: 'cid-1', number: 1, communityAddress: 'music.bso' },
+      { cid: 'cid-2', number: 2, communityAddress: 'music.bso' },
+      { cid: 'cid-1-tech', number: 1, communityAddress: 'tech.bso' },
+      { cid: '', number: 3, communityAddress: 'music.bso' },
+      { cid: 'cid-no-number', communityAddress: 'music.bso' },
     ] as never[];
 
     usePostNumberStore.getState().registerComments(comments);
 
     const firstState = usePostNumberStore.getState();
     expect(firstState.numberToCid).toEqual({
-      'music.eth': { 1: 'cid-1', 2: 'cid-2' },
-      'tech.eth': { 1: 'cid-1-tech' },
+      'music.bso': { 1: 'cid-1', 2: 'cid-2' },
+      'tech.bso': { 1: 'cid-1-tech' },
     });
     expect(firstState.cidToNumber).toEqual({
       'cid-1': 1,
@@ -292,7 +292,7 @@ describe('interaction stores', () => {
     });
     vi.spyOn(document, 'getSelection').mockReturnValue({ toString: () => 'alpha\nbeta\n' } as Selection);
 
-    useReplyModalStore.getState().openReplyModal(locationKey, 'parent-cid', 12, 'thread-cid', 34, 'music.eth');
+    useReplyModalStore.getState().openReplyModal(locationKey, 'parent-cid', 12, 'thread-cid', 34, 'music.bso');
 
     expect(useSelectedTextStore.getState().selectedText).toBe('>alpha\n>beta\n');
     expect(useReplyModalStore.getState().modals[locationKey]).toMatchObject({
@@ -302,7 +302,7 @@ describe('interaction stores', () => {
       parentNumber: 12,
       threadNumber: 34,
       threadCid: 'thread-cid',
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       scrollY: 140,
     });
   });
@@ -310,10 +310,10 @@ describe('interaction stores', () => {
   it('inserts quote requests into an already-open reply modal and can reopen empty', () => {
     const locationKey = '/mu/thread/thread-cid';
     const otherLocationKey = '/mu/thread/other-thread-cid';
-    useReplyModalStore.getState().openReplyModal(locationKey, 'parent-cid', 12, 'thread-cid', 34, 'music.eth');
+    useReplyModalStore.getState().openReplyModal(locationKey, 'parent-cid', 12, 'thread-cid', 34, 'music.bso');
     vi.spyOn(document, 'getSelection').mockReturnValue({ toString: () => 'quoted text' } as Selection);
 
-    useReplyModalStore.getState().openReplyModal(locationKey, 'parent-cid-2', 77, 'thread-cid', 34, 'music.eth');
+    useReplyModalStore.getState().openReplyModal(locationKey, 'parent-cid-2', 77, 'thread-cid', 34, 'music.bso');
 
     expect(useReplyModalStore.getState().modals[locationKey].quoteInsertRequestId).toBe(1);
     expect(useReplyModalStore.getState().modals[locationKey].quoteInsertNumber).toBe(77);
@@ -332,7 +332,7 @@ describe('interaction stores', () => {
     });
 
     useReplyModalStore.getState().updateDraft(locationKey, { content: 'first route draft', link: 'https://example.com/first.png' });
-    useReplyModalStore.getState().openReplyModalEmpty(otherLocationKey, 'other-thread-cid', 35, 'music.eth');
+    useReplyModalStore.getState().openReplyModalEmpty(otherLocationKey, 'other-thread-cid', 35, 'music.bso');
 
     expect(useSelectedTextStore.getState().selectedText).toBe('');
     expect(useReplyModalStore.getState().modals[otherLocationKey]).toMatchObject({
@@ -341,7 +341,7 @@ describe('interaction stores', () => {
       activeCid: 'other-thread-cid',
       threadNumber: 35,
       threadCid: 'other-thread-cid',
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       scrollY: 32,
       quoteInsertNumber: null,
       quoteInsertSelectedText: null,

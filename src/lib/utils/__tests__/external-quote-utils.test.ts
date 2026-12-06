@@ -7,7 +7,7 @@ const directories = [
     title: '/mu/ - Music',
   },
   {
-    address: 'random.eth',
+    address: 'random.bso',
     directoryCode: 'b',
     title: 'Random',
   },

@@ -160,7 +160,7 @@ describe('usePopularPosts', () => {
   });
 
   it('reveals the committed posts once the remaining boards time out', async () => {
-    const addresses = ['board-0.eth', 'board-1.eth'];
+    const addresses = ['board-0.bso', 'board-1.bso'];
     testState.loadingTimestamps = [1_704_067_180, 1_704_067_180];
 
     await renderHook(addresses, [createCommunity(addresses[0], [createPost(addresses[0], 'only', 12)]), undefined]);
@@ -227,29 +227,29 @@ describe('usePopularPosts', () => {
   });
 
   it('takes one thread from a board listed twice', async () => {
-    const addresses = ['board-0.eth', 'board-0.eth', 'board-1.eth'];
+    const addresses = ['board-0.bso', 'board-0.bso', 'board-1.bso'];
     const repeatedCommunity = createCommunity(addresses[0], [createPost(addresses[0], 'top', 20), createPost(addresses[0], 'backup', 10)]);
     testState.loadingTimestamps = addresses.map(() => 1_704_067_180);
 
     await renderHook(addresses, [repeatedCommunity, repeatedCommunity, createCommunity(addresses[2], [createPost(addresses[2], 'top', 5)])]);
 
     expect(latestValue.isLoading).toBe(false);
-    expect(latestValue.popularPosts.map((post) => post.cid)).toEqual(['board-0.eth-top', 'board-1.eth-top']);
+    expect(latestValue.popularPosts.map((post) => post.cid)).toEqual(['board-0.bso-top', 'board-1.bso-top']);
   });
 
   it('reads threads from whichever page a board preloads', async () => {
-    const addresses = ['board-0.eth'];
+    const addresses = ['board-0.bso'];
     testState.loadingTimestamps = [1_704_067_180];
     const post = createPost(addresses[0], 'active-top', 9);
 
     await renderHook(addresses, [{ address: addresses[0], updatedAt: 1_704_067_150, posts: { pages: { active: { comments: [post] } } } }]);
 
     expect(latestValue.isLoading).toBe(false);
-    expect(latestValue.popularPosts.map((popularPost) => popularPost.cid)).toEqual(['board-0.eth-active-top']);
+    expect(latestValue.popularPosts.map((popularPost) => popularPost.cid)).toEqual(['board-0.bso-active-top']);
   });
 
   it('keeps loading forever when no board ever produces a thread', async () => {
-    const addresses = ['board-0.eth'];
+    const addresses = ['board-0.bso'];
     testState.currentTime = 1_704_067_240;
     testState.loadingTimestamps = [1_704_067_180];
 

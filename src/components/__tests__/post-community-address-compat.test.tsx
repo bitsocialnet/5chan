@@ -254,7 +254,7 @@ vi.mock('../../stores/use-mod-queue-store', () => ({
 vi.mock('../../hooks/use-directories', () => ({
   findDirectoryByAddress: (_directories: unknown[], address?: string) => (address ? { address, features: {} } : undefined),
   useDirectories: () => [
-    { address: 'music-posting.eth', title: '/mu/ - Music' },
+    { address: 'music-posting.bso', title: '/mu/ - Music' },
     { address: 'anime.example.bso', title: '/a/ - Anime' },
     { address: 'games.example.bso', title: '/v/ - Video Games' },
   ],
@@ -496,13 +496,13 @@ const makeLegacyThread = (): TestComment => ({
             number: 2,
             parentCid: 'post-1',
             postCid: 'post-1',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
           },
         ],
       },
     },
   },
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   timestamp: 1_710_000_000,
 });
 
@@ -523,7 +523,7 @@ describe('post community address compatibility', () => {
     vi.clearAllMocks();
     testState.accountCommentsByCid = {};
     testState.directoryEntryByAddress = {
-      'music-posting.eth': { address: 'music-posting.eth', features: {} },
+      'music-posting.bso': { address: 'music-posting.bso', features: {} },
     };
     testState.hasMoreReplies = false;
     testState.freshReplyInputs = [];
@@ -549,9 +549,9 @@ describe('post community address compatibility', () => {
     await renderWithRoute(createElement(PostDesktop, { post: makeLegacyThread() }));
 
     const primaryRepliesComment = testState.replyComments.find((comment) => comment?.cid === 'post-1');
-    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.eth');
-    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.eth');
-    expect(container.querySelector('[data-testid="post-menu-desktop"]')?.textContent).toBe('music-posting.eth');
+    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.bso');
+    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.bso');
+    expect(container.querySelector('[data-testid="post-menu-desktop"]')?.textContent).toBe('music-posting.bso');
     expect(document.body.querySelector('a[href="/mu"]')?.textContent).toContain('mu');
     expect(container.querySelector('[data-testid="comment-media"]')).toBeTruthy();
     expect(container.textContent).toContain('reply-1');
@@ -573,9 +573,9 @@ describe('post community address compatibility', () => {
     await renderWithRoute(createElement(PostMobile, { post: makeLegacyThread() }));
 
     const primaryRepliesComment = testState.replyComments.find((comment) => comment?.cid === 'post-1');
-    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.eth');
-    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.eth');
-    expect(container.querySelector('[data-testid="post-menu-mobile"]')?.textContent).toBe('music-posting.eth');
+    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.bso');
+    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.bso');
+    expect(container.querySelector('[data-testid="post-menu-mobile"]')?.textContent).toBe('music-posting.bso');
     expect(document.body.querySelector('a[href="/mu"]')?.textContent).toContain('Board: mu');
     expect(container.querySelector('[data-testid="comment-media"]')).toBeTruthy();
     expect(container.textContent).toContain('reply-1');
