@@ -6,6 +6,7 @@ import { lazyImport } from './lib/import-failures';
 import { preloadThemeAssets, preloadUiIcons, scheduleIdlePreload } from './lib/utils/preload-utils';
 import { hasModQueueAccessRole } from './lib/utils/mod-access';
 import type { PostProps } from './lib/utils/post-props';
+import useCreateBoardModalStore from './stores/use-create-board-modal-store';
 import useImageFiltersStore from './stores/use-image-filters-store';
 import usePendingUploadPostStore from './stores/use-pending-upload-post-store';
 import useReplyModalStore from './stores/use-reply-modal-store';
@@ -37,6 +38,7 @@ const ImageFilterNotice = lazyImport(() => import('./components/image-filter-not
 const loadPendingUploadPostPublisher = () => import('./components/pending-upload-post-publisher');
 const PendingUploadPostPublisher = lazyImport(loadPendingUploadPostPublisher);
 const DirectoryModal = lazyImport(() => import('./components/directory-modal'));
+const CreateBoardModal = lazyImport(() => import('./components/create-board-modal'));
 const DisclaimerModal = lazyImport(() => import('./components/disclaimer-modal'));
 const loadReplyModal = () => import('./components/reply-modal');
 const ReplyModal = lazyImport(loadReplyModal);
@@ -158,6 +160,11 @@ const GlobalLayout = () => {
   const closeReplyModal = useReplyModalStore((state) => state.closeModal);
   const closeModal = useCallback(() => closeReplyModal(locationDraftKey), [closeReplyModal, locationDraftKey]);
   const isInSettingsView = pathname.endsWith('/settings');
+  // Mounted here, not only on board pages: the missing-board modal offers it on the home page too.
+  const closeCreateBoardModal = useCreateBoardModalStore((state) => state.closeCreateBoardModal);
+  useEffect(() => {
+    closeCreateBoardModal();
+  }, [pathname, closeCreateBoardModal]);
   // The notice only exists after a quick filter, so its code loads then instead of with the app.
   const hasImageFilterNotice = useImageFiltersStore((state) => state.quickFilterNotice !== null);
   // Loaded only for a new thread whose file is being checked and uploaded; it publishes the thread after the upload.
@@ -179,6 +186,9 @@ const GlobalLayout = () => {
       <Suspense fallback={null}>
         <ImportErrorBoundary floating>
           <DirectoryModal />
+        </ImportErrorBoundary>
+        <ImportErrorBoundary floating>
+          <CreateBoardModal />
         </ImportErrorBoundary>
         <ImportErrorBoundary floating>
           <DisclaimerModal />

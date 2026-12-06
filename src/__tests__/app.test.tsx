@@ -106,9 +106,10 @@ vi.mock('../hooks/use-theme', () => ({
 }));
 
 vi.mock('../stores/use-create-board-modal-store', () => ({
-  default: () => ({
-    closeCreateBoardModal: testState.closeCreateBoardModalMock,
-  }),
+  default: (selector?: (state: { closeCreateBoardModal: () => void }) => unknown) => {
+    const state = { closeCreateBoardModal: testState.closeCreateBoardModalMock };
+    return selector ? selector(state) : state;
+  },
 }));
 
 vi.mock('../stores/use-reply-modal-store', () => ({
@@ -475,6 +476,8 @@ describe('App', () => {
     await renderApp(path);
     expect(container.querySelectorAll('[data-testid="directory-modal"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-testid="disclaimer-modal"]')).toHaveLength(1);
+    // The missing-board modal offers to create a board on any page, the home page included.
+    expect(container.querySelectorAll('[data-testid="create-board-modal"]')).toHaveLength(1);
   });
 
   it('keeps the board chrome and cached feed mounted during the immediate pending handoff', async () => {
