@@ -3,7 +3,7 @@ import type { ForgeUploadAuthorizer } from '../lib/forge-upload-authorization';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import FileUploader from '../plugins/file-uploader';
-import { formatAggregatedError, formatPreferredModeError, type ProviderAttempt } from '../lib/media-hosting/error-format';
+import { formatAggregatedError, formatAttemptDiagnostics, formatPreferredModeError, type ProviderAttempt } from '../lib/media-hosting/error-format';
 import { getProviderOrder } from '../lib/media-hosting/provider-order';
 import { getMediaHostingRuntime } from '../lib/media-hosting/show-upload-controls';
 import { MEDIA_HOSTING_PROVIDERS } from '../lib/media-hosting/providers';
@@ -238,6 +238,7 @@ export function useFileUpload() {
       if (isInvalidFileError(error)) {
         window.alert(t('upload_failed_corrupt_image'));
       } else if (err.attempts && err.attempts.length > 0) {
+        console.warn(`Upload failed: ${formatAttemptDiagnostics(err.attempts)}`);
         window.alert(formatAggregatedError(err.attempts, t));
       } else if (uploadMode === 'preferred') {
         window.alert(formatPreferredModeError(errorMessage, t));

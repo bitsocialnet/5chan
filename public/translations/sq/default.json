@@ -622,5 +622,9 @@
   "download_backup_confirm": "Kopja rezervë përmban çelësin tuaj të postimit. Kushdo që ka skedarin mund të postojë si ju dhe të dallojë cilat postime janë tuajat, edhe në bordet që ju anonimizojnë. Ta shkarkoni?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) nuk arrihet tani, ndaj skedarët nuk mund të ngarkohen. Posto pa skedarin ose me një lidhje drejt një skedari të strehuar diku tjetër, ose provo përsëri më vonë.",
   "upload_failed_corrupt_image": "Ngarkimi dështoi: imazhi juaj duket i dëmtuar ose i paplotë. Ruajeni përsëri dhe provoni sërish.",
-  "view_on_5archive": "Shiko në 5archive"
+  "view_on_5archive": "Shiko në 5archive",
+  "forge_check_site_not_allowed": "Kontrolli anti-bot i Forge Images nuk funksionon në adresën e këtij sajti. Ngarko skedarin nga 5chan.app ose ngjit një lidhje drejt një skedari të strehuar diku tjetër.",
+  "forge_check_blocked": "Kontrolli anti-bot i Cloudflare nuk u ngarkua dot. Një bllokues reklamash, një shtesë e shfletuesit ose një filtër rrjeti mund ta bllokojë challenges.cloudflare.com.",
+  "forge_check_failed": "Kontrolli anti-bot i Cloudflare nuk mundi ta verifikojë këtë shfletues. Provo përsëri. Nëse vazhdon të dështojë, kontrollo datën dhe orën e kësaj pajisjeje dhe provo pa VPN ose shtesa të shfletuesit.",
+  "media_hosting_unavailable_on_site": "Ngarkimi i skedarëve nuk është i disponueshëm në adresën e këtij sajti. Ngarko skedarin nga 5chan.app ose ngjit një lidhje drejt një skedari të strehuar diku tjetër."
 }

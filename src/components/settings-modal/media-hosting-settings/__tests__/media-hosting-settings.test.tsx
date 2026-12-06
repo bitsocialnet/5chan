@@ -75,6 +75,21 @@ describe('MediaHostingSettings', () => {
     container.remove();
   });
 
+  it('explains that uploads are unavailable on a web hostname Forge Images does not accept, and keeps the link field on', () => {
+    vi.stubGlobal('location', { ...window.location, hostname: 'my-5chan-fork.example' });
+    try {
+      render();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(container.textContent).toContain('media_hosting_unavailable_on_site');
+    expect(container.querySelector('input[name="media-hosting-provider"]')).toBeNull();
+    const linkField = container.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    expect(linkField.checked).toBe(true);
+    expect(linkField.disabled).toBe(true);
+  });
+
   it('renders mode options: Random, Preferred, None', () => {
     mockGetPlatform.mockReturnValue('android');
     render();

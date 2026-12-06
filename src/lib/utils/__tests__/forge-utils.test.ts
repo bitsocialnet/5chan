@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN, FORGE_IMAGES_TURNSTILE_SITEKEY } from '../../forge-images-config';
 import { SpamBlockerAuthorizationError, SpamBlockerRateLimitError } from '../../spam-blocker-errors';
-import { ForgeUploadError, uploadToForge } from '../forge-utils';
+import { ForgeUploadError, getTurnstileFailureReasonKey, uploadToForge } from '../forge-utils';
 import { postFormData } from '../upload-request-utils';
 import type { UploadedMedia } from '../../media-hosting/types';
 
@@ -475,7 +475,31 @@ describe('uploadToForge', () => {
 
     expect(error.stage).toBe('blocked');
     expect(error.message).toBe('Turnstile check failed: Turnstile error 300030');
+    expect(error.reasonKey).toBe('forge_check_failed');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('explains a hostname missing from the widget instead of only quoting error 110200', async () => {
+    getToken.mockRejectedValueOnce(new Error('Turnstile error 110200'));
+
+    const error = await uploadError();
+
+    expect(error.message).toBe('Turnstile check failed: Turnstile error 110200');
+    expect(error.reasonKey).toBe('forge_check_site_not_allowed');
+  });
+
+  it.each([
+    ['Turnstile error 110200', 'forge_check_site_not_allowed'],
+    ['Turnstile error 200500', 'forge_check_blocked'],
+    ['Turnstile script failed to load', 'forge_check_blocked'],
+    ['Turnstile script load timed out', 'forge_check_blocked'],
+    ['Turnstile error 110600', 'forge_check_failed'],
+    ['Turnstile error 200100', 'forge_check_failed'],
+    ['Turnstile error 600010', 'forge_check_failed'],
+    ['Turnstile check timed out', 'forge_check_failed'],
+    ['Turnstile is not supported by this browser', 'forge_check_failed'],
+  ])('maps "%s" to %s', (message, reasonKey) => {
+    expect(getTurnstileFailureReasonKey(message)).toBe(reasonKey);
   });
 
   it.each([

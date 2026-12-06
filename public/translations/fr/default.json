@@ -622,5 +622,9 @@
   "download_backup_confirm": "La sauvegarde contient votre clé de publication. Toute personne qui possède le fichier peut publier en votre nom et savoir quels posts sont les vôtres, même sur les boards qui vous anonymisent. La télécharger ?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) est injoignable pour le moment, les fichiers ne peuvent donc pas être envoyés. Publie sans le fichier ou avec un lien vers un fichier hébergé ailleurs, ou réessaie plus tard.",
   "upload_failed_corrupt_image": "Échec de l'envoi : votre image semble corrompue ou incomplète. Enregistrez-la à nouveau et réessayez.",
-  "view_on_5archive": "Voir sur 5archive"
+  "view_on_5archive": "Voir sur 5archive",
+  "forge_check_site_not_allowed": "La vérification anti-bot de Forge Images ne fonctionne pas à l'adresse de ce site. Envoie le fichier depuis 5chan.app ou colle un lien vers un fichier hébergé ailleurs.",
+  "forge_check_blocked": "La vérification anti-bot de Cloudflare n'a pas pu se charger. Un bloqueur de publicités, une extension de navigateur ou un filtre réseau bloque peut-être challenges.cloudflare.com.",
+  "forge_check_failed": "La vérification anti-bot de Cloudflare n'a pas pu valider ce navigateur. Réessaie. Si l'échec persiste, contrôle la date et l'heure de cet appareil, puis réessaie sans VPN ni extensions de navigateur.",
+  "media_hosting_unavailable_on_site": "L'envoi de fichiers n'est pas disponible à l'adresse de ce site. Envoie le fichier depuis 5chan.app ou colle un lien vers un fichier hébergé ailleurs."
 }

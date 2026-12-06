@@ -622,5 +622,9 @@
   "download_backup_confirm": "De back-up bevat je postsleutel. Iedereen die het bestand heeft, kan als jou posten en zien welke berichten van jou zijn, ook op boards die je anonimiseren. Downloaden?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) is nu niet bereikbaar, dus bestanden kunnen niet worden geüpload. Post zonder het bestand of met een link naar een bestand dat ergens anders gehost wordt, of probeer het later opnieuw.",
   "upload_failed_corrupt_image": "Uploaden mislukt: je afbeelding lijkt beschadigd of onvolledig. Sla hem opnieuw op en probeer het nog eens.",
-  "view_on_5archive": "Bekijken op 5archive"
+  "view_on_5archive": "Bekijken op 5archive",
+  "forge_check_site_not_allowed": "De botcontrole van Forge Images werkt niet op het adres van deze site. Upload via 5chan.app of plak een link naar een bestand dat ergens anders gehost wordt.",
+  "forge_check_blocked": "De botcontrole van Cloudflare kon niet worden geladen. Mogelijk blokkeert een adblocker, browserextensie of netwerkfilter challenges.cloudflare.com.",
+  "forge_check_failed": "De botcontrole van Cloudflare kon deze browser niet verifiëren. Probeer het opnieuw. Blijft het mislukken, controleer dan de datum en tijd van dit apparaat en probeer het zonder VPN of browserextensies.",
+  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via 5chan.app of plak een link naar een bestand dat ergens anders gehost wordt."
 }

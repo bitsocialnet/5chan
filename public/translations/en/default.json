@@ -642,5 +642,9 @@
   "download_backup_confirm": "The backup contains your posting key. Anyone who has the file can post as you and tell which posts are yours, even on boards that anonymize you. Download it?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) is unreachable right now, so files can't be uploaded. Post without the file or with a link to a file hosted elsewhere, or try again later.",
   "upload_failed_corrupt_image": "Upload failed: your image seems corrupted or incomplete. Re-save it and try again.",
-  "view_on_5archive": "View on 5archive"
+  "view_on_5archive": "View on 5archive",
+  "forge_check_site_not_allowed": "Forge Images' bot check does not work on this site's address. Upload from 5chan.app, or paste a link to a file hosted elsewhere.",
+  "forge_check_blocked": "Cloudflare's bot check could not load. An ad blocker, browser extension or network filter may be blocking challenges.cloudflare.com.",
+  "forge_check_failed": "Cloudflare's bot check could not verify this browser. Try again. If it keeps failing, check this device's date and time, and try without a VPN or browser extensions.",
+  "media_hosting_unavailable_on_site": "File uploads are not available on this site's address. Upload from 5chan.app, or paste a link to a file hosted elsewhere."
 }

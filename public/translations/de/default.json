@@ -622,5 +622,9 @@
   "download_backup_confirm": "Die Sicherung enthält Ihren Posting-Schlüssel. Wer die Datei hat, kann in Ihrem Namen posten und erkennen, welche Posts von Ihnen sind, auch auf Boards, die Sie anonymisieren. Herunterladen?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) ist gerade nicht erreichbar, daher können keine Dateien hochgeladen werden. Poste ohne die Datei oder mit einem Link zu einer anderswo gehosteten Datei, oder versuche es später erneut.",
   "upload_failed_corrupt_image": "Upload fehlgeschlagen: Ihr Bild scheint beschädigt oder unvollständig zu sein. Speichern Sie es erneut und versuchen Sie es noch einmal.",
-  "view_on_5archive": "Auf 5archive ansehen"
+  "view_on_5archive": "Auf 5archive ansehen",
+  "forge_check_site_not_allowed": "Die Bot-Prüfung von Forge Images funktioniert unter der Adresse dieser Website nicht. Lade die Datei über 5chan.app hoch oder füge einen Link zu einer anderswo gehosteten Datei ein.",
+  "forge_check_blocked": "Die Bot-Prüfung von Cloudflare konnte nicht geladen werden. Möglicherweise blockiert ein Werbeblocker, eine Browsererweiterung oder ein Netzwerkfilter challenges.cloudflare.com.",
+  "forge_check_failed": "Die Bot-Prüfung von Cloudflare konnte diesen Browser nicht verifizieren. Versuche es erneut. Wenn es weiterhin fehlschlägt, prüfe Datum und Uhrzeit dieses Geräts und versuche es ohne VPN oder Browsererweiterungen.",
+  "media_hosting_unavailable_on_site": "Datei-Uploads sind unter der Adresse dieser Website nicht verfügbar. Lade die Datei über 5chan.app hoch oder füge einen Link zu einer anderswo gehosteten Datei ein."
 }

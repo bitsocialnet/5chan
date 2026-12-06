@@ -117,6 +117,7 @@ async function uploadViaProvider(
 interface PluginRejectionMeta {
   stage?: UploadAttemptStage;
   matchedSelectors?: string[];
+  reasonKey?: string;
 }
 
 /** A provider said the file itself is broken: every other host would get the same bytes, so the upload stops there. */
@@ -156,6 +157,7 @@ export async function orchestrateUpload(
         stage: meta?.stage ?? parsed.stage,
         elapsedMs,
         matchedSelectors: meta?.matchedSelectors ?? parsed.matchedSelectors,
+        ...(meta?.reasonKey ? { reasonKey: meta.reasonKey } : {}),
       });
     }
   }
