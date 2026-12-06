@@ -267,8 +267,9 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
       }
       // The image cannot be decoded (truncated or damaged): any other host would get the same broken bytes.
       if (code === 'corrupt_media') throw new ForgeUploadError(detail, 'invalid_file');
-      // 403 is turnstile_failed or banned: an abuse-control block, not a bad file.
-      throw new ForgeUploadError(detail, response.status === 403 ? 'blocked' : 'provider_error');
+      // 403 is turnstile_failed or banned: an abuse-control block, not a bad file. Only a token
+      // Forge refused gets the bot-check explanation; a ban keeps its own message.
+      throw new ForgeUploadError(detail, response.status === 403 ? 'blocked' : 'provider_error', code === 'turnstile_failed' ? 'forge_check_failed' : undefined);
     }
     body = (await response.json().catch(() => null)) as ForgeUploadResponse | null;
     if (controller.signal.aborted) throw timeoutError();
