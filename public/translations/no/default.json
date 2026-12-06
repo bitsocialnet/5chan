@@ -622,5 +622,9 @@
   "download_backup_confirm": "Sikkerhetskopien inneholder postenøkkelen din. Alle som har filen kan poste som deg og se hvilke innlegg som er dine, også på tavler som anonymiserer deg. Laste den ned?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) kan ikke nås akkurat nå, så filer kan ikke lastes opp. Post uten filen eller med en lenke til en fil som ligger et annet sted, eller prøv igjen senere.",
   "upload_failed_corrupt_image": "Opplastingen mislyktes: bildet ditt ser ut til å være skadet eller ufullstendig. Lagre det på nytt og prøv igjen.",
-  "view_on_5archive": "Vis på 5archive"
+  "view_on_5archive": "Vis på 5archive",
+  "forge_check_site_not_allowed": "Botkontrollen til Forge Images fungerer ikke på adressen til dette nettstedet. Last opp fra 5chan.app eller lim inn en lenke til en fil som ligger et annet sted.",
+  "forge_check_blocked": "Botkontrollen til Cloudflare kunne ikke lastes inn. En annonseblokkerer, en nettleserutvidelse eller et nettverksfilter blokkerer kanskje challenges.cloudflare.com.",
+  "forge_check_failed": "Botkontrollen til Cloudflare kunne ikke bekrefte denne nettleseren. Prøv igjen. Hvis det fortsetter å mislykkes, sjekk dato og klokkeslett på denne enheten, og prøv uten VPN eller nettleserutvidelser.",
+  "media_hosting_unavailable_on_site": "Filopplasting er ikke tilgjengelig på adressen til dette nettstedet. Last opp fra 5chan.app eller lim inn en lenke til en fil som ligger et annet sted."
 }

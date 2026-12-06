@@ -622,5 +622,9 @@
   "download_backup_confirm": "A biztonsági mentés tartalmazza a posztolási kulcsodat. Bárki, akinél a fájl van, posztolhat a nevedben, és megtudhatja, mely posztok a tieid, még azokon a táblákon is, amelyek anonimizálnak. Letöltöd?",
   "spam_blocker_unreachable_upload": "A Bitsocial Spam Blocker ({{host}}) most nem érhető el, ezért nem lehet fájlokat feltölteni. Posztolj fájl nélkül vagy máshol tárolt fájlra mutató linkkel, vagy próbáld újra később.",
   "upload_failed_corrupt_image": "A feltöltés sikertelen: a képed sérültnek vagy hiányosnak tűnik. Mentsd el újra, és próbáld meg ismét.",
-  "view_on_5archive": "Megtekintés a 5archive-on"
+  "view_on_5archive": "Megtekintés a 5archive-on",
+  "forge_check_site_not_allowed": "A Forge Images botellenőrzése nem működik ennek a webhelynek a címén. Töltsd fel a fájlt a 5chan.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket.",
+  "forge_check_blocked": "A Cloudflare botellenőrzését nem sikerült betölteni. Lehet, hogy egy reklámblokkoló, böngészőbővítmény vagy hálózati szűrő blokkolja a challenges.cloudflare.com címet.",
+  "forge_check_failed": "A Cloudflare botellenőrzése nem tudta hitelesíteni ezt a böngészőt. Próbáld újra. Ha továbbra is sikertelen, nézd meg az eszköz dátumát és idejét, és próbáld VPN és böngészőbővítmények nélkül.",
+  "media_hosting_unavailable_on_site": "A fájlfeltöltés nem érhető el ennek a webhelynek a címén. Töltsd fel a fájlt a 5chan.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket."
 }

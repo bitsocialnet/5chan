@@ -622,5 +622,9 @@
   "download_backup_confirm": "バックアップには投稿用の鍵が含まれています。このファイルを持っている人は誰でもあなたとして投稿でき、あなたを匿名化するボードでも、どの投稿があなたのものかを知ることができます。ダウンロードしますか？",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker（{{host}}）に現在接続できないため、ファイルをアップロードできません。ファイルなしで投稿するか、別の場所にあるファイルへのリンクを付けて投稿するか、後でもう一度お試しください。",
   "upload_failed_corrupt_image": "アップロードに失敗しました：画像が破損しているか不完全なようです。保存し直してから、もう一度お試しください。",
-  "view_on_5archive": "5archiveで見る"
+  "view_on_5archive": "5archiveで見る",
+  "forge_check_site_not_allowed": "Forge Imagesのボット確認は、このサイトのアドレスでは動作しません。5chan.appからアップロードするか、別の場所にあるファイルへのリンクを貼り付けてください。",
+  "forge_check_blocked": "Cloudflareのボット確認を読み込めませんでした。広告ブロッカー、ブラウザ拡張機能、またはネットワークフィルターがchallenges.cloudflare.comをブロックしている可能性があります。",
+  "forge_check_failed": "Cloudflareのボット確認でこのブラウザを検証できませんでした。もう一度お試しください。それでも失敗する場合は、このデバイスの日付と時刻を確認し、VPNやブラウザ拡張機能を使わずにお試しください。",
+  "media_hosting_unavailable_on_site": "このサイトのアドレスではファイルのアップロードを利用できません。5chan.appからアップロードするか、別の場所にあるファイルへのリンクを貼り付けてください。"
 }

@@ -622,5 +622,9 @@
   "download_backup_confirm": "Bản sao lưu chứa khóa đăng bài của bạn. Bất kỳ ai có tệp này đều có thể đăng bài dưới danh nghĩa của bạn và biết bài đăng nào là của bạn, kể cả trên các bảng ẩn danh hóa bạn. Tải xuống?",
   "spam_blocker_unreachable_upload": "Hiện không thể kết nối tới Bitsocial Spam Blocker ({{host}}), nên không thể tải tệp lên. Hãy đăng không kèm tệp hoặc kèm liên kết tới tệp được lưu ở nơi khác, hoặc thử lại sau.",
   "upload_failed_corrupt_image": "Tải lên thất bại: hình ảnh của bạn có vẻ bị hỏng hoặc không đầy đủ. Hãy lưu lại và thử lại.",
-  "view_on_5archive": "Xem trên 5archive"
+  "view_on_5archive": "Xem trên 5archive",
+  "forge_check_site_not_allowed": "Kiểm tra chống bot của Forge Images không hoạt động trên địa chỉ của trang web này. Hãy tải lên từ 5chan.app, hoặc dán liên kết tới tệp được lưu ở nơi khác.",
+  "forge_check_blocked": "Không thể tải kiểm tra chống bot của Cloudflare. Trình chặn quảng cáo, tiện ích mở rộng trình duyệt hoặc bộ lọc mạng có thể đang chặn challenges.cloudflare.com.",
+  "forge_check_failed": "Kiểm tra chống bot của Cloudflare không thể xác minh trình duyệt này. Hãy thử lại. Nếu vẫn tiếp tục thất bại, hãy kiểm tra ngày giờ của thiết bị này và thử lại mà không dùng VPN hoặc tiện ích mở rộng trình duyệt.",
+  "media_hosting_unavailable_on_site": "Tính năng tải tệp lên không khả dụng trên địa chỉ của trang web này. Hãy tải lên từ 5chan.app, hoặc dán liên kết tới tệp được lưu ở nơi khác."
 }

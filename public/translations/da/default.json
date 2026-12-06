@@ -622,5 +622,9 @@
   "download_backup_confirm": "Sikkerhedskopien indeholder din nøgle til at poste. Alle, der har filen, kan poste som dig og se, hvilke opslag der er dine, også på boards, der anonymiserer dig. Vil du downloade den?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) kan ikke nås lige nu, så filer kan ikke uploades. Post uden filen eller med et link til en fil, der ligger et andet sted, eller prøv igen senere.",
   "upload_failed_corrupt_image": "Upload mislykkedes: dit billede ser ud til at være beskadiget eller ufuldstændigt. Gem det igen, og prøv igen.",
-  "view_on_5archive": "Se på 5archive"
+  "view_on_5archive": "Se på 5archive",
+  "forge_check_site_not_allowed": "Forge Images' botkontrol virker ikke på dette websteds adresse. Upload fra 5chan.app eller indsæt et link til en fil, der ligger et andet sted.",
+  "forge_check_blocked": "Cloudflares botkontrol kunne ikke indlæses. En adblocker, en browserudvidelse eller et netværksfilter blokerer muligvis challenges.cloudflare.com.",
+  "forge_check_failed": "Cloudflares botkontrol kunne ikke bekræfte denne browser. Prøv igen. Hvis det bliver ved med at mislykkes, så tjek dato og klokkeslæt på denne enhed, og prøv uden VPN eller browserudvidelser.",
+  "media_hosting_unavailable_on_site": "Filupload er ikke tilgængelig på dette websteds adresse. Upload fra 5chan.app eller indsæt et link til en fil, der ligger et andet sted."
 }

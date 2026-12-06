@@ -622,5 +622,9 @@
   "download_backup_confirm": "Il backup contiene la tua chiave di pubblicazione. Chiunque abbia il file può pubblicare a tuo nome e capire quali post sono tuoi, anche sulle board che ti anonimizzano. Scaricarlo?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) non è raggiungibile in questo momento, quindi non è possibile caricare file. Pubblica senza il file o con un link a un file ospitato altrove, oppure riprova più tardi.",
   "upload_failed_corrupt_image": "Caricamento fallito: la tua immagine sembra danneggiata o incompleta. Salvala di nuovo e riprova.",
-  "view_on_5archive": "Visualizza su 5archive"
+  "view_on_5archive": "Visualizza su 5archive",
+  "forge_check_site_not_allowed": "La verifica anti-bot di Forge Images non funziona all'indirizzo di questo sito. Carica il file da 5chan.app oppure incolla un link a un file ospitato altrove.",
+  "forge_check_blocked": "Non è stato possibile caricare la verifica anti-bot di Cloudflare. Un ad blocker, un'estensione del browser o un filtro di rete potrebbe bloccare challenges.cloudflare.com.",
+  "forge_check_failed": "La verifica anti-bot di Cloudflare non è riuscita a convalidare questo browser. Riprova. Se il problema persiste, controlla data e ora di questo dispositivo e riprova senza VPN né estensioni del browser.",
+  "media_hosting_unavailable_on_site": "Il caricamento dei file non è disponibile all'indirizzo di questo sito. Carica il file da 5chan.app oppure incolla un link a un file ospitato altrove."
 }

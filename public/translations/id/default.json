@@ -622,5 +622,9 @@
   "download_backup_confirm": "Cadangan ini berisi kunci posting Anda. Siapa pun yang memiliki file ini dapat memposting sebagai Anda dan mengetahui postingan mana yang milik Anda, bahkan di papan yang menganonimkan Anda. Unduh?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blocker ({{host}}) tidak dapat dijangkau saat ini, jadi file tidak dapat diunggah. Kirim tanpa file atau dengan tautan ke file yang dihosting di tempat lain, atau coba lagi nanti.",
   "upload_failed_corrupt_image": "Unggahan gagal: gambar Anda tampaknya rusak atau tidak lengkap. Simpan ulang lalu coba lagi.",
-  "view_on_5archive": "Lihat di 5archive"
+  "view_on_5archive": "Lihat di 5archive",
+  "forge_check_site_not_allowed": "Pemeriksaan bot Forge Images tidak berfungsi di alamat situs ini. Unggah dari 5chan.app, atau tempel tautan ke file yang dihosting di tempat lain.",
+  "forge_check_blocked": "Pemeriksaan bot Cloudflare tidak dapat dimuat. Pemblokir iklan, ekstensi browser, atau filter jaringan mungkin memblokir challenges.cloudflare.com.",
+  "forge_check_failed": "Pemeriksaan bot Cloudflare tidak dapat memverifikasi browser ini. Coba lagi. Jika terus gagal, periksa tanggal dan waktu perangkat ini, lalu coba tanpa VPN atau ekstensi browser.",
+  "media_hosting_unavailable_on_site": "Unggah file tidak tersedia di alamat situs ini. Unggah dari 5chan.app, atau tempel tautan ke file yang dihosting di tempat lain."
 }

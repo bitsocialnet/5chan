@@ -622,5 +622,9 @@
   "download_backup_confirm": "Naglalaman ang backup ng iyong susi sa pag-post. Sinumang may hawak ng file ay makakapag-post bilang ikaw at malalaman kung aling mga post ang sa iyo, kahit sa mga board na nag-a-anonymize sa iyo. I-download ito?",
   "spam_blocker_unreachable_upload": "Hindi maabot ang Bitsocial Spam Blocker ({{host}}) ngayon, kaya hindi makakapag-upload ng mga file. Mag-post nang walang file o may link sa file na naka-host sa ibang lugar, o subukang muli mamaya.",
   "upload_failed_corrupt_image": "Nabigo ang pag-upload: mukhang sira o kulang ang iyong larawan. I-save itong muli at subukan ulit.",
-  "view_on_5archive": "Tingnan sa 5archive"
+  "view_on_5archive": "Tingnan sa 5archive",
+  "forge_check_site_not_allowed": "Hindi gumagana ang bot check ng Forge Images sa address ng site na ito. Mag-upload mula sa 5chan.app, o mag-paste ng link sa file na naka-host sa ibang lugar.",
+  "forge_check_blocked": "Hindi ma-load ang bot check ng Cloudflare. Maaaring hinaharangan ng ad blocker, browser extension o network filter ang challenges.cloudflare.com.",
+  "forge_check_failed": "Hindi ma-verify ng bot check ng Cloudflare ang browser na ito. Subukang muli. Kung patuloy pa ring nabibigo, tingnan ang petsa at oras ng device na ito, at subukan nang walang VPN o mga browser extension.",
+  "media_hosting_unavailable_on_site": "Hindi available ang pag-upload ng file sa address ng site na ito. Mag-upload mula sa 5chan.app, o mag-paste ng link sa file na naka-host sa ibang lugar."
 }

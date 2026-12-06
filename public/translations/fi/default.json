@@ -622,5 +622,9 @@
   "download_backup_confirm": "Varmuuskopio sisältää julkaisuavaimesi. Kuka tahansa, jolla on tiedosto, voi julkaista nimissäsi ja tunnistaa, mitkä viestit ovat sinun, myös laudoilla, jotka anonymisoivat sinut. Ladataanko se?",
   "spam_blocker_unreachable_upload": "Bitsocial Spam Blockeriin ({{host}}) ei saada juuri nyt yhteyttä, joten tiedostoja ei voi ladata. Julkaise ilman tiedostoa tai linkillä muualla säilytettyyn tiedostoon, tai yritä myöhemmin uudelleen.",
   "upload_failed_corrupt_image": "Lataus epäonnistui: kuvasi näyttää olevan vioittunut tai keskeneräinen. Tallenna se uudelleen ja yritä uudestaan.",
-  "view_on_5archive": "Katso 5archivessa"
+  "view_on_5archive": "Katso 5archivessa",
+  "forge_check_site_not_allowed": "Forge Imagesin bottitarkistus ei toimi tämän sivuston osoitteessa. Lataa tiedosto osoitteessa 5chan.app tai liitä linkki muualla säilytettyyn tiedostoon.",
+  "forge_check_blocked": "Cloudflaren bottitarkistusta ei voitu ladata. Mainosten esto, selainlaajennus tai verkkosuodatin saattaa estää osoitteen challenges.cloudflare.com.",
+  "forge_check_failed": "Cloudflaren bottitarkistus ei pystynyt vahvistamaan tätä selainta. Yritä uudelleen. Jos ongelma jatkuu, tarkista tämän laitteen päivämäärä ja kellonaika ja kokeile ilman VPN:ää tai selainlaajennuksia.",
+  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa 5chan.app tai liitä linkki muualla säilytettyyn tiedostoon."
 }
