@@ -2,7 +2,9 @@ import PKC, { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
 import type { PkcRpcChallengeSettings } from '@bitsocial/bitsocial-react-hooks';
 
 /**
- * Board hosting on Forge RPC, for creating a board when no node is connected.
+ * Board hosting on Forge RPC, for creating a board when no node is connected,
+ * and for editing the settings of a board Forge hosts (only the hosting node
+ * has them).
  *
  * Forge only creates and runs the board. The account keeps browsing and
  * posting over its own P2P client, and it keeps the board's anchor key: 5chan
@@ -142,3 +144,19 @@ export const hostBoardOnForge = async (pkc: ForgePkc, createOptions: Record<stri
   }
   return { address: community.address, start: () => community.start().catch((error: unknown) => Promise.reject(toError(error))) };
 };
+
+export type ForgeBoard = Awaited<ReturnType<ForgePkc['createCommunity']>>;
+
+/** Opens a board this account owns on Forge, the node that holds its private settings. */
+export const openForgeBoard = (pkc: ForgePkc, address: string): Promise<ForgeBoard> =>
+  pkc.createCommunity({ address }).catch((error: unknown) => Promise.reject(toError(error)));
+
+// The fields board settings edits; settings (challenges included) only reach a client of the hosting node.
+const FORGE_BOARD_FIELDS = ['address', 'title', 'description', 'rules', 'roles', 'features', 'suggested', 'flairs', 'settings', 'updatedAt'];
+
+/** A plain copy of the board's fields, so a later update on the client cannot change a copy already rendered. */
+export const readForgeBoard = (board: ForgeBoard): Record<string, unknown> =>
+  structuredClone(Object.fromEntries(FORGE_BOARD_FIELDS.map((field) => [field, Reflect.get(board, field)])));
+
+export const editForgeBoard = (board: ForgeBoard, communityEdit: Record<string, unknown>) =>
+  board.edit(communityEdit as Parameters<ForgeBoard['edit']>[0]).catch((error: unknown) => Promise.reject(toError(error)));

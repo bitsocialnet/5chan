@@ -2,8 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { setAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { PkcRpcChallengeSettings } from '@bitsocial/bitsocial-react-hooks';
 import { accountsStore } from '../lib/bitsocial-internals/stores';
-import { connectToForge, getForgeRpcUrl, hostBoardOnForge, readForgeHosting, requestForgeCredential } from '../lib/forge-hosting';
-import type { ForgeHosting, ForgePkc } from '../lib/forge-hosting';
+import {
+  connectToForge,
+  editForgeBoard,
+  getForgeRpcUrl,
+  hostBoardOnForge,
+  openForgeBoard,
+  readForgeBoard,
+  readForgeHosting,
+  requestForgeCredential,
+} from '../lib/forge-hosting';
+import type { ForgeBoard, ForgeHosting, ForgePkc } from '../lib/forge-hosting';
 
 export type ForgeHostingState =
   | { status: 'off' }
@@ -97,4 +106,72 @@ export const useForgeHosting = (enabled: boolean) => {
   };
 
   return { state, createBoard };
+};
+
+export type ForgeBoardState =
+  | { status: 'off' }
+  | { status: 'connecting' }
+  | { status: 'connected'; community: Record<string, unknown> }
+  | { status: 'failed'; error: string };
+
+type BoardResult = { connectionKey: string } & ({ status: 'connected'; community: Record<string, unknown> } | { status: 'failed'; error: string });
+
+/**
+ * A board Forge hosts for this account, opened on Forge: only the hosting node
+ * has a board's private settings, such as its challenges. Off for any other
+ * board. The Forge client lives only as long as the caller.
+ */
+export const useForgeBoard = (communityAddress: string | undefined) => {
+  const account = useAccount();
+  const accountId: string | undefined = account?.id;
+  const forgeRpcUrl = communityAddress ? readForgeHosting(account).boards[communityAddress]?.forgeRpcUrl : undefined;
+  const connectionKey = forgeRpcUrl && accountId && communityAddress ? `${forgeRpcUrl} ${accountId} ${communityAddress}` : undefined;
+  const [result, setResult] = useState<BoardResult>();
+  const boardRef = useRef<ForgeBoard | undefined>(undefined);
+
+  useEffect(() => {
+    if (!connectionKey || !forgeRpcUrl || !accountId || !communityAddress) return;
+    let cancelled = false;
+    let pkc: ForgePkc | undefined;
+    let board: ForgeBoard | undefined;
+    const open = async () => {
+      try {
+        pkc = (await connectWithAccountKey(forgeRpcUrl, accountId)).pkc;
+        if (cancelled) {
+          await pkc.destroy().catch(() => {});
+          return;
+        }
+        board = await openForgeBoard(pkc, communityAddress);
+        if (cancelled) return;
+        boardRef.current = board;
+        setResult({ connectionKey, status: 'connected', community: readForgeBoard(board) });
+      } catch (error) {
+        if (!cancelled) setResult({ connectionKey, status: 'failed', error: error instanceof Error ? error.message : String(error) });
+      }
+    };
+    void open();
+    return () => {
+      cancelled = true;
+      if (board && boardRef.current === board) boardRef.current = undefined;
+      void pkc?.destroy().catch(() => {});
+    };
+  }, [connectionKey, forgeRpcUrl, accountId, communityAddress]);
+
+  // A result from an earlier connection (another account or board) does not describe this one.
+  const state: ForgeBoardState = !connectionKey
+    ? { status: 'off' }
+    : result?.connectionKey !== connectionKey
+      ? { status: 'connecting' }
+      : result.status === 'connected'
+        ? { status: 'connected', community: result.community }
+        : { status: 'failed', error: result.error };
+
+  const edit = async (communityEdit: Record<string, unknown>) => {
+    const board = boardRef.current;
+    if (!board || !connectionKey) throw new Error('not connected');
+    await editForgeBoard(board, communityEdit);
+    setResult({ connectionKey, status: 'connected', community: readForgeBoard(board) });
+  };
+
+  return { state, edit };
 };

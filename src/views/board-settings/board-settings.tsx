@@ -1,9 +1,16 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ChallengeVerification, CommunitySyncState, useAccount, useCommunity, usePublishCommunityEdit } from '@bitsocial/bitsocial-react-hooks';
 import { BOARD_MANAGER_URL } from '../../data/board-defaults';
-import { EditableBoardSettings, getBoardSettingsEdit, getEditableBoardKeys, getEditableBoardSettings } from '../../lib/utils/board-settings-utils';
+import {
+  BoardSettingsEditResult,
+  EditableBoardSettings,
+  getBoardSettingsEdit,
+  getEditableBoardKeys,
+  getEditableBoardSettings,
+} from '../../lib/utils/board-settings-utils';
 import { isCommunitySyncTerminal } from '../../lib/utils/community-freshness-utils';
 import { canEditBoardSettings } from '../../lib/utils/mod-access';
 import { getChallengeVerificationErrorMessages } from '../../lib/utils/challenge-utils';
@@ -11,6 +18,7 @@ import { onFinalPublishError } from '../../lib/utils/publish-error-utils';
 import { getBoardPath } from '../../lib/utils/route-utils';
 import useChallengesStore from '../../stores/use-challenges-store';
 import { useDirectories } from '../../hooks/use-directories';
+import { useForgeBoard, type ForgeBoardState } from '../../hooks/use-forge-hosting';
 import { useCommunityIdentifier } from '../../hooks/use-community-identifiers';
 import { useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import ErrorDisplay from '../../components/error-display';
@@ -29,11 +37,28 @@ const getPageState = (
   community: { updatedAt?: number; syncState?: CommunitySyncState; lastSuccessfulFetchAt?: number } | undefined,
   isHosted: boolean,
   canEdit: boolean,
+  hostState: ForgeBoardState,
 ): PageState => {
+  if (hostState.status === 'connecting') return 'loading';
   const isLookupSettled = isCommunitySyncTerminal(community?.syncState);
   if (!isHosted && !community?.updatedAt) return isLookupSettled ? 'offline' : 'loading';
   if (canEdit) return 'editor';
   return isLookupSettled || community?.lastSuccessfulFetchAt !== undefined ? 'not-allowed' : 'loading';
+};
+
+const getEditErrorMessage = (editResult: Extract<BoardSettingsEditResult, { ok: false }>, t: TFunction) =>
+  editResult.error === 'unknown_field'
+    ? t('board_settings_unknown_field', { field: editResult.field, interpolation: { escapeValue: false } })
+    : editResult.error === 'remote_removal'
+      ? t('board_settings_remote_removal', { field: editResult.field, interpolation: { escapeValue: false } })
+      : t('board_settings_invalid_json');
+
+// A board the default host runs for this account is read and edited there, the only node with its private settings.
+const useEditedBoard = <T,>(communityAddress: string | undefined, community: T) => {
+  const forgeBoard = useForgeBoard(communityAddress);
+  return forgeBoard.state.status === 'connected'
+    ? { editedCommunity: forgeBoard.state.community, hostState: forgeBoard.state, editOnHost: forgeBoard.edit }
+    : { editedCommunity: community, hostState: forgeBoard.state, editOnHost: undefined };
 };
 
 const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier: string | undefined; communityAddress: string | undefined }) => {
@@ -43,16 +68,17 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
   const account = useAccount();
   const communityIdentifier = useCommunityIdentifier(communityAddress);
   const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
+  const { editedCommunity, hostState, editOnHost } = useEditedBoard(communityAddress, community);
 
   const accountAddress = account?.author?.address;
   const accountRole = accountAddress ? community?.roles?.[accountAddress]?.role : undefined;
   // pkc-js only exposes private settings to the node that hosts the board.
-  const isHostedOnConnectedNode = Boolean(community?.settings);
-  const pageState = getPageState(community, isHostedOnConnectedNode, canEditBoardSettings(accountRole, isHostedOnConnectedNode));
+  const isHostedOnConnectedNode = Boolean(editedCommunity?.settings);
+  const pageState = getPageState(community, isHostedOnConnectedNode, canEditBoardSettings(accountRole, isHostedOnConnectedNode), hostState);
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : boardIdentifier;
 
   const editableKeys = useMemo(() => getEditableBoardKeys(isHostedOnConnectedNode), [isHostedOnConnectedNode]);
-  const baseline = useMemo(() => getEditableBoardSettings(community, editableKeys), [community, editableKeys]);
+  const baseline = useMemo(() => getEditableBoardSettings(editedCommunity, editableKeys), [editedCommunity, editableKeys]);
   const baselineText = useMemo(() => JSON.stringify(baseline, null, 2), [baseline]);
   // Until the user edits, the editor follows the live board so it never shows stale settings.
   const [draft, setDraft] = useState<Draft | undefined>();
@@ -80,18 +106,21 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
     async (...args: unknown[]) => useChallengesStore.getState().addChallenge(args, () => setSaveStatus({ type: 'idle' }), showSaveFailed),
     [showSaveFailed],
   );
+  // The editor is read-only while saving, so the draft text is what was saved; later edits diff against it.
+  const markSaved = useCallback(() => {
+    setDraft((current) => current && { text: current.text, baseline: { ...current.baseline, ...JSON.parse(current.text) } });
+    setSaveStatus({ type: 'saved' });
+  }, []);
   const onChallengeVerification = useCallback(
     async (challengeVerification: ChallengeVerification) => {
       if (challengeVerification?.challengeSuccess) {
-        // The editor is read-only while saving, so the draft text is what was saved; later edits diff against it.
-        setDraft((current) => current && { text: current.text, baseline: { ...current.baseline, ...JSON.parse(current.text) } });
-        setSaveStatus({ type: 'saved' });
+        markSaved();
         return;
       }
       const message = getChallengeVerificationErrorMessages(challengeVerification).join(' ') || t('error');
       setSaveStatus({ type: 'error', message: t('board_settings_save_failed', { error: message, interpolation: { escapeValue: false } }) });
     },
-    [t],
+    [markSaved, t],
   );
   const onError = useMemo(() => onFinalPublishError(showSaveFailed), [showSaveFailed]);
 
@@ -105,13 +134,7 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
 
   const handleSave = async () => {
     if (!editResult.ok) {
-      const message =
-        editResult.error === 'unknown_field'
-          ? t('board_settings_unknown_field', { field: editResult.field, interpolation: { escapeValue: false } })
-          : editResult.error === 'remote_removal'
-            ? t('board_settings_remote_removal', { field: editResult.field, interpolation: { escapeValue: false } })
-            : t('board_settings_invalid_json');
-      setSaveStatus({ type: 'error', message });
+      setSaveStatus({ type: 'error', message: getEditErrorMessage(editResult, t) });
       return;
     }
     if (Object.keys(editResult.edit).length === 0) {
@@ -119,7 +142,7 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
       return;
     }
     setSaveStatus({ type: 'saving' });
-    await publishCommunityEdit();
+    await (editOnHost ? editOnHost(editResult.edit).then(markSaved, showSaveFailed) : publishCommunityEdit());
   };
 
   const handleReset = () => {

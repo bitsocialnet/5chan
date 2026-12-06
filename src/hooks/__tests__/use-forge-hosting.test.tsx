@@ -28,7 +28,7 @@ vi.mock('../../lib/forge-hosting', async () => ({
   requestForgeCredential: testState.requestForgeCredential,
 }));
 
-import { useForgeHosting } from '../use-forge-hosting';
+import { useForgeBoard, useForgeHosting } from '../use-forge-hosting';
 
 let root: Root;
 let container: HTMLDivElement;
@@ -88,5 +88,80 @@ describe('useForgeHosting', () => {
     testState.requestForgeCredential.mockRejectedValue(new Error('Anti-spam check failed'));
     await render(true);
     expect(latest.state).toEqual({ status: 'failed', error: 'Anti-spam check failed' });
+  });
+});
+
+describe('useForgeBoard', () => {
+  let board: ReturnType<typeof useForgeBoard>;
+  const BoardProbe = ({ address }: { address: string }) => {
+    board = useForgeBoard(address);
+    return null;
+  };
+  const renderBoard = async (address: string) => {
+    await act(async () => {
+      root.render(createElement(BoardProbe, { address }));
+    });
+  };
+
+  beforeEach(() => {
+    testState.connectToForge.mockReset();
+    testState.destroy.mockReset();
+    testState.destroy.mockResolvedValue(undefined);
+    testState.account.forgeHosting = {
+      authKeys: { 'wss://host.example': 'saved-key' },
+      boards: { '12D3KooWBoard': { forgeRpcUrl: 'wss://host.example', anchorPrivateKey: 'anchor-key', createdAt: 1 } },
+    };
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it('stays off for a board the account does not host there', async () => {
+    await renderBoard('12D3KooWOther');
+    expect(board.state).toEqual({ status: 'off' });
+    expect(testState.connectToForge).not.toHaveBeenCalled();
+  });
+
+  it('opens the board on its host, edits it there, and closes the client on unmount', async () => {
+    const hosted = {
+      address: '12D3KooWBoard',
+      title: 'Tech',
+      settings: { challenges: [] as unknown[] },
+      clients: { circular: undefined as unknown },
+      edit: vi.fn(async (edit: { settings: { challenges: unknown[] } }) => {
+        hosted.settings = edit.settings;
+      }),
+    };
+    hosted.clients.circular = hosted;
+    const createCommunity = vi.fn().mockResolvedValue(hosted);
+    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
+    await renderBoard('12D3KooWBoard');
+
+    expect(testState.connectToForge).toHaveBeenCalledWith('wss://host.example', 'saved-key');
+    expect(createCommunity).toHaveBeenCalledWith({ address: '12D3KooWBoard' });
+    expect(board.state).toEqual({ status: 'connected', community: { address: '12D3KooWBoard', title: 'Tech', settings: { challenges: [] } } });
+
+    const challenges = [{ name: '@bitsocial/spam-blocker-challenge' }];
+    await act(async () => board.edit({ settings: { challenges } }));
+    expect(hosted.edit).toHaveBeenCalledWith({ settings: { challenges } });
+    expect(board.state).toMatchObject({ status: 'connected', community: { settings: { challenges } } });
+
+    act(() => root.unmount());
+    expect(testState.destroy).toHaveBeenCalledTimes(1);
+    root = createRoot(container);
+  });
+
+  it('reports a board the host could not open', async () => {
+    testState.connectToForge.mockResolvedValue({
+      pkc: { createCommunity: vi.fn().mockRejectedValue({ message: 'not your community' }), destroy: testState.destroy },
+      challenges: {},
+    });
+    await renderBoard('12D3KooWBoard');
+    expect(board.state).toEqual({ status: 'failed', error: 'not your community' });
   });
 });

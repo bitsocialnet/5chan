@@ -20,6 +20,8 @@ const testState = vi.hoisted(() => ({
   publishCommunityEditMock: vi.fn(),
   challengeVerification: { challengeSuccess: true } as Record<string, unknown>,
   respondWithChallenge: false,
+  forgeBoardState: { status: 'off' } as Record<string, unknown>,
+  forgeBoardEdit: vi.fn(),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -54,6 +56,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 
 vi.mock('../../../hooks/use-directories', () => ({ useDirectories: () => [] }));
+vi.mock('../../../hooks/use-forge-hosting', () => ({ useForgeBoard: () => ({ state: testState.forgeBoardState, edit: testState.forgeBoardEdit }) }));
 vi.mock('../../../hooks/use-community-identifiers', () => ({ useCommunityIdentifier: (address?: string) => (address ? { name: address } : undefined) }));
 vi.mock('../../../hooks/use-resolved-community-address', () => ({ useResolvedCommunityAddress: () => 'tech.bso' }));
 vi.mock('../../../lib/utils/route-utils', () => ({ getBoardPath: () => 'tech' }));
@@ -118,6 +121,9 @@ describe('BoardSettings', () => {
     testState.publishCommunityEditMock.mockReset();
     testState.challengeVerification = { challengeSuccess: true };
     testState.respondWithChallenge = false;
+    testState.forgeBoardState = { status: 'off' };
+    testState.forgeBoardEdit.mockReset();
+    testState.forgeBoardEdit.mockResolvedValue(undefined);
     BoardSettings = (await import('../board-settings')).default;
 
     container = document.createElement('div');
@@ -154,6 +160,44 @@ describe('BoardSettings', () => {
 
     expect(container.textContent).toContain('board_settings_hosted_notice');
     expect(JSON.parse(getEditor()?.value ?? '')).toMatchObject({ settings: { fetchThumbnailUrls: true } });
+  });
+
+  it('edits a board the default host runs for the account there, challenges included', async () => {
+    const spamBlocker = { name: '@bitsocial/spam-blocker-challenge', exclude: [{ roles: ['moderator', 'admin', 'owner'] }] };
+    testState.account = { author: { address: 'owner-address' } };
+    testState.forgeBoardState = { status: 'connected', community: { ...remoteBoard, settings: { challenges: [] } } };
+    await render();
+
+    expect(container.textContent).toContain('board_settings_hosted_notice');
+    const current = JSON.parse(getEditor()?.value ?? '');
+    expect(current).toMatchObject({ settings: { challenges: [] } });
+    await setEditorValue(JSON.stringify({ ...current, settings: { challenges: [spamBlocker] } }));
+    await clickButton('save_changes');
+
+    expect(testState.forgeBoardEdit).toHaveBeenCalledWith({ settings: { challenges: [spamBlocker] } });
+    expect(testState.publishCommunityEditMock).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('board_settings_saved');
+  });
+
+  it('reports an edit the default host refused and keeps the draft', async () => {
+    testState.forgeBoardState = { status: 'connected', community: { ...remoteBoard, settings: { challenges: [] } } };
+    testState.forgeBoardEdit.mockRejectedValue(new Error('unavailable challenge "captcha"'));
+    await render();
+
+    const draft = JSON.stringify({ ...JSON.parse(getEditor()?.value ?? ''), settings: { challenges: [{ name: 'captcha' }] } });
+    await setEditorValue(draft);
+    await clickButton('save_changes');
+
+    expect(container.textContent).toContain('board_settings_save_failed:unavailable challenge "captcha"');
+    expect(getEditor()?.value).toBe(draft);
+  });
+
+  it('waits for the default host before showing the editor of a board it runs', async () => {
+    testState.forgeBoardState = { status: 'connecting' };
+    await render();
+
+    expect(getEditor()).toBeNull();
+    expect(container.textContent).toContain('loading');
   });
 
   it('sends moderators to the not-allowed page', async () => {
