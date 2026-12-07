@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This release helps you find older public threads and replies on 5archive, adds 35 board banners, and keeps local boards working after you save desktop settings.';
+  'This release merges newer backups into existing accounts, explains image upload failures more clearly, and updates board labels and help for .bso names.';
 
 const releaseBody = `${oneLinerDescription}
 
