@@ -1,3 +1,12 @@
+## [0.13.1](https://github.com/bitsocialnet/5chan/compare/v0.13.0...v0.13.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **board names:** use .bso names in board labels and help ([#1353](https://github.com/bitsocialnet/5chan/pull/1353))
+* **settings:** select the account an import updated or added, with hooks 0.5.1 ([#1355](https://github.com/bitsocialnet/5chan/issues/1355)) ([1867d14](https://github.com/bitsocialnet/5chan/commit/1867d1455ab160b781b6802c508bca289b706040)), closes [#1344](https://github.com/bitsocialnet/5chan/issues/1344)
+* **upload:** offer Forge Images only on hosts its bot check accepts, and explain failures ([#1354](https://github.com/bitsocialnet/5chan/issues/1354)) ([fccc47b](https://github.com/bitsocialnet/5chan/commit/fccc47b6336807ec4ac0e611f2ffea138ce001dd))
+
 # [0.13.0](https://github.com/bitsocialnet/5chan/compare/v0.12.0...v0.13.0) (2026-12-05)
 
 ### Board names and local data
