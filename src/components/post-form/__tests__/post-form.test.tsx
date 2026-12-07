@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PostForm, { LinkTypePreviewer } from '../post-form';
-import { OEKAKI_WEB_WARNING_TEXT } from '../../../lib/oekaki/oekaki-copy';
+import { OEKAKI_NO_UPLOAD_WARNING_TEXT } from '../../../lib/oekaki/oekaki-copy';
 import { POST_OPTIONS_VALIDATION_DELAY_MS } from '../../../lib/utils/post-options-utils';
 import usePendingPostNavigationStore from '../../../stores/use-pending-post-navigation-store';
 import usePendingUploadPostStore from '../../../stores/use-pending-upload-post-store';
@@ -449,7 +449,6 @@ vi.mock('../../../lib/utils/media-utils', () => {
 vi.mock('../../../lib/media-hosting/show-upload-controls', () => ({
   getMediaHostingRuntime: () => testState.mediaHostingRuntime,
   getShowUploadControls: () => testState.showUploadControls,
-  isWebRuntime: () => testState.mediaHostingRuntime === 'web',
 }));
 
 vi.mock('../../../stores/use-media-hosting-store', () => ({
@@ -1275,17 +1274,18 @@ describe('PostForm', () => {
     expect(table.textContent).toContain('Size');
     expect(table.textContent).toContain('Replay');
     expect(Array.from(table.querySelectorAll('span')).some((span) => span.textContent === '×')).toBe(true);
-    expect(drawRow?.textContent).not.toContain(OEKAKI_WEB_WARNING_TEXT);
+    expect(drawRow?.textContent).not.toContain(OEKAKI_NO_UPLOAD_WARNING_TEXT);
     expect(Array.from(table.querySelectorAll('button')).some((button) => button.textContent === 'Draw')).toBe(true);
     expect((Array.from(table.querySelectorAll('button')).find((button) => button.textContent === 'Clear') as HTMLButtonElement | undefined)?.disabled).toBe(true);
-    const rulesItems = Array.from(table.querySelectorAll('tr.rules li')).map((item) => item.textContent);
-    expect(rulesItems).toEqual(['Please read the Rules and FAQ before posting.', OEKAKI_WEB_WARNING_TEXT]);
+    // Web with an upload provider (Forge Images) uploads the drawing like any attached file.
+    expect(Array.from(table.querySelectorAll('tr.rules li')).map((item) => item.textContent)).toEqual(['Please read the Rules and FAQ before posting.']);
 
-    testState.mediaHostingRuntime = 'electron';
+    testState.showUploadControls = false;
     await renderPostForm('/i');
     await clickByText(container, 'start_new_thread');
 
-    expect(container.textContent).not.toContain(OEKAKI_WEB_WARNING_TEXT);
+    const rulesItems = Array.from(container.querySelectorAll('table tr.rules li')).map((item) => item.textContent);
+    expect(rulesItems).toEqual(['Please read the Rules and FAQ before posting.', OEKAKI_NO_UPLOAD_WARNING_TEXT]);
 
     testState.resolvedCommunityAddress = 'music-posting.bso';
     await renderPostForm('/mu');
@@ -1294,7 +1294,7 @@ describe('PostForm', () => {
     expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Draw')).toBe(false);
   });
 
-  it('keeps the link to file field visible for Tegaki on web, where drawings are pasted as links', async () => {
+  it('hides the link to file field for Tegaki while an upload provider takes the drawing, and shows it when none can', async () => {
     testState.uploadMode = 'random';
     testState.directories.push({
       address: 'oekaki-posting.bso',
@@ -1307,14 +1307,15 @@ describe('PostForm', () => {
 
     await renderPostForm('/i');
     await clickByText(container, 'start_new_thread');
-    expect(container.querySelector<HTMLInputElement>('input[aria-label="link_to_file"]')?.closest('tr')?.hidden).toBe(false);
+    expect(container.querySelector<HTMLInputElement>('input[aria-label="link_to_file"]')?.closest('tr')?.hidden).toBe(true);
 
     act(() => root.unmount());
     root = createRoot(container);
-    testState.mediaHostingRuntime = 'electron';
+    testState.uploadMode = 'none';
+    testState.showUploadControls = false;
     await renderPostForm('/i');
     await clickByText(container, 'start_new_thread');
-    expect(container.querySelector<HTMLInputElement>('input[aria-label="link_to_file"]')?.closest('tr')?.hidden).toBe(true);
+    expect(container.querySelector<HTMLInputElement>('input[aria-label="link_to_file"]')?.closest('tr')?.hidden).toBe(false);
   });
 
   it('restores each location post form visibility and draft after navigation', async () => {

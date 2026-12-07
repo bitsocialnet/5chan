@@ -35,7 +35,7 @@ import { getModerationPostingRoleLabel } from '../../lib/utils/author-display-ut
 import { isAllView, isModView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import useSelectedTextStore from '../../stores/use-selected-text-store';
 import useReplyModalStore, { type ReplyModalDraft } from '../../stores/use-reply-modal-store';
-import { getShowUploadControls, isWebRuntime } from '../../lib/media-hosting/show-upload-controls';
+import { getShowUploadControls } from '../../lib/media-hosting/show-upload-controls';
 import useMediaHostingStore from '../../stores/use-media-hosting-store';
 import { useDirectories } from '../../hooks/use-directories';
 import { useDirectoryEntry } from '../../hooks/use-directory-entry';
@@ -53,7 +53,7 @@ import { useVideoThumbnailLinkConversion } from '../../hooks/use-video-thumbnail
 import usePublishSubmissionGuard from '../../hooks/use-publish-submission-guard';
 import { startPostingAnalytics, type PostingAnalyticsAttempt } from '../../lib/posting-analytics';
 import { useCommunityField } from '../../hooks/use-stable-community';
-import { OEKAKI_WEB_WARNING_TEXT } from '../../lib/oekaki/oekaki-copy';
+import { OEKAKI_NO_UPLOAD_WARNING_TEXT } from '../../lib/oekaki/oekaki-copy';
 import BbcodeEditorToolbar, { BbcodePreview } from '../bbcode-editor-toolbar';
 import BoardOfflineAlert from '../board-offline-alert';
 import LoadingEllipsis from '../loading-ellipsis';
@@ -763,7 +763,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
       setIsUploadingFiles(false);
     }
   };
-  const showLinkField = useShowLinkField({ requireMediaLink: requireReplyLinkIsMedia, showOekakiControls: showOekakiControls && !noReplyLinks });
+  const showLinkField = useShowLinkField({ requireMediaLink: requireReplyLinkIsMedia });
   const uploadedGallery = getDraftGallery(url.trim());
   const chosenFileNames = attachment
     ? [attachment, ...galleryAttachments].map((media) => media.name)
@@ -911,12 +911,13 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
             <OekakiDrawingControls
               className={styles.oekakiControls}
               disabled={isUploading}
+              canAttach={canAttachFile}
               onAttachDrawing={(file) => attachMediaFiles([getFileAttachment(file)])}
               onDetachDrawing={handleDetachDrawing}
             />
           </div>
         )}
-        {showOekakiControls && !noReplyLinks && isWebRuntime() ? <div className={styles.oekakiWarning}>{OEKAKI_WEB_WARNING_TEXT}</div> : null}
+        {showOekakiControls && !noReplyLinks && !canAttachFile ? <div className={styles.oekakiWarning}>{OEKAKI_NO_UPLOAD_WARNING_TEXT}</div> : null}
         {flagOptions.length > 0 && (
           <div>
             <select

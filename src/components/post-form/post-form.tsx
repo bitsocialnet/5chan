@@ -75,8 +75,8 @@ import usePostingAnonymityConfirm from '../../hooks/use-posting-anonymity-confir
 import { useShowLinkField } from '../../hooks/use-show-link-field';
 import { getFileAttachment, getFileDropHandlers, getFilePasteHandler, uploadGalleryAttachments, type FilePasteEvent } from '../../lib/media-hosting/attached-media';
 import type { AttachedMedia, UploadPhase } from '../../lib/media-hosting/types';
-import { getShowUploadControls, isWebRuntime } from '../../lib/media-hosting/show-upload-controls';
-import { OEKAKI_WEB_WARNING_TEXT } from '../../lib/oekaki/oekaki-copy';
+import { getShowUploadControls } from '../../lib/media-hosting/show-upload-controls';
+import { OEKAKI_NO_UPLOAD_WARNING_TEXT } from '../../lib/oekaki/oekaki-copy';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import useMediaHostingStore from '../../stores/use-media-hosting-store';
 import usePendingPostNavigationStore from '../../stores/use-pending-post-navigation-store';
@@ -582,7 +582,7 @@ const PostFormFields = ({
       <tr>
         <td>Draw</td>
         <td>
-          <OekakiDrawingControls disabled={isUploading} onAttachDrawing={onAttachDrawing} onDetachDrawing={onDetachDrawing} />
+          <OekakiDrawingControls disabled={isUploading} canAttach={showUploadControls} onAttachDrawing={onAttachDrawing} onDetachDrawing={onDetachDrawing} />
         </td>
       </tr>
     )}
@@ -676,7 +676,7 @@ const PostFormFields = ({
               <li>{t('post_form_math_right_click_prompt')}</li>
             </>
           )}
-          {showOekakiControls && isWebRuntime() ? <li>{OEKAKI_WEB_WARNING_TEXT}</li> : null}
+          {showOekakiControls && !showUploadControls ? <li>{OEKAKI_NO_UPLOAD_WARNING_TEXT}</li> : null}
         </ul>
       </td>
     </tr>
@@ -1462,10 +1462,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
       updateDraft({ attachment: undefined });
     }
   };
-  const showLinkField = useShowLinkField({
-    requireMediaLink: requireCurrentLinkIsMedia,
-    showOekakiControls: showOekakiControls && !(isInPostView && noReplyLinks),
-  });
+  const showLinkField = useShowLinkField({ requireMediaLink: requireCurrentLinkIsMedia });
 
   return (
     <>

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ReplyModal from '../reply-modal';
-import { OEKAKI_WEB_WARNING_TEXT } from '../../../lib/oekaki/oekaki-copy';
+import { OEKAKI_NO_UPLOAD_WARNING_TEXT } from '../../../lib/oekaki/oekaki-copy';
 import { POST_OPTIONS_VALIDATION_DELAY_MS } from '../../../lib/utils/post-options-utils';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -179,7 +179,6 @@ vi.mock('../../../stores/use-reply-modal-store', () => ({
 vi.mock('../../../lib/media-hosting/show-upload-controls', () => ({
   getMediaHostingRuntime: () => testState.mediaHostingRuntime,
   getShowUploadControls: () => testState.showUploadControls,
-  isWebRuntime: () => testState.mediaHostingRuntime === 'web',
 }));
 
 vi.mock('../../../stores/use-media-hosting-store', () => ({
@@ -649,14 +648,15 @@ describe('ReplyModal', () => {
     expect(container.textContent).toContain('Size');
     expect(container.textContent).toContain('Replay');
     expect(Array.from(container.querySelectorAll('span')).some((span) => span.textContent === '×')).toBe(true);
-    expect(container.textContent).toContain(OEKAKI_WEB_WARNING_TEXT);
+    // Web with an upload provider (Forge Images) uploads the drawing like any attached file.
+    expect(container.textContent).not.toContain(OEKAKI_NO_UPLOAD_WARNING_TEXT);
     expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Draw')).toBe(true);
     expect((Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Clear') as HTMLButtonElement | undefined)?.disabled).toBe(true);
 
-    testState.mediaHostingRuntime = 'android';
+    testState.showUploadControls = false;
     await renderReplyModal('/i/thread/post-1', 'oekaki-posting.bso');
 
-    expect(container.textContent).not.toContain(OEKAKI_WEB_WARNING_TEXT);
+    expect(container.textContent).toContain(OEKAKI_NO_UPLOAD_WARNING_TEXT);
   });
 
   it('opens the TeX preview modal from the /sci/ reply modal button', async () => {
@@ -2174,7 +2174,7 @@ describe('ReplyModal', () => {
     });
   });
 
-  it('shows the link to file field when the setting is on, no upload provider is enabled, or Tegaki runs on web', async () => {
+  it('shows the link to file field when the setting is on or no upload provider is enabled, and hides it for Tegaki on web while one is', async () => {
     const isLinkFieldHidden = () => (container.querySelector<HTMLInputElement>('input[aria-label="link_to_file"]')?.parentElement as HTMLElement | null)?.hidden;
     testState.uploadMode = 'random';
     testState.showLinkField = true;
@@ -2197,7 +2197,7 @@ describe('ReplyModal', () => {
     };
     testState.communities['oekaki-posting.bso'] = { address: 'oekaki-posting.bso' };
     await renderReplyModal('/i/thread/post-1', 'oekaki-posting.bso');
-    expect(isLinkFieldHidden()).toBe(false);
+    expect(isLinkFieldHidden()).toBe(true);
   });
 
   it('only shows pasted link filenames after media-only links are confirmed as files', async () => {
