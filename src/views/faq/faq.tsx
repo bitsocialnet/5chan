@@ -450,9 +450,9 @@ const FAQ_SECTIONS: FAQSection[] = [
             5chan adds <code>(You)</code> to quotes of your posts. It recognizes them by the posting key stored in your browser, and every device or browser creates its
             own key, so it cannot recognize posts made from another one. To share one key, use Download Backup in the advanced settings on the device you posted from,
             then use Import Backup here. Each device then recognizes posts made from the other, except on boards that replace your address with a per-thread or per-reply
-            ID and still run older board software. There, 5chan only knows the posts in this browser's history, so posts made from the other device after the backup are
-            not recognized until you import a newer one, which updates the copy you imported before. The import is a separate copy, so posts made from this device before
-            the import keep their <code>(You)</code> only while the earlier copy is selected in the advanced settings.
+            ID. There, 5chan only knows the posts in this browser's history, so posts made from the other device after the backup are not recognized until you import a
+            newer one, which updates the copy you imported before. The import is a separate copy, so posts made from this device before the import keep their{' '}
+            <code>(You)</code> only while the earlier copy is selected in the advanced settings.
           </>
         ),
       },
