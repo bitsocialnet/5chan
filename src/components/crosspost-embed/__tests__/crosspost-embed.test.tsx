@@ -137,13 +137,6 @@ describe('CrosspostEmbed', () => {
     expect(getLinkPaths()).toEqual(['/mu']);
   });
 
-  it('links the claimed board from the signed record before the store gives it an address', async () => {
-    await renderEmbed({ ...baseSource, communityAddress: undefined, communityName: 'music-posting.bso' });
-
-    expect(getLinkPaths()).toEqual(['/mu']);
-    expect(container.textContent).toContain('Source title');
-  });
-
   it("identifies an author by the signing key while the author's name is unresolved", async () => {
     const namedAuthor = { ...baseSource.author, address: 'claimed.bso', name: 'claimed.bso', shortAddress: 'claimed.bso' };
 

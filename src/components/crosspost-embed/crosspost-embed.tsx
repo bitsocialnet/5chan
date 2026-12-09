@@ -119,9 +119,8 @@ const CrosspostEmbed = ({ crosspost, spoiler: inheritedSpoiler = false }: { cros
   const isUnavailable = isCommunityVerified && Boolean(removed || deleted || purged);
   const isLive = isCommunityVerified && !isUnavailable;
 
-  // Before the comment store loads the record, it has only its signed fields, which name the board by name or key.
-  const claimedBoard: unknown = source.communityName || source.communityPublicKey;
-  const communityAddress = getCommentCommunityAddress(source) ?? (typeof claimedBoard === 'string' && claimedBoard ? claimedBoard : undefined);
+  // useCrosspost derives the board's address from the signed record before the comment store loads it.
+  const communityAddress = getCommentCommunityAddress(source);
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
   const boardLabel = boardPath && boardPath !== communityAddress ? boardPath : communityAddress && getShortAddress(communityAddress);
   // The link leads to the comment only once its board confirmed holding it.
