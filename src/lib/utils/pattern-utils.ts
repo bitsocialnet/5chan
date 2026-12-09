@@ -1,6 +1,6 @@
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import { communitiesStore } from '../bitsocial-internals/stores';
-import { getCommentCommunityAddress } from './comment-utils';
+import { getBareCrosspostChain, getCommentCommunityAddress } from './comment-utils';
 import { stripTripcodeProof } from './tripcode-utils';
 
 type CommunityLike = {
@@ -33,7 +33,10 @@ const getCommentSearchText = (comment: Comment): string => {
   const cachedText = commentTextCache.get(comment);
   if (cachedText !== undefined) return cachedText;
 
-  const searchText = `${comment?.title?.toLowerCase() || ''} ${comment?.content?.toLowerCase() || ''}`;
+  // A crosspost that adds nothing is shown with the title and text of the comment it reposts, so those are what match.
+  const bareCrosspostChain = getBareCrosspostChain(comment);
+  const shownComment = bareCrosspostChain[bareCrosspostChain.length - 1]?.comment ?? comment;
+  const searchText = `${shownComment?.title?.toLowerCase() || ''} ${shownComment?.content?.toLowerCase() || ''}`;
   commentTextCache.set(comment, searchText);
   return searchText;
 };

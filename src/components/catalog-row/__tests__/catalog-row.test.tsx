@@ -846,6 +846,12 @@ describe('CatalogRow', () => {
     expect(container.textContent).toContain('Origin body');
     expect(getImageSources()).not.toContain('https://example.com/origin.png');
 
+    // a step given text after it was signed bare is shown itself
+    testState.crosspostSources = { 'middle-cid': { content: 'Added later', isCommunityVerified: true } };
+    await renderWithRouter(createElement(CatalogRow, { row: row('edited-chain', false) }), '/mu/catalog');
+    expect(container.textContent).toContain('Added later');
+    expect(container.textContent).not.toContain('Origin body');
+
     testState.crosspostSources = { 'middle-cid': { removed: true, isCommunityVerified: true } };
     await renderWithRouter(createElement(CatalogRow, { row: row('removed-chain', false) }), '/mu/catalog');
     expect(container.textContent).not.toContain('Origin body');

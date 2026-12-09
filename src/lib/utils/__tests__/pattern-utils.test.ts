@@ -120,4 +120,15 @@ describe('pattern-utils', () => {
     expect(commentMatchesPattern(comment as never, '#!#mod')).toBe(true);
     expect(commentMatchesPattern(comment as never, 'tfw girlfriend')).toBe(true);
   });
+
+  it('matches a crosspost that adds nothing by the title and text of the comment it reposts', () => {
+    const origin = { title: 'Foo bar', content: 'origin body' };
+    const bare = { cid: 'bare', crosspost: { cid: 'middle-cid', comment: { crosspost: { cid: 'origin-cid', comment: origin } } } };
+    expect(commentMatchesPattern(bare as never, 'foo')).toBe(true);
+    expect(commentMatchesPattern(bare as never, 'origin body')).toBe(true);
+
+    const withOwnText = { cid: 'own', content: 'my take', crosspost: { cid: 'origin-cid', comment: origin } };
+    expect(commentMatchesPattern(withOwnText as never, 'foo')).toBe(false);
+    expect(commentMatchesPattern(withOwnText as never, 'my take')).toBe(true);
+  });
 });

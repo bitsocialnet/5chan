@@ -370,7 +370,9 @@ const BareCrosspostCell = ({ chain, index, spoiler: inheritedSpoiler = false, ..
     [currentContent, signedComment],
   );
   if (isUnavailable) return <CatalogPostCell {...cellProps} />;
-  if (index < chain.length - 1) return <BareCrosspostCell {...cellProps} chain={chain} index={index + 1} spoiler={spoiler} />;
+  // A step that was bare when signed and was given text since is where the chain ends, as in the thread's embed.
+  const hasTextNow = Boolean(repostedComment?.content?.trim());
+  if (index < chain.length - 1 && !hasTextNow) return <BareCrosspostCell {...cellProps} chain={chain} index={index + 1} spoiler={spoiler} />;
   return <CatalogPostCell {...cellProps} repostedComment={repostedComment} repostedSpoiler={spoiler} />;
 };
 
