@@ -31,7 +31,7 @@ import PosterTrip from '../poster-trip';
 import styles from './catalog-row.module.css';
 import capitalize from 'lodash/capitalize';
 import { selectPostMenuProps } from '../../lib/utils/post-menu-props';
-import { getCommentCommunityAddress, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getBareCrosspostSource, getCommentCommunityAddress, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getAuthorBadge } from '../../lib/utils/author-display-utils';
 import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 
@@ -121,12 +121,18 @@ const CatalogPost = memo(
   }) => {
     const { t } = useTranslation();
     const resolvedPost = useMemo(() => withResolvedCommentCommunityAddress(post), [post]);
-    const { cid, content, link, linkHeight, linkWidth, locked, pinned, replyCount, spoiler, communityAddress, timestamp, title, thumbnailUrl } = resolvedPost || {};
+    const { cid, locked, pinned, replyCount, communityAddress, timestamp } = resolvedPost || {};
+    // A crosspost that adds nothing would be an empty cell, so its cell shows the reposted comment's own text and
+    // files, labeled as a crosspost. That record is signed by its author only, so its board-set thumbnail stays out.
+    const repostedComment = getBareCrosspostSource(resolvedPost);
+    const { content, link, linkHeight, linkWidth, spoiler, title } = repostedComment || resolvedPost || {};
+    const thumbnailUrl = repostedComment ? undefined : resolvedPost?.thumbnailUrl;
+    const gallery = (repostedComment || resolvedPost)?.gallery;
     const archived = isCommentArchived(resolvedPost);
     const linkCount = useCountLinksInReplies(resolvedPost);
 
     const linkMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
-    const commentMediaInfo = getCoverMediaInfo(linkMediaInfo, resolvedPost?.gallery);
+    const commentMediaInfo = getCoverMediaInfo(linkMediaInfo, gallery);
     const isLinkCover = commentMediaInfo === linkMediaInfo;
     const hasThumbnail = getHasThumbnail(commentMediaInfo, commentMediaInfo?.url);
 
@@ -146,7 +152,7 @@ const CatalogPost = memo(
     const { isCommentAuthorMod } = useEditCommentPrivileges({ commentAuthorAddress: resolvedPost?.author?.address, communityAddress });
     const markerFreeContent = content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
     // A staff post renders its BBCode in the thread, so the plain-text teaser keeps only the tagged text.
-    const teaserContent = markerFreeContent && isCommentAuthorMod ? stripBbcode(markerFreeContent) : markerFreeContent;
+    const teaserContent = markerFreeContent && isCommentAuthorMod && !repostedComment ? stripBbcode(markerFreeContent) : markerFreeContent;
     const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;
     const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : '';
     const postMenuProps = useMemo(() => selectPostMenuProps(resolvedPost), [resolvedPost]);
@@ -209,6 +215,7 @@ const CatalogPost = memo(
           <b>({t('hidden')})</b>
         ) : (
           <>
+            {repostedComment && `${t('crosspost')}: `}
             {title && (
               <span>
                 <b>{title}</b>

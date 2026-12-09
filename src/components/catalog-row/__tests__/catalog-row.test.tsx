@@ -20,6 +20,7 @@ type TestComment = {
   };
   cid: string;
   content?: string;
+  crosspost?: { cid: string; comment: Record<string, unknown> };
   commentModeration?: {
     archived?: boolean;
   };
@@ -753,6 +754,28 @@ describe('CatalogRow', () => {
 
     expect(container.textContent).toContain('hidden text');
     expect(container.textContent).not.toContain('(hidden)');
+  });
+
+  it('fills the cell of a crosspost that adds nothing with the reposted comment, labeled, and without its board-set thumbnail', async () => {
+    testState.mediaInfoByLink = { 'https://example.com/source.png': { type: 'image', url: 'https://example.com/source.png' } };
+    const crosspost = {
+      cid: 'source-cid',
+      comment: { content: 'Source body', link: 'https://example.com/source.png', thumbnailUrl: 'https://board-set.example/thumbnail.png', title: 'Source title' },
+    };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [{ cid: 'bare-crosspost', communityAddress: 'music-posting.bso', crosspost }] }), '/mu/catalog');
+
+    expect(container.textContent).toContain('crosspost: Source title: Source body');
+    expect(Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'))).toEqual(['https://example.com/source.png']);
+
+    await renderWithRouter(
+      createElement(CatalogRow, { row: [{ cid: 'crosspost-with-title', communityAddress: 'music-posting.bso', crosspost, title: 'My take' }] }),
+      '/mu/catalog',
+    );
+
+    expect(container.textContent).toContain('My take');
+    expect(container.textContent).not.toContain('Source title');
+    expect(container.querySelector('img')).toBeNull();
   });
 
   it('preserves literal catalog teaser markers without applying body markdown styles', async () => {

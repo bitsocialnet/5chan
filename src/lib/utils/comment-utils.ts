@@ -34,6 +34,27 @@ export const hasAuthoritativeCommentPayload = (comment?: unknown): boolean => {
   );
 };
 
+const hasOwnTextOrFiles = (comment: Comment | undefined): boolean =>
+  Boolean(comment?.title || comment?.content || comment?.link || (Array.isArray(comment?.gallery) && comment.gallery.length > 0));
+
+// BSIP-12 caps a crosspost chain at 10 levels.
+const MAX_CROSSPOST_DEPTH = 10;
+
+/**
+ * The reposted comment record a surface without room for an embed (the catalog) shows in place of a crosspost that
+ * adds no text or files of its own, following a chain of such crossposts down to the first comment with any.
+ * Undefined when the comment has its own text or files, or reposts nothing.
+ */
+export const getBareCrosspostSource = (comment: Comment | undefined): Comment | undefined => {
+  let source: Comment | undefined;
+  let current = comment;
+  for (let depth = 0; depth < MAX_CROSSPOST_DEPTH && !hasOwnTextOrFiles(current) && current?.crosspost?.comment; depth += 1) {
+    current = current.crosspost.comment;
+    source = current;
+  }
+  return source;
+};
+
 // The viewer's own replies join reply lists before they are published, with no cid yet; their
 // account comment index identifies them until then.
 export const getReplyListKey = (reply: Comment): string => reply.cid ?? `account-comment-${reply.index}`;
