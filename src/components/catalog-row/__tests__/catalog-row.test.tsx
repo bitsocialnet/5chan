@@ -810,6 +810,16 @@ describe('CatalogRow', () => {
     expect(Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'))).not.toContain('https://example.com/source.png');
   });
 
+  it("shows the reposted comment's edited text once its board confirms it", async () => {
+    testState.crosspostSources = { 'source-cid': { content: 'Edited body', isCommunityVerified: true } };
+    const crosspost = { cid: 'source-cid', comment: { content: 'Source body', title: 'Source title' } };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [{ cid: 'edited-crosspost', communityAddress: 'music-posting.bso', crosspost }] }), '/mu/catalog');
+
+    expect(container.textContent).toContain('Source title: Edited body');
+    expect(container.textContent).not.toContain('Source body');
+  });
+
   it('follows a chain of bare crossposts, keeping a spoiler mark from the middle and stopping at one taken down', async () => {
     testState.mediaInfoByLink = { 'https://example.com/origin.png': { type: 'image', url: 'https://example.com/origin.png' } };
     const origin = { content: 'Origin body', link: 'https://example.com/origin.png' };

@@ -361,9 +361,17 @@ const BareCrosspostCell = ({ chain, index, spoiler: inheritedSpoiler = false, ..
   const source = useCrosspost({ crosspost: chain[index] });
   const isUnavailable = source.isCommunityVerified && Boolean(source.removed || source.deleted || source.commentModeration?.purged);
   const spoiler = Boolean(inheritedSpoiler || source.spoiler || chain[index].comment?.spoiler);
+  // Once the board confirms the comment, its text is the board's current one, which carries the author's edits, as in
+  // the thread's embed. Its title and files cannot be edited, so they stay the signed ones.
+  const signedComment = chain[index].comment;
+  const currentContent = source.isCommunityVerified ? source.content : signedComment?.content;
+  const repostedComment = useMemo(
+    () => (signedComment && currentContent !== signedComment.content ? { ...signedComment, content: currentContent } : signedComment),
+    [currentContent, signedComment],
+  );
   if (isUnavailable) return <CatalogPostCell {...cellProps} />;
   if (index < chain.length - 1) return <BareCrosspostCell {...cellProps} chain={chain} index={index + 1} spoiler={spoiler} />;
-  return <CatalogPostCell {...cellProps} repostedComment={chain[index].comment} repostedSpoiler={spoiler} />;
+  return <CatalogPostCell {...cellProps} repostedComment={repostedComment} repostedSpoiler={spoiler} />;
 };
 
 // Memoize CatalogPost to prevent rerenders when parent rerenders due to updatingState
