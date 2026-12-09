@@ -50,10 +50,10 @@ const EmbedFile = ({ commentMediaInfo, linkHeight, linkWidth, parentCid, spoiler
 };
 
 /** The reposted comment's link, then its gallery files, in a row above its text like a post's files. */
-const EmbedFiles = ({ communityAddress, source }: { communityAddress: string | undefined; source: UseCrosspostResult }) => {
+const EmbedFiles = ({ communityAddress, source, spoiler }: { communityAddress: string | undefined; source: UseCrosspostResult; spoiler: boolean }) => {
   const { t } = useTranslation();
   const directories = useDirectories();
-  const { cid, isCommunityVerified, link, linkHeight, linkWidth, parentCid, spoiler } = source;
+  const { cid, isCommunityVerified, link, linkHeight, linkWidth, parentCid } = source;
   const hasLink = Boolean(link) && isValidURL(link);
   // The board sets thumbnailUrl, so it is not shown before the board's own update confirms the record.
   const linkMediaInfo = useCommentMediaInfo(link, isCommunityVerified ? source.thumbnailUrl : undefined, linkWidth, linkHeight);
@@ -108,11 +108,13 @@ const EmbedFiles = ({ communityAddress, source }: { communityAddress: string | u
  * board-set thumbnail stays out, and the embed is marked unverified. Unverified is not removed: only a loaded
  * update can say the comment was removed or deleted.
  */
-const CrosspostEmbed = ({ crosspost }: { crosspost: Crosspost }) => {
+const CrosspostEmbed = ({ crosspost, spoiler: inheritedSpoiler = false }: { crosspost: Crosspost; spoiler?: boolean }) => {
   const { t } = useTranslation();
   const directories = useDirectories();
   const source = useCrosspost({ crosspost });
   const { author, cid, content, deleted, isCommunityVerified, number, postCid, removed, timestamp, title } = source;
+  // A spoiler mark on the crosspost that embeds this comment covers its files, and those of what it reposts in turn.
+  const spoiler = Boolean(inheritedSpoiler || source.spoiler);
   const purged = source.commentModeration?.purged === true;
   const isUnavailable = isCommunityVerified && Boolean(removed || deleted || purged);
   const isLive = isCommunityVerified && !isUnavailable;
@@ -154,13 +156,13 @@ const CrosspostEmbed = ({ crosspost }: { crosspost: Crosspost }) => {
         </div>
       ) : (
         <>
-          <EmbedFiles communityAddress={communityAddress} source={source} />
+          <EmbedFiles communityAddress={communityAddress} source={source} spoiler={spoiler} />
           {visibleContent && (
             <div className={styles.message}>
               <Markdown content={visibleContent} postCid={postCid} communityAddress={communityAddress} />
             </div>
           )}
-          {nestedCrosspost && <CrosspostEmbed crosspost={nestedCrosspost} />}
+          {nestedCrosspost && <CrosspostEmbed crosspost={nestedCrosspost} spoiler={spoiler} />}
         </>
       )}
     </div>

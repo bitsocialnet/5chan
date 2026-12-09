@@ -810,6 +810,32 @@ describe('CatalogRow', () => {
     expect(Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'))).not.toContain('https://example.com/source.png');
   });
 
+  it('follows a chain of bare crossposts, keeping a spoiler mark from the middle and stopping at one taken down', async () => {
+    testState.mediaInfoByLink = { 'https://example.com/origin.png': { type: 'image', url: 'https://example.com/origin.png' } };
+    const origin = { content: 'Origin body', link: 'https://example.com/origin.png' };
+    const row = (cid: string, spoiler: boolean) => [
+      {
+        cid,
+        communityAddress: 'music-posting.bso',
+        crosspost: { cid: 'middle-cid', comment: { spoiler, crosspost: { cid: 'origin-cid', comment: origin } } },
+      },
+    ];
+    const getImageSources = () => Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'));
+
+    await renderWithRouter(createElement(CatalogRow, { row: row('plain-chain', false) }), '/mu/catalog');
+    expect(container.textContent).toContain('Origin body');
+    expect(getImageSources()).toContain('https://example.com/origin.png');
+
+    await renderWithRouter(createElement(CatalogRow, { row: row('spoiler-chain', true) }), '/mu/catalog');
+    expect(container.textContent).toContain('Origin body');
+    expect(getImageSources()).not.toContain('https://example.com/origin.png');
+
+    testState.crosspostSources = { 'middle-cid': { removed: true, isCommunityVerified: true } };
+    await renderWithRouter(createElement(CatalogRow, { row: row('removed-chain', false) }), '/mu/catalog');
+    expect(container.textContent).not.toContain('Origin body');
+    expect(getImageSources()).not.toContain('https://example.com/origin.png');
+  });
+
   it('preserves literal catalog teaser markers without applying body markdown styles', async () => {
     const post: TestComment = {
       cid: 'literal-markers',

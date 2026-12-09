@@ -40,20 +40,22 @@ const hasOwnTextOrFiles = (comment: Comment | undefined): boolean =>
 // BSIP-12 caps a crosspost chain at 10 levels.
 const MAX_CROSSPOST_DEPTH = 10;
 
+const NO_CROSSPOSTS: Crosspost[] = [];
+
 /**
- * The crosspost field whose record a surface without room for an embed (the catalog) shows in place of a crosspost
- * that adds no text or files of its own, following a chain of such crossposts down to the first comment with any. Its
- * cid is what that comment's board update is loaded by. Undefined when the comment has its own text or files, or
+ * The crosspost fields a surface without room for an embed (the catalog) follows from a crosspost that adds no text
+ * or files of its own, down to the first comment with any. The last one's record is what the surface shows; each
+ * one's cid is what that comment's board update is loaded by. Empty when the comment has its own text or files, or
  * reposts nothing.
  */
-export const getBareCrosspost = (comment: Comment | undefined): Crosspost | undefined => {
-  let crosspost: Crosspost | undefined;
+export const getBareCrosspostChain = (comment: Comment | undefined): Crosspost[] => {
+  let chain = NO_CROSSPOSTS;
   let current = comment;
   for (let depth = 0; depth < MAX_CROSSPOST_DEPTH && !hasOwnTextOrFiles(current) && current?.crosspost?.comment; depth += 1) {
-    crosspost = current.crosspost;
+    chain = [...chain, current.crosspost];
     current = current.crosspost.comment;
   }
-  return crosspost;
+  return chain;
 };
 
 // The viewer's own replies join reply lists before they are published, with no cid yet; their

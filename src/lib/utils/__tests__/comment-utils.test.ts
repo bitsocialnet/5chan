@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getBareCrosspost, hasAuthoritativeCommentPayload, mergeCommentFallback, withResolvedCommentCommunityAddress } from '../comment-utils';
+import { getBareCrosspostChain, hasAuthoritativeCommentPayload, mergeCommentFallback, withResolvedCommentCommunityAddress } from '../comment-utils';
 
 describe('gallery-only comments', () => {
   const gallery = [{ htmlTagName: 'img', url: 'https://example.com/cat.jpg' }];
@@ -15,24 +15,24 @@ describe('gallery-only comments', () => {
   });
 });
 
-describe('getBareCrosspost', () => {
+describe('getBareCrosspostChain', () => {
   const origin = { content: 'origin text' };
 
   it('gives the reposted comment of a crosspost with no text or files of its own', () => {
-    expect(getBareCrosspost({ crosspost: { cid: 'origin-cid', comment: origin } })).toEqual({ cid: 'origin-cid', comment: origin });
+    expect(getBareCrosspostChain({ crosspost: { cid: 'origin-cid', comment: origin } })).toEqual([{ cid: 'origin-cid', comment: origin }]);
   });
 
   it('follows a chain of bare crossposts down to the first comment with text or files', () => {
     const middle = { crosspost: { cid: 'origin-cid', comment: origin } };
-    expect(getBareCrosspost({ crosspost: { cid: 'middle-cid', comment: middle } })).toBe(middle.crosspost);
+    expect(getBareCrosspostChain({ crosspost: { cid: 'middle-cid', comment: middle } })).toEqual([{ cid: 'middle-cid', comment: middle }, middle.crosspost]);
   });
 
   it('gives nothing for a crosspost with its own text or files, or for a comment that reposts nothing', () => {
     const crosspost = { cid: 'origin-cid', comment: origin };
-    expect(getBareCrosspost({ title: 'my take', crosspost })).toBeUndefined();
-    expect(getBareCrosspost({ gallery: [{ htmlTagName: 'img', url: 'https://example.com/cat.jpg' }], crosspost })).toBeUndefined();
-    expect(getBareCrosspost({ content: 'plain' })).toBeUndefined();
-    expect(getBareCrosspost(undefined)).toBeUndefined();
+    expect(getBareCrosspostChain({ title: 'my take', crosspost })).toEqual([]);
+    expect(getBareCrosspostChain({ gallery: [{ htmlTagName: 'img', url: 'https://example.com/cat.jpg' }], crosspost })).toEqual([]);
+    expect(getBareCrosspostChain({ content: 'plain' })).toEqual([]);
+    expect(getBareCrosspostChain(undefined)).toEqual([]);
   });
 });
 

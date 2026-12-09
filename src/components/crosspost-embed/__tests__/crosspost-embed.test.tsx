@@ -65,10 +65,10 @@ vi.mock('../../markdown/markdown', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-const renderEmbed = async (source: Record<string, any>, nestedSources: Record<string, Record<string, any>> = {}) => {
+const renderEmbed = async (source: Record<string, any>, nestedSources: Record<string, Record<string, any>> = {}, spoiler?: boolean) => {
   testState.sourcesByCid = { [source.cid]: source, ...nestedSources };
   await act(async () => {
-    root.render(createElement(MemoryRouter, null, createElement(CrosspostEmbed, { crosspost: { cid: source.cid, comment: {} } })));
+    root.render(createElement(MemoryRouter, null, createElement(CrosspostEmbed, { crosspost: { cid: source.cid, comment: {} }, spoiler })));
   });
 };
 
@@ -187,5 +187,25 @@ describe('CrosspostEmbed', () => {
     expect(embeds[0].contains(embeds[1])).toBe(true);
     expect(embeds[1].textContent).toContain('Origin title');
     expect(embeds[1].textContent).toContain('Origin body');
+  });
+
+  it("covers an unmarked comment's files with a spoiler mark from the crosspost that embeds it, at any depth", async () => {
+    const getSpoilers = () => Array.from(container.querySelectorAll('[data-testid="media"]')).map((node) => node.getAttribute('data-spoiler'));
+
+    await renderEmbed(baseSource, {}, true);
+    expect(getSpoilers()).toEqual(['true', 'true']);
+
+    // a mark on the comment in the middle of a chain covers the comment it reposts, and not the other way round
+    await renderEmbed(
+      { ...baseSource, gallery: undefined, spoiler: true, crosspost: { cid: 'origin-cid', comment: {} } },
+      { 'origin-cid': { ...baseSource, cid: 'origin-cid', gallery: undefined } },
+    );
+    expect(getSpoilers()).toEqual(['true', 'true']);
+
+    await renderEmbed(
+      { ...baseSource, gallery: undefined, crosspost: { cid: 'origin-cid', comment: {} } },
+      { 'origin-cid': { ...baseSource, cid: 'origin-cid', gallery: undefined, spoiler: true } },
+    );
+    expect(getSpoilers()).toEqual(['false', 'true']);
   });
 });

@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, Suspense, useMemo, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { Trans, useTranslation } from 'react-i18next';
@@ -16,7 +16,6 @@ import { useCommunityField } from '../../hooks/use-stable-community';
 import { useDirectories } from '../../hooks/use-directories';
 import LoadingEllipsis from '../loading-ellipsis';
 import BbcodeContent from '../bbcode-content';
-import CrosspostEmbed from '../crosspost-embed';
 import ErrorDisplay from '../error-display';
 import ReplyQuotePreview from '../reply-quote-preview';
 import Markdown from '../markdown';
@@ -28,7 +27,12 @@ import { formatErrorMessageForDisplay } from '../../lib/utils/error-utils';
 import { hasModQueueAccessRole } from '../../lib/utils/mod-access';
 import { getPostOptionResults, isSageSupportedByBoard, stripSageMarker, trimCommentText } from '../../lib/utils/post-options-utils';
 import { getDirectoryCodeForIdentifier, getRouteBoardIdentifier } from '../../lib/code-tags';
+import { lazyImport } from '../../lib/import-failures';
+import ImportErrorBoundary from '../import-error-boundary';
 import BoardCheckStatus from './board-check-status';
+
+// Few comments are crossposts, so the embed downloads with the first one shown instead of with every board visit.
+const CrosspostEmbed = lazyImport(() => import('../crosspost-embed'));
 
 const QuotedCidLink = ({ cid, isPurged, postCid }: { cid: string; isPurged?: boolean; postCid: string }) => {
   const quotedNumber = usePostNumberStore((state) => state.cidToNumber[cid]);
@@ -340,7 +344,13 @@ const CommentContent = ({
                 />
               </span>
             )}
-          {resolvedPost?.crosspost && <CrosspostEmbed crosspost={resolvedPost.crosspost} />}
+          {resolvedPost?.crosspost && (
+            <ImportErrorBoundary>
+              <Suspense fallback={null}>
+                <CrosspostEmbed crosspost={resolvedPost.crosspost} spoiler={resolvedPost.spoiler} />
+              </Suspense>
+            </ImportErrorBoundary>
+          )}
         </>
       )}
       {banned && (
