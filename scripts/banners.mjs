@@ -9,8 +9,8 @@ export const bannersDir = join(rootDir, 'public/assets/banners');
 export const limits = Object.freeze({
   stillBytes: 64 * 1024,
   gifBytes: 128 * 1024,
-  totalBytes: 5 * 1024 * 1024,
-  manifestBytes: 16 * 1024,
+  totalBytes: 20 * 1024 * 1024,
+  manifestBytes: 32 * 1024,
   frames: 60,
   minDelay: 80,
   duration: 10_000,

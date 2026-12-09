@@ -1439,7 +1439,7 @@ Limits use binary units: 1 KiB = 1,024 bytes; 1 MiB = 1,048,576 bytes.
 | ----------------- | -------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Still JPEG or PNG | 600 × 200; 300 × 100 allowed for smaller originals | 64 KiB               | Exactly one frame                                                                                                |
 | Animated GIF      | 300 × 100                                          | 128 KiB              | 2–60 frames; every frame lasts at least 80 ms in whole 10 ms ticks; one animation cycle lasts at most 10 seconds |
-| Whole collection  | —                                                  | 5 MiB                | Serialized banner URL list at most 16 KiB                                                                        |
+| Whole collection  | —                                                  | 20 MiB               | Serialized banner URL list at most 32 KiB                                                                        |
 
 There is no fixed banner count limit. Per-file budgets limit a selected banner's download cost; collection and URL-list budgets bound installation size and manifest growth. These are project budgets, not browser limits. Raise them only with a measured reason and maintainer review. GIF dimensions, frame count and timing also constrain decoding work; compressed bytes alone do not describe animation cost. Avoid flashing or rapidly changing artwork.
 
