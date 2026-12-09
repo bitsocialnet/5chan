@@ -830,6 +830,12 @@ describe('CatalogRow', () => {
     expect(container.textContent).toContain('Origin body');
     expect(getImageSources()).not.toContain('https://example.com/origin.png');
 
+    // a mark its board set on a step after the crosspost was made
+    testState.crosspostSources = { 'middle-cid': { spoiler: true, isCommunityVerified: true } };
+    await renderWithRouter(createElement(CatalogRow, { row: row('later-spoiler-chain', false) }), '/mu/catalog');
+    expect(container.textContent).toContain('Origin body');
+    expect(getImageSources()).not.toContain('https://example.com/origin.png');
+
     testState.crosspostSources = { 'middle-cid': { removed: true, isCommunityVerified: true } };
     await renderWithRouter(createElement(CatalogRow, { row: row('removed-chain', false) }), '/mu/catalog');
     expect(container.textContent).not.toContain('Origin body');

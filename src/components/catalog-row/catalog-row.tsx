@@ -116,7 +116,7 @@ interface CatalogPostProps {
 interface CatalogPostCellProps extends CatalogPostProps {
   /** The comment a bare crosspost reposts, shown in its place while its board has not taken it down. */
   repostedComment?: Comment;
-  /** Whether any crosspost on the way to the reposted comment is marked as a spoiler. */
+  /** Whether the reposted comment, or any crosspost on the way to it, is marked as a spoiler. */
   repostedSpoiler?: boolean;
 }
 
@@ -347,19 +347,23 @@ const CatalogPostCell = ({ matchedFilterColor, post, repostedComment, repostedSp
 interface BareCrosspostCellProps extends CatalogPostProps {
   chain: Crosspost[];
   index: number;
+  /** Whether a crosspost earlier in the chain is marked as a spoiler. */
+  spoiler?: boolean;
 }
 
 /**
  * One step down a chain of bare crossposts. Each step loads its reposted comment's board update, and the cell stops
  * showing the chain's end once any step's board says its comment was removed, deleted or purged, as the thread's
- * embed does. Only bare crossposts mount this, so other cells do not follow the account the lookup reads.
+ * embed does. A spoiler mark on any step, signed or set later on its board, covers the file. Only bare crossposts
+ * mount this, so other cells do not follow the account the lookup reads.
  */
-const BareCrosspostCell = ({ chain, index, ...cellProps }: BareCrosspostCellProps) => {
+const BareCrosspostCell = ({ chain, index, spoiler: inheritedSpoiler = false, ...cellProps }: BareCrosspostCellProps) => {
   const source = useCrosspost({ crosspost: chain[index] });
   const isUnavailable = source.isCommunityVerified && Boolean(source.removed || source.deleted || source.commentModeration?.purged);
+  const spoiler = Boolean(inheritedSpoiler || source.spoiler || chain[index].comment?.spoiler);
   if (isUnavailable) return <CatalogPostCell {...cellProps} />;
-  if (index < chain.length - 1) return <BareCrosspostCell {...cellProps} chain={chain} index={index + 1} />;
-  return <CatalogPostCell {...cellProps} repostedComment={chain[index].comment} repostedSpoiler={chain.some((crosspost) => crosspost.comment?.spoiler)} />;
+  if (index < chain.length - 1) return <BareCrosspostCell {...cellProps} chain={chain} index={index + 1} spoiler={spoiler} />;
+  return <CatalogPostCell {...cellProps} repostedComment={chain[index].comment} repostedSpoiler={spoiler} />;
 };
 
 // Memoize CatalogPost to prevent rerenders when parent rerenders due to updatingState
