@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getBareCrosspostSource, hasAuthoritativeCommentPayload, mergeCommentFallback, withResolvedCommentCommunityAddress } from '../comment-utils';
+import { getBareCrosspost, hasAuthoritativeCommentPayload, mergeCommentFallback, withResolvedCommentCommunityAddress } from '../comment-utils';
 
 describe('gallery-only comments', () => {
   const gallery = [{ htmlTagName: 'img', url: 'https://example.com/cat.jpg' }];
@@ -15,24 +15,24 @@ describe('gallery-only comments', () => {
   });
 });
 
-describe('getBareCrosspostSource', () => {
+describe('getBareCrosspost', () => {
   const origin = { content: 'origin text' };
 
   it('gives the reposted comment of a crosspost with no text or files of its own', () => {
-    expect(getBareCrosspostSource({ crosspost: { cid: 'origin-cid', comment: origin } })).toBe(origin);
+    expect(getBareCrosspost({ crosspost: { cid: 'origin-cid', comment: origin } })).toEqual({ cid: 'origin-cid', comment: origin });
   });
 
   it('follows a chain of bare crossposts down to the first comment with text or files', () => {
     const middle = { crosspost: { cid: 'origin-cid', comment: origin } };
-    expect(getBareCrosspostSource({ crosspost: { cid: 'middle-cid', comment: middle } })).toBe(origin);
+    expect(getBareCrosspost({ crosspost: { cid: 'middle-cid', comment: middle } })).toBe(middle.crosspost);
   });
 
   it('gives nothing for a crosspost with its own text or files, or for a comment that reposts nothing', () => {
     const crosspost = { cid: 'origin-cid', comment: origin };
-    expect(getBareCrosspostSource({ title: 'my take', crosspost })).toBeUndefined();
-    expect(getBareCrosspostSource({ gallery: [{ htmlTagName: 'img', url: 'https://example.com/cat.jpg' }], crosspost })).toBeUndefined();
-    expect(getBareCrosspostSource({ content: 'plain' })).toBeUndefined();
-    expect(getBareCrosspostSource(undefined)).toBeUndefined();
+    expect(getBareCrosspost({ title: 'my take', crosspost })).toBeUndefined();
+    expect(getBareCrosspost({ gallery: [{ htmlTagName: 'img', url: 'https://example.com/cat.jpg' }], crosspost })).toBeUndefined();
+    expect(getBareCrosspost({ content: 'plain' })).toBeUndefined();
+    expect(getBareCrosspost(undefined)).toBeUndefined();
   });
 });
 

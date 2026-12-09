@@ -1,4 +1,4 @@
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { Comment, Crosspost } from '@bitsocial/bitsocial-react-hooks';
 
 export const getCommentCommunityAddress = (comment?: unknown) => {
   if (!comment || typeof comment !== 'object') {
@@ -41,18 +41,19 @@ const hasOwnTextOrFiles = (comment: Comment | undefined): boolean =>
 const MAX_CROSSPOST_DEPTH = 10;
 
 /**
- * The reposted comment record a surface without room for an embed (the catalog) shows in place of a crosspost that
- * adds no text or files of its own, following a chain of such crossposts down to the first comment with any.
- * Undefined when the comment has its own text or files, or reposts nothing.
+ * The crosspost field whose record a surface without room for an embed (the catalog) shows in place of a crosspost
+ * that adds no text or files of its own, following a chain of such crossposts down to the first comment with any. Its
+ * cid is what that comment's board update is loaded by. Undefined when the comment has its own text or files, or
+ * reposts nothing.
  */
-export const getBareCrosspostSource = (comment: Comment | undefined): Comment | undefined => {
-  let source: Comment | undefined;
+export const getBareCrosspost = (comment: Comment | undefined): Crosspost | undefined => {
+  let crosspost: Crosspost | undefined;
   let current = comment;
   for (let depth = 0; depth < MAX_CROSSPOST_DEPTH && !hasOwnTextOrFiles(current) && current?.crosspost?.comment; depth += 1) {
+    crosspost = current.crosspost;
     current = current.crosspost.comment;
-    source = current;
   }
-  return source;
+  return crosspost;
 };
 
 // The viewer's own replies join reply lists before they are published, with no cid yet; their

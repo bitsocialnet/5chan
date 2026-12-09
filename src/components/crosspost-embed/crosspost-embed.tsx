@@ -113,10 +113,13 @@ const CrosspostEmbed = ({ crosspost }: { crosspost: Crosspost }) => {
   const directories = useDirectories();
   const source = useCrosspost({ crosspost });
   const { author, cid, content, deleted, isCommunityVerified, number, postCid, removed, timestamp, title } = source;
-  const isUnavailable = isCommunityVerified && Boolean(removed || deleted);
+  const purged = source.commentModeration?.purged === true;
+  const isUnavailable = isCommunityVerified && Boolean(removed || deleted || purged);
   const isLive = isCommunityVerified && !isUnavailable;
 
-  const communityAddress = getCommentCommunityAddress(source);
+  // Before the comment store loads the record, it has only its signed fields, which name the board by name or key.
+  const claimedBoard: unknown = source.communityName || source.communityPublicKey;
+  const communityAddress = getCommentCommunityAddress(source) ?? (typeof claimedBoard === 'string' && claimedBoard ? claimedBoard : undefined);
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
   const boardLabel = boardPath && boardPath !== communityAddress ? boardPath : communityAddress && getShortAddress(communityAddress);
   // The link leads to the comment only once its board confirmed holding it.
@@ -145,7 +148,9 @@ const CrosspostEmbed = ({ crosspost }: { crosspost: Crosspost }) => {
       </div>
       {isUnavailable ? (
         <div className={styles.message}>
-          <span className={postStyles.grayEditMessage}>{removed ? `${capitalize(t('this_post_was_removed'))}.` : t('user_deleted_this_post')}</span>
+          <span className={postStyles.grayEditMessage}>
+            {purged ? capitalize(t('this_post_was_purged')) : removed ? `${capitalize(t('this_post_was_removed'))}.` : t('user_deleted_this_post')}
+          </span>
         </div>
       ) : (
         <>

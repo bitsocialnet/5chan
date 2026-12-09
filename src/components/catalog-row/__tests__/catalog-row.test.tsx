@@ -49,6 +49,7 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
+  crosspostSources: {} as Record<string, Record<string, unknown>>,
   directories: [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }] as Array<{
     address: string;
     features?: Record<string, unknown>;
@@ -75,6 +76,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useCrosspost: ({ crosspost }: { crosspost?: { cid: string } }) => (crosspost && testState.crosspostSources[crosspost.cid]) || {},
   useReplies: vi.fn(({ comment, sortType }: { comment?: TestComment; sortType?: string }) => {
     const replies = React.useSyncExternalStore(
       (listener) => {
@@ -222,6 +224,7 @@ describe('CatalogRow', () => {
     vi.clearAllMocks();
     vi.useRealTimers();
     testState.directories = [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }];
+    testState.crosspostSources = {};
     testState.gifFrameStatus = 'idle';
     testState.gifFrameUrl = undefined;
     testState.hiddenCids = new Set<string>();
@@ -776,6 +779,35 @@ describe('CatalogRow', () => {
     expect(container.textContent).toContain('My take');
     expect(container.textContent).not.toContain('Source title');
     expect(container.querySelector('img')).toBeNull();
+  });
+
+  it.each([
+    ['removed', { removed: true }],
+    ['deleted', { deleted: true }],
+    ['purged', { commentModeration: { purged: true } }],
+  ])('stops showing a reposted comment its board says was %s', async (_state, update) => {
+    testState.mediaInfoByLink = { 'https://example.com/source.png': { type: 'image', url: 'https://example.com/source.png' } };
+    testState.crosspostSources = { 'source-cid': { ...update, isCommunityVerified: true } };
+    const crosspost = { cid: 'source-cid', comment: { content: 'Source body', link: 'https://example.com/source.png', title: 'Source title' } };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [{ cid: 'bare-crosspost', communityAddress: 'music-posting.bso', crosspost }] }), '/mu/catalog');
+
+    expect(container.textContent).not.toContain('Source title');
+    expect(container.textContent).not.toContain('Source body');
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it("keeps the crossposter's spoiler mark over the reposted file and leaves the reposted text's markers as written", async () => {
+    testState.mediaInfoByLink = { 'https://example.com/source.png': { type: 'image', url: 'https://example.com/source.png' } };
+    const crosspost = { cid: 'source-cid', comment: { content: 'use [fortune] for luck', link: 'https://example.com/source.png' } };
+
+    await renderWithRouter(
+      createElement(CatalogRow, { row: [{ cid: 'bare-crosspost', communityAddress: 'music-posting.bso', crosspost, spoiler: true, timestamp: 4102444800 }] }),
+      '/mu/catalog',
+    );
+
+    expect(container.textContent).toContain('use [fortune] for luck');
+    expect(Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'))).not.toContain('https://example.com/source.png');
   });
 
   it('preserves literal catalog teaser markers without applying body markdown styles', async () => {

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useFloating, offset, size, Placement } from '@floating-ui/react';
-import { Comment, useReplies } from '@bitsocial/bitsocial-react-hooks';
+import { Comment, useCrosspost, useReplies } from '@bitsocial/bitsocial-react-hooks';
 import getShortAddress from '../../lib/get-short-address';
 import { getSpoilerThumbnail } from '../../lib/spoiler-thumbnails';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
@@ -31,7 +31,7 @@ import PosterTrip from '../poster-trip';
 import styles from './catalog-row.module.css';
 import capitalize from 'lodash/capitalize';
 import { selectPostMenuProps } from '../../lib/utils/post-menu-props';
-import { getBareCrosspostSource, getCommentCommunityAddress, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getBareCrosspost, getCommentCommunityAddress, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getAuthorBadge } from '../../lib/utils/author-display-utils';
 import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 
@@ -124,8 +124,16 @@ const CatalogPost = memo(
     const { cid, locked, pinned, replyCount, communityAddress, timestamp } = resolvedPost || {};
     // A crosspost that adds nothing would be an empty cell, so its cell shows the reposted comment's own text and
     // files, labeled as a crosspost. That record is signed by its author only, so its board-set thumbnail stays out.
-    const repostedComment = getBareCrosspostSource(resolvedPost);
-    const { content, link, linkHeight, linkWidth, spoiler, title } = repostedComment || resolvedPost || {};
+    const bareCrosspost = getBareCrosspost(resolvedPost);
+    // Once the reposted comment's board says it was removed, deleted or purged, the cell stops showing it, as the
+    // thread's embed does.
+    const crosspostSource = useCrosspost({ crosspost: bareCrosspost });
+    const isSourceUnavailable =
+      crosspostSource.isCommunityVerified && Boolean(crosspostSource.removed || crosspostSource.deleted || crosspostSource.commentModeration?.purged);
+    const repostedComment = isSourceUnavailable ? undefined : bareCrosspost?.comment;
+    const { content, link, linkHeight, linkWidth, title } = repostedComment || resolvedPost || {};
+    // The crossposter's spoiler mark covers the reposted file too.
+    const spoiler = Boolean(resolvedPost?.spoiler || repostedComment?.spoiler);
     const thumbnailUrl = repostedComment ? undefined : resolvedPost?.thumbnailUrl;
     const gallery = (repostedComment || resolvedPost)?.gallery;
     const archived = isCommentArchived(resolvedPost);
@@ -150,7 +158,11 @@ const CatalogPost = memo(
     const directories = useDirectories();
     const directoryEntry = findDirectoryByAddress(directories, communityAddress);
     const { isCommentAuthorMod } = useEditCommentPrivileges({ commentAuthorAddress: resolvedPost?.author?.address, communityAddress });
-    const markerFreeContent = content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
+    // Dice and fortune markers follow the rules of the board a comment was posted to, so a reposted comment's text is
+    // left as written, as in the thread's embed.
+    const markerFreeContent = repostedComment
+      ? content
+      : content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
     // A staff post renders its BBCode in the thread, so the plain-text teaser keeps only the tagged text.
     const teaserContent = markerFreeContent && isCommentAuthorMod && !repostedComment ? stripBbcode(markerFreeContent) : markerFreeContent;
     const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;

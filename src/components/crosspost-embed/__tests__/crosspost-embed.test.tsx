@@ -126,6 +126,7 @@ describe('CrosspostEmbed', () => {
   it.each([
     ['removed', { removed: true }, 'This_post_was_removed.'],
     ['deleted', { deleted: true }, 'user_deleted_this_post'],
+    ['purged', { commentModeration: { purged: true } }, 'This_post_was_purged'],
   ])('replaces a %s comment with a placeholder once its board says so', async (_state, update, placeholder) => {
     await renderEmbed({ ...baseSource, ...update, isCommunityVerified: true });
 
@@ -134,6 +135,13 @@ describe('CrosspostEmbed', () => {
     expect(container.querySelector('[data-testid="markdown"]')).toBeNull();
     expect(getMediaUrls()).toEqual([]);
     expect(getLinkPaths()).toEqual(['/mu']);
+  });
+
+  it('links the claimed board from the signed record before the store gives it an address', async () => {
+    await renderEmbed({ ...baseSource, communityAddress: undefined, communityName: 'music-posting.bso' });
+
+    expect(getLinkPaths()).toEqual(['/mu']);
+    expect(container.textContent).toContain('Source title');
   });
 
   it("identifies an author by the signing key while the author's name is unresolved", async () => {
