@@ -42,6 +42,17 @@ const MAX_CROSSPOST_DEPTH = 10;
 
 const NO_CROSSPOSTS: Crosspost[] = [];
 
+/** The comments a comment reposts: the one in its crosspost field, the one that one reposts in turn, and so on. */
+export const getRepostedComments = (comment: Comment | undefined): Comment[] => {
+  const reposted: Comment[] = [];
+  let current = comment?.crosspost?.comment;
+  for (let depth = 0; depth < MAX_CROSSPOST_DEPTH && current; depth += 1) {
+    reposted.push(current);
+    current = current.crosspost?.comment;
+  }
+  return reposted;
+};
+
 /**
  * The crosspost fields a surface without room for an embed (the catalog) follows from a crosspost that adds no text
  * or files of its own, down to the first comment with any. The last one's record is what the surface shows; each
