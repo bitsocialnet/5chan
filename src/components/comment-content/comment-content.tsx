@@ -16,6 +16,7 @@ import { useCommunityField } from '../../hooks/use-stable-community';
 import { useDirectories } from '../../hooks/use-directories';
 import LoadingEllipsis from '../loading-ellipsis';
 import BbcodeContent from '../bbcode-content';
+import CrosspostEmbed from '../crosspost-embed';
 import ErrorDisplay from '../error-display';
 import ReplyQuotePreview from '../reply-quote-preview';
 import Markdown from '../markdown';
@@ -339,6 +340,7 @@ const CommentContent = ({
                 />
               </span>
             )}
+          {resolvedPost?.crosspost && <CrosspostEmbed crosspost={resolvedPost.crosspost} />}
         </>
       )}
       {banned && (
