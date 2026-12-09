@@ -626,5 +626,7 @@
   "forge_check_site_not_allowed": "Forge Images bot kontrolü bu sitenin adresinde çalışmıyor. 5chan.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır.",
   "forge_check_blocked": "Cloudflare bot kontrolü yüklenemedi. Bir reklam engelleyici, tarayıcı uzantısı veya ağ filtresi challenges.cloudflare.com adresini engelliyor olabilir.",
   "forge_check_failed": "Cloudflare bot kontrolü bu tarayıcıyı doğrulayamadı. Tekrar dene. Başarısız olmaya devam ederse bu cihazın tarih ve saatini kontrol et ve VPN veya tarayıcı uzantıları olmadan dene.",
-  "media_hosting_unavailable_on_site": "Bu sitenin adresinde dosya yükleme kullanılamıyor. 5chan.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır."
+  "media_hosting_unavailable_on_site": "Bu sitenin adresinde dosya yükleme kullanılamıyor. 5chan.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır.",
+  "crosspost": "Çapraz gönderi",
+  "crosspost_unverified": "doğrulanmadı"
 }
