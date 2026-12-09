@@ -116,7 +116,7 @@
   "devDependencies": {
     "@babel/core": "7.29.7",
     "@bbob/parser": "4.4.1",
-    "@bitsocial/bitsocial-react-hooks": "0.5.2",
+    "@bitsocial/bitsocial-react-hooks": "0.6.1",
     "@bitsocial/pubsub-voting": "0.7.17",
     "@capacitor/android": "8.5.3",
     "@capacitor/app": "8.1.2",

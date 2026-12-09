@@ -626,5 +626,7 @@
   "forge_check_site_not_allowed": "Pemeriksaan bot Forge Images tidak berfungsi di alamat situs ini. Unggah dari 5chan.app, atau tempel tautan ke file yang dihosting di tempat lain.",
   "forge_check_blocked": "Pemeriksaan bot Cloudflare tidak dapat dimuat. Pemblokir iklan, ekstensi browser, atau filter jaringan mungkin memblokir challenges.cloudflare.com.",
   "forge_check_failed": "Pemeriksaan bot Cloudflare tidak dapat memverifikasi browser ini. Coba lagi. Jika terus gagal, periksa tanggal dan waktu perangkat ini, lalu coba tanpa VPN atau ekstensi browser.",
-  "media_hosting_unavailable_on_site": "Unggah file tidak tersedia di alamat situs ini. Unggah dari 5chan.app, atau tempel tautan ke file yang dihosting di tempat lain."
+  "media_hosting_unavailable_on_site": "Unggah file tidak tersedia di alamat situs ini. Unggah dari 5chan.app, atau tempel tautan ke file yang dihosting di tempat lain.",
+  "crosspost": "Crosspost",
+  "crosspost_unverified": "belum diverifikasi"
 }

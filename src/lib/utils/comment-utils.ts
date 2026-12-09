@@ -1,4 +1,4 @@
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { Comment, Crosspost } from '@bitsocial/bitsocial-react-hooks';
 
 export const getCommentCommunityAddress = (comment?: unknown) => {
   if (!comment || typeof comment !== 'object') {
@@ -32,6 +32,41 @@ export const hasAuthoritativeCommentPayload = (comment?: unknown): boolean => {
   return Boolean(
     record.timestamp !== undefined || record.content || record.title || record.link || record.gallery || record.thumbnailUrl || record.deleted || record.removed,
   );
+};
+
+const hasOwnTextOrFiles = (comment: Comment | undefined): boolean =>
+  Boolean(comment?.title || comment?.content || comment?.link || (Array.isArray(comment?.gallery) && comment.gallery.length > 0));
+
+// BSIP-12 caps a crosspost chain at 10 levels.
+const MAX_CROSSPOST_DEPTH = 10;
+
+const NO_CROSSPOSTS: Crosspost[] = [];
+
+/** The comments a comment reposts: the one in its crosspost field, the one that one reposts in turn, and so on. */
+export const getRepostedComments = (comment: Comment | undefined): Comment[] => {
+  const reposted: Comment[] = [];
+  let current = comment?.crosspost?.comment;
+  for (let depth = 0; depth < MAX_CROSSPOST_DEPTH && current; depth += 1) {
+    reposted.push(current);
+    current = current.crosspost?.comment;
+  }
+  return reposted;
+};
+
+/**
+ * The crosspost fields a surface without room for an embed (the catalog) follows from a crosspost that adds no text
+ * or files of its own, down to the first comment with any. The last one's record is what the surface shows; each
+ * one's cid is what that comment's board update is loaded by. Empty when the comment has its own text or files, or
+ * reposts nothing.
+ */
+export const getBareCrosspostChain = (comment: Comment | undefined): Crosspost[] => {
+  let chain = NO_CROSSPOSTS;
+  let current = comment;
+  for (let depth = 0; depth < MAX_CROSSPOST_DEPTH && !hasOwnTextOrFiles(current) && current?.crosspost?.comment; depth += 1) {
+    chain = [...chain, current.crosspost];
+    current = current.crosspost.comment;
+  }
+  return chain;
 };
 
 // The viewer's own replies join reply lists before they are published, with no cid yet; their
