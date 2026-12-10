@@ -7,6 +7,8 @@ import {
   MOD_ROLES_EXCLUDE,
   SPAM_BLOCKER_CHALLENGE_NAME,
 } from '../../data/board-defaults';
+import { FLASH_TAG_OPTIONS, isFlashDirectoryCode } from '../flash-tags';
+import type { DirectoryFeatures } from './directory-list-utils';
 
 // Fields pkc-js accepts in a community edit (CommunityEditOptionsSchema). `settings` holds private node
 // settings such as challenges and is only readable and editable on the node that hosts the board.
@@ -110,6 +112,24 @@ export const getBoardSettingsEdit = (
 
 export type BoardStaffRole = 'moderator' | 'admin';
 
+/** What a board copies from a directory's published defaults to compete for that directory. */
+export interface DirectoryBoardTemplate {
+  features: Record<string, unknown>;
+  rules: string[];
+  flairs?: Record<string, Array<{ text: string }>>;
+}
+
+// Directory settings 5chan reads from the directory list, not from a board's record. Community records have no
+// such fields, so a node that validates features strictly would reject the whole board.
+const DIRECTORY_LIST_ONLY_FEATURES = new Set(['bumpLimit', 'postsPerPage', 'hasFlags']);
+
+export const getDirectoryBoardTemplate = (directoryCode: string, defaults: { features?: DirectoryFeatures; rules?: string[] } | undefined): DirectoryBoardTemplate => ({
+  features: Object.fromEntries(Object.entries(defaults?.features ?? {}).filter(([key]) => !DIRECTORY_LIST_ONLY_FEATURES.has(key))),
+  rules: defaults?.rules ?? [],
+  // /f/ requires a flash tag on every thread, and a node rejects any post flair its board doesn't list.
+  ...(isFlashDirectoryCode(directoryCode) ? { flairs: { post: FLASH_TAG_OPTIONS.map(({ flair }) => flair) } } : {}),
+});
+
 export interface CreateBoardFormValues {
   title: string;
   description: string;
@@ -118,6 +138,8 @@ export interface CreateBoardFormValues {
   challengeName: string;
   challengeOptions: Record<string, string>;
   useBoardDefaults: boolean;
+  /** Set for a board that competes for a directory: the directory's rules come first and its features apply. */
+  directory?: DirectoryBoardTemplate;
 }
 
 const getNonEmptyValues = (values: string[]) => values.map((value) => value.trim()).filter(Boolean);
@@ -147,7 +169,9 @@ const getSelectedChallenges = ({ challengeName, challengeOptions, useBoardDefaul
 export const buildCreateBoardOptions = (form: CreateBoardFormValues, ownerAddress: string | undefined): Record<string, unknown> => {
   const title = form.title.trim();
   const description = form.description.trim();
-  const rules = getNonEmptyValues(form.rules);
+  const rules = [...(form.directory?.rules ?? []), ...getNonEmptyValues(form.rules)];
+  const defaultFeatures = form.useBoardDefaults ? BOARD_DEFAULT_FEATURES : undefined;
+  const features = form.directory ? { ...defaultFeatures, ...form.directory.features } : defaultFeatures;
 
   const roles: Record<string, { role: string }> = {};
   for (const { address, role } of form.moderators) {
@@ -168,7 +192,8 @@ export const buildCreateBoardOptions = (form: CreateBoardFormValues, ownerAddres
     ...(description ? { description } : {}),
     ...(rules.length > 0 ? { rules } : {}),
     ...(Object.keys(roles).length > 0 ? { roles } : {}),
-    ...(form.useBoardDefaults ? { features: BOARD_DEFAULT_FEATURES } : {}),
+    ...(features ? { features } : {}),
+    ...(form.directory?.flairs ? { flairs: form.directory.flairs } : {}),
     settings: { ...(form.useBoardDefaults ? BOARD_DEFAULT_SETTINGS : {}), challenges },
   };
 };

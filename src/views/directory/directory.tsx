@@ -1,7 +1,6 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import { BottomButton, BracketedCatalogButton, CatalogButton, ReturnButton, TopButton } from '../../components/board-buttons';
@@ -26,7 +25,12 @@ import { type DirectoryVoteOutcome, useDirectoryVote } from '../../hooks/use-dir
 import { rankDirectoryBoardsByVoteTally, type RankedDirectoryVoteBoard } from '../../lib/directory-vote-ranking';
 import { isTestnetVotingChain, TESTNET_PASS_FAUCET_URL } from '../../lib/pubsub-voter';
 import { useDirectoryBoardRequirements } from '../../hooks/use-directory-board-requirements';
-import { getDirectoryBoardRequirementSetting, getUnmetDirectoryBoardRequirements, type DirectoryBoardRequirement } from '../../lib/directory-board-requirements';
+import {
+  getDirectoryBoardRequirementLabel,
+  getDirectoryBoardRequirementSetting,
+  getUnmetDirectoryBoardRequirements,
+  type DirectoryBoardRequirement,
+} from '../../lib/directory-board-requirements';
 import postStyles from '../../components/post-styles';
 import styles from '../../components/directory-layout';
 
@@ -54,29 +58,10 @@ const computeBoardStatus = (
   return 'online';
 };
 
-const getRequirementLabel = (t: TFunction, requirement: DirectoryBoardRequirement): string => {
-  switch (requirement.type) {
-    case 'pseudonymityMode':
-      if (requirement.mode === 'per-post') return t('directory_requirement_ids_per_thread');
-      if (requirement.mode === 'per-reply') return t('directory_requirement_no_ids');
-      return t('directory_requirement_pseudonymity_mode', { mode: requirement.mode, interpolation: { escapeValue: false } });
-    case 'safeForWork':
-      return t(requirement.safeForWork ? 'directory_requirement_sfw' : 'directory_requirement_nsfw');
-    case 'requirePostLinkIsMedia':
-      return t('directory_requirement_media_threads');
-    case 'noGallery':
-      return t('directory_requirement_no_galleries');
-    case 'pendingApproval':
-      return t('directory_requirement_mod_queue');
-    case 'rules':
-      return t('directory_requirement_rules');
-  }
-};
-
 // Labels can contain commas in some languages, so a semicolon keeps the list readable.
 const useRequirementList = () => {
   const { t } = useTranslation();
-  return (requirements: DirectoryBoardRequirement[]) => requirements.map((requirement) => getRequirementLabel(t, requirement)).join('; ');
+  return (requirements: DirectoryBoardRequirement[]) => requirements.map((requirement) => getDirectoryBoardRequirementLabel(t, requirement)).join('; ');
 };
 
 const PASS_LINK = '/pass';
@@ -143,7 +128,7 @@ const DirectoryRequirements = ({ boardIdentifier, requirements }: { boardIdentif
           const setting = getDirectoryBoardRequirementSetting(requirement);
           return (
             <li key={setting}>
-              {getRequirementLabel(t, requirement)} (<code className={styles.requirementSetting}>{setting}</code>)
+              {getDirectoryBoardRequirementLabel(t, requirement)} (<code className={styles.requirementSetting}>{setting}</code>)
               {/* The raw text the check compares against: /rules renders it as markdown, so text copied from there can differ. */}
               {requirement.type === 'rules' && (
                 <ol>
@@ -163,6 +148,8 @@ const DirectoryRequirements = ({ boardIdentifier, requirements }: { boardIdentif
 
 interface DirectorySubmitBoardFormProps {
   boardIdentifier: string;
+  /** A board address to show in the open form, as the create board dialog links here. */
+  initialAddress?: string;
   requirements: DirectoryBoardRequirement[];
   isBusy: boolean;
   isPending: boolean;
@@ -170,11 +157,11 @@ interface DirectorySubmitBoardFormProps {
 }
 
 /** Submitting a board is voting for it: the tally lists any board a Pass holder votes for. */
-const DirectorySubmitBoardForm = ({ boardIdentifier, requirements, isBusy, isPending, onSubmit }: DirectorySubmitBoardFormProps) => {
+const DirectorySubmitBoardForm = ({ boardIdentifier, initialAddress, requirements, isBusy, isPending, onSubmit }: DirectorySubmitBoardFormProps) => {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
-  const [isOpen, setIsOpen] = useState(false);
-  const [address, setAddress] = useState('');
+  const [isOpen, setIsOpen] = useState(Boolean(initialAddress));
+  const [address, setAddress] = useState(initialAddress ?? '');
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -205,7 +192,7 @@ const DirectorySubmitBoardForm = ({ boardIdentifier, requirements, isBusy, isPen
           autoCapitalize='off'
           autoCorrect='off'
           spellCheck={false}
-          // The form mounts only when the user opens it, so take them straight to the field.
+          // The form mounts when the user opens it or a link brings an address, so take them straight to the field.
           autoFocus
         />{' '}
         [
@@ -406,6 +393,8 @@ const Directory = () => {
   const params = useParams();
   const boardIdentifier = params.boardIdentifier;
   const directories = useDirectories();
+  const [searchParams] = useSearchParams();
+  const submitAddress = searchParams.get('submit')?.trim() || undefined;
   const isValidDirectoryCode = !!boardIdentifier && isDirectoryRoute(boardIdentifier, directories);
   const { list, loading } = useDirectoryList(isValidDirectoryCode ? boardIdentifier : undefined);
   const communityAddress = useResolvedCommunityAddress();
@@ -532,7 +521,10 @@ const Directory = () => {
 
       {!isLoadingShell && (
         <DirectorySubmitBoardForm
+          // Remounting opens the form again when a link brings another address.
+          key={submitAddress}
           boardIdentifier={boardIdentifier!}
+          initialAddress={submitAddress}
           requirements={requirements}
           isBusy={isVotingBusy}
           isPending={pendingVote?.source === 'form'}

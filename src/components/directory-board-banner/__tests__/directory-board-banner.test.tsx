@@ -64,7 +64,7 @@ describe('DirectoryBoardBanner', () => {
     await act(async () => {
       container.querySelector('button')?.click();
     });
-    expect(useCreateBoardModalStore.getState().showModal).toBe(true);
+    expect(useCreateBoardModalStore.getState()).toMatchObject({ showModal: true, directoryCode: 'x' });
   });
 
   it('shows on directory thread pages too', async () => {

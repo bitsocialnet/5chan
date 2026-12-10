@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "ลบมัลติบอร์ด \"{{name}}\" ไหม?",
   "multiboard_delete_failed": "ลบมัลติบอร์ดไม่สำเร็จ: {{error}}",
   "no_saved_multiboards": "ยังไม่มีมัลติบอร์ดที่บันทึกไว้ สร้างได้ด้วย Add Custom… ในเมนูหมวดหมู่ที่ <1>/all/</1> หรือด้วย [เพิ่มในมัลติบอร์ด] บนบอร์ด",
-  "pass_auth_message_placeholder": "ป้อนที่อยู่กระเป๋าเงินของคุณเพื่อดูข้อความที่ต้องเซ็น"
+  "pass_auth_message_placeholder": "ป้อนที่อยู่กระเป๋าเงินของคุณเพื่อดูข้อความที่ต้องเซ็น",
+  "create_board_type_field": "ประเภท",
+  "create_board_type_directory": "แข่งขันชิงไดเรกทอรี",
+  "create_board_type_own": "กระดานของคุณเอง",
+  "create_board_directory_field": "ไดเรกทอรี",
+  "create_board_directory_placeholder": "เลือกไดเรกทอรี",
+  "create_board_spam_protection_field": "การป้องกันสแปม",
+  "create_board_spam_protection_on": "เปิดอยู่ ผู้โพสต์ใหม่ต้องผ่านการตรวจสอบสแปม และโพสต์ของพวกเขาจะรอการอนุมัติในคิวผู้ดูแล",
+  "create_board_submit_to_directory": "หากต้องการแข่งขันชิง /{{boardIdentifier}}/ <1>ส่งบอร์ดนี้ไปยังไดเรกทอรี /{{boardIdentifier}}/</1> การส่งนับเป็นหนึ่งโหวตและต้องใช้ 5chan Pass",
+  "create_board_directory_tip": "กระดานจะคัดลอกกฎและการตั้งค่าของไดเรกทอรี เพื่อให้แข่งขันชิงไดเรกทอรีได้",
+  "create_board_directory_rules_tip": "กฎของ /{{boardIdentifier}}/ จะอยู่ก่อน แบบคำต่อคำ เพิ่มกฎของคุณเองต่อจากนั้น",
+  "create_board_requirements_field": "ข้อกำหนด",
+  "create_board_directory_unmet": "หากไม่มีสิ่งเหล่านี้ กระดานจะไม่สามารถแข่งขันชิง /{{boardIdentifier}}/ ได้: {{requirements}}",
+  "create_board_change_later": "คุณสามารถเปลี่ยนการตั้งค่าเหล่านี้ได้ภายหลังในการตั้งค่ากระดาน"
 }

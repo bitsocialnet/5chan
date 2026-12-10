@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Supprimer le multiboard « {{name}} » ?",
   "multiboard_delete_failed": "Impossible de supprimer le multiboard : {{error}}",
   "no_saved_multiboards": "Aucun multiboard enregistré. Créez-en un avec Add Custom… dans le menu des catégories de <1>/all/</1>, ou avec [Ajouter à un multiboard] sur une board.",
-  "pass_auth_message_placeholder": "Saisissez l'adresse de votre portefeuille pour afficher le message à signer."
+  "pass_auth_message_placeholder": "Saisissez l'adresse de votre portefeuille pour afficher le message à signer.",
+  "create_board_type_field": "Type",
+  "create_board_type_directory": "Concourir pour un répertoire",
+  "create_board_type_own": "Votre propre tableau",
+  "create_board_directory_field": "Répertoire",
+  "create_board_directory_placeholder": "Choisissez un répertoire",
+  "create_board_spam_protection_field": "Protection anti-spam",
+  "create_board_spam_protection_on": "Activée. Les nouveaux utilisateurs passent une vérification anti-spam, et leurs messages attendent l'approbation dans la file de modération.",
+  "create_board_submit_to_directory": "Pour concourir pour /{{boardIdentifier}}/, <1>proposez-le dans le répertoire /{{boardIdentifier}}/</1>. La proposition compte comme un vote et nécessite un 5chan Pass.",
+  "create_board_directory_tip": "Le tableau copie les règles et les paramètres du répertoire, afin de pouvoir concourir pour le répertoire.",
+  "create_board_directory_rules_tip": "Les règles de /{{boardIdentifier}}/ viennent en premier, mot pour mot. Ajoutez les vôtres à la suite.",
+  "create_board_requirements_field": "Conditions",
+  "create_board_directory_unmet": "Sans elles, le tableau ne peut pas concourir pour /{{boardIdentifier}}/ : {{requirements}}",
+  "create_board_change_later": "Vous pourrez modifier ces paramètres plus tard dans Paramètres du tableau."
 }

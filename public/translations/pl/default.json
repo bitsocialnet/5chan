@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Usunąć multiboard „{{name}}”?",
   "multiboard_delete_failed": "Nie udało się usunąć multiboardu: {{error}}",
   "no_saved_multiboards": "Brak zapisanych multiboardów. Utwórz go przez Add Custom… w menu kategorii na <1>/all/</1> albo przez [Dodaj do multiboardu] na boardzie.",
-  "pass_auth_message_placeholder": "Wpisz adres swojego portfela, aby zobaczyć wiadomość do podpisania."
+  "pass_auth_message_placeholder": "Wpisz adres swojego portfela, aby zobaczyć wiadomość do podpisania.",
+  "create_board_type_field": "Typ",
+  "create_board_type_directory": "Rywalizuj o katalog",
+  "create_board_type_own": "Własna tablica",
+  "create_board_directory_field": "Katalog",
+  "create_board_directory_placeholder": "Wybierz katalog",
+  "create_board_spam_protection_field": "Ochrona przed spamem",
+  "create_board_spam_protection_on": "Włączona. Nowi użytkownicy przechodzą sprawdzanie spamu, a ich posty czekają na zatwierdzenie w kolejce moderacji.",
+  "create_board_submit_to_directory": "Aby tablica mogła rywalizować o /{{boardIdentifier}}/, <1>zgłoś ją do katalogu /{{boardIdentifier}}/</1>. Zgłoszenie liczy się jako głos i wymaga 5chan Pass.",
+  "create_board_directory_tip": "Tablica kopiuje zasady i ustawienia katalogu, dzięki czemu może rywalizować o katalog.",
+  "create_board_directory_rules_tip": "Zasady /{{boardIdentifier}}/ są na początku, słowo w słowo. Swoje własne dodaj po nich.",
+  "create_board_requirements_field": "Wymagania",
+  "create_board_directory_unmet": "Bez nich tablica nie może rywalizować o /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Możesz zmienić te ustawienia później w sekcji Ustawienia tablicy."
 }

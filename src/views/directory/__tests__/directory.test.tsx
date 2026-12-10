@@ -190,9 +190,9 @@ let container: HTMLDivElement;
 let originalAlert: typeof window.alert;
 let root: Root;
 
-const renderDirectory = async () => {
+const renderDirectory = async (initialEntry = '/a/directory') => {
   await act(async () => {
-    root.render(createElement(MemoryRouter, {}, createElement(Directory)));
+    root.render(createElement(MemoryRouter, { initialEntries: [initialEntry] }, createElement(Directory)));
   });
 };
 
@@ -322,6 +322,13 @@ describe('Directory', () => {
 
     expect(getSubmitBoardButtons()).toHaveLength(0);
     expect(document.activeElement).toBe(getSubmitBoardInput());
+  });
+
+  it('opens the submit form with the address a link brings, as the create board dialog sends it', async () => {
+    await renderDirectory('/a/directory?submit=new-board.bso');
+
+    expect(getSubmitBoardInput()?.value).toBe('new-board.bso');
+    expect(getSubmitBoardButtons()).toHaveLength(0);
   });
 
   it('submits a typed board address as a vote checked against the directory requirements and clears the form', async () => {

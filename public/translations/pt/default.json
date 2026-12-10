@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Eliminar o multiboard \"{{name}}\"?",
   "multiboard_delete_failed": "Não foi possível eliminar o multiboard: {{error}}",
   "no_saved_multiboards": "Não há multiboards guardados. Crie um com Add Custom… no menu de categorias em <1>/all/</1>, ou com [Adicionar a multiboard] num board.",
-  "pass_auth_message_placeholder": "Digite o endereço da sua carteira para ver a mensagem a ser assinada."
+  "pass_auth_message_placeholder": "Digite o endereço da sua carteira para ver a mensagem a ser assinada.",
+  "create_board_type_field": "Tipo",
+  "create_board_type_directory": "Competir por um diretório",
+  "create_board_type_own": "Seu próprio quadro",
+  "create_board_directory_field": "Diretório",
+  "create_board_directory_placeholder": "Escolha um diretório",
+  "create_board_spam_protection_field": "Proteção contra spam",
+  "create_board_spam_protection_on": "Ativada. Novos usuários passam por uma verificação de spam, e seus posts aguardam aprovação na fila de moderação.",
+  "create_board_submit_to_directory": "Para concorrer a /{{boardIdentifier}}/, <1>envie-o ao diretório /{{boardIdentifier}}/</1>. O envio conta como um voto e requer um 5chan Pass.",
+  "create_board_directory_tip": "O quadro copia as regras e as configurações do diretório para poder competir pelo diretório.",
+  "create_board_directory_rules_tip": "As regras de /{{boardIdentifier}}/ vêm primeiro, palavra por palavra. Adicione as suas depois delas.",
+  "create_board_requirements_field": "Requisitos",
+  "create_board_directory_unmet": "Sem eles, o quadro não pode competir por /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Você pode alterar essas configurações mais tarde em Configurações do quadro."
 }

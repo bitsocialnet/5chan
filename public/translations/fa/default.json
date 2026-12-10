@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "تابلوی چندگانه «{{name}}» حذف شود؟",
   "multiboard_delete_failed": "حذف تابلوی چندگانه ممکن نشد: {{error}}",
   "no_saved_multiboards": "هیچ تابلوی چندگانه‌ای ذخیره نشده است. یکی را با Add Custom… در منوی دسته‌ها در <1>/all/</1> یا با [افزودن به تابلوی چندگانه] در یک تابلو بسازید.",
-  "pass_auth_message_placeholder": "آدرس کیف پول خود را وارد کنید تا پیامی که باید امضا کنید نمایش داده شود."
+  "pass_auth_message_placeholder": "آدرس کیف پول خود را وارد کنید تا پیامی که باید امضا کنید نمایش داده شود.",
+  "create_board_type_field": "نوع",
+  "create_board_type_directory": "رقابت برای یک دایرکتوری",
+  "create_board_type_own": "تابلوی خودتان",
+  "create_board_directory_field": "دایرکتوری",
+  "create_board_directory_placeholder": "یک دایرکتوری انتخاب کنید",
+  "create_board_spam_protection_field": "محافظت در برابر هرزنامه",
+  "create_board_spam_protection_on": "روشن. برای کاربران جدید بررسی هرزنامه انجام می‌شود و پست‌هایشان برای تأیید در صف انتظار نظارت می‌مانند.",
+  "create_board_submit_to_directory": "برای رقابت بر سر /{{boardIdentifier}}/، <1>آن را در دایرکتوری /{{boardIdentifier}}/ ثبت کنید</1>. ثبت کردن یک رأی حساب می‌شود و به 5chan Pass نیاز دارد.",
+  "create_board_directory_tip": "تابلو قوانین و تنظیمات دایرکتوری را کپی می‌کند تا بتواند برای دایرکتوری رقابت کند.",
+  "create_board_directory_rules_tip": "قوانین /{{boardIdentifier}}/ اول و کلمه‌به‌کلمه می‌آیند. قوانین خودتان را بعد از آن‌ها اضافه کنید.",
+  "create_board_requirements_field": "الزامات",
+  "create_board_directory_unmet": "بدون این موارد، تابلو نمی‌تواند برای /{{boardIdentifier}}/ رقابت کند: {{requirements}}",
+  "create_board_change_later": "می‌توانید این تنظیمات را بعداً در تنظیمات تابلو تغییر دهید."
 }

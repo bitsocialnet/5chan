@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Das Multiboard „{{name}}“ löschen?",
   "multiboard_delete_failed": "Das Multiboard konnte nicht gelöscht werden: {{error}}",
   "no_saved_multiboards": "Keine gespeicherten Multiboards. Erstelle eines mit Add Custom… im Kategoriemenü auf <1>/all/</1> oder mit [Zu Multiboard hinzufügen] auf einem Board.",
-  "pass_auth_message_placeholder": "Gib deine Wallet-Adresse ein, um die zu signierende Nachricht zu sehen."
+  "pass_auth_message_placeholder": "Gib deine Wallet-Adresse ein, um die zu signierende Nachricht zu sehen.",
+  "create_board_type_field": "Typ",
+  "create_board_type_directory": "Um ein Verzeichnis konkurrieren",
+  "create_board_type_own": "Eigenes Board",
+  "create_board_directory_field": "Verzeichnis",
+  "create_board_directory_placeholder": "Verzeichnis wählen",
+  "create_board_spam_protection_field": "Spamschutz",
+  "create_board_spam_protection_on": "Aktiv. Neue Nutzer durchlaufen eine Spamprüfung, und ihre Beiträge warten in der Moderations-Warteschlange auf Freigabe.",
+  "create_board_submit_to_directory": "Damit das Board um /{{boardIdentifier}}/ konkurrieren kann, <1>reiche es im /{{boardIdentifier}}/-Verzeichnis ein</1>. Das Einreichen zählt als Stimme und erfordert einen 5chan Pass.",
+  "create_board_directory_tip": "Das Board übernimmt die Regeln und Einstellungen des Verzeichnisses, damit es um das Verzeichnis konkurrieren kann.",
+  "create_board_directory_rules_tip": "Die Regeln von /{{boardIdentifier}}/ stehen zuerst, Wort für Wort. Fügen Sie Ihre eigenen danach hinzu.",
+  "create_board_requirements_field": "Anforderungen",
+  "create_board_directory_unmet": "Ohne diese kann das Board nicht um /{{boardIdentifier}}/ konkurrieren: {{requirements}}",
+  "create_board_change_later": "Sie können diese Einstellungen später in den Board-Einstellungen ändern."
 }

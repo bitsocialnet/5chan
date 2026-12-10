@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Διαγραφή του πολυπίνακα «{{name}}»;",
   "multiboard_delete_failed": "Δεν ήταν δυνατή η διαγραφή του πολυπίνακα: {{error}}",
   "no_saved_multiboards": "Δεν υπάρχουν αποθηκευμένοι πολυπίνακες. Δημιούργησε έναν με το Add Custom… στο μενού κατηγοριών στο <1>/all/</1> ή με το [Προσθήκη σε πολυπίνακα] σε έναν πίνακα.",
-  "pass_auth_message_placeholder": "Εισαγάγετε τη διεύθυνση του πορτοφολιού σας για να δείτε το μήνυμα προς υπογραφή."
+  "pass_auth_message_placeholder": "Εισαγάγετε τη διεύθυνση του πορτοφολιού σας για να δείτε το μήνυμα προς υπογραφή.",
+  "create_board_type_field": "Τύπος",
+  "create_board_type_directory": "Διεκδίκηση καταλόγου",
+  "create_board_type_own": "Δικός σας πίνακας",
+  "create_board_directory_field": "Κατάλογος",
+  "create_board_directory_placeholder": "Επιλέξτε κατάλογο",
+  "create_board_spam_protection_field": "Προστασία από spam",
+  "create_board_spam_protection_on": "Ενεργή. Οι νέοι χρήστες περνούν από έλεγχο για spam και οι δημοσιεύσεις τους περιμένουν έγκριση στην ουρά συντονισμού.",
+  "create_board_submit_to_directory": "Για να διεκδικήσει ο πίνακας το /{{boardIdentifier}}/, <1>υποβάλετέ τον στον κατάλογο /{{boardIdentifier}}/</1>. Η υποβολή μετράει ως ψήφος και απαιτεί 5chan Pass.",
+  "create_board_directory_tip": "Ο πίνακας αντιγράφει τους κανόνες και τις ρυθμίσεις του καταλόγου, ώστε να μπορεί να διεκδικήσει τον κατάλογο.",
+  "create_board_directory_rules_tip": "Οι κανόνες του /{{boardIdentifier}}/ έρχονται πρώτοι, αυτολεξεί. Προσθέστε τους δικούς σας μετά από αυτούς.",
+  "create_board_requirements_field": "Απαιτήσεις",
+  "create_board_directory_unmet": "Χωρίς αυτά, ο πίνακας δεν μπορεί να διεκδικήσει το /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Μπορείτε να αλλάξετε αυτές τις ρυθμίσεις αργότερα στις Ρυθμίσεις πίνακα."
 }

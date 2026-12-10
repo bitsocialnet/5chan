@@ -16,9 +16,17 @@ const testState = vi.hoisted(() => ({
   createCommunityMock: vi.fn(),
   subscribeMock: vi.fn(),
   forgeHosting: {
-    state: { status: 'off' } as { status: string; challenges?: Record<string, unknown>; error?: string },
+    state: { status: 'off' } as { status: string; error?: string },
     createBoard: vi.fn(),
   },
+  directoryDefaults: {
+    biz: {
+      directoryCode: 'biz',
+      title: '/biz/ - Business & Finance',
+      features: { pseudonymityMode: 'per-post', safeForWork: true, requirePostLinkIsMedia: true, bumpLimit: 300, postsPerPage: 20, hasFlags: false },
+      rules: ['Business topics only.', 'No advertising.'],
+    },
+  } as Record<string, unknown>,
 }));
 
 // Like the hook, the default host stays off unless the dialog enables it.
@@ -30,13 +38,16 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) => (options?.error ? `${key}:${options.error}` : key),
   }),
-  Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
+  // Renders the component slots too, so their links can be checked.
+  Trans: ({ i18nKey, components }: { i18nKey: string; components?: Record<string, React.ReactElement> }) =>
+    createElement('span', null, i18nKey, ...Object.values(components ?? {}).map((component, index) => React.cloneElement(component, { key: index }))),
 }));
 
 vi.mock('react-router-dom', async () => {
   const ReactModule = await vi.importActual<typeof import('react')>('react');
   return {
-    Link: ({ to, children }: { to: string; children?: React.ReactNode }) => ReactModule.createElement('a', { href: to }, children),
+    Link: ({ to, children, onClick }: { to: string; children?: React.ReactNode; onClick?: () => void }) =>
+      ReactModule.createElement('a', { href: to, onClick }, children),
     useLocation: () => ({ pathname: '/tech', search: '' }),
   };
 });
@@ -51,19 +62,21 @@ vi.mock('../../../lib/bitsocial-internals/stores', () => ({
     selector({ accountsActions: { createCommunity: testState.createCommunityMock, subscribe: testState.subscribeMock } }),
 }));
 
-vi.mock('../../../hooks/use-directories', () => ({ useDirectories: () => [] }));
-vi.mock('../../../lib/utils/route-utils', () => ({
+vi.mock('../../../hooks/use-directories', () => ({ useDirectories: () => [], useDirectoryDefaults: () => ({ directories: testState.directoryDefaults }) }));
+vi.mock('../../../lib/utils/route-utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../lib/utils/route-utils')>()),
   getBoardPath: (address: string) => address,
   getSettingsSectionPath: (pathname: string, section: string) => `${pathname}?section=${section}`,
+  isDirectoryRoute: (boardIdentifier: string) => boardIdentifier === 'biz',
 }));
 
 let root: Root;
 let container: HTMLDivElement;
 
-const render = async () => {
+const render = async (directoryCode?: string) => {
   const { default: CreateBoardModal } = await import('../create-board-modal');
   const { default: useCreateBoardModalStore } = await import('../../../stores/use-create-board-modal-store');
-  useCreateBoardModalStore.getState().openCreateBoardModal();
+  useCreateBoardModalStore.getState().openCreateBoardModal(directoryCode);
   await act(async () => {
     root.render(createElement(CreateBoardModal));
   });
@@ -85,6 +98,19 @@ const clickButtonWithText = async (text: string) => {
     button?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
 };
+
+const setSelectValue = async (selector: string, value: string) => {
+  const select = container.querySelector<HTMLSelectElement>(selector);
+  expect(select).toBeTruthy();
+  await act(async () => {
+    if (select) {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+};
+
+const getChallengeNames = (options: Record<string, unknown>) => (options.settings as { challenges: { name: string }[] }).challenges.map((challenge) => challenge.name);
 
 const getInputs = (ariaLabel: string) => Array.from(container.querySelectorAll<HTMLInputElement>(`input[aria-label="${ariaLabel}"]`));
 
@@ -184,7 +210,7 @@ describe('CreateBoardModal', () => {
 
     act(() => root.unmount());
     root = createRoot(container);
-    testState.forgeHosting.state = { status: 'connected', challenges: {} };
+    testState.forgeHosting.state = { status: 'connected' };
     testState.pkcRpcClientsOptions = ['ws://localhost:9138'];
     testState.rpcState = 'failed';
     await render();
@@ -195,7 +221,7 @@ describe('CreateBoardModal', () => {
   it("uses the default host instead of the desktop app's own node", async () => {
     const targetWindow = window as { defaultPkcOptions?: Record<string, unknown> };
     targetWindow.defaultPkcOptions = { pkcRpcClientsOptions: ['ws://localhost:9138'] };
-    testState.forgeHosting.state = { status: 'connected', challenges: {} };
+    testState.forgeHosting.state = { status: 'connected' };
     testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
     try {
       await render();
@@ -210,18 +236,24 @@ describe('CreateBoardModal', () => {
   it('creates the board on the default host, not the account node, and asks for an account backup', async () => {
     testState.pkcRpcClientsOptions = undefined;
     testState.rpcState = 'initializing';
-    testState.forgeHosting.state = { status: 'connected', challenges: { [SPAM_BLOCKER]: { description: 'spam blocker' } } };
+    testState.forgeHosting.state = { status: 'connected' };
     testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
     await render();
 
     expect(container.textContent).not.toContain('board_manager_notice');
     expect(container.textContent).toContain('create_board_defaults_tip_forge');
+    // The default host takes 5chan's spam protection, with nothing to pick or switch off.
+    expect(container.textContent).toContain('create_board_spam_protection_on');
+    expect(container.querySelector('#create-board-challenge')).toBeNull();
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
     await setInputValue(container.querySelector<HTMLInputElement>('#create-board-title'), 'Tech');
     await submitForm();
 
     expect(testState.createCommunityMock).not.toHaveBeenCalled();
     expect(testState.forgeHosting.createBoard).toHaveBeenCalledTimes(1);
-    expect(testState.forgeHosting.createBoard.mock.calls[0][0]).toMatchObject({ title: 'Tech', roles: { 'creator-address': { role: 'owner' } } });
+    const options = testState.forgeHosting.createBoard.mock.calls[0][0] as Record<string, unknown>;
+    expect(options).toMatchObject({ title: 'Tech', roles: { 'creator-address': { role: 'owner' } }, features: { noUpvotes: true, pseudonymityMode: 'per-post' } });
+    expect(getChallengeNames(options)).toEqual(['fail', 'fail', SPAM_BLOCKER, SPAM_BLOCKER]);
     expect(testState.startMock).toHaveBeenCalledTimes(1);
     expect(testState.subscribeMock).toHaveBeenCalledWith('12D3KooWForgeBoard');
     expect(container.textContent).toContain('create_board_backup_notice');
@@ -318,5 +350,60 @@ describe('CreateBoardModal', () => {
       rules: ['second rule'],
       roles: { 'admin-address': { role: 'admin' }, 'creator-address': { role: 'owner' } },
     });
+  });
+
+  it('copies the directory it opens from, so the board can compete for it, and links to submitting the board there', async () => {
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    testState.forgeHosting.state = { status: 'connected' };
+    testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
+    await render('biz');
+
+    expect(container.querySelector<HTMLSelectElement>('#create-board-directory')?.value).toBe('biz');
+    expect(container.querySelector<HTMLInputElement>('#create-board-title')?.value).toBe('Business & Finance');
+    expect(Array.from(container.querySelectorAll('ol li')).map((rule) => rule.textContent)).toEqual(['Business topics only.', 'No advertising.']);
+    expect(container.textContent).toContain('directory_requirement_mod_queue');
+    expect(container.textContent).not.toContain('create_board_directory_unmet');
+    expect(container.textContent).not.toContain('create_board_defaults_field');
+    await setInputValue(getInputs('create_board_rule_label')[0], 'Be civil.');
+    await submitForm();
+
+    const options = testState.forgeHosting.createBoard.mock.calls[0][0] as Record<string, unknown>;
+    expect(options).toMatchObject({ title: 'Business & Finance', rules: ['Business topics only.', 'No advertising.', 'Be civil.'] });
+    expect(options.features).toMatchObject({ pseudonymityMode: 'per-post', safeForWork: true, requirePostLinkIsMedia: true, noUpvotes: true });
+    expect(options.features).not.toHaveProperty('bumpLimit');
+    expect(options.features).not.toHaveProperty('postsPerPage');
+    expect(options.features).not.toHaveProperty('hasFlags');
+    expect(getChallengeNames(options)).toEqual(['fail', 'fail', SPAM_BLOCKER, SPAM_BLOCKER]);
+    expect(container.textContent).toContain('create_board_backup_notice');
+    const submitLink = container.querySelector<HTMLAnchorElement>('a[href="/biz/directory?submit=12D3KooWForgeBoard"]');
+    expect(submitLink).not.toBeNull();
+    // On that directory's own page only the query changes, so the link closes the dialog itself.
+    const { default: useCreateBoardModalStore } = await import('../../../stores/use-create-board-modal-store');
+    await act(async () => {
+      submitLink?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    });
+    expect(useCreateBoardModalStore.getState().showModal).toBe(false);
+  });
+
+  it("warns when a node's chosen challenge keeps a directory board from competing, and offers no defaults switch", async () => {
+    await render();
+
+    expect(container.querySelector('#create-board-directory')).toBeNull();
+    await act(async () => {
+      container.querySelector<HTMLInputElement>('input[name="create-board-type"]')?.click();
+    });
+    expect(container.querySelector<HTMLSelectElement>('#create-board-directory')?.value).toBe('');
+    expect(container.querySelector<HTMLSelectElement>('#create-board-directory')?.required).toBe(true);
+
+    await setSelectValue('#create-board-directory', 'biz');
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(container.textContent).not.toContain('create_board_directory_unmet');
+
+    await setSelectValue('#create-board-challenge', 'text-math');
+    expect(container.textContent).toContain('create_board_directory_unmet');
+
+    await setSelectValue('#create-board-challenge', SPAM_BLOCKER);
+    expect(container.textContent).not.toContain('create_board_directory_unmet');
   });
 });

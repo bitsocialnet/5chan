@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Видалити мультиборд «{{name}}»?",
   "multiboard_delete_failed": "Не вдалося видалити мультиборд: {{error}}",
   "no_saved_multiboards": "Немає збережених мультибордів. Створіть мультиборд через Add Custom… у меню категорій на <1>/all/</1> або кнопкою [Додати до мультиборду] на дошці.",
-  "pass_auth_message_placeholder": "Введіть адресу гаманця, щоб побачити повідомлення для підпису."
+  "pass_auth_message_placeholder": "Введіть адресу гаманця, щоб побачити повідомлення для підпису.",
+  "create_board_type_field": "Тип",
+  "create_board_type_directory": "Змагатися за каталог",
+  "create_board_type_own": "Власна дошка",
+  "create_board_directory_field": "Каталог",
+  "create_board_directory_placeholder": "Виберіть каталог",
+  "create_board_spam_protection_field": "Захист від спаму",
+  "create_board_spam_protection_on": "Увімкнено. Нові автори проходять перевірку на спам, а їхні дописи чекають на затвердження в черзі модерації.",
+  "create_board_submit_to_directory": "Щоб позмагатися за /{{boardIdentifier}}/, <1>надішліть дошку до каталогу /{{boardIdentifier}}/</1>. Надсилання зараховується як голос і потребує 5chan Pass.",
+  "create_board_directory_tip": "Дошка копіює правила й налаштування каталогу, щоб змагатися за цей каталог.",
+  "create_board_directory_rules_tip": "Правила /{{boardIdentifier}}/ йдуть першими, слово в слово. Додайте свої після них.",
+  "create_board_requirements_field": "Вимоги",
+  "create_board_directory_unmet": "Без них дошка не може змагатися за /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Ви можете змінити ці налаштування пізніше в розділі «Налаштування дошки»."
 }

@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Smazat multidesku „{{name}}“?",
   "multiboard_delete_failed": "Multidesku se nepodařilo smazat: {{error}}",
   "no_saved_multiboards": "Žádné uložené multidesky. Vytvořte si ji přes Add Custom… v nabídce kategorií na <1>/all/</1> nebo přes [Přidat do multidesky] na desce.",
-  "pass_auth_message_placeholder": "Zadejte adresu své peněženky, aby se zobrazila zpráva k podpisu."
+  "pass_auth_message_placeholder": "Zadejte adresu své peněženky, aby se zobrazila zpráva k podpisu.",
+  "create_board_type_field": "Typ",
+  "create_board_type_directory": "Soutěžit o adresář",
+  "create_board_type_own": "Vlastní deska",
+  "create_board_directory_field": "Adresář",
+  "create_board_directory_placeholder": "Vyberte adresář",
+  "create_board_spam_protection_field": "Ochrana proti spamu",
+  "create_board_spam_protection_on": "Zapnuta. Noví přispěvatelé projdou kontrolou spamu a jejich příspěvky čekají na schválení ve frontě moderování.",
+  "create_board_submit_to_directory": "Aby board mohl soutěžit o /{{boardIdentifier}}/, <1>přidejte ho do adresáře /{{boardIdentifier}}/</1>. Přidání se počítá jako hlas a vyžaduje 5chan Pass.",
+  "create_board_directory_tip": "Deska zkopíruje pravidla a nastavení adresáře, aby mohla soutěžit o adresář.",
+  "create_board_directory_rules_tip": "Pravidla /{{boardIdentifier}}/ jsou uvedena jako první, doslovně. Svá vlastní přidejte za ně.",
+  "create_board_requirements_field": "Požadavky",
+  "create_board_directory_unmet": "Bez nich nemůže deska soutěžit o /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Tato nastavení můžete později změnit v Nastavení desky."
 }

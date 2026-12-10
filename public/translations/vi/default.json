@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Xóa đa bảng \"{{name}}\"?",
   "multiboard_delete_failed": "Không thể xóa đa bảng: {{error}}",
   "no_saved_multiboards": "Chưa có đa bảng nào được lưu. Tạo một đa bảng bằng Add Custom… trong menu danh mục ở <1>/all/</1>, hoặc bằng [Thêm vào đa bảng] trên một bảng.",
-  "pass_auth_message_placeholder": "Hãy nhập địa chỉ ví của bạn để xem tin nhắn cần ký."
+  "pass_auth_message_placeholder": "Hãy nhập địa chỉ ví của bạn để xem tin nhắn cần ký.",
+  "create_board_type_field": "Loại",
+  "create_board_type_directory": "Cạnh tranh giành thư mục",
+  "create_board_type_own": "Bảng của riêng bạn",
+  "create_board_directory_field": "Thư mục",
+  "create_board_directory_placeholder": "Chọn một thư mục",
+  "create_board_spam_protection_field": "Chống spam",
+  "create_board_spam_protection_on": "Bật. Người đăng mới phải qua kiểm tra spam, và bài đăng của họ chờ duyệt trong hàng đợi kiểm duyệt.",
+  "create_board_submit_to_directory": "Để cạnh tranh vị trí /{{boardIdentifier}}/, <1>hãy gửi nó vào thư mục /{{boardIdentifier}}/</1>. Việc gửi được tính là một phiếu bầu và cần có 5chan Pass.",
+  "create_board_directory_tip": "Bảng sao chép quy tắc và cài đặt của thư mục để có thể cạnh tranh để giành thư mục.",
+  "create_board_directory_rules_tip": "Quy tắc của /{{boardIdentifier}}/ được đặt trước tiên, nguyên văn từng chữ. Hãy thêm quy tắc của bạn sau đó.",
+  "create_board_requirements_field": "Yêu cầu",
+  "create_board_directory_unmet": "Nếu thiếu những điều này, bảng không thể cạnh tranh để giành /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Bạn có thể thay đổi các cài đặt này sau trong Cài đặt bảng."
 }

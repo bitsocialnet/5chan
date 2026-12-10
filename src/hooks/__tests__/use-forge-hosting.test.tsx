@@ -75,8 +75,8 @@ describe('useForgeHosting', () => {
     expect(testState.connectToForge).toHaveBeenCalledWith('wss://host.example', 'saved-key');
     expect(testState.requestForgeCredential).not.toHaveBeenCalled();
 
-    await act(async () => finish({ pkc: { destroy: testState.destroy }, challenges: { spam: {} } }));
-    expect(latest.state).toEqual({ status: 'connected', challenges: { spam: {} } });
+    await act(async () => finish({ pkc: { destroy: testState.destroy } }));
+    expect(latest.state).toEqual({ status: 'connected' });
 
     act(() => root.unmount());
     expect(testState.destroy).toHaveBeenCalledTimes(1);
@@ -139,7 +139,7 @@ describe('useForgeBoard', () => {
     };
     hosted.clients.circular = hosted;
     const createCommunity = vi.fn().mockResolvedValue(hosted);
-    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
+    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy } });
     await renderBoard('12D3KooWBoard');
 
     expect(testState.connectToForge).toHaveBeenCalledWith('wss://host.example', 'saved-key');

@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "멀티보드 \"{{name}}\"을(를) 삭제할까요?",
   "multiboard_delete_failed": "멀티보드를 삭제할 수 없습니다: {{error}}",
   "no_saved_multiboards": "저장된 멀티보드가 없습니다. <1>/all/</1>의 카테고리 메뉴에서 Add Custom…으로, 또는 게시판의 [멀티보드에 추가]로 만들 수 있습니다.",
-  "pass_auth_message_placeholder": "서명할 메시지를 보려면 지갑 주소를 입력하세요."
+  "pass_auth_message_placeholder": "서명할 메시지를 보려면 지갑 주소를 입력하세요.",
+  "create_board_type_field": "유형",
+  "create_board_type_directory": "디렉터리 경쟁에 참여",
+  "create_board_type_own": "나만의 보드",
+  "create_board_directory_field": "디렉터리",
+  "create_board_directory_placeholder": "디렉터리 선택",
+  "create_board_spam_protection_field": "스팸 방지",
+  "create_board_spam_protection_on": "켜짐. 새 작성자는 스팸 검사를 거치며, 게시물은 승인될 때까지 관리자 대기열에서 대기합니다.",
+  "create_board_submit_to_directory": "/{{boardIdentifier}}/ 자리를 놓고 경쟁하려면 <1>/{{boardIdentifier}}/ 디렉터리에 제출하세요</1>. 제출은 투표로 간주되며 5chan Pass가 필요합니다.",
+  "create_board_directory_tip": "보드가 디렉터리의 규칙과 설정을 복사하므로 디렉터리를 놓고 경쟁할 수 있습니다.",
+  "create_board_directory_rules_tip": "/{{boardIdentifier}}/ 규칙이 글자 그대로 맨 앞에 옵니다. 자신만의 규칙은 그 뒤에 추가하세요.",
+  "create_board_requirements_field": "요건",
+  "create_board_directory_unmet": "이 요건이 없으면 보드가 /{{boardIdentifier}}/ 자리를 놓고 경쟁할 수 없습니다: {{requirements}}",
+  "create_board_change_later": "이 설정은 나중에 보드 설정에서 변경할 수 있습니다."
 }

@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Slette multiboardet «{{name}}»?",
   "multiboard_delete_failed": "Kunne ikke slette multiboardet: {{error}}",
   "no_saved_multiboards": "Ingen lagrede multiboards. Lag et med Add Custom… i kategorimenyen på <1>/all/</1>, eller med [Legg til i multiboard] på et board.",
-  "pass_auth_message_placeholder": "Skriv inn lommebokadressen din for å se meldingen som skal signeres."
+  "pass_auth_message_placeholder": "Skriv inn lommebokadressen din for å se meldingen som skal signeres.",
+  "create_board_type_field": "Type",
+  "create_board_type_directory": "Konkurrer om en katalog",
+  "create_board_type_own": "Din egen tavle",
+  "create_board_directory_field": "Katalog",
+  "create_board_directory_placeholder": "Velg en katalog",
+  "create_board_spam_protection_field": "Spambeskyttelse",
+  "create_board_spam_protection_on": "På. Nye brukere får en spamkontroll, og innleggene deres venter i modereringskøen på godkjenning.",
+  "create_board_submit_to_directory": "For å konkurrere om /{{boardIdentifier}}/ må du <1>sende det inn til /{{boardIdentifier}}/-katalogen</1>. Innsendingen teller som en stemme og krever et 5chan Pass.",
+  "create_board_directory_tip": "Tavlen kopierer katalogens regler og innstillinger, slik at den kan konkurrere om katalogen.",
+  "create_board_directory_rules_tip": "Reglene for /{{boardIdentifier}}/ står først, ord for ord. Legg til dine egne etter dem.",
+  "create_board_requirements_field": "Krav",
+  "create_board_directory_unmet": "Uten disse kan ikke tavlen konkurrere om /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Du kan endre disse innstillingene senere i Tavleinnstillinger."
 }

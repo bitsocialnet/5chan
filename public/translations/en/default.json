@@ -645,5 +645,18 @@
   "delete_multiboard_confirm": "Delete the multiboard \"{{name}}\"?",
   "multiboard_delete_failed": "Could not delete the multiboard: {{error}}",
   "no_saved_multiboards": "No saved multiboards. Make one with Add Custom… in the category menu on <1>/all/</1>, or with [Add to Multiboard] on a board.",
-  "pass_auth_message_placeholder": "Enter your wallet address to see the message to sign."
+  "pass_auth_message_placeholder": "Enter your wallet address to see the message to sign.",
+  "create_board_type_field": "Type",
+  "create_board_type_directory": "Compete for a directory",
+  "create_board_type_own": "Your own board",
+  "create_board_directory_field": "Directory",
+  "create_board_directory_placeholder": "Choose a directory",
+  "create_board_spam_protection_field": "Spam protection",
+  "create_board_spam_protection_on": "On. New posters get a spam check, and their posts wait in the mod queue for approval.",
+  "create_board_submit_to_directory": "To compete for /{{boardIdentifier}}/, <1>submit it to the /{{boardIdentifier}}/ directory</1>. Submitting is a vote and needs a 5chan Pass.",
+  "create_board_directory_tip": "The board copies the directory's rules and settings, so it can compete for the directory.",
+  "create_board_directory_rules_tip": "The /{{boardIdentifier}}/ rules come first, word for word. Add your own after them.",
+  "create_board_requirements_field": "Requirements",
+  "create_board_directory_unmet": "Without these, the board can't compete for /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "You can change these settings later in Board Settings."
 }

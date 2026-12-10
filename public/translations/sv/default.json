@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Ta bort multiboarden \"{{name}}\"?",
   "multiboard_delete_failed": "Det gick inte att ta bort multiboarden: {{error}}",
   "no_saved_multiboards": "Inga sparade multiboards. Skapa en med Add Custom… i kategorimenyn på <1>/all/</1> eller med [Lägg till i multiboard] på en board.",
-  "pass_auth_message_placeholder": "Ange din plånboksadress för att se meddelandet som ska signeras."
+  "pass_auth_message_placeholder": "Ange din plånboksadress för att se meddelandet som ska signeras.",
+  "create_board_type_field": "Typ",
+  "create_board_type_directory": "Tävla om en katalog",
+  "create_board_type_own": "Din egen tavla",
+  "create_board_directory_field": "Katalog",
+  "create_board_directory_placeholder": "Välj en katalog",
+  "create_board_spam_protection_field": "Skräppostskydd",
+  "create_board_spam_protection_on": "På. Nya användare får en skräppostkontroll, och deras inlägg väntar i modereringskön på godkännande.",
+  "create_board_submit_to_directory": "För att tävla om /{{boardIdentifier}}/ behöver du <1>skicka in det till /{{boardIdentifier}}/-katalogen</1>. Att skicka in räknas som en röst och kräver ett 5chan Pass.",
+  "create_board_directory_tip": "Tavlan kopierar katalogens regler och inställningar så att den kan tävla om katalogen.",
+  "create_board_directory_rules_tip": "Reglerna för /{{boardIdentifier}}/ kommer först, ord för ord. Lägg till dina egna efter dem.",
+  "create_board_requirements_field": "Krav",
+  "create_board_directory_unmet": "Utan dessa kan tavlan inte tävla om /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Du kan ändra de här inställningarna senare i Tavelinställningar."
 }

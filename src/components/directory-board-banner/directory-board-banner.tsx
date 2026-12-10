@@ -24,7 +24,7 @@ const DirectoryBoardBanner = memo(() => {
     <div>
       <hr className={styles.aboveMidAd} />
       <hr />
-      <button type='button' className={styles.slot} onClick={openCreateBoardModal}>
+      <button type='button' className={styles.slot} onClick={() => openCreateBoardModal(boardIdentifier)}>
         <img className={styles.logo} src='assets/logo/logo-transparent.png' alt='5chan' width={300} height={120} />
         <span className={styles.message}>
           <span className={styles.headline}>{t('directory_banner_headline', { boardIdentifier })}</span>

@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Ștergi multiboard-ul „{{name}}”?",
   "multiboard_delete_failed": "Multiboard-ul nu a putut fi șters: {{error}}",
   "no_saved_multiboards": "Niciun multiboard salvat. Creează unul cu Add Custom… din meniul de categorii de pe <1>/all/</1> sau cu [Adaugă la multiboard] pe un board.",
-  "pass_auth_message_placeholder": "Introdu adresa portofelului tău pentru a vedea mesajul de semnat."
+  "pass_auth_message_placeholder": "Introdu adresa portofelului tău pentru a vedea mesajul de semnat.",
+  "create_board_type_field": "Tip",
+  "create_board_type_directory": "Concurează pentru un director",
+  "create_board_type_own": "Propriul tău tablou",
+  "create_board_directory_field": "Director",
+  "create_board_directory_placeholder": "Alegeți un director",
+  "create_board_spam_protection_field": "Protecție antispam",
+  "create_board_spam_protection_on": "Activată. Utilizatorii noi trec printr-o verificare antispam, iar postările lor așteaptă aprobarea în coada de moderare.",
+  "create_board_submit_to_directory": "Pentru a concura pentru /{{boardIdentifier}}/, <1>trimite-l în directorul /{{boardIdentifier}}/</1>. Trimiterea contează ca vot și necesită un 5chan Pass.",
+  "create_board_directory_tip": "Tabloul copiază regulile și setările directorului, astfel încât să poată concura pentru director.",
+  "create_board_directory_rules_tip": "Regulile /{{boardIdentifier}}/ apar primele, cuvânt cu cuvânt. Adăugați-le pe ale dumneavoastră după ele.",
+  "create_board_requirements_field": "Cerințe",
+  "create_board_directory_unmet": "Fără acestea, tabloul nu poate concura pentru /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Puteți modifica aceste setări mai târziu în Setări tablou."
 }

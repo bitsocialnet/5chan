@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "マルチボード「{{name}}」を削除しますか？",
   "multiboard_delete_failed": "マルチボードを削除できませんでした: {{error}}",
   "no_saved_multiboards": "保存されたマルチボードはありません。<1>/all/</1> のカテゴリメニューの Add Custom… か、板の [マルチボードに追加] で作成できます。",
-  "pass_auth_message_placeholder": "署名するメッセージを表示するには、ウォレットアドレスを入力してください。"
+  "pass_auth_message_placeholder": "署名するメッセージを表示するには、ウォレットアドレスを入力してください。",
+  "create_board_type_field": "タイプ",
+  "create_board_type_directory": "ディレクトリの競争に参加",
+  "create_board_type_own": "自分のボード",
+  "create_board_directory_field": "ディレクトリ",
+  "create_board_directory_placeholder": "ディレクトリを選択",
+  "create_board_spam_protection_field": "スパム対策",
+  "create_board_spam_protection_on": "オン。新規投稿者にはスパムチェックが行われ、その投稿はモデレーションキューで承認を待ちます。",
+  "create_board_submit_to_directory": "/{{boardIdentifier}}/ の座を争うには、<1>この板を /{{boardIdentifier}}/ ディレクトリに申請</1>してください。申請は投票として扱われ、5chan Pass が必要です。",
+  "create_board_directory_tip": "ボードはディレクトリのルールと設定をコピーするので、ディレクトリの競争に参加できます。",
+  "create_board_directory_rules_tip": "/{{boardIdentifier}}/ のルールが一字一句そのまま先頭に来ます。独自のルールはその後に追加してください。",
+  "create_board_requirements_field": "要件",
+  "create_board_directory_unmet": "これらがないと、ボードは /{{boardIdentifier}}/ の競争に参加できません: {{requirements}}",
+  "create_board_change_later": "これらの設定は後からボード設定で変更できます。"
 }

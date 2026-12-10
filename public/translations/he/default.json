@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "למחוק את הלוח המרובה \"{{name}}\"?",
   "multiboard_delete_failed": "לא ניתן למחוק את הלוח המרובה: {{error}}",
   "no_saved_multiboards": "אין לוחות מרובים שמורים. צרו אחד עם Add Custom… בתפריט הקטגוריות ב-<1>/all/</1>, או עם [הוסף ללוח מרובה] בלוח.",
-  "pass_auth_message_placeholder": "הזן את כתובת הארנק שלך כדי לראות את ההודעה לחתימה."
+  "pass_auth_message_placeholder": "הזן את כתובת הארנק שלך כדי לראות את ההודעה לחתימה.",
+  "create_board_type_field": "סוג",
+  "create_board_type_directory": "להתחרות על דירקטורי",
+  "create_board_type_own": "לוח משלך",
+  "create_board_directory_field": "דירקטורי",
+  "create_board_directory_placeholder": "בחר דירקטורי",
+  "create_board_spam_protection_field": "הגנה מפני ספאם",
+  "create_board_spam_protection_on": "פועלת. מפרסמים חדשים עוברים בדיקת ספאם, והפוסטים שלהם ממתינים לאישור בתור הניהול.",
+  "create_board_submit_to_directory": "כדי להתמודד על /{{boardIdentifier}}/, <1>הגש אותו לדירקטורי של /{{boardIdentifier}}/</1>. ההגשה נחשבת להצבעה ודורשת 5chan Pass.",
+  "create_board_directory_tip": "הלוח מעתיק את הכללים וההגדרות של הדירקטורי, כדי שיוכל להתחרות על הדירקטורי.",
+  "create_board_directory_rules_tip": "הכללים של /{{boardIdentifier}}/ מופיעים ראשונים, מילה במילה. אפשר להוסיף כללים משלך אחריהם.",
+  "create_board_requirements_field": "דרישות",
+  "create_board_directory_unmet": "בלעדיהן, הלוח לא יכול להתחרות על /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "אפשר לשנות את ההגדרות האלה מאוחר יותר בהגדרות לוח."
 }

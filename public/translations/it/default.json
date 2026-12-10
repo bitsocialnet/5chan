@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Eliminare il multiboard \"{{name}}\"?",
   "multiboard_delete_failed": "Impossibile eliminare il multiboard: {{error}}",
   "no_saved_multiboards": "Nessun multiboard salvato. Creane uno con Add Custom… nel menu delle categorie su <1>/all/</1>, oppure con [Aggiungi a multiboard] su una board.",
-  "pass_auth_message_placeholder": "Inserisci l'indirizzo del tuo wallet per vedere il messaggio da firmare."
+  "pass_auth_message_placeholder": "Inserisci l'indirizzo del tuo wallet per vedere il messaggio da firmare.",
+  "create_board_type_field": "Tipo",
+  "create_board_type_directory": "Competi per una directory",
+  "create_board_type_own": "La tua board",
+  "create_board_directory_field": "Directory",
+  "create_board_directory_placeholder": "Scegli una directory",
+  "create_board_spam_protection_field": "Protezione antispam",
+  "create_board_spam_protection_on": "Attiva. I nuovi utenti passano un controllo antispam e i loro post restano in attesa di approvazione nella coda di moderazione.",
+  "create_board_submit_to_directory": "Per competere per /{{boardIdentifier}}/, <1>proponila nella directory /{{boardIdentifier}}/</1>. La proposta conta come un voto e richiede un 5chan Pass.",
+  "create_board_directory_tip": "La board copia le regole e le impostazioni della directory, così può competere per la directory.",
+  "create_board_directory_rules_tip": "Le regole di /{{boardIdentifier}}/ vengono per prime, parola per parola. Aggiungi le tue dopo di esse.",
+  "create_board_requirements_field": "Requisiti",
+  "create_board_directory_unmet": "Senza questi, la board non può competere per /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Puoi modificare queste impostazioni in seguito in Impostazioni board."
 }

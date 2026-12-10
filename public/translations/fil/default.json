@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Burahin ang multiboard na \"{{name}}\"?",
   "multiboard_delete_failed": "Hindi mabura ang multiboard: {{error}}",
   "no_saved_multiboards": "Walang naka-save na multiboard. Gumawa ng isa gamit ang Add Custom… sa menu ng kategorya sa <1>/all/</1>, o gamit ang [Idagdag sa multiboard] sa isang board.",
-  "pass_auth_message_placeholder": "Ilagay ang address ng iyong wallet para makita ang mensaheng lalagdaan."
+  "pass_auth_message_placeholder": "Ilagay ang address ng iyong wallet para makita ang mensaheng lalagdaan.",
+  "create_board_type_field": "Uri",
+  "create_board_type_directory": "Makipagkumpitensya para sa directory",
+  "create_board_type_own": "Sarili mong board",
+  "create_board_directory_field": "Directory",
+  "create_board_directory_placeholder": "Pumili ng directory",
+  "create_board_spam_protection_field": "Proteksyon laban sa spam",
+  "create_board_spam_protection_on": "Naka-on. Dumadaan sa spam check ang mga bagong nagpo-post, at naghihintay ng pag-apruba ang kanilang mga post sa moderasyon queue.",
+  "create_board_submit_to_directory": "Para makipagkumpitensya para sa /{{boardIdentifier}}/, <1>isumite ito sa /{{boardIdentifier}}/ directory</1>. Ang pagsusumite ay binibilang na boto at nangangailangan ng 5chan Pass.",
+  "create_board_directory_tip": "Kinokopya ng board ang mga patakaran at setting ng directory, kaya puwede itong makipagkumpitensya para sa directory.",
+  "create_board_directory_rules_tip": "Nauuna ang mga patakaran ng /{{boardIdentifier}}/, salita por salita. Idagdag ang sarili mong mga patakaran pagkatapos ng mga ito.",
+  "create_board_requirements_field": "Mga kinakailangan",
+  "create_board_directory_unmet": "Kung wala ang mga ito, hindi makakapagkumpitensya ang board para sa /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Maaari mong baguhin ang mga setting na ito mamaya sa Mga Setting ng Board."
 }

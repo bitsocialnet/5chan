@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Të fshihet multiboard-i \"{{name}}\"?",
   "multiboard_delete_failed": "Multiboard-i nuk u fshi dot: {{error}}",
   "no_saved_multiboards": "Nuk ka multiboard të ruajtur. Krijo një me Add Custom… në menynë e kategorive te <1>/all/</1>, ose me [Shto në multiboard] në një bord.",
-  "pass_auth_message_placeholder": "Shkruani adresën e wallet-it tuaj për të parë mesazhin që duhet nënshkruar."
+  "pass_auth_message_placeholder": "Shkruani adresën e wallet-it tuaj për të parë mesazhin që duhet nënshkruar.",
+  "create_board_type_field": "Lloji",
+  "create_board_type_directory": "Garo për një directory",
+  "create_board_type_own": "Bordi yt",
+  "create_board_directory_field": "Directory",
+  "create_board_directory_placeholder": "Zgjidhni një directory",
+  "create_board_spam_protection_field": "Mbrojtja nga spam-i",
+  "create_board_spam_protection_on": "Aktive. Përdoruesit e rinj kalojnë një kontroll për spam dhe postimet e tyre presin miratimin në radhën e moderimit.",
+  "create_board_submit_to_directory": "Për të konkurruar për /{{boardIdentifier}}/, <1>dërgoje bordin në directory /{{boardIdentifier}}/</1>. Dërgimi llogaritet si votë dhe kërkon një 5chan Pass.",
+  "create_board_directory_tip": "Bordi kopjon rregullat dhe parametrat nga directory, që të mund të garojë për të.",
+  "create_board_directory_rules_tip": "Rregullat e /{{boardIdentifier}}/ vijnë të parat, fjalë për fjalë. Shtoni rregullat tuaja pas tyre.",
+  "create_board_requirements_field": "Kërkesat",
+  "create_board_directory_unmet": "Pa këto, bordi nuk mund të garojë për /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Mund t'i ndryshoni këta parametra më vonë te Parametrat e bordit."
 }

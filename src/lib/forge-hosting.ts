@@ -1,5 +1,4 @@
 import PKC, { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
-import type { PkcRpcChallengeSettings } from '@bitsocial/bitsocial-react-hooks';
 
 /**
  * Board hosting on Forge RPC, for creating a board when no node is connected,
@@ -93,10 +92,9 @@ export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
   try {
     const rpcClient = Object.values(pkc.clients.pkcRpcClients)[0];
     if (!rpcClient) throw new Error('no Forge RPC client');
-    // pkc-js subscribes to the RPC settings on its own; they carry the challenges Forge offers.
-    const settings =
-      rpcClient.settings ??
-      (await new Promise<ForgeRpcSettings>((resolve, reject) => {
+    // pkc-js subscribes to the RPC settings on its own; their first arrival shows Forge accepted the connection.
+    if (!rpcClient.settings) {
+      await new Promise<ForgeRpcSettings>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('Forge did not answer')), FORGE_CONNECT_TIMEOUT_MS);
         rpcClient.once('settingschange', (newSettings) => {
           clearTimeout(timer);
@@ -106,9 +104,10 @@ export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
           clearTimeout(timer);
           reject(error);
         });
-      }));
+      });
+    }
     pkc.on('error', (error) => console.warn('Forge RPC error:', error));
-    return { pkc, challenges: (settings.challenges ?? {}) as Record<string, PkcRpcChallengeSettings> };
+    return { pkc };
   } catch (error) {
     await pkc.destroy().catch(() => {});
     throw error;

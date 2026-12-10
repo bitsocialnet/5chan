@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { setAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
-import type { PkcRpcChallengeSettings } from '@bitsocial/bitsocial-react-hooks';
 import { accountsStore } from '../lib/bitsocial-internals/stores';
 import {
   connectToForge,
@@ -14,13 +13,9 @@ import {
 } from '../lib/forge-hosting';
 import type { ForgeBoard, ForgeHosting, ForgePkc } from '../lib/forge-hosting';
 
-export type ForgeHostingState =
-  | { status: 'off' }
-  | { status: 'connecting' }
-  | { status: 'connected'; challenges: Record<string, PkcRpcChallengeSettings> }
-  | { status: 'failed'; error: string };
+export type ForgeHostingState = { status: 'off' } | { status: 'connecting' } | { status: 'connected' } | { status: 'failed'; error: string };
 
-type ConnectionResult = { connectionKey: string } & ({ status: 'connected'; challenges: Record<string, PkcRpcChallengeSettings> } | { status: 'failed'; error: string });
+type ConnectionResult = { connectionKey: string } & ({ status: 'connected' } | { status: 'failed'; error: string });
 
 // Writes to the latest stored account, so saving after an await cannot undo another edit.
 const updateForgeHosting = async (accountId: string, update: (hosting: ForgeHosting) => ForgeHosting) => {
@@ -71,7 +66,7 @@ export const useForgeHosting = (enabled: boolean) => {
         }
         pkc = connection.pkc;
         pkcRef.current = pkc;
-        setResult({ connectionKey, status: 'connected', challenges: connection.challenges });
+        setResult({ connectionKey, status: 'connected' });
       } catch (error) {
         if (!cancelled) setResult({ connectionKey, status: 'failed', error: error instanceof Error ? error.message : String(error) });
       }
@@ -90,7 +85,7 @@ export const useForgeHosting = (enabled: boolean) => {
     : result?.connectionKey !== connectionKey
       ? { status: 'connecting' }
       : result.status === 'connected'
-        ? { status: 'connected', challenges: result.challenges }
+        ? { status: 'connected' }
         : { status: 'failed', error: result.error };
 
   const createBoard = async (createOptions: Record<string, unknown>) => {

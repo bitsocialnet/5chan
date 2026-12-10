@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "حذف اللوحة المتعددة \"{{name}}\"؟",
   "multiboard_delete_failed": "تعذّر حذف اللوحة المتعددة: {{error}}",
   "no_saved_multiboards": "لا توجد لوحات متعددة محفوظة. أنشئ واحدة باستخدام Add Custom… في قائمة الفئات في <1>/all/</1>، أو باستخدام [أضف إلى لوحة متعددة] في أي لوحة.",
-  "pass_auth_message_placeholder": "أدخل عنوان محفظتك لعرض الرسالة المطلوب توقيعها."
+  "pass_auth_message_placeholder": "أدخل عنوان محفظتك لعرض الرسالة المطلوب توقيعها.",
+  "create_board_type_field": "النوع",
+  "create_board_type_directory": "التنافس على دليل",
+  "create_board_type_own": "لوحتك الخاصة",
+  "create_board_directory_field": "الدليل",
+  "create_board_directory_placeholder": "اختر دليلًا",
+  "create_board_spam_protection_field": "الحماية من الرسائل المزعجة",
+  "create_board_spam_protection_on": "مفعّلة. يخضع الناشرون الجدد لفحص الرسائل المزعجة، وتنتظر منشوراتهم في قائمة انتظار الإشراف حتى تتم الموافقة عليها.",
+  "create_board_submit_to_directory": "للتنافس على /{{boardIdentifier}}/، <1>أرسل اللوحة إلى دليل /{{boardIdentifier}}/</1>. يُعدّ الإرسال تصويتًا ويتطلب 5chan Pass.",
+  "create_board_directory_tip": "تنسخ اللوحة قواعد الدليل وإعداداته، لتتمكن من التنافس على الدليل.",
+  "create_board_directory_rules_tip": "تأتي قواعد /{{boardIdentifier}}/ أولًا، حرفيًا. أضف قواعدك الخاصة بعدها.",
+  "create_board_requirements_field": "المتطلبات",
+  "create_board_directory_unmet": "بدون هذه، لا يمكن للوحة التنافس على /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "يمكنك تغيير هذه الإعدادات لاحقًا في إعدادات اللوحة."
 }

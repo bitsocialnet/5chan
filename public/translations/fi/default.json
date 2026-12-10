@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "Poistetaanko monilautalistaus ”{{name}}”?",
   "multiboard_delete_failed": "Monilautalistausta ei voitu poistaa: {{error}}",
   "no_saved_multiboards": "Ei tallennettuja monilautalistauksia. Luo sellainen valinnalla Add Custom… sivun <1>/all/</1> luokkavalikossa tai painikkeella [Lisää monilautalistaukseen] laudalla.",
-  "pass_auth_message_placeholder": "Anna lompakkosi osoite nähdäksesi allekirjoitettavan viestin."
+  "pass_auth_message_placeholder": "Anna lompakkosi osoite nähdäksesi allekirjoitettavan viestin.",
+  "create_board_type_field": "Tyyppi",
+  "create_board_type_directory": "Kilpaile hakemistosta",
+  "create_board_type_own": "Oma taulu",
+  "create_board_directory_field": "Hakemisto",
+  "create_board_directory_placeholder": "Valitse hakemisto",
+  "create_board_spam_protection_field": "Roskapostisuojaus",
+  "create_board_spam_protection_on": "Päällä. Uudet kirjoittajat käyvät läpi roskapostitarkistuksen, ja heidän viestinsä odottavat hyväksyntää moderaatiojonossa.",
+  "create_board_submit_to_directory": "Jotta lauta voi kilpailla paikasta /{{boardIdentifier}}/, <1>lähetä se hakemistoon /{{boardIdentifier}}/</1>. Lähettäminen lasketaan ääneksi ja vaatii 5chan Passin.",
+  "create_board_directory_tip": "Taulu kopioi hakemiston säännöt ja asetukset, jotta se voi kilpailla hakemistosta.",
+  "create_board_directory_rules_tip": "/{{boardIdentifier}}/:n säännöt tulevat ensin, sanasta sanaan. Lisää omasi niiden jälkeen.",
+  "create_board_requirements_field": "Vaatimukset",
+  "create_board_directory_unmet": "Ilman näitä taulu ei voi kilpailla paikasta /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Voit muuttaa näitä asetuksia myöhemmin kohdassa Taulun asetukset."
 }

@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "¿Eliminar el multiboard «{{name}}»?",
   "multiboard_delete_failed": "No se pudo eliminar el multiboard: {{error}}",
   "no_saved_multiboards": "No hay multiboards guardados. Crea uno con Add Custom… en el menú de categorías de <1>/all/</1>, o con [Añadir a multiboard] en un tablón.",
-  "pass_auth_message_placeholder": "Introduce la dirección de tu billetera para ver el mensaje que debes firmar."
+  "pass_auth_message_placeholder": "Introduce la dirección de tu billetera para ver el mensaje que debes firmar.",
+  "create_board_type_field": "Tipo",
+  "create_board_type_directory": "Competir por un directorio",
+  "create_board_type_own": "Tu propio tablero",
+  "create_board_directory_field": "Directorio",
+  "create_board_directory_placeholder": "Elige un directorio",
+  "create_board_spam_protection_field": "Protección contra spam",
+  "create_board_spam_protection_on": "Activada. Los usuarios nuevos pasan una comprobación de spam y sus publicaciones esperan en la cola de moderación hasta ser aprobadas.",
+  "create_board_submit_to_directory": "Para competir por /{{boardIdentifier}}/, <1>envíalo al directorio /{{boardIdentifier}}/</1>. Enviarlo cuenta como un voto y requiere un 5chan Pass.",
+  "create_board_directory_tip": "El tablero copia las reglas y la configuración del directorio para poder competir por el directorio.",
+  "create_board_directory_rules_tip": "Las reglas de /{{boardIdentifier}}/ van primero, palabra por palabra. Añade las tuyas después.",
+  "create_board_requirements_field": "Requisitos",
+  "create_board_directory_unmet": "Sin estos, el tablero no puede competir por /{{boardIdentifier}}/: {{requirements}}",
+  "create_board_change_later": "Puedes cambiar estos ajustes más tarde en Configuración del tablero."
 }

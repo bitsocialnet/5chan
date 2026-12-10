@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "ملٹی بورڈ \"{{name}}\" حذف کریں؟",
   "multiboard_delete_failed": "ملٹی بورڈ حذف نہیں ہو سکا: {{error}}",
   "no_saved_multiboards": "کوئی محفوظ ملٹی بورڈ نہیں ہے۔ <1>/all/</1> پر زمرہ مینو میں Add Custom… سے، یا کسی بورڈ پر [ملٹی بورڈ میں شامل کریں] سے ایک بنائیں۔",
-  "pass_auth_message_placeholder": "دستخط کے لیے پیغام دیکھنے کے لیے اپنا والیٹ کا پتہ درج کریں۔"
+  "pass_auth_message_placeholder": "دستخط کے لیے پیغام دیکھنے کے لیے اپنا والیٹ کا پتہ درج کریں۔",
+  "create_board_type_field": "قسم",
+  "create_board_type_directory": "ڈائریکٹری کے لیے مقابلہ کریں",
+  "create_board_type_own": "آپ کا اپنا بورڈ",
+  "create_board_directory_field": "ڈائریکٹری",
+  "create_board_directory_placeholder": "ڈائریکٹری منتخب کریں",
+  "create_board_spam_protection_field": "اسپام سے تحفظ",
+  "create_board_spam_protection_on": "چالو ہے۔ نئے پوسٹ کرنے والوں کی اسپام جانچ ہوتی ہے، اور ان کی پوسٹس منظوری کے لیے نگرانی کی قطار میں انتظار کرتی ہیں۔",
+  "create_board_submit_to_directory": "/{{boardIdentifier}}/ کے لیے مقابلہ کرنے کے لیے، <1>اسے /{{boardIdentifier}}/ ڈائریکٹری میں جمع کریں</1>۔ جمع کرنا ایک ووٹ شمار ہوتا ہے اور اس کے لیے 5chan Pass درکار ہے۔",
+  "create_board_directory_tip": "بورڈ ڈائریکٹری کے اصول اور ترتیبات کاپی کرتا ہے، تاکہ وہ ڈائریکٹری کے لیے مقابلہ کر سکے۔",
+  "create_board_directory_rules_tip": "/{{boardIdentifier}}/ کے اصول سب سے پہلے، لفظ بہ لفظ آتے ہیں۔ اپنے اصول ان کے بعد شامل کریں۔",
+  "create_board_requirements_field": "تقاضے",
+  "create_board_directory_unmet": "ان کے بغیر بورڈ /{{boardIdentifier}}/ کے لیے مقابلہ نہیں کر سکتا: {{requirements}}",
+  "create_board_change_later": "آپ یہ ترتیبات بعد میں بورڈ کی ترتیبات میں تبدیل کر سکتے ہیں۔"
 }

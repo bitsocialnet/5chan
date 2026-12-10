@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "\"{{name}}\" মাল্টিবোর্ডটি মুছবেন?",
   "multiboard_delete_failed": "মাল্টিবোর্ডটি মোছা যায়নি: {{error}}",
   "no_saved_multiboards": "কোনো সংরক্ষিত মাল্টিবোর্ড নেই। <1>/all/</1>-এর ক্যাটাগরি মেনুতে Add Custom… দিয়ে, অথবা কোনো বোর্ডে [মাল্টিবোর্ডে যোগ করুন] দিয়ে একটি তৈরি করুন।",
-  "pass_auth_message_placeholder": "স্বাক্ষর করার বার্তা দেখতে আপনার ওয়ালেট ঠিকানা লিখুন।"
+  "pass_auth_message_placeholder": "স্বাক্ষর করার বার্তা দেখতে আপনার ওয়ালেট ঠিকানা লিখুন।",
+  "create_board_type_field": "ধরন",
+  "create_board_type_directory": "ডিরেক্টরির জন্য প্রতিযোগিতা",
+  "create_board_type_own": "আপনার নিজের বোর্ড",
+  "create_board_directory_field": "ডিরেক্টরি",
+  "create_board_directory_placeholder": "একটি ডিরেক্টরি নির্বাচন করুন",
+  "create_board_spam_protection_field": "স্প্যাম সুরক্ষা",
+  "create_board_spam_protection_on": "চালু। নতুন পোস্টকারীদের স্প্যাম যাচাই করা হয়, এবং তাদের পোস্ট অনুমোদনের জন্য মডারেশন সারিতে অপেক্ষা করে।",
+  "create_board_submit_to_directory": "/{{boardIdentifier}}/-এর জন্য প্রতিযোগিতা করতে, <1>বোর্ডটি /{{boardIdentifier}}/ ডিরেক্টরিতে জমা দিন</1>। জমা দেওয়া একটি ভোট হিসেবে গণ্য হয় এবং এর জন্য একটি 5chan Pass লাগে।",
+  "create_board_directory_tip": "বোর্ডটি ডিরেক্টরির নিয়ম ও সেটিংস কপি করে, যাতে এটি ডিরেক্টরির জন্য প্রতিযোগিতা করতে পারে।",
+  "create_board_directory_rules_tip": "/{{boardIdentifier}}/-এর নিয়মগুলো হুবহু, সবার আগে থাকে। এরপর আপনার নিজের নিয়ম যোগ করুন।",
+  "create_board_requirements_field": "শর্তাবলি",
+  "create_board_directory_unmet": "এগুলো ছাড়া বোর্ডটি /{{boardIdentifier}}/-এর জন্য প্রতিযোগিতা করতে পারবে না: {{requirements}}",
+  "create_board_change_later": "আপনি পরে বোর্ড সেটিংসে এই সেটিংস পরিবর্তন করতে পারবেন।"
 }

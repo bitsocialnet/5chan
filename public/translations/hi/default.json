@@ -622,5 +622,18 @@
   "delete_multiboard_confirm": "मल्टीबोर्ड \"{{name}}\" हटाएँ?",
   "multiboard_delete_failed": "मल्टीबोर्ड हटाया नहीं जा सका: {{error}}",
   "no_saved_multiboards": "कोई सहेजा गया मल्टीबोर्ड नहीं है। <1>/all/</1> पर श्रेणी मेनू में Add Custom… से, या किसी बोर्ड पर [मल्टीबोर्ड में जोड़ें] से एक बनाएँ।",
-  "pass_auth_message_placeholder": "हस्ताक्षर करने का संदेश देखने के लिए अपना वॉलेट पता दर्ज करें।"
+  "pass_auth_message_placeholder": "हस्ताक्षर करने का संदेश देखने के लिए अपना वॉलेट पता दर्ज करें।",
+  "create_board_type_field": "प्रकार",
+  "create_board_type_directory": "डायरेक्टरी के लिए प्रतिस्पर्धा करें",
+  "create_board_type_own": "आपका अपना बोर्ड",
+  "create_board_directory_field": "डायरेक्टरी",
+  "create_board_directory_placeholder": "डायरेक्टरी चुनें",
+  "create_board_spam_protection_field": "स्पैम सुरक्षा",
+  "create_board_spam_protection_on": "चालू। नए पोस्ट करने वालों की स्पैम जाँच होती है, और उनकी पोस्ट मंजूरी के लिए मॉडरेटर कतार में प्रतीक्षा करती हैं।",
+  "create_board_submit_to_directory": "/{{boardIdentifier}}/ के लिए प्रतिस्पर्धा करने हेतु, <1>इसे /{{boardIdentifier}}/ डायरेक्टरी में सबमिट करें</1>। सबमिट करना एक वोट माना जाता है और इसके लिए 5chan Pass चाहिए।",
+  "create_board_directory_tip": "बोर्ड डायरेक्टरी के नियम और सेटिंग्स कॉपी करता है, ताकि वह डायरेक्टरी के लिए प्रतिस्पर्धा कर सके।",
+  "create_board_directory_rules_tip": "/{{boardIdentifier}}/ के नियम सबसे पहले, शब्दशः आते हैं। अपने नियम उनके बाद जोड़ें।",
+  "create_board_requirements_field": "आवश्यकताएँ",
+  "create_board_directory_unmet": "इनके बिना बोर्ड /{{boardIdentifier}}/ के लिए प्रतिस्पर्धा नहीं कर सकता: {{requirements}}",
+  "create_board_change_later": "आप इन सेटिंग्स को बाद में बोर्ड सेटिंग्स में बदल सकते हैं।"
 }
