@@ -626,5 +626,7 @@
   "forge_check_site_not_allowed": "Kontrolli anti-bot i Forge Images nuk funksionon në adresën e këtij sajti. Ngarko skedarin nga 5chan.app ose ngjit një lidhje drejt një skedari të strehuar diku tjetër.",
   "forge_check_blocked": "Kontrolli anti-bot i Cloudflare nuk u ngarkua dot. Një bllokues reklamash, një shtesë e shfletuesit ose një filtër rrjeti mund ta bllokojë challenges.cloudflare.com.",
   "forge_check_failed": "Kontrolli anti-bot i Cloudflare nuk mundi ta verifikojë këtë shfletues. Provo përsëri. Nëse vazhdon të dështojë, kontrollo datën dhe orën e kësaj pajisjeje dhe provo pa VPN ose shtesa të shfletuesit.",
-  "media_hosting_unavailable_on_site": "Ngarkimi i skedarëve nuk është i disponueshëm në adresën e këtij sajti. Ngarko skedarin nga 5chan.app ose ngjit një lidhje drejt një skedari të strehuar diku tjetër."
+  "media_hosting_unavailable_on_site": "Ngarkimi i skedarëve nuk është i disponueshëm në adresën e këtij sajti. Ngarko skedarin nga 5chan.app ose ngjit një lidhje drejt një skedari të strehuar diku tjetër.",
+  "crosspost": "Crosspost",
+  "crosspost_unverified": "i paverifikuar"
 }

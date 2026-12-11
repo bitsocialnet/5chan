@@ -626,5 +626,7 @@
   "forge_check_site_not_allowed": "Kontrola proti botům od Forge Images na adrese tohoto webu nefunguje. Nahraj soubor přes 5chan.app nebo vlož odkaz na soubor uložený jinde.",
   "forge_check_blocked": "Kontrolu proti botům od Cloudflare se nepodařilo načíst. Doménu challenges.cloudflare.com možná blokuje blokátor reklam, rozšíření prohlížeče nebo síťový filtr.",
   "forge_check_failed": "Kontrola proti botům od Cloudflare nedokázala ověřit tento prohlížeč. Zkus to znovu. Pokud to bude dál selhávat, zkontroluj datum a čas na tomto zařízení a zkus to bez VPN nebo rozšíření prohlížeče.",
-  "media_hosting_unavailable_on_site": "Nahrávání souborů není na adrese tohoto webu k dispozici. Nahraj soubor přes 5chan.app nebo vlož odkaz na soubor uložený jinde."
+  "media_hosting_unavailable_on_site": "Nahrávání souborů není na adrese tohoto webu k dispozici. Nahraj soubor přes 5chan.app nebo vlož odkaz na soubor uložený jinde.",
+  "crosspost": "Crosspost",
+  "crosspost_unverified": "neověřeno"
 }

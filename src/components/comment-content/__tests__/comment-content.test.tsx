@@ -52,6 +52,8 @@ type TestComment = {
   removed?: boolean;
   state?: string;
   communityAddress?: string;
+  crosspost?: { cid: string; comment: Record<string, unknown> };
+  spoiler?: boolean;
   timestamp?: number;
 };
 
@@ -240,6 +242,11 @@ vi.mock('../../reply-quote-preview/reply-quote-preview', () => ({
     ),
 }));
 
+vi.mock('../../crosspost-embed/crosspost-embed', () => ({
+  default: ({ crosspost, spoiler }: { crosspost: { cid: string }; spoiler?: boolean }) =>
+    createElement('div', { 'data-spoiler': String(Boolean(spoiler)), 'data-testid': 'crosspost-embed' }, crosspost.cid),
+}));
+
 vi.mock('../../markdown/markdown', () => ({
   default: ({ content, purgedQuoteNumbers }: { content?: string; purgedQuoteNumbers?: ReadonlySet<number> }) =>
     createElement('div', { 'data-purged-quote-numbers': [...(purgedQuoteNumbers ?? [])].join(','), 'data-testid': 'markdown' }, content),
@@ -400,6 +407,42 @@ describe('CommentContent', () => {
     );
     expect(container.querySelector('strong')?.textContent).toBe('banned');
     expect(Array.from(container.querySelectorAll('[data-testid="markdown"]')).map((node) => node.getAttribute('data-purged-quote-numbers'))).toContain('161');
+  });
+
+  it('shows the reposted comment of a crosspost after the text the crossposter added, and alone when none was added', async () => {
+    const crosspost = { cid: 'source-cid', comment: { content: 'Source body' } };
+
+    await renderContent({ cid: 'post-1', content: 'my take', postCid: 'post-1', crosspost });
+    // the embed is downloaded on first use
+    await act(async () => {
+      await import('../../crosspost-embed');
+    });
+
+    const blockquote = container.querySelector('blockquote');
+    const embed = container.querySelector('[data-testid="crosspost-embed"]');
+    expect(embed?.textContent).toBe('source-cid');
+    expect(embed?.getAttribute('data-spoiler')).toBe('false');
+    expect(blockquote?.lastChild).toBe(embed);
+    expect(queryMarkdownText()).toEqual(['my take']);
+
+    await renderContent({ cid: 'post-2', postCid: 'post-2', crosspost });
+
+    expect(container.querySelector('blockquote')?.textContent).toBe('source-cid');
+
+    // the crossposter's spoiler mark reaches the reposted comment's files
+    await renderContent({ cid: 'post-3', postCid: 'post-3', spoiler: true, crosspost });
+
+    expect(container.querySelector('[data-testid="crosspost-embed"]')?.getAttribute('data-spoiler')).toBe('true');
+  });
+
+  it('leaves the reposted comment out of a removed or deleted crosspost', async () => {
+    const crosspost = { cid: 'source-cid', comment: { content: 'Source body' } };
+
+    await renderContent({ cid: 'post-1', postCid: 'post-1', removed: true, crosspost });
+    expect(container.querySelector('[data-testid="crosspost-embed"]')).toBeNull();
+
+    await renderContent({ cid: 'post-1', postCid: 'post-1', deleted: true, crosspost });
+    expect(container.querySelector('[data-testid="crosspost-embed"]')).toBeNull();
   });
 
   it('renders prepended content before reply quote previews and markdown', async () => {

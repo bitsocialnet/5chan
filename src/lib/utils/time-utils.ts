@@ -31,7 +31,12 @@ export const getFormattedDate = (commentTimestamp: number) => {
     return '';
   }
   const locale = i18next.language || 'en';
-  const string = getDateTimeFormatter(locale).format(new Date(commentTimestamp * 1000));
+  const date = new Date(commentTimestamp * 1000);
+  // A signed timestamp can be any positive integer; one past the Date range would make the formatter throw.
+  if (isNaN(date.getTime())) {
+    return '';
+  }
+  const string = getDateTimeFormatter(locale).format(date);
   if (locale.startsWith('ar')) {
     return string;
   }

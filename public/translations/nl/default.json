@@ -626,5 +626,7 @@
   "forge_check_site_not_allowed": "De botcontrole van Forge Images werkt niet op het adres van deze site. Upload via 5chan.app of plak een link naar een bestand dat ergens anders gehost wordt.",
   "forge_check_blocked": "De botcontrole van Cloudflare kon niet worden geladen. Mogelijk blokkeert een adblocker, browserextensie of netwerkfilter challenges.cloudflare.com.",
   "forge_check_failed": "De botcontrole van Cloudflare kon deze browser niet verifiëren. Probeer het opnieuw. Blijft het mislukken, controleer dan de datum en tijd van dit apparaat en probeer het zonder VPN of browserextensies.",
-  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via 5chan.app of plak een link naar een bestand dat ergens anders gehost wordt."
+  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via 5chan.app of plak een link naar een bestand dat ergens anders gehost wordt.",
+  "crosspost": "Crosspost",
+  "crosspost_unverified": "niet geverifieerd"
 }

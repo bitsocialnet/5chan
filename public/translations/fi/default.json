@@ -626,5 +626,7 @@
   "forge_check_site_not_allowed": "Forge Imagesin bottitarkistus ei toimi tämän sivuston osoitteessa. Lataa tiedosto osoitteessa 5chan.app tai liitä linkki muualla säilytettyyn tiedostoon.",
   "forge_check_blocked": "Cloudflaren bottitarkistusta ei voitu ladata. Mainosten esto, selainlaajennus tai verkkosuodatin saattaa estää osoitteen challenges.cloudflare.com.",
   "forge_check_failed": "Cloudflaren bottitarkistus ei pystynyt vahvistamaan tätä selainta. Yritä uudelleen. Jos ongelma jatkuu, tarkista tämän laitteen päivämäärä ja kellonaika ja kokeile ilman VPN:ää tai selainlaajennuksia.",
-  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa 5chan.app tai liitä linkki muualla säilytettyyn tiedostoon."
+  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa 5chan.app tai liitä linkki muualla säilytettyyn tiedostoon.",
+  "crosspost": "Ristiinpostaus",
+  "crosspost_unverified": "vahvistamaton"
 }

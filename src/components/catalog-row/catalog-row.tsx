@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useFloating, offset, size, Placement } from '@floating-ui/react';
-import { Comment, useReplies } from '@bitsocial/bitsocial-react-hooks';
+import { Comment, type Crosspost, useCrosspost, useReplies } from '@bitsocial/bitsocial-react-hooks';
 import getShortAddress from '../../lib/get-short-address';
 import { getSpoilerThumbnail } from '../../lib/spoiler-thumbnails';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
@@ -31,7 +31,7 @@ import PosterTrip from '../poster-trip';
 import styles from './catalog-row.module.css';
 import capitalize from 'lodash/capitalize';
 import { selectPostMenuProps } from '../../lib/utils/post-menu-props';
-import { getCommentCommunityAddress, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getBareCrosspostChain, getCommentCommunityAddress, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getAuthorBadge } from '../../lib/utils/author-display-utils';
 import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 
@@ -106,228 +106,282 @@ const PinnedThreadPage = ({ cid, communityAddress }: { cid: string; communityAdd
   );
 };
 
+interface CatalogPostProps {
+  matchedFilterColor?: string;
+  post: Comment;
+  showHiddenPost?: boolean;
+  showPinnedThreads?: boolean;
+}
+
+interface CatalogPostCellProps extends CatalogPostProps {
+  /** The comment a bare crosspost reposts, shown in its place while its board has not taken it down. */
+  repostedComment?: Comment;
+  /** Whether the reposted comment, or any crosspost on the way to it, is marked as a spoiler. */
+  repostedSpoiler?: boolean;
+}
+
+const CatalogPostCell = ({ matchedFilterColor, post, repostedComment, repostedSpoiler, showHiddenPost = false, showPinnedThreads = false }: CatalogPostCellProps) => {
+  const { t } = useTranslation();
+  const resolvedPost = useMemo(() => withResolvedCommentCommunityAddress(post), [post]);
+  const { cid, locked, pinned, replyCount, communityAddress, timestamp } = resolvedPost || {};
+  // A crosspost that adds nothing would be an empty cell, so its cell shows the reposted comment's own text and
+  // files, labeled as a crosspost. That record is signed by its author only, so its board-set thumbnail stays out.
+  const { content, link, linkHeight, linkWidth, title } = repostedComment || resolvedPost || {};
+  // A spoiler mark on the crosspost, or on any crosspost it reposts through, covers the reposted file too.
+  const spoiler = Boolean(resolvedPost?.spoiler || (repostedComment && repostedSpoiler));
+  const thumbnailUrl = repostedComment ? undefined : resolvedPost?.thumbnailUrl;
+  const gallery = (repostedComment || resolvedPost)?.gallery;
+  const archived = isCommentArchived(resolvedPost);
+  const linkCount = useCountLinksInReplies(resolvedPost);
+
+  const linkMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
+  const commentMediaInfo = getCoverMediaInfo(linkMediaInfo, gallery);
+  const isLinkCover = commentMediaInfo === linkMediaInfo;
+  const hasThumbnail = getHasThumbnail(commentMediaInfo, commentMediaInfo?.url);
+
+  const { hidden } = useHide({ cid, comment: resolvedPost });
+  const shouldMaskPost = hidden && !showHiddenPost;
+  const pinnedThread = usePinnedCatalogThreadsStore((state) => (cid ? state.pinnedThreads[cid] : undefined));
+  // Only the catalog marks pins; its hidden threads list shows threads as they are, like 4chan's hidden mode.
+  const isPinned = Boolean(pinnedThread) && showPinnedThreads && !showHiddenPost;
+  const newReplyCount = pinnedThread ? getPinnedThreadNewReplyCount(pinnedThread, replyCount) : 0;
+
+  const location = useLocation();
+  const params = useParams();
+  const isInAllView = isAllView(location.pathname);
+  const isInSubscriptionsView = isSubscriptionsView(location.pathname, params);
+  const directories = useDirectories();
+  const directoryEntry = findDirectoryByAddress(directories, communityAddress);
+  const { isCommentAuthorMod } = useEditCommentPrivileges({ commentAuthorAddress: resolvedPost?.author?.address, communityAddress });
+  // Dice and fortune markers follow the rules of the board a comment was posted to, so a reposted comment's text is
+  // left as written, as in the thread's embed.
+  const markerFreeContent = repostedComment
+    ? content
+    : content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
+  // A staff post renders its BBCode in the thread, so the plain-text teaser keeps only the tagged text.
+  const teaserContent = markerFreeContent && isCommentAuthorMod && !repostedComment ? stripBbcode(markerFreeContent) : markerFreeContent;
+  const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;
+  const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : '';
+  const postMenuProps = useMemo(() => selectPostMenuProps(resolvedPost), [resolvedPost]);
+
+  const postLink = boardPath ? `/${boardPath}/thread/${cid}` : `/thread/${cid}`;
+  const prefetchThread = usePrefetchIntent({ commentCid: cid, communityAddress });
+
+  const threadIcons = (
+    <div className={styles.threadIcons}>
+      {pinned && <span className={styles.stickyIcon} title={t('sticky')} />}
+      {locked && <span className={styles.closedIcon} title={t('closed')} />}
+      {archived && <span className={styles.archivedIcon} title={t('archived')} />}
+    </div>
+  );
+
+  const [hoveredCid, setHoveredCid] = useState<string | null>(null);
+  const [showPortal, setShowPortal] = useState<boolean>(false);
+  const placementRef = useRef<Placement>('right-start');
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const { refs, floatingStyles, update } = useFloating({
+    open: showPortal,
+    placement: placementRef.current,
+    middleware: [
+      offset({ mainAxis: 5 }),
+      size({
+        apply({ elements }) {
+          const referenceElement = refs.reference.current;
+          if (referenceElement) {
+            const availableWidthToTheRight = window.innerWidth - (referenceElement.getBoundingClientRect().left + referenceElement.getBoundingClientRect().width);
+            const availableWidthToTheLeft = referenceElement.getBoundingClientRect().left;
+            const minWidth = window.innerWidth * 0.25;
+
+            if (availableWidthToTheRight >= minWidth) {
+              placementRef.current = 'right-start';
+              elements.floating.style.maxWidth = `${availableWidthToTheRight - 40}px`;
+            } else if (availableWidthToTheLeft >= minWidth) {
+              placementRef.current = 'left-start';
+              elements.floating.style.maxWidth = `${availableWidthToTheLeft - 25}px`;
+            } else if (availableWidthToTheRight > availableWidthToTheLeft) {
+              placementRef.current = 'right-start';
+              elements.floating.style.maxWidth = `${availableWidthToTheRight - 40}px`;
+            } else {
+              placementRef.current = 'left-start';
+              elements.floating.style.maxWidth = `${availableWidthToTheLeft - 25}px`;
+            }
+          }
+        },
+      }),
+    ],
+  });
+
+  useEffect(() => {
+    if (showPortal) update();
+  }, [showPortal, update]);
+
+  const postContent = (
+    <div className={`${styles.teaser} ${shouldMaskPost && styles.hidden}`}>
+      {shouldMaskPost ? (
+        <b>({t('hidden')})</b>
+      ) : (
+        <>
+          {repostedComment && `${t('crosspost')}: `}
+          {title && (
+            <span>
+              <b>{title}</b>
+              {teaserContent ? ': ' : ''}
+            </span>
+          )}
+          {teaserContent && removeMarkdown(teaserContent, CATALOG_PREVIEW_MARKDOWN_OPTIONS)}
+        </>
+      )}
+    </div>
+  );
+
+  const imageSize = useCatalogStyleStore((state) => state.imageSize);
+  const showOPComment = useCatalogStyleStore((state) => state.showOPComment);
+  const maxWidth = imageSize === 'Large' ? '250px' : '150px';
+  const maxHeight = imageSize === 'Large' ? '250px' : '150px';
+  const CSSProperties = {
+    '--maxWidth': maxWidth,
+    '--maxHeight': maxHeight,
+  } as React.CSSProperties;
+
+  const isTextOnlyThread = !hasThumbnail;
+
+  return (
+    <>
+      <div className={`${styles.post} ${imageSize === 'Large' ? styles.large : ''}`} style={CSSProperties}>
+        <div
+          onMouseOver={() => {
+            setHoveredCid(cid);
+            prefetchThread.onMouseEnter?.();
+          }}
+          onFocus={() => {
+            setHoveredCid(cid);
+            prefetchThread.onFocus?.();
+          }}
+          onMouseLeave={() => {
+            setHoveredCid(null);
+            prefetchThread.onMouseLeave?.();
+          }}
+          onBlur={() => {
+            setHoveredCid(null);
+            prefetchThread.onBlur?.();
+          }}
+        >
+          {shouldMaskPost ? (
+            <Link to={postLink}>
+              <span className={styles.hiddenThumbnail} />
+            </Link>
+          ) : hasThumbnail ? (
+            <>
+              {shouldShowSnow() && hasThumbnail && <img src='assets/xmashat.gif' className={styles.xmasHat} alt='' />}
+              <Link
+                to={postLink}
+                onMouseOver={() => (timeoutRef.current = setTimeout(() => setShowPortal(true), 250))}
+                onFocus={() => (timeoutRef.current = setTimeout(() => setShowPortal(true), 250))}
+                onMouseLeave={() => {
+                  setShowPortal(false);
+                  if (timeoutRef.current) {
+                    clearTimeout(timeoutRef.current);
+                    timeoutRef.current = null;
+                  }
+                }}
+                onBlur={() => {
+                  setShowPortal(false);
+                  if (timeoutRef.current) {
+                    clearTimeout(timeoutRef.current);
+                    timeoutRef.current = null;
+                  }
+                }}
+              >
+                <div className={`${styles.mediaPaddingWrapper} ${shouldMaskPost && styles.hidden}`} ref={refs.setReference}>
+                  {threadIcons}
+                  {spoiler ? (
+                    <img src={getSpoilerThumbnail(communityAddress, directories)} alt='' className={isPinned ? styles.pinned : undefined} />
+                  ) : (
+                    <CatalogPostMedia
+                      cid={cid}
+                      commentMediaInfo={commentMediaInfo}
+                      linkWidth={isLinkCover ? linkWidth : commentMediaInfo?.linkWidth}
+                      linkHeight={isLinkCover ? linkHeight : commentMediaInfo?.linkHeight}
+                      matchedFilterColor={matchedFilterColor}
+                      pinned={isPinned}
+                    />
+                  )}
+                </div>
+              </Link>
+            </>
+          ) : (
+            threadIcons
+          )}
+          <div className={styles.meta} title={`${requirePostLinkIsMedia ? '(R)eplies / (I)mage Replies' : '(R)eplies / (L)ink Replies'}${isPinned ? ' / (P)age' : ''}`}>
+            R: <b>{replyCount || '0'}</b>
+            {/* 4chan writes the zero count without a space. */}
+            {isPinned && (newReplyCount > 0 ? ` (+${newReplyCount})` : '(+0)')}
+            {linkCount > 0 && (
+              <span>
+                {' '}
+                / {requirePostLinkIsMedia ? 'I' : 'L'}: <b>{linkCount}</b>
+              </span>
+            )}
+            {isPinned && cid && <PinnedThreadPage cid={cid} communityAddress={communityAddress} />}
+            <span className={`${styles.postMenu} ${hoveredCid && styles.postMenuVisible}`}>
+              <PostMenuDesktop postMenu={postMenuProps} />
+            </span>
+          </div>
+          <div className={styles.postContent}>{(showOPComment || isTextOnlyThread) && (hasThumbnail ? postContent : <Link to={postLink}>{postContent}</Link>)}</div>
+        </div>
+      </div>
+      {showPortal && (
+        <CatalogPostPreview
+          post={resolvedPost}
+          visible={hoveredCid === cid}
+          showCommunityAddress={isInAllView || isInSubscriptionsView}
+          floatingRef={refs.setFloating}
+          floatingStyles={floatingStyles}
+        />
+      )}
+    </>
+  );
+};
+
+interface BareCrosspostCellProps extends CatalogPostProps {
+  chain: Crosspost[];
+  index: number;
+  /** Whether a crosspost earlier in the chain is marked as a spoiler. */
+  spoiler?: boolean;
+}
+
+/**
+ * One step down a chain of bare crossposts. Each step loads its reposted comment's board update, and the cell stops
+ * showing the chain's end once any step's board says its comment was removed, deleted or purged, as the thread's
+ * embed does. A spoiler mark on any step, signed or set later on its board, covers the file. Only bare crossposts
+ * mount this, so other cells do not follow the account the lookup reads.
+ */
+const BareCrosspostCell = ({ chain, index, spoiler: inheritedSpoiler = false, ...cellProps }: BareCrosspostCellProps) => {
+  const source = useCrosspost({ crosspost: chain[index] });
+  const isUnavailable = source.isCommunityVerified && Boolean(source.removed || source.deleted || source.commentModeration?.purged);
+  const spoiler = Boolean(inheritedSpoiler || source.spoiler || chain[index].comment?.spoiler);
+  // Once the board confirms the comment, its text is the board's current one, which carries the author's edits, as in
+  // the thread's embed. Its title and files cannot be edited, so they stay the signed ones.
+  const signedComment = chain[index].comment;
+  const currentContent = source.isCommunityVerified ? source.content : signedComment?.content;
+  const repostedComment = useMemo(
+    () => (signedComment && currentContent !== signedComment.content ? { ...signedComment, content: currentContent } : signedComment),
+    [currentContent, signedComment],
+  );
+  if (isUnavailable) return <CatalogPostCell {...cellProps} />;
+  // A step that was bare when signed and was given text since is where the chain ends, as in the thread's embed.
+  const hasTextNow = Boolean(repostedComment?.content?.trim());
+  if (index < chain.length - 1 && !hasTextNow) return <BareCrosspostCell {...cellProps} chain={chain} index={index + 1} spoiler={spoiler} />;
+  return <CatalogPostCell {...cellProps} repostedComment={repostedComment} repostedSpoiler={spoiler} />;
+};
+
 // Memoize CatalogPost to prevent rerenders when parent rerenders due to updatingState
 const CatalogPost = memo(
-  ({
-    matchedFilterColor,
-    post,
-    showHiddenPost = false,
-    showPinnedThreads = false,
-  }: {
-    matchedFilterColor?: string;
-    post: Comment;
-    showHiddenPost?: boolean;
-    showPinnedThreads?: boolean;
-  }) => {
-    const { t } = useTranslation();
-    const resolvedPost = useMemo(() => withResolvedCommentCommunityAddress(post), [post]);
-    const { cid, content, link, linkHeight, linkWidth, locked, pinned, replyCount, spoiler, communityAddress, timestamp, title, thumbnailUrl } = resolvedPost || {};
-    const archived = isCommentArchived(resolvedPost);
-    const linkCount = useCountLinksInReplies(resolvedPost);
-
-    const linkMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
-    const commentMediaInfo = getCoverMediaInfo(linkMediaInfo, resolvedPost?.gallery);
-    const isLinkCover = commentMediaInfo === linkMediaInfo;
-    const hasThumbnail = getHasThumbnail(commentMediaInfo, commentMediaInfo?.url);
-
-    const { hidden } = useHide({ cid, comment: resolvedPost });
-    const shouldMaskPost = hidden && !showHiddenPost;
-    const pinnedThread = usePinnedCatalogThreadsStore((state) => (cid ? state.pinnedThreads[cid] : undefined));
-    // Only the catalog marks pins; its hidden threads list shows threads as they are, like 4chan's hidden mode.
-    const isPinned = Boolean(pinnedThread) && showPinnedThreads && !showHiddenPost;
-    const newReplyCount = pinnedThread ? getPinnedThreadNewReplyCount(pinnedThread, replyCount) : 0;
-
-    const location = useLocation();
-    const params = useParams();
-    const isInAllView = isAllView(location.pathname);
-    const isInSubscriptionsView = isSubscriptionsView(location.pathname, params);
-    const directories = useDirectories();
-    const directoryEntry = findDirectoryByAddress(directories, communityAddress);
-    const { isCommentAuthorMod } = useEditCommentPrivileges({ commentAuthorAddress: resolvedPost?.author?.address, communityAddress });
-    const markerFreeContent = content && stripPostOptionMarkers(content, { directoryCode: getDirectoryCodeForIdentifier(communityAddress, directories), timestamp });
-    // A staff post renders its BBCode in the thread, so the plain-text teaser keeps only the tagged text.
-    const teaserContent = markerFreeContent && isCommentAuthorMod ? stripBbcode(markerFreeContent) : markerFreeContent;
-    const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;
-    const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : '';
-    const postMenuProps = useMemo(() => selectPostMenuProps(resolvedPost), [resolvedPost]);
-
-    const postLink = boardPath ? `/${boardPath}/thread/${cid}` : `/thread/${cid}`;
-    const prefetchThread = usePrefetchIntent({ commentCid: cid, communityAddress });
-
-    const threadIcons = (
-      <div className={styles.threadIcons}>
-        {pinned && <span className={styles.stickyIcon} title={t('sticky')} />}
-        {locked && <span className={styles.closedIcon} title={t('closed')} />}
-        {archived && <span className={styles.archivedIcon} title={t('archived')} />}
-      </div>
-    );
-
-    const [hoveredCid, setHoveredCid] = useState<string | null>(null);
-    const [showPortal, setShowPortal] = useState<boolean>(false);
-    const placementRef = useRef<Placement>('right-start');
-    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-    const { refs, floatingStyles, update } = useFloating({
-      open: showPortal,
-      placement: placementRef.current,
-      middleware: [
-        offset({ mainAxis: 5 }),
-        size({
-          apply({ elements }) {
-            const referenceElement = refs.reference.current;
-            if (referenceElement) {
-              const availableWidthToTheRight = window.innerWidth - (referenceElement.getBoundingClientRect().left + referenceElement.getBoundingClientRect().width);
-              const availableWidthToTheLeft = referenceElement.getBoundingClientRect().left;
-              const minWidth = window.innerWidth * 0.25;
-
-              if (availableWidthToTheRight >= minWidth) {
-                placementRef.current = 'right-start';
-                elements.floating.style.maxWidth = `${availableWidthToTheRight - 40}px`;
-              } else if (availableWidthToTheLeft >= minWidth) {
-                placementRef.current = 'left-start';
-                elements.floating.style.maxWidth = `${availableWidthToTheLeft - 25}px`;
-              } else if (availableWidthToTheRight > availableWidthToTheLeft) {
-                placementRef.current = 'right-start';
-                elements.floating.style.maxWidth = `${availableWidthToTheRight - 40}px`;
-              } else {
-                placementRef.current = 'left-start';
-                elements.floating.style.maxWidth = `${availableWidthToTheLeft - 25}px`;
-              }
-            }
-          },
-        }),
-      ],
-    });
-
-    useEffect(() => {
-      if (showPortal) update();
-    }, [showPortal, update]);
-
-    const postContent = (
-      <div className={`${styles.teaser} ${shouldMaskPost && styles.hidden}`}>
-        {shouldMaskPost ? (
-          <b>({t('hidden')})</b>
-        ) : (
-          <>
-            {title && (
-              <span>
-                <b>{title}</b>
-                {teaserContent ? ': ' : ''}
-              </span>
-            )}
-            {teaserContent && removeMarkdown(teaserContent, CATALOG_PREVIEW_MARKDOWN_OPTIONS)}
-          </>
-        )}
-      </div>
-    );
-
-    const imageSize = useCatalogStyleStore((state) => state.imageSize);
-    const showOPComment = useCatalogStyleStore((state) => state.showOPComment);
-    const maxWidth = imageSize === 'Large' ? '250px' : '150px';
-    const maxHeight = imageSize === 'Large' ? '250px' : '150px';
-    const CSSProperties = {
-      '--maxWidth': maxWidth,
-      '--maxHeight': maxHeight,
-    } as React.CSSProperties;
-
-    const isTextOnlyThread = !hasThumbnail;
-
-    return (
-      <>
-        <div className={`${styles.post} ${imageSize === 'Large' ? styles.large : ''}`} style={CSSProperties}>
-          <div
-            onMouseOver={() => {
-              setHoveredCid(cid);
-              prefetchThread.onMouseEnter?.();
-            }}
-            onFocus={() => {
-              setHoveredCid(cid);
-              prefetchThread.onFocus?.();
-            }}
-            onMouseLeave={() => {
-              setHoveredCid(null);
-              prefetchThread.onMouseLeave?.();
-            }}
-            onBlur={() => {
-              setHoveredCid(null);
-              prefetchThread.onBlur?.();
-            }}
-          >
-            {shouldMaskPost ? (
-              <Link to={postLink}>
-                <span className={styles.hiddenThumbnail} />
-              </Link>
-            ) : hasThumbnail ? (
-              <>
-                {shouldShowSnow() && hasThumbnail && <img src='assets/xmashat.gif' className={styles.xmasHat} alt='' />}
-                <Link
-                  to={postLink}
-                  onMouseOver={() => (timeoutRef.current = setTimeout(() => setShowPortal(true), 250))}
-                  onFocus={() => (timeoutRef.current = setTimeout(() => setShowPortal(true), 250))}
-                  onMouseLeave={() => {
-                    setShowPortal(false);
-                    if (timeoutRef.current) {
-                      clearTimeout(timeoutRef.current);
-                      timeoutRef.current = null;
-                    }
-                  }}
-                  onBlur={() => {
-                    setShowPortal(false);
-                    if (timeoutRef.current) {
-                      clearTimeout(timeoutRef.current);
-                      timeoutRef.current = null;
-                    }
-                  }}
-                >
-                  <div className={`${styles.mediaPaddingWrapper} ${shouldMaskPost && styles.hidden}`} ref={refs.setReference}>
-                    {threadIcons}
-                    {spoiler ? (
-                      <img src={getSpoilerThumbnail(communityAddress, directories)} alt='' className={isPinned ? styles.pinned : undefined} />
-                    ) : (
-                      <CatalogPostMedia
-                        cid={cid}
-                        commentMediaInfo={commentMediaInfo}
-                        linkWidth={isLinkCover ? linkWidth : commentMediaInfo?.linkWidth}
-                        linkHeight={isLinkCover ? linkHeight : commentMediaInfo?.linkHeight}
-                        matchedFilterColor={matchedFilterColor}
-                        pinned={isPinned}
-                      />
-                    )}
-                  </div>
-                </Link>
-              </>
-            ) : (
-              threadIcons
-            )}
-            <div className={styles.meta} title={`${requirePostLinkIsMedia ? '(R)eplies / (I)mage Replies' : '(R)eplies / (L)ink Replies'}${isPinned ? ' / (P)age' : ''}`}>
-              R: <b>{replyCount || '0'}</b>
-              {/* 4chan writes the zero count without a space. */}
-              {isPinned && (newReplyCount > 0 ? ` (+${newReplyCount})` : '(+0)')}
-              {linkCount > 0 && (
-                <span>
-                  {' '}
-                  / {requirePostLinkIsMedia ? 'I' : 'L'}: <b>{linkCount}</b>
-                </span>
-              )}
-              {isPinned && cid && <PinnedThreadPage cid={cid} communityAddress={communityAddress} />}
-              <span className={`${styles.postMenu} ${hoveredCid && styles.postMenuVisible}`}>
-                <PostMenuDesktop postMenu={postMenuProps} />
-              </span>
-            </div>
-            <div className={styles.postContent}>{(showOPComment || isTextOnlyThread) && (hasThumbnail ? postContent : <Link to={postLink}>{postContent}</Link>)}</div>
-          </div>
-        </div>
-        {showPortal && (
-          <CatalogPostPreview
-            post={resolvedPost}
-            visible={hoveredCid === cid}
-            showCommunityAddress={isInAllView || isInSubscriptionsView}
-            floatingRef={refs.setFloating}
-            floatingStyles={floatingStyles}
-          />
-        )}
-      </>
-    );
+  (props: CatalogPostProps) => {
+    // A crosspost that adds nothing would be an empty cell, so its cell shows the reposted comment instead.
+    const chain = getBareCrosspostChain(props.post);
+    return chain.length > 0 ? <BareCrosspostCell {...props} chain={chain} index={0} /> : <CatalogPostCell {...props} />;
   },
   (prevProps, nextProps) => {
     const prev = prevProps.post;

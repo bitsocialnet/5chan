@@ -626,5 +626,7 @@
   "forge_check_site_not_allowed": "La comprobación antibots de Forge Images no funciona en la dirección de este sitio. Sube el archivo desde 5chan.app o pega un enlace a un archivo alojado en otro sitio.",
   "forge_check_blocked": "No se pudo cargar la comprobación antibots de Cloudflare. Es posible que un bloqueador de anuncios, una extensión del navegador o un filtro de red esté bloqueando challenges.cloudflare.com.",
   "forge_check_failed": "La comprobación antibots de Cloudflare no pudo verificar este navegador. Inténtalo de nuevo. Si sigue fallando, revisa la fecha y la hora de este dispositivo e inténtalo sin VPN ni extensiones del navegador.",
-  "media_hosting_unavailable_on_site": "La subida de archivos no está disponible en la dirección de este sitio. Sube el archivo desde 5chan.app o pega un enlace a un archivo alojado en otro sitio."
+  "media_hosting_unavailable_on_site": "La subida de archivos no está disponible en la dirección de este sitio. Sube el archivo desde 5chan.app o pega un enlace a un archivo alojado en otro sitio.",
+  "crosspost": "Crosspost",
+  "crosspost_unverified": "sin verificar"
 }
