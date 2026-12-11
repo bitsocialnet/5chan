@@ -752,6 +752,42 @@ describe('use-directories', () => {
     }
   });
 
+  it('accepts a lasting upstream rollback after an hour even across reloads', async () => {
+    vi.useFakeTimers();
+    try {
+      let timestamp = 1_000_000;
+      let codes = ['mu'];
+      fetchMock.mockImplementation((url: unknown) =>
+        Promise.resolve(
+          createFetchResponse(isDefaultsUrl(url) ? { ...createRemoteDefaults(codes), updatedAt: timestamp } : createRemoteDirectoryList(getDirectoryCodeFromUrl(url))),
+        ),
+      );
+      renderHarness();
+      await flushEffects();
+      timestamp = 10;
+      codes = ['biz'];
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_600_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+      act(() => root.render(null));
+      __resetDirectoriesModuleStateForTests();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_540_000);
+      });
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['biz-posting.bso']);
+      expect(JSON.parse(localStorage.getItem(LOCALSTORAGE_KEY)!).lastPublishedTimestamp).toBe(10);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('remembers a proposal another tab saw published even after an older snapshot overwrites its history', async () => {
     const key = '5chan-published-proposal:h';
     mockDirectoryListFetches();

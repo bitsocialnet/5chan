@@ -44,6 +44,7 @@ const FETCH_TIMEOUT_MS = 10 * 1000;
 interface DirectorySnapshot extends DirectoriesData {
   publishedCodes: string[];
   lastPublishedTimestamp?: number;
+  rollbackFirstSeenAt?: number;
   defaults: DirectoryDefaultsData;
   lists: DirectoryList[];
 }
@@ -118,7 +119,8 @@ function readSavedSnapshot(): DirectorySnapshot | null {
       const publishedCodes = Array.isArray(raw.publishedCodes)
         ? raw.publishedCodes.filter((code: unknown) => typeof code === 'string')
         : Object.keys(defaults.directories);
-      return { ...data, defaults, lists, publishedCodes, lastPublishedTimestamp };
+      const rollbackFirstSeenAt = typeof raw.rollbackFirstSeenAt === 'number' && Number.isFinite(raw.rollbackFirstSeenAt) ? raw.rollbackFirstSeenAt : undefined;
+      return { ...data, defaults, lists, publishedCodes, lastPublishedTimestamp, rollbackFirstSeenAt };
     }
 
     // Older releases stored the primary boards, defaults and individual candidate lists separately.
@@ -203,16 +205,31 @@ const fetchJson = async (url: string): Promise<unknown> => {
   }
 };
 
+function saveSnapshot(snapshot: DirectorySnapshot) {
+  try {
+    // Store index membership and board data together, including an explicitly empty index.
+    localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify(snapshot));
+  } catch (error) {
+    console.warn('Failed to save directories to localStorage:', error);
+  }
+}
+
 async function refreshDirectories() {
   const previous = useDirectoryStore.getState();
   const retryListsOnly = Date.now() < indexRefreshAfter;
   const defaults = retryListsOnly ? previous.snapshot.defaults : readDefaults(await fetchJson(GITHUB_DEFAULTS_URL));
   if (!defaults) throw new Error('Invalid directory defaults response');
-  // A stale CDN response must not resurrect a removed directory.
+  // Allow a full refresh interval for the CDN to converge before trusting a lasting upstream rollback.
   if (defaults.updatedAt !== undefined && lastPublishedTimestamp !== undefined && defaults.updatedAt < lastPublishedTimestamp) {
-    indexRefreshAfter = Date.now() + FETCH_RETRY_DELAY_MS;
-    useDirectoryStore.setState({ loading: false, error: null });
-    return;
+    const now = Date.now();
+    const firstSeen = Math.min(previous.snapshot.rollbackFirstSeenAt ?? now, now);
+    if (now - firstSeen < CACHE_MAX_AGE_MS) {
+      const snapshot = previous.snapshot.rollbackFirstSeenAt === firstSeen ? previous.snapshot : { ...previous.snapshot, rollbackFirstSeenAt: firstSeen };
+      if (snapshot !== previous.snapshot) saveSnapshot(snapshot);
+      indexRefreshAfter = now + FETCH_RETRY_DELAY_MS;
+      useDirectoryStore.setState({ snapshot, loading: false, error: null });
+      return;
+    }
   }
   if (!retryListsOnly) indexRefreshAfter = Date.now() + CACHE_MAX_AGE_MS;
 
@@ -250,12 +267,7 @@ async function refreshDirectories() {
   const publishedCodes = mergeProposalHistory([...useDirectoryStore.getState().snapshot.publishedCodes, ...Object.keys(defaults.directories)]);
   lastPublishedTimestamp = defaults.updatedAt ?? lastPublishedTimestamp;
   const snapshot: DirectorySnapshot = { ...(data ?? { ...metadata, communities: [] }), defaults, lists, publishedCodes, lastPublishedTimestamp };
-  try {
-    // Store index membership and board data together, including an explicitly empty index.
-    localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify(snapshot));
-  } catch (error) {
-    console.warn('Failed to save directories to localStorage:', error);
-  }
+  saveSnapshot(snapshot);
   registerDirectoryCandidates(snapshot.communities, lists, publishedCodes);
   useDirectoryStore.setState({ snapshot, loading: false, error: null, listErrors });
 }
