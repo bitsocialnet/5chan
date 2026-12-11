@@ -553,6 +553,7 @@ const clickByText = async (scope: ParentNode, text: string, index = 0) => {
   const button = Array.from(scope.querySelectorAll('button')).filter((candidate) => candidate.textContent === text)[index] as HTMLButtonElement | undefined;
   await act(async () => {
     button?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.dynamicImportSettled();
   });
 };
 
@@ -1462,6 +1463,72 @@ describe('PostForm', () => {
         flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
       },
       expect.objectContaining({ finish: expect.any(Function) }),
+    );
+  });
+
+  it('uses a signed required country policy for a board without directory flags', async () => {
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
+      challenges: [{ ...FLAG_BOARD_CHALLENGES[1], publicOptions: { allowedFlags: 'country', requireFlag: 'true' } }],
+    };
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+    const table = container.querySelector('table')!;
+    const flagSelect = table.querySelector<HTMLSelectElement>('select[aria-label="flag"]')!;
+    expect(Array.from(flagSelect.options).map((option) => option.value)).toEqual(['country:auto']);
+    await dispatchInput(table.querySelector<HTMLTextAreaElement>('textarea')!, 'signed country post');
+    await clickByText(table, 'post');
+    expect(testState.publishPostMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: 'signed country post',
+        flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
+        challengeRequest: { challengeAnswers: { 0: 'bitsocial-flags:5chan:flag:country:auto' } },
+      }),
+      expect.anything(),
+    );
+  });
+
+  it('preserves a saved None and lets the author explicitly choose a sole required country flag', async () => {
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
+      challenges: [{ ...FLAG_BOARD_CHALLENGES[1], publicOptions: { allowedFlags: 'country', requireFlag: 'true' } }],
+    };
+    usePostFormDraftsStore.getState().updateDraft('/mu', { flag: 'none', content: 'saved opt-out' });
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+    const flagSelect = container.querySelector<HTMLSelectElement>('select[aria-label="flag"]')!;
+    expect(flagSelect.value).toBe('none');
+    expect(flagSelect.selectedOptions[0].disabled).toBe(true);
+    await clickByText(container, 'post');
+    expect(testState.publishPostMock).toHaveBeenLastCalledWith(expect.objectContaining({ flairs: undefined, challengeRequest: undefined }), expect.anything());
+    await dispatchChange(flagSelect, 'country:auto');
+    expect(container.querySelector('select[aria-label="flag"]')).toBe(flagSelect);
+    expect(flagSelect.value).toBe('country:auto');
+    await clickByText(container, 'post');
+    expect(testState.publishPostMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }] }),
+      expect.anything(),
+    );
+  });
+
+  it('uses signed optional flags for inline replies and preserves None', async () => {
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
+      challenges: [{ ...FLAG_BOARD_CHALLENGES[1], publicOptions: { allowedFlags: 'pony', requireFlag: 'false' } }],
+    };
+    await renderPostForm('/mu/thread/post-1');
+    await clickByText(container, 'post_a_reply');
+    const flagSelect = container.querySelector<HTMLSelectElement>('select[aria-label="flag"]')!;
+    expect(flagSelect.value).toBe('none');
+    expect(Array.from(flagSelect.options).some((option) => option.value.startsWith('country:') || option.value.startsWith('pol:'))).toBe(false);
+    await dispatchInput(container.querySelector<HTMLTextAreaElement>('textarea')!, 'optional reply');
+    await clickByText(container, 'post');
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ content: 'optional reply', flairs: undefined, challengeRequest: undefined }),
+      expect.anything(),
     );
   });
 

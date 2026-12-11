@@ -1,5 +1,5 @@
 import type { ForgeUploadAuthorizer } from '../../lib/forge-upload-authorization';
-import { type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type Ref, Suspense, use, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -51,7 +51,8 @@ import { getBoardPath, isDirectoryRoute } from '../../lib/utils/route-utils';
 import { getBoardCategoryCommunities } from '../../lib/utils/board-category-communities';
 import { useBoardCategoryFromSearch } from '../../hooks/use-saved-multiboards';
 import { isAllView, isCatalogView, isModQueueView, isModView, isPostPageView, isSubscriptionsView } from '../../lib/utils/view-utils';
-import { getCommentFlagOptionsForDirectory, getCommentFlagPublishOptionsForDirectory, type CommentFlagSelectOption } from '../../lib/comment-flag-selection';
+import type { CommentFlagSelectOption } from '../../lib/comment-flag-selection';
+import { createTrackedImport } from '../../lib/tracked-import';
 import { FLASH_TAG_OPTIONS, getFlashTagPublishOptionsForDirectoryCode, isFlashDirectoryCode, type FlashTagOption } from '../../lib/flash-tags';
 import { isMathDirectoryCode } from '../../lib/math-tags';
 import { isCodeTagDirectoryCode } from '../../lib/code-tags';
@@ -86,12 +87,16 @@ import BoardOfflineAlert from '../board-offline-alert';
 import BoardReachabilityAlert from '../board-reachability-alert';
 import BbcodeEditorToolbar, { BbcodePreview } from '../bbcode-editor-toolbar';
 import LoadingEllipsis from '../loading-ellipsis';
+import ImportErrorBoundary from '../import-error-boundary';
 import OekakiDrawingControls from '../oekaki-drawing-controls';
 import TexLogo from '../tex-logo';
 import PostOptionsErrorMessage from '../post-options-error-message';
 import styles from './post-form.module.css';
 import capitalize from 'lodash/capitalize';
 import debounce from 'lodash/debounce';
+
+// Flag policy is needed only after the form opens; use the shared tracked loader for cached opens and download failures.
+const loadCommentFlagSelection = createTrackedImport(() => import('../../lib/comment-flag-selection'));
 
 const FILE_LINK_PLACEHOLDER = 'https://website.com/image.jpg';
 const POST_FORM_FILE_DISPLAY_MAX_LENGTH = 28;
@@ -477,7 +482,10 @@ const PostFormFields = ({
         <td>{t('flag')}</td>
         <td>
           <select
-            key={flagOptions.map((option) => option.value).join('|')}
+            key={flagOptions
+              .filter((option) => !option.disabled)
+              .map((option) => option.value)
+              .join('|')}
             name='flag'
             aria-label={t('flag')}
             className={styles.flagSelector}
@@ -486,7 +494,7 @@ const PostFormFields = ({
             onChange={(event) => updateDraft({ flag: event.target.value })}
           >
             {flagOptions.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option key={option.value} value={option.value} disabled={option.disabled}>
                 {option.label}
               </option>
             ))}
@@ -694,6 +702,7 @@ const PostFormErrorRow = ({ ariaLive, children }: { ariaLive?: 'polite'; childre
 );
 
 const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: () => void; draftKey: string; hideForm: () => void; postCid: string }) => {
+  const { getCommentFlagOptionsForDirectory, getCommentFlagPublishOptionsForDirectory } = use(loadCommentFlagSelection());
   const { t } = useTranslation();
   const params = useParams();
   const location = useLocation();
@@ -841,7 +850,6 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
       : NO_FILE_NAMES;
   const requireCurrentLinkIsMedia = isInPostView ? requireReplyLinkIsMedia : requirePostLinkIsMedia;
   const currentMediaLoadError = getLinkMediaLoadStatus(url, mediaLoadResult) === 'error' ? getLinkMediaLoadError(url, t) : null;
-  const flagOptions = getCommentFlagOptionsForDirectory(directoryEntry);
   const showFlashUploadPrompt = isFlashDirectoryCode(postOptionsDirectoryCode);
   const showFlashTagSelector = showFlashUploadPrompt && !isInPostView;
   const showMathTagsPrompt = isMathDirectoryCode(postOptionsDirectoryCode) || isMathDirectoryCode(directoryEntry?.directoryCode);
@@ -852,6 +860,8 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
   const accountAddress = account?.author?.address;
   const roles = useCommunityField(effectiveBoardAddress, (community) => community?.roles);
   const accountRole = accountAddress ? roles?.[accountAddress]?.role : undefined;
+  const flagContext = { publicationType: isInPostView ? ('reply' as const) : ('post' as const), authorRole: accountAddress ? (accountRole ?? null) : undefined };
+  const flagOptions = getCommentFlagOptionsForDirectory(directoryEntry, communityChallenges, flagContext, draft.flag);
   const showBbcodeToolbar = hasModQueueAccessRole(accountRole) || (!effectiveBoardAddress && isInModView && accountCommunityAddresses.length > 0);
   const moderationPostingRoleLabel = getModerationPostingRoleLabel({ address: accountAddress, role: accountRole });
   const moderationPostingWarning = showBbcodeToolbar && moderationPostingRoleLabel ? `warning: posting as ${moderationPostingRoleLabel}` : undefined;
@@ -1033,7 +1043,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges);
+        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges, flagContext);
         const flashTagPublishOptions = getFlashTagPublishOptionsForDirectoryCode(postOptionsDirectoryCode, flashTagRef.current?.value);
         const flairs = mergeFlairs(flagPublishOptions.flairs, flashTagPublishOptions.flairs);
         const publishOptions = {
@@ -1295,7 +1305,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges);
+        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges, flagContext);
 
         // The board's spam blocker checks the reply before its file is uploaded, so a rejected author never uploads.
         let challengeRequest: { challengeAnswers: ChallengeAnswersByIndex } | undefined;
@@ -1642,7 +1652,13 @@ const PostForm = () => {
             <button type='button' className={`${styles.showFormButton} button`} onClick={toggleForm}>
               {showForm ? t('close_post_form') : isInPostView ? t('post_a_reply') : t('start_new_thread')}
             </button>
-            {showForm && <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />}
+            {showForm && (
+              <ImportErrorBoundary>
+                <Suspense fallback={<LoadingEllipsis string={t('loading')} />}>
+                  <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />
+                </Suspense>
+              </ImportErrorBoundary>
+            )}
           </>
         )}
         {isInCatalogView && <hr />}
@@ -1671,7 +1687,11 @@ const PostForm = () => {
           ]
         </div>
       ) : (
-        <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />
+        <ImportErrorBoundary>
+          <Suspense fallback={<LoadingEllipsis string={t('loading')} />}>
+            <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />
+          </Suspense>
+        </ImportErrorBoundary>
       )}
     </div>
   );
