@@ -141,12 +141,14 @@ let initialized = true;
 let subscribers = 0;
 let inFlight: Promise<void> | null = null;
 let refreshAfter = 0;
+let indexRefreshAfter = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 export const __resetDirectoriesModuleStateForTests = () => {
   clearTimeout(timer);
   timer = undefined;
   refreshAfter = 0;
+  indexRefreshAfter = 0;
   initialized = false;
   lastPublishedTimestamp = undefined;
   useDirectoryStore.setState({ snapshot: getBundledSnapshot(), loading: true, error: null, listErrors: {} });
@@ -165,19 +167,23 @@ const fetchJson = async (url: string): Promise<unknown> => {
 };
 
 async function refreshDirectories() {
-  const defaults = readDefaults(await fetchJson(GITHUB_DEFAULTS_URL));
+  const previous = useDirectoryStore.getState();
+  const retryListsOnly = Date.now() < indexRefreshAfter;
+  const defaults = retryListsOnly ? previous.snapshot.defaults : readDefaults(await fetchJson(GITHUB_DEFAULTS_URL));
   if (!defaults) throw new Error('Invalid directory defaults response');
+  if (!retryListsOnly) indexRefreshAfter = Date.now() + CACHE_MAX_AGE_MS;
   // A stale CDN response must not resurrect a removed directory.
   if (defaults.updatedAt !== undefined && lastPublishedTimestamp !== undefined && defaults.updatedAt < lastPublishedTimestamp) {
     useDirectoryStore.setState({ loading: false, error: null });
     return;
   }
 
-  const previousLists = new Map(useDirectoryStore.getState().snapshot.lists.map((list) => [list.directoryCode, list]));
+  const previousLists = new Map(previous.snapshot.lists.map((list) => [list.directoryCode, list]));
   const bundled = new Map(getVendoredDirectoryLists().map((list) => [list.directoryCode, list]));
   const listErrors: Record<string, Error> = {};
   const candidates = await Promise.all(
     Object.keys(defaults.directories).map(async (code) => {
+      if (retryListsOnly && !Object.hasOwn(previous.listErrors, code)) return previousLists.get(code) ?? null;
       try {
         const payload = await fetchJson(GITHUB_URL_TEMPLATE.replace('{code}', code));
         const list = normalizeDirectoryList(payload, code, defaults);
@@ -203,7 +209,7 @@ async function refreshDirectories() {
     directories: lists,
   });
   // Remember known codes so a retired board never reappears as a homepage proposal.
-  const publishedCodes = [...new Set([...useDirectoryStore.getState().snapshot.publishedCodes, ...Object.keys(defaults.directories)])];
+  const publishedCodes = [...new Set([...previous.snapshot.publishedCodes, ...Object.keys(defaults.directories)])];
   const snapshot: DirectorySnapshot = { ...(data ?? { ...metadata, communities: [] }), defaults, lists, publishedCodes };
   try {
     // Store index membership and board data together, including an explicitly empty index.
@@ -233,7 +239,7 @@ function checkFreshness() {
   if (inFlight || Date.now() < refreshAfter) return;
   inFlight = refreshDirectories()
     .then(() => {
-      refreshAfter = Date.now() + CACHE_MAX_AGE_MS;
+      refreshAfter = Object.keys(useDirectoryStore.getState().listErrors).length ? Math.min(indexRefreshAfter, Date.now() + FETCH_RETRY_DELAY_MS) : indexRefreshAfter;
     })
     .catch((error: Error) => {
       console.warn('Failed to fetch directories from GitHub:', error);

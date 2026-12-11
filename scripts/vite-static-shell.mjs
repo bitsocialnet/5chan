@@ -156,8 +156,8 @@ const SHELL_SCRIPT = `(function () {
     if (savedIndex) {
       var saved = JSON.parse(savedIndex);
       if (!Array.isArray(saved.communities) || (${directoryFrameSignature.toString()})(saved.communities) !== data.directorySignature) return;
-      var currentCodes = new Set(saved.communities.map(function (board) { return board.directoryCode; }));
-      if (saved.publishedCodes && saved.publishedCodes.some(function (code) { return !currentCodes.has(code); })) return;
+      // A frame can still offer a proposal which this visitor has already seen published and retired.
+      if (Array.isArray(saved.publishedCodes) && data.proposalCodes.some(function (code) { return saved.publishedCodes.includes(code); })) return;
     }
     // Each key maps to the values it can hold without the visitor changing it; no saved value always matches.
     var unchanged = function (savedDefaults) {
@@ -345,11 +345,11 @@ export function buildBoardFrames(renders) {
 }
 
 // `renders.storage` is what localStorage held after the build rendered the shells.
-export function injectStaticShell(html, { home, boards, communities = [], storage = {} }) {
+export function injectStaticShell(html, { home, boards, communities = [], proposalCodes = [], storage = {} }) {
   if (!html.includes('<div id="root"></div>')) throw new Error('static shell: index.html has no empty <div id="root"></div>');
   const defaultsOf = (keys) =>
     Object.fromEntries(keys.map((key) => [key, [...new Set([storage[key], ...(PREVIOUSLY_SAVED_DEFAULTS[key] ?? [])].filter((value) => typeof value === 'string'))]]));
-  const data = toScriptJson({ directorySignature: directoryFrameSignature(communities), home: defaultsOf(HOME_PREFERENCE_KEYS), boards: { ...boards, preferences: defaultsOf(BOARD_PREFERENCE_KEYS) } });
+  const data = toScriptJson({ directorySignature: directoryFrameSignature(communities), proposalCodes, home: defaultsOf(HOME_PREFERENCE_KEYS), boards: { ...boards, preferences: defaultsOf(BOARD_PREFERENCE_KEYS) } });
   if (!html.includes(`id="${THEME_DATA_ID}"`)) throw new Error('static shell: inject the theme script first; the frame script reads its class');
   // A replacer function keeps `$` sequences in the rendered markup literal.
   return html.replace(
@@ -452,7 +452,7 @@ export function staticShellPlugin({ preloadAttribute }) {
       };
       const boards = { mobileBreakpointWidth, banners, bannerPlaceholder: BANNER_PLACEHOLDER, frames, segments, codes };
       const html = injectThemeScript(inlineStartupStylesheets(String(index.source), preloadAttribute, base, readAsset), expected, defaultThemes);
-      index.source = injectStaticShell(html, { home: homeRender.variants.home, boards, communities: homeRender.boards.communities, storage: homeRender.storage });
+      index.source = injectStaticShell(html, { home: homeRender.variants.home, boards, communities: homeRender.boards.communities, proposalCodes: homeRender.boards.proposalCodes, storage: homeRender.storage });
     },
   };
 }

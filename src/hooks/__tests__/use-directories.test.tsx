@@ -629,6 +629,35 @@ describe('use-directories', () => {
     }
   });
 
+  it('retries only failed candidate files after a minute and keeps the hourly index schedule', async () => {
+    vi.useFakeTimers();
+    try {
+      let ready = false;
+      fetchMock.mockImplementation((url: unknown) => {
+        if (isDefaultsUrl(url)) return Promise.resolve(createFetchResponse(createRemoteDefaults(['mu', 'newcode'])));
+        const code = getDirectoryCodeFromUrl(url);
+        return Promise.resolve(code === 'newcode' && !ready ? createFetchResponse(null, false, 404) : createFetchResponse(createRemoteDirectoryList(code)));
+      });
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+      fetchMock.mockClear();
+      ready = true;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(fetchMock.mock.calls.map(([url]) => getDirectoryCodeFromUrl(url))).toEqual(['newcode']);
+      expect(latestSnapshot?.addresses).toContain('newcode-posting.bso');
+      fetchMock.mockClear();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_540_000);
+      });
+      expect(fetchMock.mock.calls.filter(([url]) => isDefaultsUrl(url))).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('revalidates on return to a visible stale tab and distinguishes a malformed index from an empty one', async () => {
     vi.useFakeTimers();
     try {

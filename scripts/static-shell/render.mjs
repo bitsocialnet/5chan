@@ -102,7 +102,8 @@ try {
   let boards;
   if (plan.boards || plan.addresses) {
     const { getBoardThemeCategories } = await server.ssrLoadModule('/src/lib/utils/board-theme-categories.ts');
-    const { getFallbackDirectoriesData } = await server.ssrLoadModule('/src/lib/utils/directories.ts');
+    const { PROPOSED_BOARDS } = await server.ssrLoadModule('/src/constants/board-codes.ts');
+    const { getFallbackDirectoriesData, getFallbackDirectoryDefaults } = await server.ssrLoadModule('/src/lib/utils/directories.ts');
     const { DEFAULT_THEMES } = await server.ssrLoadModule('/src/constants/themes.ts');
     const { MOBILE_BREAKPOINT_WIDTH } = await server.ssrLoadModule('/src/hooks/use-window-width.ts');
     const { BANNERS } = await server.ssrLoadModule('/src/generated/asset-manifest.ts');
@@ -110,6 +111,7 @@ try {
     const expected = getBoardThemeCategories();
     boards = {
       communities: getFallbackDirectoriesData().communities,
+      proposalCodes: Object.keys(PROPOSED_BOARDS).filter((code) => !Object.hasOwn(getFallbackDirectoryDefaults().directories, code)),
       banners: BANNERS,
       defaultThemes: DEFAULT_THEMES,
       mobileBreakpointWidth: MOBILE_BREAKPOINT_WIDTH,
