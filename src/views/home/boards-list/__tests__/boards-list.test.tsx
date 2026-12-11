@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useBoardsFilterStore from '../../../../stores/use-boards-filter-store';
 import useFramesStore from '../../../../stores/use-frames-store';
 import { registerDirectoryCandidates } from '../../../../lib/utils/directory-list-lookup-utils';
+import { getBoardCategoryFromSearch } from '../../../../lib/utils/board-category-utils';
 import BoardsList from '../boards-list';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -99,8 +100,10 @@ describe('homepage board catalog links', () => {
   });
 
   it('opens the board when Other contains only a code which is also a category name', () => {
-    renderBoards([{ address: 'art.bso', directoryCode: 'creative', title: '/creative/ - New art' }]);
-    expect(getLink('Other').getAttribute('href')).toBe('/all?c=art.bso');
+    renderBoards([{ address: 'art_board.bso', directoryCode: 'creative', title: '/creative/ - New art' }]);
+    const target = new URL(getLink('Other').href);
+    expect(target.pathname).toBe('/all');
+    expect(getBoardCategoryFromSearch(target.search)).toMatchObject({ custom: true, directoryCodes: ['creative'], slug: '/creative/' });
   });
 
   it('toggles every multiboard and directory link through Use Catalog', () => {

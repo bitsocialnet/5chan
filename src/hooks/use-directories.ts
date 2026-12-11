@@ -222,10 +222,11 @@ async function refreshDirectories() {
   // Allow a full refresh interval for the CDN to converge before trusting a lasting upstream rollback.
   if (defaults.updatedAt !== undefined && lastPublishedTimestamp !== undefined && defaults.updatedAt < lastPublishedTimestamp) {
     const now = Date.now();
-    const firstSeen = Math.min(previous.snapshot.rollbackFirstSeenAt ?? now, now);
+    const current = useDirectoryStore.getState().snapshot;
+    const firstSeen = Math.min(current.rollbackFirstSeenAt ?? now, now);
     if (now - firstSeen < CACHE_MAX_AGE_MS) {
-      const snapshot = previous.snapshot.rollbackFirstSeenAt === firstSeen ? previous.snapshot : { ...previous.snapshot, rollbackFirstSeenAt: firstSeen };
-      if (snapshot !== previous.snapshot) saveSnapshot(snapshot);
+      const snapshot = current.rollbackFirstSeenAt === firstSeen ? current : { ...current, rollbackFirstSeenAt: firstSeen };
+      if (snapshot !== current) saveSnapshot(snapshot);
       indexRefreshAfter = now + FETCH_RETRY_DELAY_MS;
       useDirectoryStore.setState({ snapshot, loading: false, error: null });
       return;
@@ -315,6 +316,13 @@ function handleProposalHistory(event: StorageEvent) {
   const communities = [...snapshot.communities];
   registerDirectoryCandidates(communities, snapshot.lists, publishedCodes);
   useDirectoryStore.setState({ snapshot: { ...snapshot, publishedCodes, communities } });
+  // The publishing tab may have seen a newer index while this tab was still fetching.
+  void Promise.resolve(inFlight).then(() => {
+    if (subscribers === 0) return;
+    refreshAfter = 0;
+    indexRefreshAfter = 0;
+    checkFreshness();
+  });
 }
 
 function subscribeToRefresh() {

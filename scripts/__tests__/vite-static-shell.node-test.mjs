@@ -229,7 +229,7 @@ test('reuses a matching frame after an ordinary retirement but skips a retired p
 });
 
 test('skips the frame when the first frame would differ', () => {
-  const changedIndex = { communities: [{ directoryCode: 'newboard', title: 'New board', address: 'new.bso' }] };
+  const changedIndex = { publishedCodes: [], communities: [{ directoryCode: 'newboard', title: 'New board', address: 'new.bso' }] };
   for (const hash of ['', '#/biz']) {
     assert.equal(load({ hash, storage: { '5chan-directories-cache': JSON.stringify(changedIndex) } }).shown, false);
   }

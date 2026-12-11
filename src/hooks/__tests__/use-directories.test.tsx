@@ -200,8 +200,8 @@ describe('use-directories', () => {
     vi.clearAllMocks();
     latestSnapshot = null;
     latestAppSnapshot = null;
-    __resetDirectoriesModuleStateForTests();
     localStorage.clear();
+    __resetDirectoriesModuleStateForTests();
     fetchMock = vi.fn();
     warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.stubGlobal('fetch', fetchMock);
@@ -788,12 +788,34 @@ describe('use-directories', () => {
     }
   });
 
+  it('refreshes board membership immediately when another tab observes a new publication', async () => {
+    let codes = ['mu'];
+    fetchMock.mockImplementation((url: unknown) =>
+      Promise.resolve(createFetchResponse(isDefaultsUrl(url) ? createRemoteDefaults(codes) : createRemoteDirectoryList(getDirectoryCodeFromUrl(url)))),
+    );
+    renderHarness();
+    await flushEffects();
+    codes = ['mu', 'h'];
+    const key = '5chan-published-proposal:h';
+    localStorage.setItem(key, '1');
+    const event = new StorageEvent('storage', { key, newValue: '1' });
+    Object.defineProperty(event, 'storageArea', { value: localStorage });
+    act(() => {
+      window.dispatchEvent(event);
+    });
+    await flushEffects();
+    expect(latestSnapshot?.addresses).toContain('h-posting.bso');
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+  });
+
   it('remembers a proposal another tab saw published even after an older snapshot overwrites its history', async () => {
     const key = '5chan-published-proposal:h';
     mockDirectoryListFetches();
     renderHarness();
     await flushEffects();
     expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeDefined();
+    const oldSnapshot = localStorage.getItem(LOCALSTORAGE_KEY)!;
+    expect(JSON.parse(oldSnapshot).publishedCodes).not.toContain('h');
     localStorage.setItem(key, '1');
     act(() => {
       const event = new StorageEvent('storage', { key, newValue: '1' });
@@ -801,8 +823,8 @@ describe('use-directories', () => {
       window.dispatchEvent(event);
     });
     expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
-    const oldSnapshot = JSON.parse(localStorage.getItem(LOCALSTORAGE_KEY)!);
-    expect(oldSnapshot.publishedCodes).not.toContain('h');
+    await flushEffects();
+    localStorage.setItem(LOCALSTORAGE_KEY, oldSnapshot);
     act(() => root.render(null));
     __resetDirectoriesModuleStateForTests();
     fetchMock.mockRejectedValue(new Error('offline'));

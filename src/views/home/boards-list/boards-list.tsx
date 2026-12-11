@@ -6,7 +6,7 @@ import usePrefetchIntent from '../../../hooks/use-prefetch-intent';
 import { useDirectoriesState, DirectoryCommunity } from '../../../hooks/use-directories';
 import { getBoardNameFromDirectoryTitle, getBoardPath, getDirectoryCode } from '../../../lib/utils/route-utils';
 import { getBoardProposal } from '../../../lib/utils/directory-list-lookup-utils';
-import { BOARD_CATEGORIES, getSavedMultiboardSlug, getSearchWithBoardCategory } from '../../../lib/utils/board-category-utils';
+import { BOARD_CATEGORIES, getCustomBoardCategory, getSavedMultiboardSlug, getSearchWithBoardCategory } from '../../../lib/utils/board-category-utils';
 import { useSavedMultiboards } from '../../../hooks/use-saved-multiboards';
 import useDisclaimerModalStore from '../../../stores/use-disclaimer-modal-store';
 import useDirectoryModalStore from '../../../stores/use-directory-modal-store';
@@ -136,9 +136,7 @@ const BoardsList = ({ multisub }: { multisub: DirectoryCommunity[] }) => {
       let slug = category.slug;
       if (category.slug === 'other' && uncategorized.length) {
         const activeCodes = codes.filter((code) => byCode.has(code));
-        slug = activeCodes.join(',');
-        // Named categories take precedence over a custom singleton with the same code.
-        if (BOARD_CATEGORIES.some((item) => item.slug === slug)) slug = byCode.get(slug)!.address;
+        slug = getCustomBoardCategory({ codes: activeCodes, addresses: [] })?.slug ?? category.slug;
       }
       return [category.slug, { ...category, slug, boards }] as const;
     }),
