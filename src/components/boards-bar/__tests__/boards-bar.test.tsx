@@ -238,7 +238,8 @@ describe('BoardsBar', () => {
     expect(testState.openCreateBoardModalMock).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      findExactText('biz')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(findExactText('biz')).toBeUndefined();
+      findExactText('cgl')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
     expect(testState.openDirectoryModalMock).toHaveBeenCalledTimes(1);

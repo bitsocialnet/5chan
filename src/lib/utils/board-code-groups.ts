@@ -1,5 +1,6 @@
 import { ALL_BOARDS_VISIBLE, BOARD_CODE_GROUPS, getAllBoardCodes } from '../../constants/board-codes';
 import type { DirectoryCommunity } from './directory-list-utils';
+import { getBoardProposal } from './directory-list-lookup-utils';
 import { getDirectoryCode } from './route-utils';
 
 const BUNDLED_BOARD_CODES: ReadonlySet<string> = new Set(getAllBoardCodes());
@@ -19,14 +20,10 @@ export interface BoardCodeGroups {
  * releases still list them.
  */
 export const getBoardCodeGroups = (directories: readonly DirectoryCommunity[]): BoardCodeGroups => {
-  const publishedCodes = new Set<string>();
-  for (const directory of directories) {
-    const code = getDirectoryCode(directory);
-    if (code && !BUNDLED_BOARD_CODES.has(code)) publishedCodes.add(code);
-  }
-
-  const sortedPublishedCodes = [...publishedCodes].sort();
-  const groups = sortedPublishedCodes.length > 0 ? [...BOARD_CODE_GROUPS, sortedPublishedCodes] : BOARD_CODE_GROUPS;
+  const active = new Set(directories.map(getDirectoryCode).filter((code): code is string => !!code));
+  const sortedPublishedCodes = [...active].filter((code) => !BUNDLED_BOARD_CODES.has(code)).sort();
+  const groups = BOARD_CODE_GROUPS.map((group) => group.filter((code) => active.has(code) || getBoardProposal(code, directories))).filter((group) => group.length);
+  if (sortedPublishedCodes.length) groups.push(sortedPublishedCodes);
   return { groups, codes: groups.flat(), publishedCodes: sortedPublishedCodes };
 };
 

@@ -54,7 +54,9 @@ export const getDirectoryCodeForIdentifier = (identifier: string | undefined, di
     return getDirectoryCodeFromDirectory(matchingDirectory);
   }
 
-  return getDirectoryCodeFromDirectory(findDirectoryByIdentifier(directories, identifier)) ?? getDirectoryCodeForBoardAddress(identifier) ?? normalizedIdentifier;
+  return (
+    getDirectoryCodeFromDirectory(findDirectoryByIdentifier(directories, identifier)) ?? getDirectoryCodeForBoardAddress(identifier, directories) ?? normalizedIdentifier
+  );
 };
 
 export const isCodeTagsEnabledForContext = (pathname: string, communityAddress: string | undefined, directories: DirectoryCommunity[]): boolean =>
