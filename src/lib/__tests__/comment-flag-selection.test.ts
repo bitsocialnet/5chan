@@ -119,6 +119,141 @@ describe('comment-flag-selection', () => {
     ]);
   });
 
+  describe('signed public flag options', () => {
+    const signedChallenges = (allowedFlags: unknown, requireFlag: unknown) => [boardChallenges[0], { ...flagsChallenge, publicOptions: { allowedFlags, requireFlag } }];
+
+    it('uses signed settings on a board absent from the directory', () => {
+      const challenges = signedChallenges('country,pol,pony', 'false');
+      const options = getCommentFlagOptionsForDirectory(undefined, challenges);
+      expect(options.slice(0, 3)).toEqual([
+        { label: 'None', value: 'none' },
+        { label: 'Geographic Location', value: 'country:auto' },
+        { label: 'Anarcho-Capitalist', value: 'pol:AC' },
+      ]);
+      expect(options.some((option) => option.value === 'pony:AJ')).toBe(true);
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'pony:AJ', challenges).flairs).toEqual([{ type: 'pony', code: 'AJ', text: 'flag:pony:AJ' }]);
+    });
+
+    it('overrides directory families and hidden geolocation defaults', () => {
+      const directory = { directoryCode: 'sp', features: { hasFlags: true } };
+      const challenges = signedChallenges('pony', 'false');
+      const options = getCommentFlagOptionsForDirectory(directory, challenges);
+      expect(options[0]).toEqual({ label: 'None', value: 'none' });
+      expect(options.some((option) => option.value.startsWith('country:') || option.value.startsWith('pol:'))).toBe(false);
+      expect(getCommentFlagPublishOptionsForDirectory(directory, undefined, challenges)).toEqual({ challengeRequest: undefined, flairs: undefined });
+    });
+
+    it('normalizes the allowed family list using the challenge parser conventions', () => {
+      const options = getCommentFlagOptionsForDirectory(undefined, signedChallenges(' PONY, , CoUnTrY,pony ', 'true'));
+      expect(options[0]?.value).toBe('country:auto');
+      expect(options.filter((option) => option.value === 'pony:AJ')).toHaveLength(1);
+      expect(options.some((option) => option.value.startsWith('pol:') || option.value === 'none')).toBe(false);
+    });
+
+    it('publishes the required default when no selection was made', () => {
+      const challenges = signedChallenges('country', 'true');
+      for (const selection of [undefined]) {
+        expect(getCommentFlagPublishOptionsForDirectory(undefined, selection, challenges)).toEqual({
+          challengeRequest: { challengeAnswers: { 1: 'bitsocial-flags:5chan:flag:country:auto' } },
+          flairs: [{ type: 'country', code: 'auto', text: 'flag:country:auto' }],
+        });
+      }
+    });
+
+    it('keeps a stale opt-out visible and recoverable when country is the only accepted flag', () => {
+      const challenges = signedChallenges('country', 'true');
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges, {}, 'none')).toEqual([
+        { label: 'None', value: 'none', disabled: true },
+        { label: 'Geographic Location', value: 'country:auto' },
+      ]);
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'none', challenges).flairs).toBeUndefined();
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges, {}, 'country:auto')).toEqual([{ label: 'Geographic Location', value: 'country:auto' }]);
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'country:auto', challenges).flairs?.[0].type).toBe('country');
+    });
+
+    it('does not replace an explicit None or stale selection with a country flag', () => {
+      const challenges = signedChallenges('country', 'true');
+      for (const selection of ['none', 'pony:AJ', 'pol:AC', 'unknown']) {
+        expect(getCommentFlagPublishOptionsForDirectory(undefined, selection, challenges)).toEqual({ challengeRequest: undefined, flairs: undefined });
+      }
+    });
+
+    it.each([
+      ['a matching role', [{ roles: ['moderator'] }], { authorRole: 'moderator', publicationType: 'post' }],
+      ['an unknown role', [{ roles: ['moderator'] }], { publicationType: 'post' }],
+      ['an excluded publication type', [{ publicationType: { post: true } }], { authorRole: null, publicationType: 'post' }],
+      ['an indeterminate score', [{ postScore: 100 }], { authorRole: null, publicationType: 'reply' }],
+    ] as const)('preserves None for %s', (_case, exclude, context) => {
+      const challenges = [{ ...flagsChallenge, publicOptions: { allowedFlags: 'country', requireFlag: 'true' }, exclude }];
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges, context)[0]?.value).toBe('none');
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'none', challenges, context)).toEqual({ challengeRequest: undefined, flairs: undefined });
+    });
+
+    it.each([
+      [[{ roles: ['moderator'] }], { authorRole: null, publicationType: 'post' }],
+      [[{ publicationType: { reply: true } }], { authorRole: null, publicationType: 'post' }],
+      [[{ publicationType: { commentModeration: true, communityEdit: true } }], { authorRole: 'moderator', publicationType: 'reply' }],
+      [[{ roles: ['moderator'], publicationType: { reply: true } }], { authorRole: 'moderator', publicationType: 'post' }],
+    ] as const)('does not offer None for a definitely inapplicable exemption', (exclude, context) => {
+      const challenges = [{ ...flagsChallenge, publicOptions: { allowedFlags: 'country', requireFlag: 'true' }, exclude }];
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges, context)).toEqual([{ label: 'Geographic Location', value: 'country:auto' }]);
+    });
+
+    it('allows an explicit None only when the flag is optional', () => {
+      const challenges = signedChallenges('country,pol', 'false');
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges)[0]?.value).toBe('none');
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'none', challenges)).toEqual({ challengeRequest: undefined, flairs: undefined });
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'country:auto', challenges).challengeRequest).toEqual({
+        challengeAnswers: { 1: 'bitsocial-flags:5chan:flag:country:auto' },
+      });
+    });
+
+    it.each([
+      ['missing requireFlag', { allowedFlags: 'country' }],
+      ['missing allowedFlags', { requireFlag: 'true' }],
+      ['empty family list', { allowedFlags: ' , ', requireFlag: 'true' }],
+      ['unknown family', { allowedFlags: 'country,unknown', requireFlag: 'true' }],
+      ['non-string families', { allowedFlags: ['country'], requireFlag: 'true' }],
+      ['non-string requirement', { allowedFlags: 'country', requireFlag: true }],
+      ['non-canonical requirement', { allowedFlags: 'country', requireFlag: 'yes' }],
+    ])('retains legacy behavior for %s', (_case, publicOptions) => {
+      const directory = { directoryCode: 'mlp', features: { hasFlags: true } };
+      expect(getCommentFlagOptionsForDirectory(directory, [{ ...flagsChallenge, publicOptions }])).toEqual(getCommentFlagOptionsForDirectory(directory));
+    });
+
+    it.each([
+      { type: 'text/plain', description: flagsChallenge.description },
+      { type: 'url/iframe', description: 'An unrelated challenge.' },
+    ])('does not treat options from an unrelated challenge as flag settings', (descriptor) => {
+      const challenges = [{ ...descriptor, publicOptions: { allowedFlags: 'country', requireFlag: 'true' } }];
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges)).toEqual([]);
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'country:auto', challenges)).toEqual({ challengeRequest: undefined, flairs: undefined });
+    });
+
+    it('does not restrict a post to the families of a reply-exempt challenge', () => {
+      const challenges = [
+        { ...flagsChallenge, publicOptions: { allowedFlags: 'country', requireFlag: 'true' }, exclude: [{ publicationType: { post: true } }] },
+        { ...flagsChallenge, publicOptions: { allowedFlags: 'pony', requireFlag: 'true' }, exclude: [{ publicationType: { reply: true } }] },
+      ];
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges, { publicationType: 'post' }).every((option) => option.value.startsWith('pony:'))).toBe(true);
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges, { publicationType: 'reply' })).toEqual([{ label: 'Geographic Location', value: 'country:auto' }]);
+    });
+
+    it('does not fall back to directory families when published policies have no shared family', () => {
+      const challenges = [...signedChallenges('country', 'true'), { ...flagsChallenge, publicOptions: { allowedFlags: 'pony', requireFlag: 'true' } }];
+      expect(getCommentFlagOptionsForDirectory({ directoryCode: 'pol', features: { hasFlags: true } }, challenges)).toEqual([]);
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, 'country:auto', challenges)).toEqual({ challengeRequest: undefined, flairs: undefined });
+    });
+
+    it('uses only families accepted by every published flags challenge', () => {
+      const challenges = [...signedChallenges('country,pol', 'false'), { ...flagsChallenge, publicOptions: { allowedFlags: 'country,pony', requireFlag: 'true' } }];
+      expect(getCommentFlagOptionsForDirectory(undefined, challenges)).toEqual([{ label: 'Geographic Location', value: 'country:auto' }]);
+      expect(getCommentFlagPublishOptionsForDirectory(undefined, undefined, challenges).challengeRequest).toEqual({
+        challengeAnswers: { 1: 'bitsocial-flags:5chan:flag:country:auto', 2: 'bitsocial-flags:5chan:flag:country:auto' },
+      });
+    });
+  });
+
   it('serializes selected flags as challenge-readable flag requests', () => {
     expect(getCommentFlagRequestFromSelection('country:auto')).toEqual({
       type: 'country',

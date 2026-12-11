@@ -395,6 +395,9 @@ const renderReplyModal = async (initialEntry = '/mu/thread/post-1', communityAdd
       ),
     );
   });
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
   await flushEffects();
 };
 
@@ -740,6 +743,43 @@ describe('ReplyModal', () => {
       },
       expect.objectContaining({ finish: expect.any(Function) }),
     );
+  });
+
+  it('uses signed families in the quick reply modal without directory flags', async () => {
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
+      challenges: [{ ...FLAG_BOARD_CHALLENGES[1], publicOptions: { allowedFlags: 'pony', requireFlag: 'true' } }],
+    };
+    await renderReplyModal('/mu/thread/post-1', 'music-posting.bso');
+    const flagSelect = container.querySelector<HTMLSelectElement>('select[aria-label="flag"]')!;
+    expect(Array.from(flagSelect.options).every((option) => option.value.startsWith('pony:'))).toBe(true);
+    await act(async () => {
+      flagSelect.value = 'pony:AJ';
+      flagSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await clickButtonByText('post');
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ flairs: [{ type: 'pony', code: 'AJ', text: 'flag:pony:AJ' }], challengeRequest: undefined }),
+      expect.anything(),
+    );
+  });
+
+  it('lets an exempt moderator omit a required country flag in quick reply', async () => {
+    testState.rolesByCommunity['music-posting.bso'] = { 'alice.bso': { role: 'moderator' } };
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
+      challenges: [
+        {
+          ...FLAG_BOARD_CHALLENGES[1],
+          publicOptions: { allowedFlags: 'country', requireFlag: 'true' },
+          exclude: [{ roles: ['moderator'] }, { publicationType: { commentModeration: true, communityEdit: true } }],
+        },
+      ],
+    };
+    await renderReplyModal('/mu/thread/post-1', 'music-posting.bso');
+    expect(container.querySelector<HTMLSelectElement>('select[aria-label="flag"]')?.value).toBe('none');
+    await clickButtonByText('post');
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(expect.objectContaining({ flairs: undefined, challengeRequest: undefined }), expect.anything());
   });
 
   it('shows the /pol/ flag selector for replies on a non-primary directory candidate board', async () => {
