@@ -98,6 +98,11 @@ describe('homepage board catalog links', () => {
     expect(testState.openDirectoryModal).toHaveBeenCalledOnce();
   });
 
+  it('opens the board when Other contains only a code which is also a category name', () => {
+    renderBoards([{ address: 'art.bso', directoryCode: 'creative', title: '/creative/ - New art' }]);
+    expect(getLink('Other').getAttribute('href')).toBe('/all?c=art.bso');
+  });
+
   it('toggles every multiboard and directory link through Use Catalog', () => {
     renderBoards();
 

@@ -152,12 +152,13 @@ const SHELL_SCRIPT = `(function () {
     var language = localStorage.getItem('5chan-interface-language');
     if (language && !/^en(-|$)/i.test(language)) return;
     var data = JSON.parse(document.getElementById('${SHELL_DATA_ID}').textContent);
+    if (data.proposalCodes.some(function (code) { return localStorage.getItem('5chan-published-proposal:' + code) === '1'; })) return;
     var savedIndex = localStorage.getItem('5chan-directories-cache');
     if (savedIndex) {
       var saved = JSON.parse(savedIndex);
       if (!Array.isArray(saved.communities) || (${directoryFrameSignature.toString()})(saved.communities) !== data.directorySignature) return;
       // A frame can still offer a proposal which this visitor has already seen published and retired.
-      if (Array.isArray(saved.publishedCodes) && data.proposalCodes.some(function (code) { return saved.publishedCodes.includes(code); })) return;
+      if (!Array.isArray(saved.publishedCodes) || data.proposalCodes.some(function (code) { return saved.publishedCodes.includes(code); })) return;
     }
     // Each key maps to the values it can hold without the visitor changing it; no saved value always matches.
     var unchanged = function (savedDefaults) {

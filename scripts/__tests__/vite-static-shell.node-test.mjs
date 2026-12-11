@@ -222,6 +222,8 @@ test('reuses a matching frame after an ordinary retirement but skips a retired p
   for (const hash of ['', '#/biz']) {
     const loadWithHistory = (publishedCodes) => load({ hash, storage: { '5chan-directories-cache': JSON.stringify({ communities: [], publishedCodes }) } });
     assert.equal(loadWithHistory(['retired']).shown, true);
+    assert.equal(loadWithHistory(undefined).shown, false);
+    assert.equal(load({ hash, storage: { '5chan-published-proposal:h': '1' } }).shown, false);
     assert.equal(loadWithHistory(['retired', 'h']).shown, false);
   }
 });

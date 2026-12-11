@@ -22,7 +22,7 @@ interface DirectoryListsState {
 export const useDirectoryList = (directoryCode: string | undefined): DirectoryListState => {
   const { lists: candidates, loading, error, listErrors } = useDirectoryListData();
   const list = directoryCode ? (candidates.find((item) => item.directoryCode === directoryCode) ?? null) : null;
-  return { list, loading: !!directoryCode && loading, error: directoryCode ? (listErrors[directoryCode] ?? error) : null };
+  return { list, loading: !!directoryCode && loading, error: directoryCode ? (listErrors[directoryCode] ?? (list ? null : error)) : null };
 };
 
 export const useDirectoryLists = (directoryCodes: string[] | undefined): DirectoryListsState => {
@@ -33,7 +33,7 @@ export const useDirectoryLists = (directoryCodes: string[] | undefined): Directo
     for (const code of directoryCodes ?? []) {
       state.listsByCode[code] = lists.get(code) ?? null;
       state.loadingByCode[code] = loading;
-      state.errorsByCode[code] = listErrors[code] ?? error;
+      state.errorsByCode[code] = listErrors[code] ?? (state.listsByCode[code] ? null : error);
     }
     return state;
   }, [candidates, directoryCodes, error, listErrors, loading]);

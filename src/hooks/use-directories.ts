@@ -1,7 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
+import { PROPOSED_BOARDS } from '../constants/board-codes';
 import { getVendoredDirectoryLists, registerDirectoryCandidates } from '../lib/utils/directory-list-lookup-utils';
 import {
+  directoryListToCommunity,
   isRecord,
   normalizeDirectoryDefaultsData,
   normalizeDirectoryList,
@@ -34,22 +36,27 @@ const GITHUB_DEFAULTS_URL = 'https://raw.githubusercontent.com/bitsocialnet/list
 const LOCALSTORAGE_KEY = '5chan-directories-cache';
 const LOCALSTORAGE_DEFAULTS_KEY = '5chan-directory-defaults-cache';
 const LOCALSTORAGE_TIMESTAMP_KEY = '5chan-directories-cache-timestamp';
+const PROPOSAL_HISTORY_PREFIX = '5chan-published-proposal:';
 const CACHE_MAX_AGE_MS = 60 * 60 * 1000; // 1 hour
 const FETCH_RETRY_DELAY_MS = 60 * 1000; // 1 minute
 const FETCH_TIMEOUT_MS = 10 * 1000;
 
 interface DirectorySnapshot extends DirectoriesData {
   publishedCodes: string[];
+  lastPublishedTimestamp?: number;
   defaults: DirectoryDefaultsData;
   lists: DirectoryList[];
 }
 
-const getBundledSnapshot = (): DirectorySnapshot => ({
-  ...getFallbackDirectoriesData(),
-  publishedCodes: Object.keys(getFallbackDirectoryDefaults().directories),
-  defaults: getFallbackDirectoryDefaults(),
-  lists: getVendoredDirectoryLists(),
-});
+const getBundledSnapshot = (): DirectorySnapshot => {
+  const data = getFallbackDirectoriesData();
+  const defaults = getFallbackDirectoryDefaults();
+  const lists = getVendoredDirectoryLists();
+  const publishedCodes = mergeProposalHistory(Object.keys(defaults.directories));
+  const communities = [...data.communities];
+  registerDirectoryCandidates(communities, lists, publishedCodes);
+  return { ...data, communities, publishedCodes, defaults, lists };
+};
 
 function readDefaults(raw: unknown): DirectoryDefaultsData | null {
   if (!isRecord(raw) || !isRecord(raw.directories) || Array.isArray(raw.directories)) return null;
@@ -57,6 +64,30 @@ function readDefaults(raw: unknown): DirectoryDefaultsData | null {
     if (!/^[a-z0-9]+$/.test(code) || Object.hasOwn(Object.prototype, code) || !isRecord(entry) || entry.directoryCode !== code) return null;
   }
   return normalizeDirectoryDefaultsData(raw);
+}
+
+// Each proposal owns a monotonic storage key. Independent tabs cannot overwrite another
+// tab's publication history when they save different generations of the index.
+function mergeProposalHistory(codes: string[]): string[] {
+  const published = new Set(codes);
+  try {
+    for (const code of Object.keys(PROPOSED_BOARDS)) {
+      const key = PROPOSAL_HISTORY_PREFIX + code;
+      if (localStorage.getItem(key) === '1') published.add(code);
+      else if (published.has(code)) localStorage.setItem(key, '1');
+    }
+  } catch {
+    // Storage may be unavailable; this session still retains the codes it observed.
+  }
+  return [...published];
+}
+
+function readLegacyDefaults(): DirectoryDefaultsData | null {
+  try {
+    return readDefaults(JSON.parse(localStorage.getItem(LOCALSTORAGE_DEFAULTS_KEY) ?? 'null'));
+  } catch {
+    return null;
+  }
 }
 
 let lastPublishedTimestamp: number | undefined;
@@ -80,18 +111,21 @@ function readSavedSnapshot(): DirectorySnapshot | null {
         if (!isRecord(list) || typeof list.directoryCode !== 'string' || !Object.hasOwn(defaults.directories, list.directoryCode)) return [];
         return normalizeDirectoryList(list, list.directoryCode, defaults) ?? [];
       });
-      lastPublishedTimestamp = defaults.updatedAt;
+      lastPublishedTimestamp =
+        typeof raw.lastPublishedTimestamp === 'number' && Number.isFinite(raw.lastPublishedTimestamp)
+          ? Math.max(raw.lastPublishedTimestamp, defaults.updatedAt ?? raw.lastPublishedTimestamp)
+          : defaults.updatedAt;
       const publishedCodes = Array.isArray(raw.publishedCodes)
         ? raw.publishedCodes.filter((code: unknown) => typeof code === 'string')
         : Object.keys(defaults.directories);
-      return { ...data, defaults, lists, publishedCodes };
+      return { ...data, defaults, lists, publishedCodes, lastPublishedTimestamp };
     }
 
     // Older releases stored the primary boards, defaults and individual candidate lists separately.
     const timestamp = localStorage.getItem(LOCALSTORAGE_TIMESTAMP_KEY);
     if (!timestamp || !Number.isFinite(Number(timestamp))) return null;
     const bundledDefaults = getFallbackDirectoryDefaults();
-    const defaults = readDefaults(JSON.parse(localStorage.getItem(LOCALSTORAGE_DEFAULTS_KEY) ?? 'null')) ?? {
+    const defaults = readLegacyDefaults() ?? {
       directories: Object.fromEntries(
         data.communities.flatMap((community) => {
           const code = community.directoryCode ?? community.title?.match(/^\/([^/]+)\//)?.[1];
@@ -109,12 +143,12 @@ function readSavedSnapshot(): DirectorySnapshot | null {
         // A damaged individual cache must not discard the rest of the index.
       }
       const bundled = getVendoredDirectoryLists().find((list) => list.directoryCode === code);
-      return (
-        candidates ??
-        (bundled?.boards.some((board) => board.address === community.address) ? bundled : null) ??
-        normalizeDirectoryList({ ...community, boards: [community] }, code, defaults) ??
-        []
-      );
+      const matching = [candidates, bundled].find((list) => {
+        if (!list || list.directoryCode !== code) return false;
+        const primary = directoryListToCommunity(list);
+        return primary?.address === community.address && (!community.publicKey || primary.publicKey === community.publicKey);
+      });
+      return matching ?? normalizeDirectoryList({ ...community, boards: [community] }, code, defaults) ?? [];
     });
     return { ...data, defaults, lists, publishedCodes: Object.keys(defaults.directories) };
   } catch (error) {
@@ -125,7 +159,10 @@ function readSavedSnapshot(): DirectorySnapshot | null {
 
 function restoreSnapshot() {
   const cached = readSavedSnapshot();
-  if (cached) registerDirectoryCandidates(cached.communities, cached.lists, cached.publishedCodes);
+  if (cached) {
+    cached.publishedCodes = mergeProposalHistory(cached.publishedCodes);
+    registerDirectoryCandidates(cached.communities, cached.lists, cached.publishedCodes);
+  }
   return cached;
 }
 
@@ -171,12 +208,13 @@ async function refreshDirectories() {
   const retryListsOnly = Date.now() < indexRefreshAfter;
   const defaults = retryListsOnly ? previous.snapshot.defaults : readDefaults(await fetchJson(GITHUB_DEFAULTS_URL));
   if (!defaults) throw new Error('Invalid directory defaults response');
-  if (!retryListsOnly) indexRefreshAfter = Date.now() + CACHE_MAX_AGE_MS;
   // A stale CDN response must not resurrect a removed directory.
   if (defaults.updatedAt !== undefined && lastPublishedTimestamp !== undefined && defaults.updatedAt < lastPublishedTimestamp) {
+    indexRefreshAfter = Date.now() + FETCH_RETRY_DELAY_MS;
     useDirectoryStore.setState({ loading: false, error: null });
     return;
   }
+  if (!retryListsOnly) indexRefreshAfter = Date.now() + CACHE_MAX_AGE_MS;
 
   const previousLists = new Map(previous.snapshot.lists.map((list) => [list.directoryCode, list]));
   const bundled = new Map(getVendoredDirectoryLists().map((list) => [list.directoryCode, list]));
@@ -209,15 +247,15 @@ async function refreshDirectories() {
     directories: lists,
   });
   // Remember known codes so a retired board never reappears as a homepage proposal.
-  const publishedCodes = [...new Set([...previous.snapshot.publishedCodes, ...Object.keys(defaults.directories)])];
-  const snapshot: DirectorySnapshot = { ...(data ?? { ...metadata, communities: [] }), defaults, lists, publishedCodes };
+  const publishedCodes = mergeProposalHistory([...useDirectoryStore.getState().snapshot.publishedCodes, ...Object.keys(defaults.directories)]);
+  lastPublishedTimestamp = defaults.updatedAt ?? lastPublishedTimestamp;
+  const snapshot: DirectorySnapshot = { ...(data ?? { ...metadata, communities: [] }), defaults, lists, publishedCodes, lastPublishedTimestamp };
   try {
     // Store index membership and board data together, including an explicitly empty index.
     localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify(snapshot));
   } catch (error) {
     console.warn('Failed to save directories to localStorage:', error);
   }
-  lastPublishedTimestamp = defaults.updatedAt;
   registerDirectoryCandidates(snapshot.communities, lists, publishedCodes);
   useDirectoryStore.setState({ snapshot, loading: false, error: null, listErrors });
 }
@@ -256,6 +294,17 @@ function handleVisibility() {
   if (document.visibilityState === 'visible') checkFreshness();
 }
 
+function handleProposalHistory(event: StorageEvent) {
+  if (event.storageArea !== localStorage || event.newValue !== '1' || !event.key?.startsWith(PROPOSAL_HISTORY_PREFIX)) return;
+  const code = event.key.slice(PROPOSAL_HISTORY_PREFIX.length);
+  const { snapshot } = useDirectoryStore.getState();
+  if (!Object.hasOwn(PROPOSED_BOARDS, code) || snapshot.publishedCodes.includes(code)) return;
+  const publishedCodes = [...snapshot.publishedCodes, code];
+  const communities = [...snapshot.communities];
+  registerDirectoryCandidates(communities, snapshot.lists, publishedCodes);
+  useDirectoryStore.setState({ snapshot: { ...snapshot, publishedCodes, communities } });
+}
+
 function subscribeToRefresh() {
   if (!initialized) {
     initialized = true;
@@ -263,13 +312,17 @@ function subscribeToRefresh() {
     if (cached) useDirectoryStore.setState({ snapshot: cached, loading: false });
   }
   subscribers++;
-  if (subscribers === 1) document.addEventListener('visibilitychange', handleVisibility);
+  if (subscribers === 1) {
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('storage', handleProposalHistory);
+  }
   checkFreshness();
   if (subscribers === 1) scheduleRefresh();
   return () => {
     subscribers--;
     if (subscribers === 0) {
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('storage', handleProposalHistory);
       clearTimeout(timer);
     }
   };

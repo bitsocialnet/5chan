@@ -133,7 +133,13 @@ const BoardsList = ({ multisub }: { multisub: DirectoryCommunity[] }) => {
         const title = board ? (board.title ? getBoardNameFromDirectoryTitle(board.title) : `/${code}/`) : proposal!.title;
         return [{ code, title, address: board?.address ?? null }];
       });
-      const slug = category.slug === 'other' && uncategorized.length ? codes.filter((code) => byCode.has(code)).join(',') : category.slug;
+      let slug = category.slug;
+      if (category.slug === 'other' && uncategorized.length) {
+        const activeCodes = codes.filter((code) => byCode.has(code));
+        slug = activeCodes.join(',');
+        // Named categories take precedence over a custom singleton with the same code.
+        if (BOARD_CATEGORIES.some((item) => item.slug === slug)) slug = byCode.get(slug)!.address;
+      }
       return [category.slug, { ...category, slug, boards }] as const;
     }),
   );

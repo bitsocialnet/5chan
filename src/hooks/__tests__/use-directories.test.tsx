@@ -15,7 +15,7 @@ import {
   type DirectoryDefaultsData,
 } from '../use-directories';
 import { useDirectoryList } from '../use-directory-list';
-import { getDirectoryCodeForBoardAddress } from '../../lib/utils/directory-list-lookup-utils';
+import { getBoardProposal, getDirectoryCodeForBoardAddress } from '../../lib/utils/directory-list-lookup-utils';
 import { getFallbackDirectoriesData } from '../../lib/utils/directories';
 import { TRASH_BOARD_ADDRESS, TRASH_BOARD_CODE, TRASH_BOARD_PUBLIC_KEY, TRASH_BOARD_TITLE } from '../../lib/special-boards';
 
@@ -701,6 +701,79 @@ describe('use-directories', () => {
       vi.restoreAllMocks();
       vi.useRealTimers();
     }
+  });
+
+  it('keeps the legacy primary board when defaults are corrupt and the separately cached winner disagrees', async () => {
+    localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify({ communities: [{ address: 'stored.bso', title: '/mu/ - Music', directoryCode: 'mu' }] }));
+    localStorage.setItem(LOCALSTORAGE_TIMESTAMP_KEY, String(Date.now()));
+    localStorage.setItem(LOCALSTORAGE_DEFAULTS_KEY, 'broken');
+    localStorage.setItem('5chan-directory-list-cache:mu', JSON.stringify(createRemoteDirectoryList('mu', { address: 'wrong.bso' })));
+    fetchMock.mockRejectedValue(new Error('offline'));
+    renderHarness();
+    await flushEffects();
+    expect(latestSnapshot?.addresses).toEqual(['stored.bso']);
+    expect(latestSnapshot?.music.list?.boards[0].address).toBe('stored.bso');
+    expect(latestSnapshot?.music.error).toBeNull();
+    expect(latestSnapshot?.business.error?.message).toBe('offline');
+  });
+
+  it('retains the rollback floor through an undated index and retries stale CDN responses after a minute', async () => {
+    vi.useFakeTimers();
+    try {
+      let timestamp: number | undefined = 20;
+      let codes = ['mu'];
+      fetchMock.mockImplementation((url: unknown) =>
+        Promise.resolve(
+          createFetchResponse(isDefaultsUrl(url) ? { ...createRemoteDefaults(codes), updatedAt: timestamp } : createRemoteDirectoryList(getDirectoryCodeFromUrl(url))),
+        ),
+      );
+      renderHarness();
+      await flushEffects();
+      timestamp = undefined;
+      codes = ['biz'];
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_600_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['biz-posting.bso']);
+      act(() => root.render(null));
+      __resetDirectoriesModuleStateForTests();
+      timestamp = 19;
+      codes = ['mu'];
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(['biz-posting.bso']);
+      timestamp = 21;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('remembers a proposal another tab saw published even after an older snapshot overwrites its history', async () => {
+    const key = '5chan-published-proposal:h';
+    mockDirectoryListFetches();
+    renderHarness();
+    await flushEffects();
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeDefined();
+    localStorage.setItem(key, '1');
+    act(() => {
+      const event = new StorageEvent('storage', { key, newValue: '1' });
+      Object.defineProperty(event, 'storageArea', { value: localStorage });
+      window.dispatchEvent(event);
+    });
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+    const oldSnapshot = JSON.parse(localStorage.getItem(LOCALSTORAGE_KEY)!);
+    expect(oldSnapshot.publishedCodes).not.toContain('h');
+    act(() => root.render(null));
+    __resetDirectoriesModuleStateForTests();
+    fetchMock.mockRejectedValue(new Error('offline'));
+    renderHarness();
+    await flushEffects();
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+    expect(latestSnapshot?.addresses).not.toContain('h-posting.bso');
   });
 
   it('clears invalid recent cache entries and falls back to vendored data when GitHub refresh fails', async () => {
