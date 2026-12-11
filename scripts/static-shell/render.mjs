@@ -102,12 +102,21 @@ try {
   let boards;
   if (plan.boards || plan.addresses) {
     const { getBoardThemeCategories } = await server.ssrLoadModule('/src/lib/utils/board-theme-categories.ts');
+    const { getFallbackDirectoriesData } = await server.ssrLoadModule('/src/lib/utils/directories.ts');
     const { DEFAULT_THEMES } = await server.ssrLoadModule('/src/constants/themes.ts');
     const { MOBILE_BREAKPOINT_WIDTH } = await server.ssrLoadModule('/src/hooks/use-window-width.ts');
     const { BANNERS } = await server.ssrLoadModule('/src/generated/asset-manifest.ts');
     const categoryOf = (bodyClass) => Object.keys(DEFAULT_THEMES).find((category) => DEFAULT_THEMES[category] === bodyClass) ?? null;
     const expected = getBoardThemeCategories();
-    boards = { banners: BANNERS, defaultThemes: DEFAULT_THEMES, mobileBreakpointWidth: MOBILE_BREAKPOINT_WIDTH, expected, codes: {}, addresses: {} };
+    boards = {
+      communities: getFallbackDirectoriesData().communities,
+      banners: BANNERS,
+      defaultThemes: DEFAULT_THEMES,
+      mobileBreakpointWidth: MOBILE_BREAKPOINT_WIDTH,
+      expected,
+      codes: {},
+      addresses: {},
+    };
     if (plan.boards) {
       for (const code of Object.keys(expected.codes)) {
         const frames = {};

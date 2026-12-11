@@ -24,7 +24,7 @@ const getCommunityIdentifier = (communityAddress: string | undefined, directorie
   }
 
   const directory = findDirectoryByAddress(directories, communityAddress);
-  const directoryCandidate = getDirectoryCandidateBoardByAddress(communityAddress);
+  const directoryCandidate = getDirectoryCandidateBoardByAddress(communityAddress, directories);
   const name = directory?.name ?? directory?.address ?? directoryCandidate?.address;
   const publicKey = directory?.publicKey ?? directoryCandidate?.publicKey;
 

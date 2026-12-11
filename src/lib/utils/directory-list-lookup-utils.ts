@@ -1,6 +1,7 @@
+import { PROPOSED_BOARDS } from '../../constants/board-codes';
 import { vendoredDirectoryLists as directoryListsData } from './vendored-directory-lists';
 import { isSpecialBoardAddress, isSpecialBoardCode } from '../special-boards';
-import { normalizeDirectoryList, type DirectoryList, type DirectoryListBoard } from './directory-list-utils';
+import { normalizeDirectoryList, type DirectoryCommunity, type DirectoryList, type DirectoryListBoard } from './directory-list-utils';
 
 let vendoredDirectoryListsCache: DirectoryList[] | null = null;
 
@@ -33,11 +34,24 @@ export const getVendoredDirectoryList = (directoryCode: string): DirectoryList |
 const findBoardInList = (list: DirectoryList, address: string): DirectoryListBoard | undefined =>
   list.boards.find((board) => board.address === address || board.publicKey === address);
 
-export const getDirectoryCandidateBoardByAddress = (address: string | undefined): DirectoryListBoard | undefined => {
+// Components already subscribe to the immutable communities array. Pair it with the candidates
+// from the same refresh so address lookups never mix two directory revisions.
+const revisionByCommunities = new WeakMap<readonly DirectoryCommunity[], { lists: DirectoryList[]; published: Set<string> }>();
+export const registerDirectoryCandidates = (communities: DirectoryCommunity[], lists: DirectoryList[], publishedCodes: string[]) => {
+  revisionByCommunities.set(communities, { lists, published: new Set(publishedCodes) });
+};
+
+export const getDirectoryCandidates = (communities?: DirectoryCommunity[]): DirectoryList[] =>
+  (communities && revisionByCommunities.get(communities)?.lists) ?? getVendoredDirectoryLists();
+
+export const getBoardProposal = (code: string, communities: readonly DirectoryCommunity[]) =>
+  Object.hasOwn(PROPOSED_BOARDS, code) && !revisionByCommunities.get(communities)?.published.has(code) ? PROPOSED_BOARDS[code] : undefined;
+
+export const getDirectoryCandidateBoardByAddress = (address: string | undefined, communities?: DirectoryCommunity[]): DirectoryListBoard | undefined => {
   if (!address) return undefined;
   if (isSpecialBoardAddress(address)) return undefined;
 
-  for (const directory of getVendoredDirectoryLists()) {
+  for (const directory of getDirectoryCandidates(communities)) {
     const board = findBoardInList(directory, address);
     if (board) return board;
   }
@@ -45,11 +59,11 @@ export const getDirectoryCandidateBoardByAddress = (address: string | undefined)
   return undefined;
 };
 
-export const getDirectoryCodeForBoardAddress = (address: string | undefined): string | undefined => {
+export const getDirectoryCodeForBoardAddress = (address: string | undefined, communities?: DirectoryCommunity[]): string | undefined => {
   if (!address) return undefined;
   if (isSpecialBoardAddress(address)) return undefined;
 
-  return getVendoredDirectoryLists().find((directory) => findBoardInList(directory, address))?.directoryCode;
+  return getDirectoryCandidates(communities).find((directory) => findBoardInList(directory, address))?.directoryCode;
 };
 
 export const isArchiveDirectoryIdentifier = (identifier: string | undefined): boolean => {

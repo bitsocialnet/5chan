@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
-import { vendoredDirectoryLists as directoryListsData } from '../lib/utils/vendored-directory-lists';
+import { getVendoredDirectoryLists, registerDirectoryCandidates } from '../lib/utils/directory-list-lookup-utils';
 import {
   isRecord,
   normalizeDirectoryDefaultsData,
   normalizeDirectoryList,
   sortDirectoryLists,
-  toString,
   type DirectoriesData,
   type DirectoryDefaultsData,
   type DirectoryCommunity,
@@ -14,7 +13,6 @@ import {
 } from '../lib/utils/directory-list-utils';
 import {
   findDirectoryByAddress,
-  getDirectoriesMetadata,
   getFallbackDirectoriesData,
   getFallbackDirectoryDefaults,
   normalizeDirectoriesData,
@@ -40,310 +38,264 @@ const CACHE_MAX_AGE_MS = 60 * 60 * 1000; // 1 hour
 const FETCH_RETRY_DELAY_MS = 60 * 1000; // 1 minute
 const FETCH_TIMEOUT_MS = 10 * 1000;
 
-let cacheCommunities: DirectoryCommunity[] | null = null;
-let cacheMetadata: DirectoriesMetadata | null = null;
-let inFlightGitHubFetch: Promise<DirectoriesData> | null = null;
-let lastSuccessfulGitHubFetchAt: number | null = null;
-let lastGitHubFetchAttemptAt: number | null = null;
-let cacheDefaults: DirectoryDefaultsData | null = null;
-// Exposed for deterministic unit tests around module-level cache state.
-export const __resetDirectoriesModuleStateForTests = () => {
-  cacheCommunities = null;
-  cacheMetadata = null;
-  inFlightGitHubFetch = null;
-  lastSuccessfulGitHubFetchAt = null;
-  lastGitHubFetchAttemptAt = null;
-  cacheDefaults = null;
-  directoriesHydrationStarted = false;
-  useDirectoriesStore.setState({ communities: getFallbackDirectoriesData().communities, loading: true, error: null });
-};
+interface DirectorySnapshot extends DirectoriesData {
+  publishedCodes: string[];
+  defaults: DirectoryDefaultsData;
+  lists: DirectoryList[];
+}
 
-const mergeDirectoryDefaults = (remote: DirectoryDefaultsData, fallback: DirectoryDefaultsData): DirectoryDefaultsData => ({
-  ...fallback,
-  ...remote,
-  directories: {
-    ...fallback.directories,
-    ...remote.directories,
-  },
+const getBundledSnapshot = (): DirectorySnapshot => ({
+  ...getFallbackDirectoriesData(),
+  publishedCodes: Object.keys(getFallbackDirectoryDefaults().directories),
+  defaults: getFallbackDirectoryDefaults(),
+  lists: getVendoredDirectoryLists(),
 });
 
-const getDirectoryDefaultsFromLocalStorage = (): DirectoryDefaultsData | null => {
+function readDefaults(raw: unknown): DirectoryDefaultsData | null {
+  if (!isRecord(raw) || !isRecord(raw.directories) || Array.isArray(raw.directories)) return null;
+  for (const [code, entry] of Object.entries(raw.directories)) {
+    if (!/^[a-z0-9]+$/.test(code) || Object.hasOwn(Object.prototype, code) || !isRecord(entry) || entry.directoryCode !== code) return null;
+  }
+  return normalizeDirectoryDefaultsData(raw);
+}
+
+let lastPublishedTimestamp: number | undefined;
+function readSavedSnapshot(): DirectorySnapshot | null {
   try {
-    const cached = localStorage.getItem(LOCALSTORAGE_DEFAULTS_KEY);
-    if (!cached) {
+    if (typeof localStorage === 'undefined') return null;
+    const cached = localStorage.getItem(LOCALSTORAGE_KEY);
+    if (!cached) return null;
+    const raw = JSON.parse(cached);
+    const data = normalizeDirectoriesData(raw);
+    if (!data) {
+      console.warn('Invalid directories cache format');
+      localStorage.removeItem(LOCALSTORAGE_KEY);
+      localStorage.removeItem(LOCALSTORAGE_TIMESTAMP_KEY);
       return null;
     }
-
-    const normalized = normalizeDirectoryDefaultsData(JSON.parse(cached));
-    if (Object.keys(normalized.directories).length > 0) {
-      return normalized;
+    if (Array.isArray(raw.lists)) {
+      const defaults = readDefaults(raw.defaults);
+      if (!defaults) return null;
+      const lists = raw.lists.flatMap((list: unknown) => {
+        if (!isRecord(list) || typeof list.directoryCode !== 'string' || !Object.hasOwn(defaults.directories, list.directoryCode)) return [];
+        return normalizeDirectoryList(list, list.directoryCode, defaults) ?? [];
+      });
+      lastPublishedTimestamp = defaults.updatedAt;
+      const publishedCodes = Array.isArray(raw.publishedCodes)
+        ? raw.publishedCodes.filter((code: unknown) => typeof code === 'string')
+        : Object.keys(defaults.directories);
+      return { ...data, defaults, lists, publishedCodes };
     }
-    console.warn('Invalid directory defaults cache format, clearing stale cache');
-    localStorage.removeItem(LOCALSTORAGE_DEFAULTS_KEY);
-  } catch (e) {
-    console.warn('Failed to read directory defaults from localStorage:', e);
-    localStorage.removeItem(LOCALSTORAGE_DEFAULTS_KEY);
-  }
-  return null;
-};
 
-const getFromLocalStorage = ({ acceptExpired = false } = {}): DirectoriesData | null => {
-  try {
-    const cached = localStorage.getItem(LOCALSTORAGE_KEY);
+    // Older releases stored the primary boards, defaults and individual candidate lists separately.
     const timestamp = localStorage.getItem(LOCALSTORAGE_TIMESTAMP_KEY);
-    if (cached && timestamp) {
-      const age = Date.now() - parseInt(timestamp, 10);
-      const isExpired = !Number.isFinite(age) || age >= CACHE_MAX_AGE_MS;
-      if (!isExpired || acceptExpired) {
-        const parsed = JSON.parse(cached);
-        const normalized = normalizeDirectoriesData(parsed);
-        if (normalized) {
-          // An expired copy only beats the build-time lists when an app update did not ship newer ones.
-          if (isExpired && normalized.updatedAt < getFallbackDirectoriesData().updatedAt) {
-            return null;
-          }
-          cacheDefaults ??= getDirectoryDefaultsFromLocalStorage();
-          return normalized;
-        }
-        console.warn('Invalid directories cache format, clearing stale cache');
-        localStorage.removeItem(LOCALSTORAGE_KEY);
-        localStorage.removeItem(LOCALSTORAGE_DEFAULTS_KEY);
-        localStorage.removeItem(LOCALSTORAGE_TIMESTAMP_KEY);
+    if (!timestamp || !Number.isFinite(Number(timestamp))) return null;
+    const bundledDefaults = getFallbackDirectoryDefaults();
+    const defaults = readDefaults(JSON.parse(localStorage.getItem(LOCALSTORAGE_DEFAULTS_KEY) ?? 'null')) ?? {
+      directories: Object.fromEntries(
+        data.communities.flatMap((community) => {
+          const code = community.directoryCode ?? community.title?.match(/^\/([^/]+)\//)?.[1];
+          return code ? [[code, bundledDefaults.directories[code] ?? { directoryCode: code, title: community.title, features: community.features }]] : [];
+        }),
+      ),
+    };
+    const lists = data.communities.flatMap((community) => {
+      const code = community.directoryCode ?? community.title?.match(/^\/([^/]+)\//)?.[1];
+      if (!code) return [];
+      let candidates: DirectoryList | null = null;
+      try {
+        candidates = normalizeDirectoryList(JSON.parse(localStorage.getItem('5chan-directory-list-cache:' + code) ?? 'null'), code, defaults);
+      } catch {
+        // A damaged individual cache must not discard the rest of the index.
       }
-    }
-  } catch (e) {
-    console.warn('Failed to read from localStorage:', e);
-  }
-  return null;
-};
-
-const saveToLocalStorage = (data: DirectoriesData, defaults?: DirectoryDefaultsData) => {
-  try {
-    localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify(data));
-    if (defaults) {
-      localStorage.setItem(LOCALSTORAGE_DEFAULTS_KEY, JSON.stringify(defaults));
-    }
-    localStorage.setItem(LOCALSTORAGE_TIMESTAMP_KEY, Date.now().toString());
-  } catch (e) {
-    console.warn('Failed to save to localStorage:', e);
-  }
-};
-
-const hydrateModuleCaches = (data: DirectoriesData) => {
-  cacheCommunities = data.communities;
-  cacheMetadata = toDirectoriesMetadata(data);
-};
-
-const getFallbackDirectoryLists = (defaults?: DirectoryDefaultsData): DirectoryList[] => {
-  const rawData = directoryListsData as unknown;
-  if (!isRecord(rawData) || !Array.isArray(rawData.directories)) {
-    return [];
-  }
-
-  return rawData.directories
-    .map((directory) => {
-      if (!isRecord(directory)) {
-        return null;
-      }
-      const fallbackCode = toString(directory.directoryCode);
-      return fallbackCode ? normalizeDirectoryList(directory, fallbackCode, defaults) : null;
-    })
-    .filter((list): list is DirectoryList => list !== null);
-};
-
-const fetchWithTimeout = async (url: string): Promise<Response> => {
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    return await fetch(url, { cache: 'no-cache', signal: controller.signal });
+      const bundled = getVendoredDirectoryLists().find((list) => list.directoryCode === code);
+      return (
+        candidates ??
+        (bundled?.boards.some((board) => board.address === community.address) ? bundled : null) ??
+        normalizeDirectoryList({ ...community, boards: [community] }, code, defaults) ??
+        []
+      );
+    });
+    return { ...data, defaults, lists, publishedCodes: Object.keys(defaults.directories) };
   } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error(`Timed out fetching ${url}`);
-    }
-    throw error;
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
-};
-
-const fetchJsonWithTimeout = async (url: string): Promise<unknown> => {
-  const response = await fetchWithTimeout(url);
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  return response.json();
-};
-
-const fetchDirectoryDefaultsFromGitHub = async (): Promise<DirectoryDefaultsData> => {
-  return normalizeDirectoryDefaultsData(await fetchJsonWithTimeout(GITHUB_DEFAULTS_URL));
-};
-
-const fetchDirectoryListFromGitHub = async (code: string, defaults: DirectoryDefaultsData): Promise<DirectoryList | null> => {
-  const response = await fetchWithTimeout(GITHUB_URL_TEMPLATE.replace('{code}', code));
-  if (response.status === 404) {
+    console.warn('Failed to read directories from localStorage:', error);
     return null;
   }
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  const list = normalizeDirectoryList(await response.json(), code, defaults);
-  if (!list) {
-    throw new Error(`Invalid directory list payload for ${code}`);
-  }
-  return list;
+}
+
+function restoreSnapshot() {
+  const cached = readSavedSnapshot();
+  if (cached) registerDirectoryCandidates(cached.communities, cached.lists, cached.publishedCodes);
+  return cached;
+}
+
+const initialSnapshot = restoreSnapshot();
+const useDirectoryStore = create(() => ({
+  snapshot: initialSnapshot ?? getBundledSnapshot(),
+  loading: !initialSnapshot,
+  error: null as Error | null,
+  listErrors: {} as Record<string, Error>,
+}));
+
+let initialized = true;
+let subscribers = 0;
+let inFlight: Promise<void> | null = null;
+let refreshAfter = 0;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+export const __resetDirectoriesModuleStateForTests = () => {
+  clearTimeout(timer);
+  timer = undefined;
+  refreshAfter = 0;
+  initialized = false;
+  lastPublishedTimestamp = undefined;
+  useDirectoryStore.setState({ snapshot: getBundledSnapshot(), loading: true, error: null, listErrors: {} });
 };
 
-const fetchDirectoriesFromGitHub = async (): Promise<DirectoriesData> => {
-  const defaults = mergeDirectoryDefaults(await fetchDirectoryDefaultsFromGitHub(), getFallbackDirectoryDefaults());
-  const fallbackLists = getFallbackDirectoryLists(defaults);
-  const fallbackListsByCode = new Map(fallbackLists.map((list) => [list.directoryCode, list]));
-  const codes = [...new Set([...Object.keys(defaults.directories), ...fallbackLists.map((list) => list.directoryCode)])];
-  const fetchedLists = await Promise.all(
-    codes.map(async (code) => {
+const fetchJson = async (url: string): Promise<unknown> => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { cache: 'no-cache', signal: controller.signal });
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+async function refreshDirectories() {
+  const defaults = readDefaults(await fetchJson(GITHUB_DEFAULTS_URL));
+  if (!defaults) throw new Error('Invalid directory defaults response');
+  // A stale CDN response must not resurrect a removed directory.
+  if (defaults.updatedAt !== undefined && lastPublishedTimestamp !== undefined && defaults.updatedAt < lastPublishedTimestamp) {
+    useDirectoryStore.setState({ loading: false, error: null });
+    return;
+  }
+
+  const previousLists = new Map(useDirectoryStore.getState().snapshot.lists.map((list) => [list.directoryCode, list]));
+  const bundled = new Map(getVendoredDirectoryLists().map((list) => [list.directoryCode, list]));
+  const listErrors: Record<string, Error> = {};
+  const candidates = await Promise.all(
+    Object.keys(defaults.directories).map(async (code) => {
       try {
-        return (await fetchDirectoryListFromGitHub(code, defaults)) ?? fallbackListsByCode.get(code) ?? null;
+        const payload = await fetchJson(GITHUB_URL_TEMPLATE.replace('{code}', code));
+        const list = normalizeDirectoryList(payload, code, defaults);
+        if (!list || list.directoryCode !== code || (isRecord(payload) && payload.directoryCode !== undefined && payload.directoryCode !== code)) {
+          throw new Error(`Invalid directory list payload for ${code}`);
+        }
+        return list;
       } catch (error) {
-        console.warn(`Failed to fetch directory list "${code}" from GitHub, using fallback if available:`, error);
-        return fallbackListsByCode.get(code) ?? null;
+        console.warn(`Failed to fetch directory list "${code}" from GitHub:`, error);
+        listErrors[code] = error instanceof Error ? error : new Error(String(error));
+        return normalizeDirectoryList(previousLists.get(code) ?? bundled.get(code), code, defaults);
       }
     }),
   );
-  const lists = sortDirectoryLists(fetchedLists.filter((list): list is DirectoryList => list !== null));
-  const fallbackMetadata = getDirectoriesMetadata(directoryListsData as unknown);
+  const lists = sortDirectoryLists(candidates.filter((list): list is DirectoryList => list !== null));
+  const metadata = toDirectoriesMetadata(getFallbackDirectoriesData());
   const timestamps = [defaults.createdAt, defaults.updatedAt, ...lists.flatMap((list) => [list.createdAt, list.updatedAt])].filter(
     (value): value is number => typeof value === 'number',
   );
   const data = normalizeDirectoriesData({
-    ...fallbackMetadata,
-    ...(timestamps.length > 0 ? { createdAt: Math.min(...timestamps), updatedAt: Math.max(...timestamps) } : {}),
+    ...metadata,
+    ...(timestamps.length ? { createdAt: Math.min(...timestamps), updatedAt: Math.max(...timestamps) } : {}),
     directories: lists,
   });
-  if (!data) {
-    throw new Error('Invalid directories payload');
-  }
-  hydrateModuleCaches(data);
-  cacheDefaults = defaults;
-  lastSuccessfulGitHubFetchAt = Date.now();
-  saveToLocalStorage(data, defaults);
-  return data;
-};
-
-const shouldRefreshFromGitHub = () => {
-  const now = Date.now();
-  if (lastSuccessfulGitHubFetchAt !== null && now - lastSuccessfulGitHubFetchAt < CACHE_MAX_AGE_MS) {
-    return false;
-  }
-
-  if (lastGitHubFetchAttemptAt !== null && now - lastGitHubFetchAttemptAt < FETCH_RETRY_DELAY_MS) {
-    return false;
-  }
-
-  return true;
-};
-
-const fetchDirectoriesFromGitHubDeduped = async (): Promise<DirectoriesData | null> => {
-  if (inFlightGitHubFetch) {
-    return inFlightGitHubFetch;
-  }
-
-  if (!shouldRefreshFromGitHub()) {
-    return null;
-  }
-
-  lastGitHubFetchAttemptAt = Date.now();
-  inFlightGitHubFetch = fetchDirectoriesFromGitHub().finally(() => {
-    inFlightGitHubFetch = null;
-  });
-  return inFlightGitHubFetch;
-};
-
-/**
- * Directory data is global, so it lives in one store rather than in per-caller `useState`.
- * `useDirectories` has ~60 call sites, several of them inside list rows (catalog tiles, markdown
- * bodies), and the previous implementation gave every instance its own state plus its own
- * hydration effect. Hydration therefore fanned out into one `setState` per mounted instance.
- * One store means a single write that React batches, and subscribers whose slice is unchanged
- * do not rerender at all.
- */
-const useDirectoriesStore = create<DirectoriesState>(() => ({
-  communities: getFallbackDirectoriesData().communities,
-  loading: true,
-  error: null,
-}));
-
-let directoriesHydrationStarted = false;
-
-const setDirectoriesCommunities = (data: DirectoriesData) => {
-  cacheCommunities = data.communities;
-  useDirectoriesStore.setState({ communities: data.communities, loading: false, error: null });
-};
-
-const refreshDirectoriesFromGitHub = async () => {
+  // Remember known codes so a retired board never reappears as a homepage proposal.
+  const publishedCodes = [...new Set([...useDirectoryStore.getState().snapshot.publishedCodes, ...Object.keys(defaults.directories)])];
+  const snapshot: DirectorySnapshot = { ...(data ?? { ...metadata, communities: [] }), defaults, lists, publishedCodes };
   try {
-    // Refresh from GitHub when the session cache is stale, without refetching for every hook mount.
-    const directories = await fetchDirectoriesFromGitHubDeduped();
-    if (directories) {
-      setDirectoriesCommunities(directories);
-    } else if (!cacheCommunities) {
-      setDirectoriesCommunities(getFallbackDirectoriesData());
-    }
-  } catch (e) {
-    console.warn('Failed to fetch directories from GitHub:', e);
-    cacheCommunities ??= (getFromLocalStorage({ acceptExpired: true }) ?? getFallbackDirectoriesData()).communities;
-    useDirectoriesStore.setState({ communities: cacheCommunities, loading: false, error: e instanceof Error ? e : new Error(String(e)) });
+    // Store index membership and board data together, including an explicitly empty index.
+    localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify(snapshot));
+  } catch (error) {
+    console.warn('Failed to save directories to localStorage:', error);
   }
-};
+  lastPublishedTimestamp = defaults.updatedAt;
+  registerDirectoryCandidates(snapshot.communities, lists, publishedCodes);
+  useDirectoryStore.setState({ snapshot, loading: false, error: null, listErrors });
+}
 
-const hydrateDirectories = () => {
-  if (directoriesHydrationStarted) {
-    // Later mounts retry a failed refresh after FETCH_RETRY_DELAY_MS and renew data older than
-    // CACHE_MAX_AGE_MS; otherwise this is only a timestamp check.
-    if (!inFlightGitHubFetch && shouldRefreshFromGitHub()) {
-      void refreshDirectoriesFromGitHub();
-    }
-    return;
+function scheduleRefresh() {
+  clearTimeout(timer);
+  timer = undefined;
+  if (subscribers === 0 || inFlight) return;
+  timer = setTimeout(
+    () => {
+      if (Date.now() < refreshAfter) scheduleRefresh();
+      else checkFreshness();
+    },
+    Math.max(0, refreshAfter - Date.now()),
+  );
+}
+
+function checkFreshness() {
+  if (inFlight || Date.now() < refreshAfter) return;
+  inFlight = refreshDirectories()
+    .then(() => {
+      refreshAfter = Date.now() + CACHE_MAX_AGE_MS;
+    })
+    .catch((error: Error) => {
+      console.warn('Failed to fetch directories from GitHub:', error);
+      useDirectoryStore.setState({ loading: false, error });
+      refreshAfter = Date.now() + FETCH_RETRY_DELAY_MS;
+    })
+    .finally(() => {
+      inFlight = null;
+      scheduleRefresh();
+    });
+}
+
+function handleVisibility() {
+  if (document.visibilityState === 'visible') checkFreshness();
+}
+
+function subscribeToRefresh() {
+  if (!initialized) {
+    initialized = true;
+    const cached = restoreSnapshot();
+    if (cached) useDirectoryStore.setState({ snapshot: cached, loading: false });
   }
-  directoriesHydrationStarted = true;
-
-  if (cacheCommunities) {
-    useDirectoriesStore.setState({ communities: cacheCommunities, loading: false, error: null });
-  } else {
-    // Check localStorage first
-    const cachedData = getFromLocalStorage();
-    if (cachedData) {
-      setDirectoriesCommunities(cachedData);
+  subscribers++;
+  if (subscribers === 1) document.addEventListener('visibilitychange', handleVisibility);
+  checkFreshness();
+  if (subscribers === 1) scheduleRefresh();
+  return () => {
+    subscribers--;
+    if (subscribers === 0) {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      clearTimeout(timer);
     }
-  }
+  };
+}
 
-  void refreshDirectoriesFromGitHub();
-};
+function useDirectoryRefresh() {
+  useEffect(subscribeToRefresh, []);
+}
 
 export const useDirectories = () => {
-  const communities = useDirectoriesStore((state) => state.communities);
-
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- the analyzer walks into the module-level function and reports its locals
-  useEffect(hydrateDirectories, []);
-
-  // Prefer the module-level cache so consuming hooks keep a stable reference for memoization.
-  return cacheCommunities || communities || getFallbackDirectoriesData().communities;
+  useDirectoryRefresh();
+  return useDirectoryStore((state) => state.snapshot.communities);
 };
 
-export const useDirectoryDefaults = (): DirectoryDefaultsData => {
-  // Subscribe to the shared directory refresh so defaults update only when the matching directory payload commits.
-  useDirectories();
-  return cacheDefaults ?? getFallbackDirectoryDefaults();
+export const useDirectoryDefaults = () => {
+  useDirectoryRefresh();
+  return useDirectoryStore((state) => state.snapshot.defaults);
+};
+
+export const useDirectoryListData = () => {
+  useDirectoryRefresh();
+  const lists = useDirectoryStore((state) => state.snapshot.lists);
+  const loading = useDirectoryStore((state) => state.loading);
+  const error = useDirectoryStore((state) => state.error);
+  const listErrors = useDirectoryStore((state) => state.listErrors);
+  return { lists, loading, error, listErrors };
 };
 
 export const useDirectoriesState = (): DirectoriesState => {
-  // Field-level selectors rather than a whole-store subscription, so consumers only rerender
-  // when the field they actually read changes.
-  const communities = useDirectoriesStore((state) => state.communities);
-  const loading = useDirectoriesStore((state) => state.loading);
-  const error = useDirectoriesStore((state) => state.error);
-
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- the analyzer walks into the module-level function and reports its locals
-  useEffect(hydrateDirectories, []);
-
+  const communities = useDirectories();
+  const loading = useDirectoryStore((state) => state.loading);
+  const error = useDirectoryStore((state) => state.error);
   return useMemo(() => ({ communities, loading, error }), [communities, loading, error]);
 };
 
@@ -359,55 +311,8 @@ export const useDirectoryByAddress = (address: string | undefined) => {
   return useMemo(() => findDirectoryByAddress(directories, address), [directories, address]);
 };
 
-export const useDirectoriesMetadata = () => {
-  const [metadata, setMetadata] = useState<DirectoriesMetadata | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    const hydrateMetadata = (data: DirectoriesData) => {
-      const nextMetadata = toDirectoriesMetadata(data);
-      cacheMetadata = nextMetadata;
-      if (isMounted) {
-        setMetadata(nextMetadata);
-      }
-    };
-
-    (async () => {
-      if (cacheMetadata) {
-        setMetadata(cacheMetadata);
-      } else {
-        // Check localStorage first
-        const cachedData = getFromLocalStorage();
-        if (cachedData) {
-          hydrateMetadata(cachedData);
-        }
-      }
-
-      try {
-        // Refresh from GitHub when the session cache is stale, without refetching for every hook mount.
-        const directories = await fetchDirectoriesFromGitHubDeduped();
-        if (directories) {
-          hydrateMetadata(directories);
-        } else if (!cacheMetadata) {
-          hydrateMetadata(getFallbackDirectoriesData());
-        }
-      } catch (e) {
-        console.warn('Failed to fetch directory metadata from GitHub:', e);
-        // Keep each hook instance in sync even if a sibling hook populated the module cache first.
-        if (cacheMetadata) {
-          if (isMounted) {
-            setMetadata(cacheMetadata);
-          }
-        } else {
-          hydrateMetadata(getFallbackDirectoriesData());
-        }
-      }
-    })();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  return cacheMetadata || metadata;
+export const useDirectoriesMetadata = (): DirectoriesMetadata => {
+  useDirectoryRefresh();
+  const snapshot = useDirectoryStore((state) => state.snapshot);
+  return useMemo(() => toDirectoriesMetadata(snapshot), [snapshot]);
 };

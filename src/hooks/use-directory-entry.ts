@@ -50,7 +50,8 @@ const getCandidateDirectoryEntry = ({
 export const useDirectoryEntry = (address: string | undefined, directoryCodeHint?: string): DirectoryCommunity | undefined => {
   const directories = useDirectories();
   const directEntry = findDirectoryByAddress(directories, address);
-  const directoryCode = getDirectoryCodeFromHint(directoryCodeHint, directories) ?? getDirectoryCode(directEntry) ?? getDirectoryCodeForBoardAddress(address);
+  const directoryCode =
+    getDirectoryCodeFromHint(directoryCodeHint, directories) ?? getDirectoryCode(directEntry) ?? getDirectoryCodeForBoardAddress(address, directories);
   const { list } = useDirectoryList(directoryCode);
 
   return getDirectoryEntryForAddress({ address, directories, directoryCodeHint: directoryCode, list });
@@ -69,7 +70,7 @@ export const getDirectoryEntryForAddress = ({
 }): DirectoryCommunity | undefined => {
   const directEntry = findDirectoryByAddress(directories, address);
   const hintedDirectoryCode = getDirectoryCodeFromHint(directoryCodeHint, directories);
-  const directoryCode = hintedDirectoryCode ?? getDirectoryCode(directEntry) ?? list?.directoryCode ?? getDirectoryCodeForBoardAddress(address);
+  const directoryCode = hintedDirectoryCode ?? getDirectoryCode(directEntry) ?? list?.directoryCode ?? getDirectoryCodeForBoardAddress(address, directories);
   const directory = findDirectoryByCode(directories, directoryCode);
   return getCandidateDirectoryEntry({ address, directory, list: list ?? null }) ?? directEntry;
 };

@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useBoardsFilterStore from '../../../../stores/use-boards-filter-store';
 import useFramesStore from '../../../../stores/use-frames-store';
+import { registerDirectoryCandidates } from '../../../../lib/utils/directory-list-lookup-utils';
 import BoardsList from '../boards-list';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -44,11 +45,11 @@ const Location = () => <output data-testid='location'>{useLocation().pathname}</
 let container: HTMLDivElement;
 let root: Root;
 
-const renderBoards = () => {
+const renderBoards = (boards = directories) => {
   act(() => {
     root.render(
       <MemoryRouter>
-        <BoardsList multisub={directories} />
+        <BoardsList multisub={boards} />
         <Location />
       </MemoryRouter>,
     );
@@ -84,6 +85,17 @@ describe('homepage board catalog links', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it('shows published titles and new codes, drops retired boards, and keeps unpublished proposals', () => {
+    const boards = [{ address: 'new.bso', directoryCode: 'newcode', title: '/newcode/ - New directory' }];
+    registerDirectoryCandidates(boards, [], ['mu', 'h', 'newcode']);
+    renderBoards(boards);
+    expect(getLink('New directory').getAttribute('href')).toBe('/newcode');
+    expect(container.textContent).not.toContain('Music');
+    expect(Array.from(container.querySelectorAll('a')).some((link) => link.textContent === 'Hentai')).toBe(false);
+    act(() => getLink('Cosplay & EGL').click());
+    expect(testState.openDirectoryModal).toHaveBeenCalledOnce();
   });
 
   it('toggles every multiboard and directory link through Use Catalog', () => {

@@ -34,7 +34,10 @@ vi.mock('../../../hooks/use-directories', () => ({
   useDirectories: () => testState.directories,
   useDirectoryDefaults: () => testState.defaults,
 }));
-vi.mock('../../../constants/board-codes', () => ({ getAllBoardCodes: () => ['g', 'a', 'f', 'h', 'cgl', 'unknown'] }));
+vi.mock('../../../constants/board-codes', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../constants/board-codes')>();
+  return { ...actual, PROPOSED_BOARDS: { cgl: actual.PROPOSED_BOARDS.cgl, h: actual.PROPOSED_BOARDS.h } };
+});
 vi.mock('../../../stores/use-disclaimer-modal-store', () => ({
   default: (selector: (state: { showDisclaimerModal: typeof testState.showDisclaimerModal }) => unknown) => selector(testState),
 }));
@@ -91,7 +94,7 @@ describe('frames navigation', () => {
     renderSidebar();
 
     const imageBoards = Array.from(container.querySelectorAll('#frames-image-boards li')).map((element) => element.textContent);
-    expect(imageBoards).toEqual(['3DCG', 'Anime & Manga', 'Cosplay & EGL', 'Technology', 'Hentai', '/unknown/']);
+    expect(imageBoards).toEqual(['3DCG', 'Anime & Manga', 'Cosplay & EGL', 'Technology', 'Hentai']);
     expect(container.querySelector('#frames-upload-boards')?.textContent).toBe('Flash');
   });
 
@@ -128,14 +131,14 @@ describe('frames navigation', () => {
     expect(testState.showDisclaimerModal).not.toHaveBeenCalled();
   });
 
-  it('opens the directory modal for both known and unknown placeholders', () => {
+  it('opens the directory modal for an unpublished proposal and a listed board without an address', () => {
     renderSidebar();
 
     clickButton('Hentai');
     clickButton('3DCG');
-    clickButton('/unknown/');
+    expect(container.textContent).not.toContain('/unknown/');
 
-    expect(testState.openDirectoryModal).toHaveBeenCalledTimes(3);
+    expect(testState.openDirectoryModal).toHaveBeenCalledTimes(2);
     expect(testState.showDisclaimerModal).not.toHaveBeenCalled();
   });
 

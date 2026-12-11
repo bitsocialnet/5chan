@@ -218,6 +218,10 @@ test('shows a directory board frame for the width, with the board and theme Reac
 });
 
 test('skips the frame when the first frame would differ', () => {
+  const changedIndex = { communities: [{ directoryCode: 'newboard', title: 'New board', address: 'new.bso' }] };
+  for (const hash of ['', '#/biz']) {
+    assert.equal(load({ hash, storage: { '5chan-directories-cache': JSON.stringify(changedIndex) } }).shown, false);
+  }
   assert.equal(load({ storage: { '5chan-interface-language': 'de' } }).shown, false);
   assert.equal(load({ storage: { 'homepage-introduction': '{"state":{"showIntroduction":false},"version":0}' } }).shown, false);
   assert.equal(load({ storage: { '5chan-boards-filter': 'worksafe' } }).shown, false);

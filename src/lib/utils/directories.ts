@@ -156,7 +156,7 @@ export const normalizeDirectoriesData = (value: unknown): DirectoriesData | null
   const adapters: Array<(raw: Record<string, unknown>) => DirectoryCommunity[]> = [adaptDirectoryLists, adaptV2Directories, adaptV1Communities];
   const communities = (adapters.map((adapter) => adapter(value)).find((normalized) => normalized.length > 0) ?? []).filter(isVisibleDirectoryCommunity);
 
-  if (communities.length === 0) {
+  if (communities.length === 0 && ![value.communities, value.directories].some((entries) => Array.isArray(entries) && entries.length === 0)) {
     return null;
   }
 
