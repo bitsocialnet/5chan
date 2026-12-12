@@ -135,6 +135,16 @@ const THEME_SCRIPT = `(function () {
   }
 })();`;
 
+// Only the fingerprint ships in index.html. A previously fetched index can change a board's
+// membership, label, or destination before React mounts on a return visit.
+const directoryFrameSignature = (communities) => {
+  const fields = communities.map((board) => [board.directoryCode, board.title, board.address, board.publicKey, board.nsfw]);
+  const text = JSON.stringify(fields);
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return hash >>> 0;
+};
+
 const SHELL_SCRIPT = `(function () {
   try {
     // Electron's preload and Capacitor's Android bridge are both in place before page scripts run.
@@ -142,6 +152,14 @@ const SHELL_SCRIPT = `(function () {
     var language = localStorage.getItem('5chan-interface-language');
     if (language && !/^en(-|$)/i.test(language)) return;
     var data = JSON.parse(document.getElementById('${SHELL_DATA_ID}').textContent);
+    if (data.proposalCodes.some(function (code) { return localStorage.getItem('5chan-published-proposal:' + code) === '1'; })) return;
+    var savedIndex = localStorage.getItem('5chan-directories-cache');
+    if (savedIndex) {
+      var saved = JSON.parse(savedIndex);
+      if (!Array.isArray(saved.communities) || (${directoryFrameSignature.toString()})(saved.communities) !== data.directorySignature) return;
+      // A frame can still offer a proposal which this visitor has already seen published and retired.
+      if (!Array.isArray(saved.publishedCodes) || data.proposalCodes.some(function (code) { return saved.publishedCodes.includes(code); })) return;
+    }
     // Each key maps to the values it can hold without the visitor changing it; no saved value always matches.
     var unchanged = function (savedDefaults) {
       for (var key in savedDefaults) {
@@ -328,11 +346,11 @@ export function buildBoardFrames(renders) {
 }
 
 // `renders.storage` is what localStorage held after the build rendered the shells.
-export function injectStaticShell(html, { home, boards, storage = {} }) {
+export function injectStaticShell(html, { home, boards, communities = [], proposalCodes = [], storage = {} }) {
   if (!html.includes('<div id="root"></div>')) throw new Error('static shell: index.html has no empty <div id="root"></div>');
   const defaultsOf = (keys) =>
     Object.fromEntries(keys.map((key) => [key, [...new Set([storage[key], ...(PREVIOUSLY_SAVED_DEFAULTS[key] ?? [])].filter((value) => typeof value === 'string'))]]));
-  const data = toScriptJson({ home: defaultsOf(HOME_PREFERENCE_KEYS), boards: { ...boards, preferences: defaultsOf(BOARD_PREFERENCE_KEYS) } });
+  const data = toScriptJson({ directorySignature: directoryFrameSignature(communities), proposalCodes, home: defaultsOf(HOME_PREFERENCE_KEYS), boards: { ...boards, preferences: defaultsOf(BOARD_PREFERENCE_KEYS) } });
   if (!html.includes(`id="${THEME_DATA_ID}"`)) throw new Error('static shell: inject the theme script first; the frame script reads its class');
   // A replacer function keeps `$` sequences in the rendered markup literal.
   return html.replace(
@@ -435,7 +453,7 @@ export function staticShellPlugin({ preloadAttribute }) {
       };
       const boards = { mobileBreakpointWidth, banners, bannerPlaceholder: BANNER_PLACEHOLDER, frames, segments, codes };
       const html = injectThemeScript(inlineStartupStylesheets(String(index.source), preloadAttribute, base, readAsset), expected, defaultThemes);
-      index.source = injectStaticShell(html, { home: homeRender.variants.home, boards, storage: homeRender.storage });
+      index.source = injectStaticShell(html, { home: homeRender.variants.home, boards, communities: homeRender.boards.communities, proposalCodes: homeRender.boards.proposalCodes, storage: homeRender.storage });
     },
   };
 }

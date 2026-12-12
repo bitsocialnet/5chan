@@ -237,7 +237,10 @@ export const useResolvedCommunityAddress = (boardIdentifierOverride?: string): s
 export const useResolvedDirectoryBoardPath = (boardIdentifier: string | undefined): ResolvedDirectoryBoardPath => {
   const directories = useDirectories();
   const isCode = !!boardIdentifier && isDirectoryRoute(boardIdentifier, directories);
-  const directoryCode = useMemo(() => (boardIdentifier && !isCode ? getDirectoryCodeForBoardAddress(boardIdentifier) : undefined), [boardIdentifier, isCode]);
+  const directoryCode = useMemo(
+    () => (boardIdentifier && !isCode ? getDirectoryCodeForBoardAddress(boardIdentifier, directories) : undefined),
+    [boardIdentifier, directories, isCode],
+  );
   const { list } = useDirectoryList(directoryCode);
   const winnerAddress = useDirectoryWinnerAddress(list, !!directoryCode);
 

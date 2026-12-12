@@ -14,6 +14,8 @@ import {
   type DirectoriesData,
   type DirectoryDefaultsData,
 } from '../use-directories';
+import { useDirectoryList } from '../use-directory-list';
+import { getBoardProposal, getDirectoryCodeForBoardAddress } from '../../lib/utils/directory-list-lookup-utils';
 import { getFallbackDirectoriesData } from '../../lib/utils/directories';
 import { TRASH_BOARD_ADDRESS, TRASH_BOARD_CODE, TRASH_BOARD_PUBLIC_KEY, TRASH_BOARD_TITLE } from '../../lib/special-boards';
 
@@ -29,6 +31,8 @@ type Snapshot = {
   state: ReturnType<typeof useDirectoriesState>;
   addresses: ReturnType<typeof useDirectoryAddresses>;
   directory: ReturnType<typeof useDirectoryByAddress>;
+  music: ReturnType<typeof useDirectoryList>;
+  business: ReturnType<typeof useDirectoryList>;
   directoryDefaults: DirectoryDefaultsData;
   metadata: ReturnType<typeof useDirectoriesMetadata>;
 };
@@ -54,6 +58,8 @@ const HookHarness = ({ address = 'music-posting.bso' }: { address?: string }) =>
   const directory = useDirectoryByAddress(address);
   const directoryDefaults = useDirectoryDefaults();
   const metadata = useDirectoriesMetadata();
+  const music = useDirectoryList('mu');
+  const business = useDirectoryList('biz');
 
   React.useLayoutEffect(() => {
     latestSnapshot = {
@@ -63,8 +69,10 @@ const HookHarness = ({ address = 'music-posting.bso' }: { address?: string }) =>
       directory,
       directoryDefaults,
       metadata,
+      music,
+      business,
     };
-  }, [addresses, directory, directories, directoryDefaults, metadata, state]);
+  }, [addresses, directory, directories, directoryDefaults, music, business, metadata, state]);
 
   return null;
 };
@@ -76,8 +84,7 @@ type AppSnapshot = {
 
 let latestAppSnapshot: AppSnapshot | null = null;
 
-// No app component mounts useDirectoriesMetadata, which runs a GitHub refresh of its own, so the
-// refresh-scheduling tests leave it out to see only what the shared store does.
+// Exercise the same shared subscriptions as a mounted board route.
 const AppHookHarness = ({ address }: { address: string }) => {
   const state = useDirectoriesState();
   const directory = useDirectoryByAddress(address);
@@ -193,8 +200,8 @@ describe('use-directories', () => {
     vi.clearAllMocks();
     latestSnapshot = null;
     latestAppSnapshot = null;
-    __resetDirectoriesModuleStateForTests();
     localStorage.clear();
+    __resetDirectoriesModuleStateForTests();
     fetchMock = vi.fn();
     warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.stubGlobal('fetch', fetchMock);
@@ -312,8 +319,7 @@ describe('use-directories', () => {
     expect(persisted.title).toBe('5chan directories');
     expect(persisted.communities.length).toBeGreaterThan(1);
 
-    const persistedDefaults = JSON.parse(localStorage.getItem(LOCALSTORAGE_DEFAULTS_KEY) ?? '{}');
-    expect(persistedDefaults.description).toBe('remote defaults');
+    expect(persisted.defaults.description).toBe('remote defaults');
   });
 
   it('does not refetch GitHub directories for each later hook mount after a successful refresh', async () => {
@@ -383,12 +389,12 @@ describe('use-directories', () => {
     expect(snapshot.directory).toBeUndefined();
   });
 
-  it('keeps vendored non-default directories when remote defaults omit them and one list fetch fails', async () => {
+  it('removes omitted directory codes and falls back only for a listed directory whose request fails', async () => {
     fetchMock.mockImplementation((url: unknown) => {
       if (isDefaultsUrl(url)) {
         return Promise.resolve(
           createFetchResponse(
-            createRemoteDefaults(['mu'], {
+            createRemoteDefaults(['mu', 'biz'], {
               mu: { address: 'music-remote.bso', publicKey: 'music-remote-public-key', title: '/mu/ - Music' },
             }),
           ),
@@ -412,11 +418,10 @@ describe('use-directories', () => {
     const directoriesByCode = new Map(snapshot.directories.map((directory) => [directory.directoryCode, directory]));
     expect(directoriesByCode.get('mu')?.address).toBe('music-remote.bso');
     expect(directoriesByCode.get('biz')?.address).toBe('bizraelis.bso');
-    expect(directoriesByCode.get('q')?.address).toBe('5chan-feedback.bso');
-    expect(directoriesByCode.get('tv')?.address).toBe('television-and-film.bso');
-    expect(snapshot.directory?.address).toBe('television-and-film.bso');
-    expect(snapshot.directoryDefaults.directories.q.title).toBe('/q/ - 5chan Feedback');
-    expect(snapshot.directoryDefaults.directories.q.rules).toContain('Board proposals should explain the intended audience, rules, and why the board helps 5chan grow.');
+    expect([...directoriesByCode.keys()].sort()).toEqual(['biz', 'mu']);
+    expect(snapshot.directory).toBeUndefined();
+    expect(snapshot.directoryDefaults.directories.q).toBeUndefined();
+    expect(fetchMock.mock.calls.some(([url]) => getDirectoryCodeFromUrl(url) === 'q')).toBe(false);
     expect(warnSpy.mock.calls.some((call: ConsoleWarnCall) => String(call[0]).includes('Failed to fetch directory list "biz"'))).toBe(true);
   });
 
@@ -546,7 +551,7 @@ describe('use-directories', () => {
     expect(latestAppSnapshot?.directory?.address).toBe('music-expired.bso');
   });
 
-  it('keeps the vendored lists when the expired localStorage copy is older than them and GitHub refresh fails', async () => {
+  it('keeps an expired saved index even when the bundle has a newer timestamp', async () => {
     const vendored = getFallbackDirectoriesData();
     const expiredData: DirectoriesData = {
       title: 'Expired directories',
@@ -563,8 +568,8 @@ describe('use-directories', () => {
     await flushEffects(8);
 
     expect(latestAppSnapshot?.state.loading).toBe(false);
-    expect(latestAppSnapshot?.state.communities).toEqual(vendored.communities);
-    expect(latestAppSnapshot?.directory).toBeUndefined();
+    expect(latestAppSnapshot?.state.communities.map((entry) => entry.address)).toEqual(['music-expired.bso']);
+    expect(latestAppSnapshot?.directory?.address).toBe('music-expired.bso');
   });
 
   it('treats a cached copy with a malformed timestamp as expired, so it does not replace newer vendored lists', async () => {
@@ -586,6 +591,247 @@ describe('use-directories', () => {
     expect(latestAppSnapshot?.state.loading).toBe(false);
     expect(latestAppSnapshot?.state.communities).toEqual(vendored.communities);
     expect(latestAppSnapshot?.directory).toBeUndefined();
+  });
+
+  it('refreshes a mounted index hourly, retains the last good candidates, and restores only that index offline', async () => {
+    vi.useFakeTimers();
+    try {
+      mockDirectoryListFetches({ mu: { address: 'live-music.bso' } });
+      renderHarness();
+      await flushEffects();
+
+      fetchMock.mockImplementation((url: unknown) =>
+        Promise.resolve(isDefaultsUrl(url) ? createFetchResponse(createRemoteDefaults(['mu'])) : createFetchResponse(null, false, 404)),
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_600_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['live-music.bso']);
+      expect(latestSnapshot?.business.list).toBeNull();
+      expect(latestSnapshot?.music.list?.boards[0].address).toBe('live-music.bso');
+      expect(getDirectoryCodeForBoardAddress('live-music.bso', latestSnapshot?.directories)).toBe('mu');
+      expect(getDirectoryCodeForBoardAddress('bizraelis.bso', latestSnapshot?.directories)).toBeUndefined();
+      fetchMock.mockResolvedValue(createFetchResponse({ ...createRemoteDefaults(), updatedAt: 1 }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_600_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['live-music.bso']);
+
+      act(() => root.render(null));
+      __resetDirectoriesModuleStateForTests();
+      fetchMock.mockRejectedValue(new Error('offline'));
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(['live-music.bso']);
+      expect(Object.keys(expectLatestSnapshot().directoryDefaults.directories)).toEqual(['mu']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('retries only failed candidate files after a minute and keeps the hourly index schedule', async () => {
+    vi.useFakeTimers();
+    try {
+      let ready = false;
+      fetchMock.mockImplementation((url: unknown) => {
+        if (isDefaultsUrl(url)) return Promise.resolve(createFetchResponse(createRemoteDefaults(['mu', 'newcode'])));
+        const code = getDirectoryCodeFromUrl(url);
+        return Promise.resolve(code === 'newcode' && !ready ? createFetchResponse(null, false, 404) : createFetchResponse(createRemoteDirectoryList(code)));
+      });
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+      fetchMock.mockClear();
+      ready = true;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(fetchMock.mock.calls.map(([url]) => getDirectoryCodeFromUrl(url))).toEqual(['newcode']);
+      expect(latestSnapshot?.addresses).toContain('newcode-posting.bso');
+      fetchMock.mockClear();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_540_000);
+      });
+      expect(fetchMock.mock.calls.filter(([url]) => isDefaultsUrl(url))).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('revalidates on return to a visible stale tab and distinguishes a malformed index from an empty one', async () => {
+    vi.useFakeTimers();
+    try {
+      mockDirectoryListFetches();
+      renderHarness();
+      await flushEffects();
+      const first = expectLatestSnapshot();
+      const initialRequests = fetchMock.mock.calls.length;
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(initialRequests);
+      fetchMock.mockResolvedValue(createFetchResponse({ directories: { mu: null } }));
+      vi.setSystemTime(Date.now() + 3_600_001);
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(first.addresses);
+      expect(latestSnapshot?.state.error?.message).toContain('Invalid directory defaults');
+      fetchMock.mockResolvedValue(createFetchResponse(createRemoteDefaults([])));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual([]);
+      expect(latestSnapshot?.directoryDefaults.directories).toEqual({});
+
+      act(() => root.render(null));
+      const beforeUnmount = fetchMock.mock.calls.length;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_600_000);
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(beforeUnmount);
+      __resetDirectoriesModuleStateForTests();
+      fetchMock.mockRejectedValue(new Error('offline'));
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual([]);
+    } finally {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the legacy primary board when defaults are corrupt and the separately cached winner disagrees', async () => {
+    localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify({ communities: [{ address: 'stored.bso', title: '/mu/ - Music', directoryCode: 'mu' }] }));
+    localStorage.setItem(LOCALSTORAGE_TIMESTAMP_KEY, String(Date.now()));
+    localStorage.setItem(LOCALSTORAGE_DEFAULTS_KEY, 'broken');
+    localStorage.setItem('5chan-directory-list-cache:mu', JSON.stringify(createRemoteDirectoryList('mu', { address: 'wrong.bso' })));
+    fetchMock.mockRejectedValue(new Error('offline'));
+    renderHarness();
+    await flushEffects();
+    expect(latestSnapshot?.addresses).toEqual(['stored.bso']);
+    expect(latestSnapshot?.music.list?.boards[0].address).toBe('stored.bso');
+    expect(latestSnapshot?.music.error).toBeNull();
+    expect(latestSnapshot?.business.error?.message).toBe('offline');
+  });
+
+  it('retains the rollback floor through an undated index and retries stale CDN responses after a minute', async () => {
+    vi.useFakeTimers();
+    try {
+      let timestamp: number | undefined = 20;
+      let codes = ['mu'];
+      fetchMock.mockImplementation((url: unknown) =>
+        Promise.resolve(
+          createFetchResponse(isDefaultsUrl(url) ? { ...createRemoteDefaults(codes), updatedAt: timestamp } : createRemoteDirectoryList(getDirectoryCodeFromUrl(url))),
+        ),
+      );
+      renderHarness();
+      await flushEffects();
+      timestamp = undefined;
+      codes = ['biz'];
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_600_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['biz-posting.bso']);
+      act(() => root.render(null));
+      __resetDirectoriesModuleStateForTests();
+      timestamp = 19;
+      codes = ['mu'];
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(['biz-posting.bso']);
+      timestamp = 21;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('accepts a lasting upstream rollback after an hour even across reloads', async () => {
+    vi.useFakeTimers();
+    try {
+      let timestamp = 1_000_000;
+      let codes = ['mu'];
+      fetchMock.mockImplementation((url: unknown) =>
+        Promise.resolve(
+          createFetchResponse(isDefaultsUrl(url) ? { ...createRemoteDefaults(codes), updatedAt: timestamp } : createRemoteDirectoryList(getDirectoryCodeFromUrl(url))),
+        ),
+      );
+      renderHarness();
+      await flushEffects();
+      timestamp = 10;
+      codes = ['biz'];
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_600_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+      act(() => root.render(null));
+      __resetDirectoriesModuleStateForTests();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_540_000);
+      });
+      renderHarness();
+      await flushEffects();
+      expect(latestSnapshot?.addresses).toEqual(['mu-posting.bso']);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(latestSnapshot?.addresses).toEqual(['biz-posting.bso']);
+      expect(JSON.parse(localStorage.getItem(LOCALSTORAGE_KEY)!).lastPublishedTimestamp).toBe(10);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('refreshes board membership immediately when another tab observes a new publication', async () => {
+    let codes = ['mu'];
+    fetchMock.mockImplementation((url: unknown) =>
+      Promise.resolve(createFetchResponse(isDefaultsUrl(url) ? createRemoteDefaults(codes) : createRemoteDirectoryList(getDirectoryCodeFromUrl(url)))),
+    );
+    renderHarness();
+    await flushEffects();
+    codes = ['mu', 'h'];
+    const key = '5chan-published-proposal:h';
+    localStorage.setItem(key, '1');
+    const event = new StorageEvent('storage', { key, newValue: '1' });
+    Object.defineProperty(event, 'storageArea', { value: localStorage });
+    act(() => {
+      window.dispatchEvent(event);
+    });
+    await flushEffects();
+    expect(latestSnapshot?.addresses).toContain('h-posting.bso');
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+  });
+
+  it('remembers a proposal another tab saw published even after an older snapshot overwrites its history', async () => {
+    const key = '5chan-published-proposal:h';
+    mockDirectoryListFetches();
+    renderHarness();
+    await flushEffects();
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeDefined();
+    const oldSnapshot = localStorage.getItem(LOCALSTORAGE_KEY)!;
+    expect(JSON.parse(oldSnapshot).publishedCodes).not.toContain('h');
+    localStorage.setItem(key, '1');
+    act(() => {
+      const event = new StorageEvent('storage', { key, newValue: '1' });
+      Object.defineProperty(event, 'storageArea', { value: localStorage });
+      window.dispatchEvent(event);
+    });
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+    await flushEffects();
+    localStorage.setItem(LOCALSTORAGE_KEY, oldSnapshot);
+    act(() => root.render(null));
+    __resetDirectoriesModuleStateForTests();
+    fetchMock.mockRejectedValue(new Error('offline'));
+    renderHarness();
+    await flushEffects();
+    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+    expect(latestSnapshot?.addresses).not.toContain('h-posting.bso');
   });
 
   it('clears invalid recent cache entries and falls back to vendored data when GitHub refresh fails', async () => {

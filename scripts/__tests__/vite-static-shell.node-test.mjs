@@ -110,6 +110,7 @@ const buildHtml = () => {
   const { frames, segments, codes } = buildBoardFrames(BOARD_RENDERS);
   return injectStaticShell(injectThemeScript('<!doctype html><html><head></head><body><div id="root"></div></body></html>', CATEGORIES, DEFAULT_THEMES), {
     home: '<div class="app">shell</div>',
+    proposalCodes: ['h'],
     boards: { mobileBreakpointWidth: 640, banners: BANNERS, bannerPlaceholder: BANNER_PLACEHOLDER, frames, segments, codes },
     storage: { '5chan-frames': 'saved', 'unrelated-store': '{}' },
   });
@@ -217,7 +218,21 @@ test('shows a directory board frame for the width, with the board and theme Reac
   assert.deepEqual(mobile.selects, ['b', 'tomorrow']);
 });
 
+test('reuses a matching frame after an ordinary retirement but skips a retired proposal slot', () => {
+  for (const hash of ['', '#/biz']) {
+    const loadWithHistory = (publishedCodes) => load({ hash, storage: { '5chan-directories-cache': JSON.stringify({ communities: [], publishedCodes }) } });
+    assert.equal(loadWithHistory(['retired']).shown, true);
+    assert.equal(loadWithHistory(undefined).shown, false);
+    assert.equal(load({ hash, storage: { '5chan-published-proposal:h': '1' } }).shown, false);
+    assert.equal(loadWithHistory(['retired', 'h']).shown, false);
+  }
+});
+
 test('skips the frame when the first frame would differ', () => {
+  const changedIndex = { publishedCodes: [], communities: [{ directoryCode: 'newboard', title: 'New board', address: 'new.bso' }] };
+  for (const hash of ['', '#/biz']) {
+    assert.equal(load({ hash, storage: { '5chan-directories-cache': JSON.stringify(changedIndex) } }).shown, false);
+  }
   assert.equal(load({ storage: { '5chan-interface-language': 'de' } }).shown, false);
   assert.equal(load({ storage: { 'homepage-introduction': '{"state":{"showIntroduction":false},"version":0}' } }).shown, false);
   assert.equal(load({ storage: { '5chan-boards-filter': 'worksafe' } }).shown, false);

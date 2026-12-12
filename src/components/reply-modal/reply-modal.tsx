@@ -1,5 +1,5 @@
 import type { ForgeUploadAuthorizer } from '../../lib/forge-upload-authorization';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -16,7 +16,7 @@ import {
   getRequireReplyLink,
   getRequireReplyLinkIsMedia,
 } from '../../lib/utils/publish-link-requirements';
-import { getCommentFlagOptionsForDirectory, getCommentFlagPublishOptionsForDirectory } from '../../lib/comment-flag-selection';
+import { createTrackedImport } from '../../lib/tracked-import';
 import {
   type PostOptionsValidationError,
   POST_OPTIONS_VALIDATION_DELAY_MS,
@@ -69,6 +69,8 @@ import capitalize from 'lodash/capitalize';
 import debounce from 'lodash/debounce';
 import { useSpring, animated } from '@react-spring/web';
 import { useDrag } from '@use-gesture/react';
+
+const loadCommentFlagSelection = createTrackedImport(() => import('../../lib/comment-flag-selection'));
 
 const FILE_LINK_PLACEHOLDER = 'https://website.com/image.jpg';
 const NO_FILES: AttachedMedia[] = [];
@@ -133,6 +135,7 @@ interface ReplyModalProps {
 }
 
 const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, parentNumber, threadNumber, postCid, scrollY, communityAddress }: ReplyModalProps) => {
+  const { getCommentFlagOptionsForDirectory, getCommentFlagPublishOptionsForDirectory } = use(loadCommentFlagSelection());
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -153,7 +156,6 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
   const requireReplyLink = getRequireReplyLink(replyLinkFeatures);
   const requireReplyLinkIsMedia = getRequireReplyLinkIsMedia(replyLinkFeatures, isInAllView || isInSubscriptionsView);
   const noReplyLinks = getNoReplyLinks(replyLinkFeatures);
-  const flagOptions = getCommentFlagOptionsForDirectory(directoryEntry);
   const { isResolvingExternalQuotes, publishReply, publishReplyError, publishReplyStateMessage, resetPublishReplyOptions, replyIndex, setPublishReplyOptions } =
     usePublishReply({
       cid: parentCid,
@@ -168,6 +170,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
   const accountAddress = account?.author?.address;
   const roles = useCommunityField(communityAddress, (community) => community?.roles);
   const accountRole = accountAddress ? roles?.[accountAddress]?.role : undefined;
+  const flagContext = { publicationType: 'reply' as const, authorRole: accountAddress ? (accountRole ?? null) : undefined };
   const showBbcodeToolbar = hasModQueueAccessRole(accountRole);
   const moderationPostingRoleLabel = getModerationPostingRoleLabel({ address: accountAddress, role: accountRole });
   const moderationPostingWarning = showBbcodeToolbar && moderationPostingRoleLabel ? `warning: posting as ${moderationPostingRoleLabel}` : undefined;
@@ -199,6 +202,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
   const quoteInsertNumber = modalState?.quoteInsertNumber ?? null;
   const quoteInsertSelectedText = modalState?.quoteInsertSelectedText ?? null;
   const draft = modalState?.draft;
+  const flagOptions = getCommentFlagOptionsForDirectory(directoryEntry, communityChallenges, flagContext, draft?.flag);
   const uploadMode = useMediaHostingStore((state) => state.uploadMode);
   const canAttachFile = getShowUploadControls(uploadMode) && !noReplyLinks;
   // An attachment can only be swapped by choosing another file, so one the modal can no longer upload
@@ -325,7 +329,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges);
+        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges, flagContext);
 
         setError(null);
         // Upload only after every check passed, and after the board's spam blocker checked the reply, so a
@@ -921,7 +925,10 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
         {flagOptions.length > 0 && (
           <div>
             <select
-              key={flagOptions.map((option) => option.value).join('|')}
+              key={flagOptions
+                .filter((option) => !option.disabled)
+                .map((option) => option.value)
+                .join('|')}
               name='flag'
               aria-label={t('flag')}
               className={styles.flagSelector}
@@ -930,7 +937,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
               onChange={(event) => updateDraft({ flag: event.target.value })}
             >
               {flagOptions.map((option) => (
-                <option key={option.value} value={option.value}>
+                <option key={option.value} value={option.value} disabled={option.disabled}>
                   {option.label}
                 </option>
               ))}
