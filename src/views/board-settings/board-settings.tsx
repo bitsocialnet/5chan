@@ -64,7 +64,9 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
   const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
   // Forge stores ownership under the anchor key, even when the route uses a board name.
   const forgeAddress = communityIdentifier?.publicKey ?? community?.publicKey ?? communityAddress;
-  const { state: hostState, edit: editOnHost, retry } = useForgeBoard(forgeAddress);
+  // Private settings prove the connected node hosts the board. An exported account
+  // may still have its old Forge entry because it also holds the board's anchor key.
+  const { state: hostState, edit: editOnHost, retry } = useForgeBoard(community?.settings ? undefined : forgeAddress);
   const editedCommunity = hostState.status === 'connected' ? hostState.community : community;
 
   const isForgeBoard = hostState.status !== 'off';

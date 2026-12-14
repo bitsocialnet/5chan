@@ -238,6 +238,17 @@ describe('BoardSettings', () => {
     expect(testState.forgeBoardEdit).not.toHaveBeenCalled();
   });
 
+  it('uses private settings from the connected node after moving a board away from Forge', async () => {
+    testState.community = { ...remoteBoard, settings: { fetchThumbnailUrls: true } };
+    testState.forgeBoardLookup.mockImplementation((address) => ({
+      state: address ? { status: 'failed', error: 'no longer hosted' } : { status: 'off' },
+    }));
+    await render();
+    expect(testState.forgeBoardLookup).toHaveBeenCalledWith(undefined);
+    expect(JSON.parse(getEditor()?.value ?? '')).toMatchObject({ settings: { fetchThumbnailUrls: true } });
+    expect(container.textContent).not.toContain('manage_on_forge');
+  });
+
   it('offers a retry instead of silently switching a failed Forge connection to a public edit', async () => {
     testState.forgeBoardState = { status: 'failed', error: 'host unavailable' };
     await render();
