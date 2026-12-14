@@ -55,14 +55,6 @@ const getEditErrorMessage = (editResult: Extract<BoardSettingsEditResult, { ok: 
       ? t('board_settings_remote_removal', { field: editResult.field, interpolation: { escapeValue: false } })
       : t('board_settings_invalid_json');
 
-// A board the default host runs for this account is read and edited there, the only node with its private settings.
-const useEditedBoard = <T,>(communityAddress: string | undefined, community: T) => {
-  const forgeBoard = useForgeBoard(communityAddress);
-  return forgeBoard.state.status === 'connected'
-    ? { editedCommunity: forgeBoard.state.community, hostState: forgeBoard.state, editOnHost: forgeBoard.edit }
-    : { editedCommunity: community, hostState: forgeBoard.state, editOnHost: undefined };
-};
-
 const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier: string | undefined; communityAddress: string | undefined }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -70,7 +62,10 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
   const account = useAccount();
   const communityIdentifier = useCommunityIdentifier(communityAddress);
   const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
-  const { editedCommunity, hostState, editOnHost } = useEditedBoard(communityAddress, community);
+  // Forge stores ownership under the anchor key, even when the route uses a board name.
+  const forgeAddress = communityIdentifier?.publicKey ?? community?.publicKey ?? communityAddress;
+  const { state: hostState, edit: editOnHost, retry } = useForgeBoard(forgeAddress);
+  const editedCommunity = hostState.status === 'connected' ? hostState.community : community;
 
   const isForgeBoard = hostState.status !== 'off';
   // Boards created on earlier Forge previews did not opt into 5chan Board Manager.
@@ -82,7 +77,11 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
   const pageState = getPageState(community, isHostedOnConnectedNode, canEditBoardSettings(accountRole, isHostedOnConnectedNode), hostState);
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : boardIdentifier;
 
-  const editableKeys = useMemo(() => getEditableBoardKeys(isHostedOnConnectedNode), [isHostedOnConnectedNode]);
+  const editableKeys = useMemo(() => {
+    const keys = getEditableBoardKeys(isHostedOnConnectedNode);
+    // Forge's edit contract ignores address changes. Do not report one as saved.
+    return isForgeBoard ? keys.filter((key) => key !== 'address') : keys;
+  }, [isHostedOnConnectedNode, isForgeBoard]);
   const baseline = useMemo(() => getEditableBoardSettings(editedCommunity, editableKeys), [editedCommunity, editableKeys]);
   const baselineText = useMemo(() => JSON.stringify(baseline, null, 2), [baseline]);
   // Until the user edits, the editor follows the live board so it never shows stale settings.
@@ -147,7 +146,7 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
       return;
     }
     setSaveStatus({ type: 'saving' });
-    await (editOnHost ? editOnHost(editResult.edit).then(markSaved, showSaveFailed) : publishCommunityEdit());
+    await (hostState.status === 'connected' ? editOnHost(editResult.edit).then(markSaved, showSaveFailed) : publishCommunityEdit());
   };
 
   const handleReset = () => {
@@ -155,12 +154,26 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
     setSaveStatus({ type: 'idle' });
   };
 
+  if (hostState.status === 'failed') {
+    return (
+      <div className={styles.container}>
+        <p role='alert' className={styles.error}>
+          Forge RPC — {t('thread_update_connection_error')}: {hostState.error}
+        </p>
+        <button type='button' onClick={retry}>
+          {t('refresh')}
+        </button>
+        <ForgeBoardManagement communityAddress={forgeAddress} />
+      </div>
+    );
+  }
+
   if (pageState === 'offline') {
     return (
       <div className={styles.container}>
         <div className={styles.loadingMessage}>{t('community_offline_info')}</div>
         <ErrorDisplay error={community?.error} />
-        {isForgeBoard && <ForgeBoardManagement communityAddress={communityAddress} />}
+        {isForgeBoard && <ForgeBoardManagement communityAddress={forgeAddress} />}
       </div>
     );
   }
@@ -192,7 +205,7 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
         {isForgeBoard ? (
           <>
             {usesBoardManager && <p>{t('forge_board_hosting')}</p>}
-            <ForgeBoardManagement communityAddress={communityAddress} />
+            <ForgeBoardManagement communityAddress={forgeAddress} />
           </>
         ) : (
           <Trans

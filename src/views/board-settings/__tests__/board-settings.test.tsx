@@ -22,6 +22,8 @@ const testState = vi.hoisted(() => ({
   respondWithChallenge: false,
   forgeBoardState: { status: 'off' } as Record<string, unknown>,
   forgeBoardEdit: vi.fn(),
+  forgeBoardRetry: vi.fn(),
+  forgeBoardLookup: vi.fn(),
   createForgeDashboardLink: vi.fn(),
 }));
 
@@ -58,7 +60,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 
 vi.mock('../../../hooks/use-directories', () => ({ useDirectories: () => [] }));
-vi.mock('../../../hooks/use-forge-hosting', () => ({ useForgeBoard: () => ({ state: testState.forgeBoardState, edit: testState.forgeBoardEdit }) }));
+vi.mock('../../../hooks/use-forge-hosting', () => ({ useForgeBoard: testState.forgeBoardLookup }));
 vi.mock('../../../hooks/use-community-identifiers', () => ({ useCommunityIdentifier: (address?: string) => (address ? { name: address } : undefined) }));
 vi.mock('../../../hooks/use-resolved-community-address', () => ({ useResolvedCommunityAddress: () => 'tech.bso' }));
 vi.mock('../../../lib/utils/route-utils', () => ({ getBoardPath: () => 'tech', getSettingsSectionPath: () => '/tech/settings' }));
@@ -128,6 +130,12 @@ describe('BoardSettings', () => {
     testState.challengeVerification = { challengeSuccess: true };
     testState.respondWithChallenge = false;
     testState.forgeBoardState = { status: 'off' };
+    testState.forgeBoardLookup.mockReset().mockImplementation(() => ({
+      state: testState.forgeBoardState,
+      edit: testState.forgeBoardEdit,
+      retry: testState.forgeBoardRetry,
+    }));
+    testState.forgeBoardRetry.mockReset();
     testState.forgeBoardEdit.mockReset();
     testState.forgeBoardEdit.mockResolvedValue(undefined);
     BoardSettings = (await import('../board-settings')).default;
@@ -211,6 +219,33 @@ describe('BoardSettings', () => {
     } finally {
       open.mockRestore();
     }
+  });
+
+  it('opens the hosted board and dashboard by its anchor when viewing a name, and rejects unsupported address edits', async () => {
+    testState.community = { ...remoteBoard, publicKey: '12D3KooWBoard', address: 'tech.bso' };
+    testState.account = {
+      signer: { privateKey: 'account-key' },
+      forgeHosting: { boards: { '12D3KooWBoard': { forgeRpcUrl: 'wss://host.example' } } },
+    };
+    testState.forgeBoardState = { status: 'connected', community: { ...remoteBoard, address: '12D3KooWBoard', settings: {} } };
+    await render();
+    expect(testState.forgeBoardLookup).toHaveBeenCalledWith('12D3KooWBoard');
+    expect(container.textContent).toContain('manage_on_forge');
+    expect(JSON.parse(getEditor()?.value ?? '')).not.toHaveProperty('address');
+    await setEditorValue(JSON.stringify({ address: 'other.bso' }));
+    await clickButton('save_changes');
+    expect(container.textContent).toContain('board_settings_unknown_field:address');
+    expect(testState.forgeBoardEdit).not.toHaveBeenCalled();
+  });
+
+  it('offers a retry instead of silently switching a failed Forge connection to a public edit', async () => {
+    testState.forgeBoardState = { status: 'failed', error: 'host unavailable' };
+    await render();
+    expect(getEditor()).toBeNull();
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('host unavailable');
+    await clickButton('refresh');
+    expect(testState.forgeBoardRetry).toHaveBeenCalledOnce();
+    expect(testState.publishCommunityEditMock).not.toHaveBeenCalled();
   });
 
   it('reports an edit the default host refused and keeps the draft', async () => {

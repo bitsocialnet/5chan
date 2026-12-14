@@ -94,7 +94,8 @@ export const useForgeBoard = (communityAddress: string | undefined) => {
   const account = useAccount();
   const accountId: string | undefined = account?.id;
   const forgeRpcUrl = communityAddress ? readForgeHosting(account).boards[communityAddress]?.forgeRpcUrl : undefined;
-  const connectionKey = forgeRpcUrl && accountId && communityAddress ? `${forgeRpcUrl} ${accountId} ${communityAddress}` : undefined;
+  const [attempt, setAttempt] = useState(0);
+  const connectionKey = forgeRpcUrl && accountId && communityAddress ? `${forgeRpcUrl} ${accountId} ${communityAddress} ${attempt}` : undefined;
   const [result, setResult] = useState<BoardResult>();
   const boardRef = useRef<ForgeBoard | undefined>(undefined);
 
@@ -115,7 +116,10 @@ export const useForgeBoard = (communityAddress: string | undefined) => {
         boardRef.current = board;
         setResult({ connectionKey, status: 'connected', community: readForgeBoard(board) });
       } catch (error) {
-        if (!cancelled) setResult({ connectionKey, status: 'failed', error: error instanceof Error ? error.message : String(error) });
+        if (cancelled) return;
+        // RPC failures can include the credential in a WebSocket URL.
+        const message = error instanceof Error ? error.message : String(error);
+        setResult({ connectionKey, status: 'failed', error: message.replace(/wss?:\/\/\S+/gi, '[redacted]') });
       }
     };
     void open();
@@ -142,5 +146,5 @@ export const useForgeBoard = (communityAddress: string | undefined) => {
     setResult({ connectionKey, status: 'connected', community: readForgeBoard(board) });
   };
 
-  return { state, edit };
+  return { state, edit, retry: () => setAttempt((current) => current + 1) };
 };

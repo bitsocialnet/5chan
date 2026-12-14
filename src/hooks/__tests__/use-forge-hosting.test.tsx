@@ -182,12 +182,18 @@ describe('useForgeBoard', () => {
     root = createRoot(container);
   });
 
-  it('reports a board the host could not open', async () => {
+  it('reports a board the host could not open and reconnects on request', async () => {
     testState.connectToForge.mockResolvedValue({
-      pkc: { createCommunity: vi.fn().mockRejectedValue({ message: 'not your community' }), destroy: testState.destroy },
+      pkc: { createCommunity: vi.fn().mockRejectedValue({ message: 'not your community at wss://host.example/saved-key' }), destroy: testState.destroy },
       challenges: {},
     });
     await renderBoard('12D3KooWBoard');
-    expect(board.state).toEqual({ status: 'failed', error: 'not your community' });
+    expect(board.state).toEqual({ status: 'failed', error: 'not your community at [redacted]' });
+    testState.connectToForge.mockResolvedValue({
+      pkc: { createCommunity: vi.fn().mockResolvedValue({ title: 'Tech', settings: {} }), destroy: testState.destroy },
+    });
+    await act(async () => board.retry());
+    expect(testState.destroy).toHaveBeenCalledOnce();
+    expect(board.state).toMatchObject({ status: 'connected', community: { title: 'Tech' } });
   });
 });
