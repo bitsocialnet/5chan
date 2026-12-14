@@ -128,7 +128,11 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
             <p>
               <strong>{t('pass_buy_backup')}</strong>
             </p>
-            {passStatus && !showsStatusInNotice && <p>{passStatus}</p>}
+            {passStatus && !showsStatusInNotice && (
+              <p className={styles.notice}>
+                <strong>{passStatus}</strong>
+              </p>
+            )}
             {loadError ? (
               <p role='alert'>
                 {t('pass_buy_load_failed')}{' '}

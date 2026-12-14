@@ -180,7 +180,7 @@ const PassAuth = () => {
           <p>{t('pass_auth_logged_in', { address: currentLogin.address, interpolation: { escapeValue: false } })}</p>
           {passExpiry.status === 'none' ? (
             <p className={styles.passMissing}>{t('pass_auth_pass_none')}</p>
-          ) : passExpiry.status !== 'unknown' ? (
+          ) : passExpiry.status === 'valid' || passExpiry.status === 'expired' ? (
             <p className={passExpiry.status === 'valid' ? styles.passValid : styles.passMissing}>
               {t(passExpiry.status === 'valid' ? 'pass_auth_pass_valid' : 'pass_auth_pass_expired', {
                 date: new Date(passExpiry.expiresAt * 1000).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' }),
