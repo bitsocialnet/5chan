@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Les règles de /{{boardIdentifier}}/ viennent en premier, mot pour mot. Ajoutez les vôtres à la suite.",
   "create_board_requirements_field": "Conditions",
   "create_board_directory_unmet": "Sans elles, le tableau ne peut pas concourir pour /{{boardIdentifier}}/ : {{requirements}}",
-  "create_board_change_later": "Vous pourrez modifier ces paramètres plus tard dans Paramètres du tableau."
+  "create_board_change_later": "Vous pourrez modifier ces paramètres plus tard dans Paramètres du tableau.",
+  "create_board_backup_notice": "Pour héberger ce tableau vous-même, conservez une <backup>sauvegarde de 5chan</backup>, exportez le tableau depuis Forge et <guide>faites pointer sa clé vers votre nœud</guide>. Des publications peuvent manquer dans l’export.",
+  "create_board_custom_tip": "Le tableau est accessible à tous par lien. Il ne figurera pas sur la page d’accueil.",
+  "forge_board_hosting": "Forge RPC exécute automatiquement 5chan Board Manager gratuitement. Les tableaux supplémentaires et la modération par IA nécessitent un abonnement payant.",
+  "forge_board_limit": "Limite de tableaux atteinte.",
+  "manage_on_forge": "Associer mes tableaux à Forge RPC",
+  "create_board_defaults_tip_forge": "Pas de votes, les nouveaux fils nécessitent une image, les identifiants des auteurs changent à chaque fil, la modification des commentaires est désactivée."
 }

@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/ kuralları en başta, kelimesi kelimesine yer alır. Kendi kurallarınızı bunlardan sonra ekleyin.",
   "create_board_requirements_field": "Gereksinimler",
   "create_board_directory_unmet": "Bunlar olmadan tahta /{{boardIdentifier}}/ için yarışamaz: {{requirements}}",
-  "create_board_change_later": "Bu ayarları daha sonra Tahta ayarları bölümünden değiştirebilirsiniz."
+  "create_board_change_later": "Bu ayarları daha sonra Tahta ayarları bölümünden değiştirebilirsiniz.",
+  "create_board_backup_notice": "Kendi sunucunuzda barındırmak için bir <backup>5chan yedeği</backup> kaydedin, tahtayı Forge'dan dışa aktarın ve <guide>anahtarını kendi düğümünüze yönlendirin</guide>. Bazı gönderiler dışa aktarılmayabilir.",
+  "create_board_custom_tip": "Bağlantıya sahip herkes erişebilir. Ana sayfada görünmez.",
+  "forge_board_hosting": "Forge RPC, 5chan Board Manager'ı otomatik olarak ücretsiz çalıştırır. Ek tahtalar ve yapay zekâ ile moderasyon için ücretli plan gerekir.",
+  "forge_board_limit": "Tahta sınırına ulaştınız.",
+  "manage_on_forge": "Tahtalarımı Forge RPC'ye bağla",
+  "create_board_defaults_tip_forge": "Oy yok, yeni konular bir görsel gerektirir, gönderen ID'leri her konuda değişir, yorum düzenleme devre dışıdır."
 }

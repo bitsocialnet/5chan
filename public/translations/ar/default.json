@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "تأتي قواعد /{{boardIdentifier}}/ أولًا، حرفيًا. أضف قواعدك الخاصة بعدها.",
   "create_board_requirements_field": "المتطلبات",
   "create_board_directory_unmet": "بدون هذه، لا يمكن للوحة التنافس على /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "يمكنك تغيير هذه الإعدادات لاحقًا في إعدادات اللوحة."
+  "create_board_change_later": "يمكنك تغيير هذه الإعدادات لاحقًا في إعدادات اللوحة.",
+  "create_board_backup_notice": "للاستضافة الذاتية، احفظ <backup>نسخة احتياطية من 5chan</backup> وصدّر هذه اللوحة من Forge ثم <guide>وجّه مفتاحها إلى عقدتك</guide>. قد لا يشمل التصدير كل المنشورات.",
+  "create_board_custom_tip": "اللوحة عامة ويمكن الوصول إليها بالرابط. لن تظهر في الصفحة الرئيسية.",
+  "forge_board_hosting": "يشغّل Forge RPC تطبيق 5chan Board Manager تلقائيًا ومجانًا. تحتاج اللوحات الإضافية والإشراف بالذكاء الاصطناعي إلى خطة مدفوعة.",
+  "forge_board_limit": "بلغت الحد الأقصى لعدد اللوحات.",
+  "manage_on_forge": "ربط لوحاتي بـ Forge RPC",
+  "create_board_defaults_tip_forge": "لا تصويت، والمواضيع الجديدة تتطلب صورة، ومعرّفات الناشرين تتغير في كل موضوع، وتعديل التعليقات معطّل."
 }

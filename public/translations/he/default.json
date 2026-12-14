@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "הכללים של /{{boardIdentifier}}/ מופיעים ראשונים, מילה במילה. אפשר להוסיף כללים משלך אחריהם.",
   "create_board_requirements_field": "דרישות",
   "create_board_directory_unmet": "בלעדיהן, הלוח לא יכול להתחרות על /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "אפשר לשנות את ההגדרות האלה מאוחר יותר בהגדרות לוח."
+  "create_board_change_later": "אפשר לשנות את ההגדרות האלה מאוחר יותר בהגדרות לוח.",
+  "create_board_backup_notice": "לאירוח עצמאי, כדאי לשמור <backup>גיבוי של 5chan</backup>, לייצא את הלוח מ־Forge ו<guide>להפנות את המפתח שלו לצומת שלך</guide>. ייתכן שחלק מהפוסטים לא ייכללו בייצוא.",
+  "create_board_custom_tip": "הלוח ציבורי ונגיש דרך קישור. הוא לא יופיע בדף הבית.",
+  "forge_board_hosting": "Forge RPC מפעיל את 5chan Board Manager באופן אוטומטי וללא תשלום. לוחות נוספים וניהול תוכן באמצעות בינה מלאכותית דורשים תוכנית בתשלום.",
+  "forge_board_limit": "הגעת למגבלת הלוחות.",
+  "manage_on_forge": "קישור הלוחות שלי ל־Forge RPC",
+  "create_board_defaults_tip_forge": "ללא הצבעות, שרשורים חדשים דורשים תמונה, מזהי המפרסמים משתנים בכל שרשור, עריכת תגובות מושבתת."
 }

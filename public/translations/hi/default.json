@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/ के नियम सबसे पहले, शब्दशः आते हैं। अपने नियम उनके बाद जोड़ें।",
   "create_board_requirements_field": "आवश्यकताएँ",
   "create_board_directory_unmet": "इनके बिना बोर्ड /{{boardIdentifier}}/ के लिए प्रतिस्पर्धा नहीं कर सकता: {{requirements}}",
-  "create_board_change_later": "आप इन सेटिंग्स को बाद में बोर्ड सेटिंग्स में बदल सकते हैं।"
+  "create_board_change_later": "आप इन सेटिंग्स को बाद में बोर्ड सेटिंग्स में बदल सकते हैं।",
+  "create_board_backup_notice": "खुद होस्ट करने के लिए <backup>5chan का बैकअप</backup> सहेजें, Forge से यह बोर्ड एक्सपोर्ट करें और <guide>इसकी कुंजी को अपने नोड से जोड़ें</guide>। एक्सपोर्ट में कुछ पोस्ट छूट सकती हैं।",
+  "create_board_custom_tip": "लिंक से कोई भी इसे देख सकता है। यह होमपेज पर नहीं दिखेगा।",
+  "forge_board_hosting": "Forge RPC अपने आप 5chan Board Manager मुफ़्त में चलाता है। अतिरिक्त बोर्ड और एआई मॉडरेशन के लिए सशुल्क प्लान ज़रूरी है।",
+  "forge_board_limit": "बोर्ड की अधिकतम सीमा पूरी हो गई है।",
+  "manage_on_forge": "मेरे बोर्ड Forge RPC से लिंक करें",
+  "create_board_defaults_tip_forge": "कोई वोट नहीं, नए थ्रेड के लिए एक इमेज ज़रूरी है, पोस्ट करने वालों की आईडी हर थ्रेड में बदलती है, टिप्पणी संपादन बंद है।"
 }

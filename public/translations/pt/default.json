@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "As regras de /{{boardIdentifier}}/ vêm primeiro, palavra por palavra. Adicione as suas depois delas.",
   "create_board_requirements_field": "Requisitos",
   "create_board_directory_unmet": "Sem eles, o quadro não pode competir por /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Você pode alterar essas configurações mais tarde em Configurações do quadro."
+  "create_board_change_later": "Você pode alterar essas configurações mais tarde em Configurações do quadro.",
+  "create_board_backup_notice": "Para hospedar por conta própria, salve um <backup>backup do 5chan</backup>, exporte este quadro no Forge e <guide>aponte a chave dele para o seu nó</guide>. Algumas postagens podem ficar de fora da exportação.",
+  "create_board_custom_tip": "Qualquer pessoa pode acessar o quadro pelo link. Ele não aparecerá na página inicial.",
+  "forge_board_hosting": "O Forge RPC executa o 5chan Board Manager automaticamente e de graça. Quadros adicionais e moderação por IA exigem um plano pago.",
+  "forge_board_limit": "Você atingiu o limite de quadros.",
+  "manage_on_forge": "Vincular meus quadros ao Forge RPC",
+  "create_board_defaults_tip_forge": "Sem votos, novos tópicos precisam de uma imagem, os IDs dos usuários mudam a cada tópico, a edição de comentários está desativada."
 }

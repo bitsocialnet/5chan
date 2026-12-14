@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Die Regeln von /{{boardIdentifier}}/ stehen zuerst, Wort für Wort. Fügen Sie Ihre eigenen danach hinzu.",
   "create_board_requirements_field": "Anforderungen",
   "create_board_directory_unmet": "Ohne diese kann das Board nicht um /{{boardIdentifier}}/ konkurrieren: {{requirements}}",
-  "create_board_change_later": "Sie können diese Einstellungen später in den Board-Einstellungen ändern."
+  "create_board_change_later": "Sie können diese Einstellungen später in den Board-Einstellungen ändern.",
+  "create_board_backup_notice": "Um das Board selbst zu hosten, speichere ein <backup>5chan-Backup</backup>, exportiere das Board bei Forge und <guide>lass seinen Schlüssel auf deinen Node verweisen</guide>. Im Export können Beiträge fehlen.",
+  "create_board_custom_tip": "Über den Link öffentlich zugänglich. Das Board erscheint nicht auf der Startseite.",
+  "forge_board_hosting": "Forge RPC führt den 5chan Board Manager automatisch und kostenlos aus. Weitere Boards und KI-Moderation erfordern einen kostenpflichtigen Tarif.",
+  "forge_board_limit": "Board-Limit erreicht.",
+  "manage_on_forge": "Meine Boards mit Forge RPC verknüpfen",
+  "create_board_defaults_tip_forge": "Keine Votes, neue Threads benötigen ein Bild, Benutzer-IDs wechseln pro Thread, das Bearbeiten von Kommentaren ist deaktiviert."
 }

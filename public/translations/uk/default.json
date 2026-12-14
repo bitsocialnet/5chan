@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Правила /{{boardIdentifier}}/ йдуть першими, слово в слово. Додайте свої після них.",
   "create_board_requirements_field": "Вимоги",
   "create_board_directory_unmet": "Без них дошка не може змагатися за /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Ви можете змінити ці налаштування пізніше в розділі «Налаштування дошки»."
+  "create_board_change_later": "Ви можете змінити ці налаштування пізніше в розділі «Налаштування дошки».",
+  "create_board_backup_notice": "Щоб розмістити дошку на власному вузлі, збережіть <backup>резервну копію 5chan</backup>, експортуйте дошку з Forge і <guide>спрямуйте її ключ на свій вузол</guide>. Деякі дописи можуть не потрапити в експорт.",
+  "create_board_custom_tip": "Дошка відкрита для всіх за посиланням. На головній сторінці вона не з’явиться.",
+  "forge_board_hosting": "Forge RPC автоматично й безкоштовно запускає 5chan Board Manager. Для додаткових дошок і модерації за допомогою ШІ потрібен платний тариф.",
+  "forge_board_limit": "Досягнуто ліміту дошок.",
+  "manage_on_forge": "Прив’язати мої дошки до Forge RPC",
+  "create_board_defaults_tip_forge": "Без голосів, нові теми потребують зображення, ID авторів змінюються в кожній темі, редагування коментарів вимкнено."
 }

@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Quy tắc của /{{boardIdentifier}}/ được đặt trước tiên, nguyên văn từng chữ. Hãy thêm quy tắc của bạn sau đó.",
   "create_board_requirements_field": "Yêu cầu",
   "create_board_directory_unmet": "Nếu thiếu những điều này, bảng không thể cạnh tranh để giành /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Bạn có thể thay đổi các cài đặt này sau trong Cài đặt bảng."
+  "create_board_change_later": "Bạn có thể thay đổi các cài đặt này sau trong Cài đặt bảng.",
+  "create_board_backup_notice": "Để tự lưu trữ, hãy lưu <backup>bản sao lưu 5chan</backup>, xuất bảng này từ Forge rồi <guide>trỏ khóa của bảng đến nút của bạn</guide>. Bản xuất có thể thiếu một số bài đăng.",
+  "create_board_custom_tip": "Ai có liên kết cũng xem được. Bảng sẽ không xuất hiện trên trang chủ.",
+  "forge_board_hosting": "Forge RPC tự động chạy 5chan Board Manager miễn phí. Bạn cần gói trả phí để có thêm bảng hoặc kiểm duyệt bằng AI.",
+  "forge_board_limit": "Đã đạt giới hạn số bảng.",
+  "manage_on_forge": "Liên kết các bảng của tôi với Forge RPC",
+  "create_board_defaults_tip_forge": "Không bỏ phiếu, chủ đề mới cần có hình ảnh, ID người đăng thay đổi theo từng chủ đề, chỉnh sửa bình luận bị tắt."
 }

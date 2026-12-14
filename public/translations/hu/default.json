@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "A /{{boardIdentifier}}/ szabályai állnak elöl, szó szerint. Saját szabályait ezek után adja hozzá.",
   "create_board_requirements_field": "Feltételek",
   "create_board_directory_unmet": "Ezek nélkül a tábla nem versenyezhet a /{{boardIdentifier}}/ címért: {{requirements}}",
-  "create_board_change_later": "Ezeket a beállításokat később módosíthatja a Tábla beállításai menüben."
+  "create_board_change_later": "Ezeket a beállításokat később módosíthatja a Tábla beállításai menüben.",
+  "create_board_backup_notice": "Ha magad szeretnéd üzemeltetni a táblát, ments el egy <backup>5chan biztonsági mentést</backup>, exportáld a táblát a Forge-ból, majd <guide>irányítsd a kulcsát a saját csomópontodra</guide>. Az exportból kimaradhatnak bejegyzések.",
+  "create_board_custom_tip": "A linkkel bárki elérheti. A főoldalon nem jelenik meg.",
+  "forge_board_hosting": "A Forge RPC automatikusan és ingyen futtatja a 5chan Board Managert. A további táblákhoz és az MI-alapú moderáláshoz fizetős csomag kell.",
+  "forge_board_limit": "Elérted a táblák számának felső határát.",
+  "manage_on_forge": "Tábláim összekapcsolása a Forge RPC-vel",
+  "create_board_defaults_tip_forge": "Nincs szavazás, az új szálakhoz kép szükséges, a posztolók azonosítói szálanként változnak, a hozzászólások szerkesztése le van tiltva."
 }

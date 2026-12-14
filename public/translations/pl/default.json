@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Zasady /{{boardIdentifier}}/ są na początku, słowo w słowo. Swoje własne dodaj po nich.",
   "create_board_requirements_field": "Wymagania",
   "create_board_directory_unmet": "Bez nich tablica nie może rywalizować o /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Możesz zmienić te ustawienia później w sekcji Ustawienia tablicy."
+  "create_board_change_later": "Możesz zmienić te ustawienia później w sekcji Ustawienia tablicy.",
+  "create_board_backup_notice": "Aby samodzielnie hostować tablicę, zapisz <backup>kopię zapasową 5chan</backup>, wyeksportuj tablicę z Forge i <guide>skieruj jej klucz na własny węzeł</guide>. W eksporcie może brakować niektórych wpisów.",
+  "create_board_custom_tip": "Tablica jest publicznie dostępna przez link. Nie pojawi się na stronie głównej.",
+  "forge_board_hosting": "Forge RPC automatycznie uruchamia 5chan Board Manager bez opłat. Dodatkowe tablice i moderacja przez AI wymagają płatnego planu.",
+  "forge_board_limit": "Osiągnięto limit tablic.",
+  "manage_on_forge": "Połącz moje tablice z Forge RPC",
+  "create_board_defaults_tip_forge": "Brak głosów, nowe wątki wymagają obrazu, identyfikatory autorów zmieniają się w każdym wątku, edycja komentarzy jest wyłączona."
 }

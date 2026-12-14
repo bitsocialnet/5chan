@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Aturan /{{boardIdentifier}}/ ditempatkan pertama, kata demi kata. Tambahkan aturan Anda sendiri setelahnya.",
   "create_board_requirements_field": "Persyaratan",
   "create_board_directory_unmet": "Tanpa ini, papan tidak dapat bersaing untuk /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Anda dapat mengubah pengaturan ini nanti di Pengaturan Papan."
+  "create_board_change_later": "Anda dapat mengubah pengaturan ini nanti di Pengaturan Papan.",
+  "create_board_backup_notice": "Untuk menghosting sendiri, simpan <backup>cadangan 5chan</backup>, ekspor papan ini dari Forge, lalu <guide>arahkan kuncinya ke node Anda</guide>. Beberapa postingan mungkin tidak ikut diekspor.",
+  "create_board_custom_tip": "Siapa pun dapat membukanya lewat tautan. Papan ini tidak akan muncul di beranda.",
+  "forge_board_hosting": "Forge RPC menjalankan 5chan Board Manager secara otomatis dan gratis. Papan tambahan dan moderasi AI memerlukan paket berbayar.",
+  "forge_board_limit": "Batas jumlah papan tercapai.",
+  "manage_on_forge": "Tautkan papan saya ke Forge RPC",
+  "create_board_defaults_tip_forge": "Tanpa voting, thread baru memerlukan gambar, ID poster berubah di setiap thread, pengeditan komentar dinonaktifkan."
 }

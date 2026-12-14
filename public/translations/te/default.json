@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/ నియమాలు యథాతథంగా, అన్నింటికంటే ముందు వస్తాయి. మీ స్వంత నియమాలను వాటి తర్వాత జోడించండి.",
   "create_board_requirements_field": "అవసరాలు",
   "create_board_directory_unmet": "ఇవి లేకుండా, బోర్డ్ /{{boardIdentifier}}/ కోసం పోటీపడలేదు: {{requirements}}",
-  "create_board_change_later": "మీరు ఈ అమరికలను తర్వాత బోర్డ్ అమరికలు విభాగంలో మార్చవచ్చు."
+  "create_board_change_later": "మీరు ఈ అమరికలను తర్వాత బోర్డ్ అమరికలు విభాగంలో మార్చవచ్చు.",
+  "create_board_backup_notice": "మీరే హోస్ట్ చేయడానికి <backup>5chan బ్యాకప్</backup> సేవ్ చేసి, Forge నుంచి ఈ బోర్డును ఎగుమతి చేసి, <guide>దాని కీని మీ నోడ్‌కి మళ్లించండి</guide>. ఎగుమతిలో కొన్ని పోస్ట్‌లు లేకపోవచ్చు.",
+  "create_board_custom_tip": "లింక్ ద్వారా ఎవరైనా చూడగలరు. హోమ్‌పేజీలో కనిపించదు.",
+  "forge_board_hosting": "Forge RPC స్వయంచాలకంగా 5chan Board Managerను ఉచితంగా నడుపుతుంది. అదనపు బోర్డులు, AI మోడరేషన్ కోసం చెల్లింపు ప్లాన్ అవసరం.",
+  "forge_board_limit": "బోర్డుల పరిమితికి చేరుకున్నారు.",
+  "manage_on_forge": "నా బోర్డులను Forge RPCకి లింక్ చేయండి",
+  "create_board_defaults_tip_forge": "ఓట్లు లేవు, కొత్త థ్రెడ్‌లకు చిత్రం అవసరం, పోస్ట్ చేసేవారి IDలు ప్రతి థ్రెడ్‌కు మారుతాయి, వ్యాఖ్యల సవరణ నిలిపివేయబడింది."
 }

@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Pravidla /{{boardIdentifier}}/ jsou uvedena jako první, doslovně. Svá vlastní přidejte za ně.",
   "create_board_requirements_field": "Požadavky",
   "create_board_directory_unmet": "Bez nich nemůže deska soutěžit o /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Tato nastavení můžete později změnit v Nastavení desky."
+  "create_board_change_later": "Tato nastavení můžete později změnit v Nastavení desky.",
+  "create_board_backup_notice": "Pro vlastní hosting si uložte <backup>zálohu 5chanu</backup>, exportujte tuto desku z Forge a <guide>nasměrujte její klíč na svůj uzel</guide>. Některé příspěvky mohou v exportu chybět.",
+  "create_board_custom_tip": "Deska je veřejně dostupná přes odkaz. Na hlavní stránce se neobjeví.",
+  "forge_board_hosting": "Forge RPC automaticky a zdarma spouští 5chan Board Manager. Další desky a moderování pomocí AI vyžadují placený tarif.",
+  "forge_board_limit": "Limit počtu desek byl dosažen.",
+  "manage_on_forge": "Propojit mé desky s Forge RPC",
+  "create_board_defaults_tip_forge": "Žádné hlasování, nová vlákna vyžadují obrázek, ID přispěvatelů se mění v každém vláknu, úpravy komentářů jsou zakázány."
 }

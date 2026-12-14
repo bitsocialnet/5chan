@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/:n säännöt tulevat ensin, sanasta sanaan. Lisää omasi niiden jälkeen.",
   "create_board_requirements_field": "Vaatimukset",
   "create_board_directory_unmet": "Ilman näitä taulu ei voi kilpailla paikasta /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Voit muuttaa näitä asetuksia myöhemmin kohdassa Taulun asetukset."
+  "create_board_change_later": "Voit muuttaa näitä asetuksia myöhemmin kohdassa Taulun asetukset.",
+  "create_board_backup_notice": "Jos haluat ylläpitää taulua itse, tallenna <backup>5chan-varmuuskopio</backup>, vie taulu Forgesta ja <guide>ohjaa sen avain omaan solmuusi</guide>. Viennistä voi puuttua viestejä.",
+  "create_board_custom_tip": "Taulu on julkinen ja avautuu linkistä. Se ei näy etusivulla.",
+  "forge_board_hosting": "Forge RPC suorittaa 5chan Board Manageria automaattisesti ja maksutta. Lisätaulut ja tekoälymoderointi edellyttävät maksullista tilausta.",
+  "forge_board_limit": "Taulujen enimmäismäärä on saavutettu.",
+  "manage_on_forge": "Yhdistä tauluni Forge RPC:hen",
+  "create_board_defaults_tip_forge": "Ei ääniä, uudet ketjut vaativat kuvan, kirjoittajien tunnukset vaihtuvat ketjukohtaisesti, kommenttien muokkaus on poistettu käytöstä."
 }

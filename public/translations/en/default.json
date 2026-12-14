@@ -533,7 +533,7 @@
   "board_settings_saving": "Saving",
   "board_settings_unknown_field": "\"{{field}}\" is not an editable board setting.",
   "create_a_board": "Create a Board",
-  "create_board_backup_notice": "To keep this board, download a backup of your account in settings.",
+  "create_board_backup_notice": "To self-host, save a <backup>5chan backup</backup>, export this board on Forge and <guide>point its key to your node</guide>. The export may omit posts.",
   "create_board_challenge_field": "Challenge",
   "create_board_created": "Board created:",
   "create_board_creating": "Creating board",
@@ -658,5 +658,9 @@
   "create_board_directory_rules_tip": "The /{{boardIdentifier}}/ rules come first, word for word. Add your own after them.",
   "create_board_requirements_field": "Requirements",
   "create_board_directory_unmet": "Without these, the board can't compete for /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "You can change these settings later in Board Settings."
+  "create_board_change_later": "You can change these settings later in Board Settings.",
+  "create_board_custom_tip": "Public by link. It won’t appear on the homepage.",
+  "forge_board_hosting": "Forge RPC runs 5chan Board Manager automatically for free. Extra boards and AI moderation require a paid plan.",
+  "forge_board_limit": "Board limit reached.",
+  "manage_on_forge": "Link my boards to Forge RPC"
 }

@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "De regels van /{{boardIdentifier}}/ komen eerst, woord voor woord. Voeg je eigen regels daarna toe.",
   "create_board_requirements_field": "Vereisten",
   "create_board_directory_unmet": "Zonder deze kan het bord niet meedingen naar /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Je kunt deze instellingen later wijzigen in Bordinstellingen."
+  "create_board_change_later": "Je kunt deze instellingen later wijzigen in Bordinstellingen.",
+  "create_board_backup_notice": "Wil je zelf hosten? Bewaar een <backup>5chan-back-up</backup>, exporteer dit bord vanuit Forge en <guide>laat de sleutel ervan naar je eigen node verwijzen</guide>. In de export kunnen berichten ontbreken.",
+  "create_board_custom_tip": "Openbaar via een link. Het bord verschijnt niet op de homepage.",
+  "forge_board_hosting": "Forge RPC draait 5chan Board Manager automatisch en gratis. Voor extra borden en AI-moderatie heb je een betaald abonnement nodig.",
+  "forge_board_limit": "Je hebt de limiet voor borden bereikt.",
+  "manage_on_forge": "Mijn borden koppelen aan Forge RPC",
+  "create_board_defaults_tip_forge": "Geen stemmen, nieuwe threads hebben een afbeelding nodig, gebruikers-ID's wisselen per thread, het bewerken van reacties is uitgeschakeld."
 }

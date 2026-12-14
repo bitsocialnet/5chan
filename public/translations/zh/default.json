@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/ 的规则逐字列在最前面。请在其后添加您自己的规则。",
   "create_board_requirements_field": "要求",
   "create_board_directory_unmet": "缺少这些，板块就无法竞争 /{{boardIdentifier}}/：{{requirements}}",
-  "create_board_change_later": "您可以稍后在板块设置中更改这些设置。"
+  "create_board_change_later": "您可以稍后在板块设置中更改这些设置。",
+  "create_board_backup_notice": "若要自行托管，请保存一份 <backup>5chan 备份</backup>，从 Forge 导出此板块，然后<guide>将板块密钥指向你的节点</guide>。导出的文件可能不包含所有帖子。",
+  "create_board_custom_tip": "任何人都可以通过链接访问。该板块不会出现在首页。",
+  "forge_board_hosting": "Forge RPC 会自动免费运行 5chan Board Manager。创建更多板块和使用 AI 审核需要付费套餐。",
+  "forge_board_limit": "已达到板块数量上限。",
+  "manage_on_forge": "将我的板块关联到 Forge RPC",
+  "create_board_defaults_tip_forge": "无投票，新主题必须附带图片，发帖者 ID 在每个主题中各不相同，评论编辑已禁用。"
 }

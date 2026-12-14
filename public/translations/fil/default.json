@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Nauuna ang mga patakaran ng /{{boardIdentifier}}/, salita por salita. Idagdag ang sarili mong mga patakaran pagkatapos ng mga ito.",
   "create_board_requirements_field": "Mga kinakailangan",
   "create_board_directory_unmet": "Kung wala ang mga ito, hindi makakapagkumpitensya ang board para sa /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Maaari mong baguhin ang mga setting na ito mamaya sa Mga Setting ng Board."
+  "create_board_change_later": "Maaari mong baguhin ang mga setting na ito mamaya sa Mga Setting ng Board.",
+  "create_board_backup_notice": "Para mag-host sa sarili mong node, mag-save ng <backup>backup ng 5chan</backup>, i-export ang board na ito sa Forge at <guide>ituro ang key nito sa node mo</guide>. Maaaring may mga post na hindi kasama sa export.",
+  "create_board_custom_tip": "Pampubliko at mabubuksan gamit ang link. Hindi ito lalabas sa homepage.",
+  "forge_board_hosting": "Awtomatikong pinapatakbo ng Forge RPC ang 5chan Board Manager nang libre. Kailangan ng bayad na plano para sa mga dagdag na board at pagmo-moderate gamit ang AI.",
+  "forge_board_limit": "Naabot mo na ang limitasyon sa mga board.",
+  "manage_on_forge": "Iugnay ang mga board ko sa Forge RPC",
+  "create_board_defaults_tip_forge": "Walang boto, kailangan ng larawan ang mga bagong thread, nagbabago ang mga ID ng poster sa bawat thread, naka-disable ang pag-edit ng komento."
 }

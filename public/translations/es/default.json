@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Las reglas de /{{boardIdentifier}}/ van primero, palabra por palabra. Añade las tuyas después.",
   "create_board_requirements_field": "Requisitos",
   "create_board_directory_unmet": "Sin estos, el tablero no puede competir por /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Puedes cambiar estos ajustes más tarde en Configuración del tablero."
+  "create_board_change_later": "Puedes cambiar estos ajustes más tarde en Configuración del tablero.",
+  "create_board_backup_notice": "Para alojar el tablero por tu cuenta, guarda una <backup>copia de seguridad de 5chan</backup>, exporta el tablero desde Forge y <guide>haz que su clave apunte a tu nodo</guide>. Pueden faltar publicaciones en la exportación.",
+  "create_board_custom_tip": "Cualquiera puede acceder con el enlace. El tablero no aparecerá en la página de inicio.",
+  "forge_board_hosting": "Forge RPC ejecuta 5chan Board Manager automáticamente y gratis. Los tableros adicionales y la moderación con IA requieren un plan de pago.",
+  "forge_board_limit": "Has alcanzado el límite de tableros.",
+  "manage_on_forge": "Vincular mis tableros a Forge RPC",
+  "create_board_defaults_tip_forge": "Sin votos, los hilos nuevos necesitan una imagen, los ID de los usuarios cambian en cada hilo, la edición de comentarios está desactivada."
 }

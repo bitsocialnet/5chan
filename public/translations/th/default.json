@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "กฎของ /{{boardIdentifier}}/ จะอยู่ก่อน แบบคำต่อคำ เพิ่มกฎของคุณเองต่อจากนั้น",
   "create_board_requirements_field": "ข้อกำหนด",
   "create_board_directory_unmet": "หากไม่มีสิ่งเหล่านี้ กระดานจะไม่สามารถแข่งขันชิง /{{boardIdentifier}}/ ได้: {{requirements}}",
-  "create_board_change_later": "คุณสามารถเปลี่ยนการตั้งค่าเหล่านี้ได้ภายหลังในการตั้งค่ากระดาน"
+  "create_board_change_later": "คุณสามารถเปลี่ยนการตั้งค่าเหล่านี้ได้ภายหลังในการตั้งค่ากระดาน",
+  "create_board_backup_notice": "หากต้องการโฮสต์เอง ให้บันทึก<backup>ข้อมูลสำรอง 5chan</backup> ส่งออกกระดานนี้จาก Forge แล้ว<guide>ตั้งค่าให้คีย์ของกระดานชี้ไปยังโหนดของคุณ</guide> ไฟล์ที่ส่งออกอาจมีโพสต์ไม่ครบ",
+  "create_board_custom_tip": "ทุกคนเข้าถึงได้ผ่านลิงก์ กระดานนี้จะไม่ปรากฏในหน้าแรก",
+  "forge_board_hosting": "Forge RPC เรียกใช้ 5chan Board Manager โดยอัตโนมัติฟรี หากต้องการกระดานเพิ่มหรือการดูแลเนื้อหาด้วย AI ต้องใช้แผนแบบชำระเงิน",
+  "forge_board_limit": "ถึงขีดจำกัดจำนวนกระดานแล้ว",
+  "manage_on_forge": "เชื่อมโยงกระดานของฉันกับ Forge RPC",
+  "create_board_defaults_tip_forge": "ไม่มีการโหวต กระทู้ใหม่ต้องมีรูปภาพ ID ของผู้โพสต์จะเปลี่ยนไปในแต่ละกระทู้ ปิดการแก้ไขความคิดเห็น"
 }

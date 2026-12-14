@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "Reglerna för /{{boardIdentifier}}/ kommer först, ord för ord. Lägg till dina egna efter dem.",
   "create_board_requirements_field": "Krav",
   "create_board_directory_unmet": "Utan dessa kan tavlan inte tävla om /{{boardIdentifier}}/: {{requirements}}",
-  "create_board_change_later": "Du kan ändra de här inställningarna senare i Tavelinställningar."
+  "create_board_change_later": "Du kan ändra de här inställningarna senare i Tavelinställningar.",
+  "create_board_backup_notice": "För att drifta tavlan själv sparar du en <backup>säkerhetskopia av 5chan</backup>, exporterar tavlan från Forge och <guide>låter nyckeln peka på din nod</guide>. Vissa inlägg kan saknas i exporten.",
+  "create_board_custom_tip": "Tavlan är offentlig och nås via länk. Den visas inte på startsidan.",
+  "forge_board_hosting": "Forge RPC kör 5chan Board Manager automatiskt och gratis. För fler tavlor och AI-moderering krävs ett betalabonnemang.",
+  "forge_board_limit": "Du har nått gränsen för antalet tavlor.",
+  "manage_on_forge": "Koppla mina tavlor till Forge RPC",
+  "create_board_defaults_tip_forge": "Inga röster, nya trådar kräver en bild, användar-ID:n byts för varje tråd, redigering av kommentarer är inaktiverad."
 }

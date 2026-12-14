@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/ 규칙이 글자 그대로 맨 앞에 옵니다. 자신만의 규칙은 그 뒤에 추가하세요.",
   "create_board_requirements_field": "요건",
   "create_board_directory_unmet": "이 요건이 없으면 보드가 /{{boardIdentifier}}/ 자리를 놓고 경쟁할 수 없습니다: {{requirements}}",
-  "create_board_change_later": "이 설정은 나중에 보드 설정에서 변경할 수 있습니다."
+  "create_board_change_later": "이 설정은 나중에 보드 설정에서 변경할 수 있습니다.",
+  "create_board_backup_notice": "직접 호스팅하려면 <backup>5chan 백업</backup>을 저장하고 Forge에서 이 보드를 내보낸 다음 <guide>보드 키가 내 노드를 가리키도록 설정하세요</guide>. 내보낸 파일에 일부 게시물이 누락될 수 있습니다.",
+  "create_board_custom_tip": "링크로 누구나 볼 수 있습니다. 홈페이지에는 표시되지 않습니다.",
+  "forge_board_hosting": "Forge RPC는 5chan Board Manager를 자동으로 무료 실행합니다. 보드 추가와 AI 중재에는 유료 요금제가 필요합니다.",
+  "forge_board_limit": "보드 개수 한도에 도달했습니다.",
+  "manage_on_forge": "내 보드를 Forge RPC에 연결",
+  "create_board_defaults_tip_forge": "투표 없음, 새 스레드에는 이미지가 필요하고, 작성자 ID는 스레드마다 바뀌며, 댓글 수정이 비활성화됩니다."
 }

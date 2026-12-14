@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "قوانین /{{boardIdentifier}}/ اول و کلمه‌به‌کلمه می‌آیند. قوانین خودتان را بعد از آن‌ها اضافه کنید.",
   "create_board_requirements_field": "الزامات",
   "create_board_directory_unmet": "بدون این موارد، تابلو نمی‌تواند برای /{{boardIdentifier}}/ رقابت کند: {{requirements}}",
-  "create_board_change_later": "می‌توانید این تنظیمات را بعداً در تنظیمات تابلو تغییر دهید."
+  "create_board_change_later": "می‌توانید این تنظیمات را بعداً در تنظیمات تابلو تغییر دهید.",
+  "create_board_backup_notice": "برای میزبانی روی گرهٔ خودتان، یک <backup>نسخهٔ پشتیبان از 5chan</backup> ذخیره کنید، از تابلو در Forge خروجی بگیرید و <guide>کلید تابلو را به گرهٔ خود هدایت کنید</guide>. ممکن است بعضی پست‌ها در خروجی نباشند.",
+  "create_board_custom_tip": "با پیوند برای همه در دسترس است. در صفحهٔ اصلی نمایش داده نمی‌شود.",
+  "forge_board_hosting": "Forge RPC به‌طور خودکار و رایگان 5chan Board Manager را اجرا می‌کند. تابلوهای بیشتر و نظارت با هوش مصنوعی به اشتراک پولی نیاز دارند.",
+  "forge_board_limit": "به سقف تعداد تابلوها رسیده‌اید.",
+  "manage_on_forge": "اتصال تابلوهای من به Forge RPC",
+  "create_board_defaults_tip_forge": "بدون رأی، موضوع‌های جدید به تصویر نیاز دارند، شناسهٔ ارسال‌کنندگان در هر موضوع تغییر می‌کند، ویرایش نظرات غیرفعال است."
 }

@@ -635,5 +635,11 @@
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/-এর নিয়মগুলো হুবহু, সবার আগে থাকে। এরপর আপনার নিজের নিয়ম যোগ করুন।",
   "create_board_requirements_field": "শর্তাবলি",
   "create_board_directory_unmet": "এগুলো ছাড়া বোর্ডটি /{{boardIdentifier}}/-এর জন্য প্রতিযোগিতা করতে পারবে না: {{requirements}}",
-  "create_board_change_later": "আপনি পরে বোর্ড সেটিংসে এই সেটিংস পরিবর্তন করতে পারবেন।"
+  "create_board_change_later": "আপনি পরে বোর্ড সেটিংসে এই সেটিংস পরিবর্তন করতে পারবেন।",
+  "create_board_backup_notice": "নিজে হোস্ট করতে <backup>5chan ব্যাকআপ</backup> রাখুন, Forge থেকে বোর্ডটি এক্সপোর্ট করুন এবং <guide>বোর্ডের কী আপনার নোডের সঙ্গে যুক্ত করুন</guide>। এক্সপোর্টে কিছু পোস্ট বাদ পড়তে পারে।",
+  "create_board_custom_tip": "লিঙ্ক দিয়ে সবাই দেখতে পারবে। হোমপেজে দেখানো হবে না।",
+  "forge_board_hosting": "Forge RPC বিনামূল্যে স্বয়ংক্রিয়ভাবে 5chan Board Manager চালায়। অতিরিক্ত বোর্ড ও এআই মডারেশনের জন্য পেইড প্ল্যান প্রয়োজন।",
+  "forge_board_limit": "বোর্ডের সর্বোচ্চ সীমায় পৌঁছেছেন।",
+  "manage_on_forge": "আমার বোর্ডগুলো Forge RPC-তে সংযুক্ত করুন",
+  "create_board_defaults_tip_forge": "কোনো ভোট নেই, নতুন থ্রেডে একটি ছবি লাগবে, পোস্টকারীর আইডি প্রতিটি থ্রেডে বদলায়, মন্তব্য সম্পাদনা বন্ধ থাকে।"
 }
