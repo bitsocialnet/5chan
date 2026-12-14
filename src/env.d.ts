@@ -8,6 +8,8 @@ declare interface ImportMetaEnv {
   readonly VITE_FORGE_IMAGES_API_ORIGIN?: string;
   readonly VITE_FORGE_IMAGES_MEDIA_ORIGIN?: string;
   readonly VITE_FORGE_IMAGES_TURNSTILE_SITEKEY?: string;
+  readonly VITE_FORGE_RPC_URL?: string;
+  readonly VITE_FORGE_RPC_TURNSTILE_SITEKEY?: string;
 }
 
 declare interface ImportMeta {

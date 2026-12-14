@@ -1,9 +1,17 @@
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+import useCreateBoardModalStore from '../../stores/use-create-board-modal-store';
 import useDirectoryModalStore from '../../stores/use-directory-modal-store';
 import styles from './directory-modal.module.css';
 
+const DIRECTORIES_LIST_URL = 'https://github.com/bitsocialnet/lists/tree/master/5chan-directories';
+
+// Shown for a directory code no board holds yet. That code has no directory page to vote on, so a board gets it
+// through the directories list.
 const DirectoryModal = () => {
+  const { t } = useTranslation();
   const { showModal, closeDirectoryModal } = useDirectoryModalStore();
+  const openCreateBoardModal = useCreateBoardModalStore((state) => state.openCreateBoardModal);
   const location = useLocation();
   const isHomeView = location.pathname === '/';
 
@@ -11,61 +19,40 @@ const DirectoryModal = () => {
     return null;
   }
 
+  const createBoard = () => {
+    closeDirectoryModal();
+    openCreateBoardModal();
+  };
+
   return (
     <div className={`${styles.backdrop} ${isHomeView ? styles.backdropHome : ''}`}>
       <button type='button' className={styles.backdropButton} aria-label='Close directory modal' onClick={closeDirectoryModal} />
       <dialog open className={styles.directoryDialog} aria-modal='true' aria-labelledby='directory-modal-title'>
         <div className={styles.hd}>
-          <h2 id='directory-modal-title'>Submit a Board to a Directory</h2>
+          <h2 id='directory-modal-title'>This board doesn&apos;t exist yet</h2>
           <button
             type='button'
             className={`${styles.closeButton} ${isHomeView ? styles.closeButtonHome : ''}`}
             onClick={closeDirectoryModal}
-            title='Close'
-            aria-label='Close'
+            title={t('close')}
+            aria-label={t('close')}
           />
         </div>
         <div className={styles.bd}>
-          <p className={styles.introMessage}>
-            <strong>The board you clicked on doesn&apos;t exist yet, but it can be yours!</strong>
+          <p>
+            Anyone can create a board. To list yours here, open a pull request adding it to the{' '}
+            <a href={DIRECTORIES_LIST_URL} target='_blank' rel='noopener noreferrer'>
+              5chan directories list
+            </a>
+            .
           </p>
-
-          <div className={styles.section}>
-            <h3>Creating Your Board</h3>
-            <p>
-              <strong>Anyone can create a board</strong> using{' '}
-              <a href='https://github.com/bitsocialnet/5chan-board-manager' target='_blank' rel='noopener noreferrer'>
-                5chan Board Manager
-              </a>
-              . Users can access it anytime via the search bar, direct links, or by subscribing with the &quot;[Subscribe]&quot; button;{' '}
-              <strong>no directory assignment or dev approval needed</strong>. Directory boards are simply featured in homepage categories (like &quot;Anime &
-              Manga&quot;) and are handpicked by devs until directory voting is available.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Directory Submission</h3>
-            <p>
-              To submit your board, open a PR editing the relevant file in the{' '}
-              <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' target='_blank' rel='noopener noreferrer'>
-                5chan-directories folder
-              </a>{' '}
-              with your board&apos;s title, address, and NSFW status. Requirements: 99% uptime (they&apos;re P2P nodes), active, well-moderated, and relevant to the
-              category. Devs will review and approve/reject based on these criteria.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Future: Directory Voting</h3>
-            <p>
-              Each directory will have its own voting page listing the boards competing for that slot. 5chan Pass holders will be able to participate in directory voting,
-              while final governance mechanics are still being designed to include BSO-holder alignment.
-            </p>
-          </div>
         </div>
         <div className={styles.directoryFooter}>
+          <button type='button' onClick={createBoard}>
+            {t('create_a_board')}
+          </button>
           <button type='button' onClick={closeDirectoryModal}>
-            Close
+            {t('close')}
           </button>
         </div>
       </dialog>

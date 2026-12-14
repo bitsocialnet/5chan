@@ -2,22 +2,27 @@ import { create } from 'zustand';
 
 interface CreateBoardModalState {
   showModal: boolean;
-  openCreateBoardModal: () => void;
+  /** The directory the new board competes for, when the modal opens from that directory. */
+  directoryCode?: string;
+  openCreateBoardModal: (directoryCode?: string) => void;
   closeCreateBoardModal: () => void;
 }
 
 const useCreateBoardModalStore = create<CreateBoardModalState>((set) => ({
   showModal: false,
+  directoryCode: undefined,
 
-  openCreateBoardModal: () => {
+  openCreateBoardModal: (directoryCode) => {
     set({
       showModal: true,
+      directoryCode,
     });
   },
 
   closeCreateBoardModal: () => {
     set({
       showModal: false,
+      directoryCode: undefined,
     });
   },
 }));

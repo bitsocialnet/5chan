@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { isRecord, type DirectoryFeatures } from './utils/directory-list-utils';
 
 /**
@@ -86,5 +87,25 @@ export const getDirectoryBoardRequirementSetting = (requirement: DirectoryBoardR
       return 'challenges[].pendingApproval: true';
     case 'rules':
       return requirement.rules.length === 1 ? 'rules[0]' : `rules[0..${requirement.rules.length - 1}]`;
+  }
+};
+
+/** A requirement as owners read it. */
+export const getDirectoryBoardRequirementLabel = (t: TFunction, requirement: DirectoryBoardRequirement): string => {
+  switch (requirement.type) {
+    case 'pseudonymityMode':
+      if (requirement.mode === 'per-post') return t('directory_requirement_ids_per_thread');
+      if (requirement.mode === 'per-reply') return t('directory_requirement_no_ids');
+      return t('directory_requirement_pseudonymity_mode', { mode: requirement.mode, interpolation: { escapeValue: false } });
+    case 'safeForWork':
+      return t(requirement.safeForWork ? 'directory_requirement_sfw' : 'directory_requirement_nsfw');
+    case 'requirePostLinkIsMedia':
+      return t('directory_requirement_media_threads');
+    case 'noGallery':
+      return t('directory_requirement_no_galleries');
+    case 'pendingApproval':
+      return t('directory_requirement_mod_queue');
+    case 'rules':
+      return t('directory_requirement_rules');
   }
 };

@@ -5,24 +5,38 @@ import { useAccount, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks'
 import type { PkcRpcChallengeSettings } from '@bitsocial/bitsocial-react-hooks';
 import { accountsStore as useAccountsStore } from '../../lib/bitsocial-internals/stores';
 import { BOARD_MANAGER_URL, SPAM_BLOCKER_CHALLENGE_NAME } from '../../data/board-defaults';
-import { BoardStaffRole, buildCreateBoardOptions, CreateBoardFormValues } from '../../lib/utils/board-settings-utils';
-import { getBoardPath, getSettingsSectionPath } from '../../lib/utils/route-utils';
+import {
+  getDirectoryBoardRequirementLabel,
+  getDirectoryBoardRequirements,
+  getUnmetDirectoryBoardRequirements,
+  type DirectoryBoardRequirement,
+} from '../../lib/directory-board-requirements';
+import { ForgeBoardLimitError } from '../../lib/forge-hosting';
+import { BoardStaffRole, buildCreateBoardOptions, CreateBoardFormValues, getDirectoryBoardTemplate } from '../../lib/utils/board-settings-utils';
+import { getBoardNameFromDirectoryTitle, getBoardPath, getSettingsSectionPath, isDirectoryRoute } from '../../lib/utils/route-utils';
 import { isRpcUrlBlockedAsMixedContent } from '../../lib/utils/url-utils';
-import { useDirectories } from '../../hooks/use-directories';
+import { useDirectories, useDirectoryDefaults } from '../../hooks/use-directories';
+import { useForgeHosting } from '../../hooks/use-forge-hosting';
 import useCreateBoardModalStore from '../../stores/use-create-board-modal-store';
+import ForgeBoardManagement from '../forge-board-management';
 import LoadingEllipsis from '../loading-ellipsis';
 import styles from './create-board-modal.module.css';
 
-type CreatedCommunity = { address?: string; start?: () => Promise<void> };
+type CreatedCommunity = { address?: string; startError?: string; start?: () => Promise<void> };
 type CreateCommunityAction = (createCommunityOptions: Record<string, unknown>, accountName?: string) => Promise<CreatedCommunity | undefined>;
 type SubscribeAction = (communityAddress: string, accountName?: string) => Promise<void>;
 
-type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string };
-type CreatedBoardResult = { address: string; startError?: string };
+type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string; limitReached?: boolean };
+type CreatedBoardResult = { address: string; startError?: string; hostedOnForge?: boolean; directoryCode?: string };
 
+type BoardType = 'directory' | 'own';
 type RuleRow = { id: number; text: string };
 type ModeratorRow = { id: number; address: string; role: BoardStaffRole };
-type FormState = Omit<CreateBoardFormValues, 'challengeName' | 'rules' | 'moderators'> & {
+type FormState = Omit<CreateBoardFormValues, 'title' | 'challengeName' | 'rules' | 'moderators' | 'directory'> & {
+  boardType: BoardType;
+  directoryCode: string;
+  // undefined until the user edits it, so a directory board starts with the directory's board name
+  title?: string;
   // undefined until the user picks one, so the default follows the node's challenge list even when it loads late
   challengeName?: string;
   rules: RuleRow[];
@@ -60,9 +74,10 @@ const NodeRequiredNotice = ({ isRpcBlockedAsMixedContent }: { isRpcBlockedAsMixe
   );
 };
 
-const CreatedBoard = ({ address, startError }: CreatedBoardResult) => {
+const CreatedBoard = ({ address, startError, hostedOnForge, directoryCode }: CreatedBoardResult) => {
   const { t } = useTranslation();
   const directories = useDirectories();
+  const closeCreateBoardModal = useCreateBoardModalStore((state) => state.closeCreateBoardModal);
 
   return (
     <div className={styles.section}>
@@ -70,14 +85,37 @@ const CreatedBoard = ({ address, startError }: CreatedBoardResult) => {
         <strong>{t('create_board_created')}</strong> <span className={styles.address}>{address}</span>
       </p>
       {startError && <p className={styles.error}>{t('create_board_start_failed', { error: startError, interpolation: { escapeValue: false } })}</p>}
-      <p>{t('create_board_keep_online')}</p>
-      <p>
-        <BoardManagerNotice />
-      </p>
-      {/* The app already applied (or the user declined) the 5chan defaults; without a defaults flag `board add` fails outside a TTY. */}
-      <pre className={styles.command}>5chan board add {address} --skip-apply-defaults</pre>
+      {hostedOnForge ? (
+        <ForgeBoardManagement communityAddress={address} />
+      ) : (
+        <>
+          <p>{t('create_board_keep_online')}</p>
+          <p>
+            <BoardManagerNotice />
+          </p>
+          {/* The app already applied (or the user declined) the 5chan defaults; without a defaults flag `board add` fails outside a TTY. */}
+          <pre className={styles.command}>5chan board add {address} --skip-apply-defaults</pre>
+        </>
+      )}
+      {/* A directory without a page to vote on takes boards through the directories list instead. */}
+      {directoryCode && isDirectoryRoute(directoryCode, directories) && (
+        <p>
+          <Trans
+            i18nKey='create_board_submit_to_directory'
+            values={{ boardIdentifier: directoryCode }}
+            // The app closes the dialog on a new page, but not when only the query changes, as on that directory's page.
+            components={{ 1: <Link to={`/${directoryCode}/directory?submit=${encodeURIComponent(address)}`} onClick={closeCreateBoardModal} /> }}
+          />
+        </p>
+      )}
       <p>
         [<Link to={`/${getBoardPath(address, directories)}`}>{t('go_to_board')}</Link>]
+        {hostedOnForge && (
+          <>
+            {' '}
+            [<Link to={`/${address}/board-settings`}>{t('board_settings')}</Link>]
+          </>
+        )}
       </p>
     </div>
   );
@@ -113,36 +151,258 @@ const ChallengeOptionInputs = ({
   </>
 );
 
-const CreateBoardForm = ({
+type DirectoryDefaultsEntries = ReturnType<typeof useDirectoryDefaults>['directories'];
+
+const BoardTypeField = ({
+  isCreating,
+  isDirectoryBoard,
+  directoryCode,
+  directories,
+  onTypeChange,
+  onDirectoryChange,
+}: {
+  isCreating: boolean;
+  isDirectoryBoard: boolean;
+  directoryCode: string;
+  directories: DirectoryDefaultsEntries;
+  onTypeChange: (boardType: BoardType) => void;
+  onDirectoryChange: (directoryCode: string) => void;
+}) => {
+  const { t } = useTranslation();
+  const directoryOptions = Object.entries(directories)
+    .map(([code, entry]) => ({ code, title: entry.title ?? `/${code}/` }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+
+  return (
+    <tr>
+      <td id='create-board-type-label'>{t('create_board_type_field')}</td>
+      <td>
+        <div role='radiogroup' aria-labelledby='create-board-type-label'>
+          <label className={styles.checkboxLabel}>
+            <input type='radio' name='create-board-type' checked={isDirectoryBoard} onChange={() => onTypeChange('directory')} />
+            {t('create_board_type_directory')}
+          </label>
+          <label className={styles.checkboxLabel}>
+            <input type='radio' name='create-board-type' checked={!isDirectoryBoard} onChange={() => onTypeChange('own')} />
+            {t('create_board_type_own')}
+          </label>
+        </div>
+        {isDirectoryBoard ? (
+          <>
+            <select
+              id='create-board-directory'
+              aria-label={t('create_board_directory_field')}
+              required
+              value={directoryCode}
+              onChange={(e) => onDirectoryChange(e.target.value)}
+            >
+              <option value=''>{t('create_board_directory_placeholder')}</option>
+              {directoryOptions.map(({ code, title }) => (
+                <option key={code} value={code}>
+                  {title}
+                </option>
+              ))}
+            </select>
+            <div className={styles.fieldTip}>
+              {t('create_board_directory_tip')} <Trans i18nKey='directory_footnote' components={{ passLink: isCreating ? <span /> : <Link to='/pass' /> }} />
+            </div>
+          </>
+        ) : (
+          <div className={styles.fieldTip}>{t('create_board_custom_tip')}</div>
+        )}
+      </td>
+    </tr>
+  );
+};
+
+/** The node's challenges, for a board on the user's own node; the default host takes 5chan's preset instead. */
+const ChallengeField = ({
   availableChallenges,
-  onCreated,
-  onCreatingChange,
+  challengeName,
+  challengeOptions,
+  onChallengeChange,
+  onOptionChange,
 }: {
   availableChallenges: Record<string, PkcRpcChallengeSettings>;
+  challengeName: string;
+  challengeOptions: Record<string, string>;
+  onChallengeChange: (challengeName: string) => void;
+  onOptionChange: (option: string, value: string) => void;
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <tr>
+      <td>
+        <label htmlFor='create-board-challenge'>{t('create_board_challenge_field')}</label>
+      </td>
+      <td>
+        <select id='create-board-challenge' value={challengeName} onChange={(e) => onChallengeChange(e.target.value)}>
+          <option value=''>{t('none')}</option>
+          {Object.keys(availableChallenges).map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        {challengeName ? (
+          <ChallengeOptionInputs challenge={availableChallenges[challengeName]} values={challengeOptions} onChange={onOptionChange} />
+        ) : (
+          <div className={styles.fieldTip}>{t('create_board_no_challenge_tip')}</div>
+        )}
+      </td>
+    </tr>
+  );
+};
+
+/** The default host always applies the 5chan board defaults; the user's own node lets the owner skip them. */
+const DefaultsField = ({ isDefaultHost, checked, onChange }: { isDefaultHost: boolean; checked: boolean; onChange: (checked: boolean) => void }) => {
+  const { t } = useTranslation();
+
+  return (
+    <tr>
+      <td>{t('create_board_defaults_field')}</td>
+      <td>
+        {isDefaultHost ? (
+          t('create_board_defaults_tip_forge')
+        ) : (
+          <>
+            <label className={styles.checkboxLabel}>
+              <input type='checkbox' checked={checked} onChange={(e) => onChange(e.target.checked)} />
+              {t('create_board_defaults_label')}
+            </label>
+            <div className={styles.fieldTip}>{t('create_board_defaults_tip')}</div>
+          </>
+        )}
+      </td>
+    </tr>
+  );
+};
+
+/** What the board must publish to compete for the directory; its rules show in the rules field instead. */
+const DirectoryRequirementsField = ({
+  boardIdentifier,
+  requirements,
+  unmetRequirements,
+}: {
+  boardIdentifier: string;
+  requirements: DirectoryBoardRequirement[];
+  unmetRequirements: DirectoryBoardRequirement[];
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <tr>
+      <td>{t('create_board_requirements_field')}</td>
+      <td>
+        <ul className={styles.requirements}>
+          {requirements
+            .filter((requirement) => requirement.type !== 'rules')
+            .map((requirement) => (
+              <li key={requirement.type}>{getDirectoryBoardRequirementLabel(t, requirement)}</li>
+            ))}
+        </ul>
+        {/* Always present, so a screen reader announces the warning when a challenge change brings it. */}
+        <div role='status'>
+          {unmetRequirements.length > 0 && (
+            // Labels can contain commas in some languages, so a semicolon keeps the list readable.
+            <span className={`${styles.fieldTip} ${styles.error}`}>
+              {t('create_board_directory_unmet', {
+                boardIdentifier,
+                requirements: unmetRequirements.map((requirement) => getDirectoryBoardRequirementLabel(t, requirement)).join('; '),
+                interpolation: { escapeValue: false },
+              })}
+            </span>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+};
+
+/** What the form creates, and what a directory board would still miss to compete for its directory. */
+const getCreateBoardDraft = ({
+  formState,
+  directories,
+  challengeNames,
+  isDefaultHost,
+  ownerAddress,
+}: {
+  formState: FormState;
+  directories: DirectoryDefaultsEntries;
+  challengeNames: string[];
+  isDefaultHost: boolean;
+  ownerAddress: string | undefined;
+}) => {
+  const isDirectoryBoard = formState.boardType === 'directory';
+  const directoryCode = isDirectoryBoard ? formState.directoryCode : '';
+  const directoryEntry = directoryCode ? directories[directoryCode] : undefined;
+  const directoryTemplate = directoryEntry ? getDirectoryBoardTemplate(directoryCode, directoryEntry) : undefined;
+  const defaultChallengeName = challengeNames.includes(SPAM_BLOCKER_CHALLENGE_NAME) ? SPAM_BLOCKER_CHALLENGE_NAME : '';
+  const form: CreateBoardFormValues = {
+    ...formState,
+    title: formState.title ?? (directoryEntry?.title ? getBoardNameFromDirectoryTitle(directoryEntry.title) : ''),
+    rules: formState.rules.map(({ text }) => text),
+    moderators: formState.moderators.map(({ address, role }) => ({ address, role })),
+    // The default host always takes 5chan's preset, which every directory requires too: the board defaults
+    // and the spam blocker sending new posters to the mod queue.
+    challengeName: isDefaultHost ? SPAM_BLOCKER_CHALLENGE_NAME : (formState.challengeName ?? defaultChallengeName),
+    challengeOptions: isDefaultHost ? {} : formState.challengeOptions,
+    useBoardDefaults: isDefaultHost || isDirectoryBoard || formState.useBoardDefaults,
+    directory: directoryTemplate,
+  };
+  const createOptions = buildCreateBoardOptions(form, ownerAddress);
+  const directoryRequirements = directoryEntry ? getDirectoryBoardRequirements(directoryEntry.features, directoryEntry.rules) : [];
+  // The same check the directory runs on the published board, here on the options the board is created with.
+  const unmetDirectoryRequirements = getUnmetDirectoryBoardRequirements(directoryRequirements, {
+    features: createOptions.features,
+    rules: createOptions.rules,
+    challenges: (createOptions.settings as { challenges?: unknown }).challenges,
+  });
+  return { isDirectoryBoard, directoryCode, directoryEntry, directoryTemplate, form, createOptions, directoryRequirements, unmetDirectoryRequirements };
+};
+
+const CreateBoardForm = ({
+  availableChallenges = {},
+  initialDirectoryCode,
+  onCreated,
+  onCreatingChange,
+  createOnForge,
+}: {
+  /** The node's challenges for the picker. The default host takes 5chan's spam protection preset instead. */
+  availableChallenges?: Record<string, PkcRpcChallengeSettings>;
+  /** The directory to compete for when the dialog opens from it. */
+  initialDirectoryCode?: string;
   onCreated: (result: CreatedBoardResult) => void;
   onCreatingChange: (isCreating: boolean) => void;
+  /** Creates the board on the default host (Forge RPC) instead of the connected node. */
+  createOnForge?: CreateCommunityAction;
 }) => {
   const { t } = useTranslation();
   const account = useAccount();
   const accountAddress: string | undefined = account?.author?.address;
-  const createCommunity = useAccountsStore((state) => state.accountsActions.createCommunity) as CreateCommunityAction;
+  const createOnNode = useAccountsStore((state) => state.accountsActions.createCommunity) as CreateCommunityAction;
+  const createCommunity = createOnForge ?? createOnNode;
   const subscribe = useAccountsStore((state) => state.accountsActions.subscribe) as SubscribeAction;
   const challengeNames = Object.keys(availableChallenges);
+  const isDefaultHost = Boolean(createOnForge);
+  const directoryDefaults = useDirectoryDefaults().directories;
 
-  const [formState, setForm] = useState<FormState>(() => ({
-    title: '',
-    description: '',
-    rules: [{ id: createRowId(), text: '' }],
-    moderators: [],
-    challengeOptions: {},
-    useBoardDefaults: true,
-  }));
-  const form: CreateBoardFormValues = {
-    ...formState,
-    rules: formState.rules.map(({ text }) => text),
-    moderators: formState.moderators.map(({ address, role }) => ({ address, role })),
-    challengeName: formState.challengeName ?? (challengeNames.includes(SPAM_BLOCKER_CHALLENGE_NAME) ? SPAM_BLOCKER_CHALLENGE_NAME : ''),
-  };
+  const [formState, setForm] = useState<FormState>(() => {
+    const directoryCode = initialDirectoryCode && directoryDefaults[initialDirectoryCode] ? initialDirectoryCode : '';
+    return {
+      boardType: Object.keys(directoryDefaults).length ? 'directory' : 'own',
+      directoryCode,
+      description: '',
+      rules: [{ id: createRowId(), text: '' }],
+      moderators: [],
+      challengeOptions: {},
+      useBoardDefaults: true,
+    };
+  });
+  const { isDirectoryBoard, directoryCode, directoryEntry, directoryTemplate, form, createOptions, directoryRequirements, unmetDirectoryRequirements } =
+    getCreateBoardDraft({ formState, directories: directoryDefaults, challengeNames, isDefaultHost, ownerAddress: accountAddress });
+  const directoryRuleCount = directoryTemplate?.rules.length ?? 0;
   const [status, setStatus] = useState<CreateStatus>({ type: 'idle' });
   const setField = <K extends keyof FormState>(field: K, value: FormState[K]) => setForm((current) => ({ ...current, [field]: value }));
 
@@ -173,16 +433,17 @@ const CreateBoardForm = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (status.type === 'creating' || (isDirectoryBoard && !directoryEntry)) return;
     setStatus({ type: 'creating' });
     onCreatingChange(true);
     try {
-      const community = await createCommunity(buildCreateBoardOptions(form, accountAddress));
+      const community = await createCommunity(createOptions);
       if (!community?.address) {
         throw new Error('missing board address');
       }
       // Creating only writes the board to the node; it publishes and accepts posts once started, and the node
       // restarts started boards on boot. A failed start must not hide the board that now exists.
-      let startError: string | undefined;
+      let startError = community.startError;
       try {
         await community.start?.();
       } catch (error) {
@@ -190,8 +451,12 @@ const CreateBoardForm = ({
       }
       // Subscribe so the new board shows in the subscriptions feed; a failure here must not hide the new board.
       await subscribe(community.address).catch((error: unknown) => console.warn('Failed to subscribe to the new board:', error));
-      onCreated({ address: community.address, startError });
+      onCreated({ address: community.address, startError, hostedOnForge: isDefaultHost, directoryCode: directoryCode || undefined });
     } catch (error) {
+      if (isDefaultHost && error instanceof ForgeBoardLimitError) {
+        setStatus({ type: 'error', message: t('forge_board_limit'), limitReached: true });
+        return;
+      }
       const message = error instanceof Error ? error.message : String(error);
       setStatus({ type: 'error', message: t('create_board_failed', { error: message, interpolation: { escapeValue: false } }) });
     } finally {
@@ -205,6 +470,14 @@ const CreateBoardForm = ({
     <form className={styles.section} onSubmit={handleSubmit}>
       <table className={styles.formTable}>
         <tbody>
+          <BoardTypeField
+            isCreating={isCreating}
+            isDirectoryBoard={isDirectoryBoard}
+            directoryCode={formState.directoryCode}
+            directories={directoryDefaults}
+            onTypeChange={(boardType) => setField('boardType', boardType)}
+            onDirectoryChange={(code) => setField('directoryCode', code)}
+          />
           <tr>
             <td>
               <label htmlFor='create-board-title'>{t('create_board_title_field')}</label>
@@ -225,8 +498,18 @@ const CreateBoardForm = ({
             <td id='create-board-rules-label'>{t('create_board_rules_field')}</td>
             <td>
               <div role='group' aria-labelledby='create-board-rules-label'>
+                {directoryTemplate && directoryRuleCount > 0 && (
+                  <>
+                    <ol className={styles.directoryRules}>
+                      {directoryTemplate.rules.map((rule) => (
+                        <li key={rule}>{rule}</li>
+                      ))}
+                    </ol>
+                    <span className={styles.fieldTip}>{t('create_board_directory_rules_tip', { boardIdentifier: directoryCode })}</span>
+                  </>
+                )}
                 {formState.rules.map((rule, index) => {
-                  const ruleLabel = t('create_board_rule_label', { number: index + 1 });
+                  const ruleLabel = t('create_board_rule_label', { number: directoryRuleCount + index + 1 });
                   return (
                     <div key={rule.id} className={styles.listRow}>
                       <input
@@ -310,53 +593,47 @@ const CreateBoardForm = ({
               </div>
             </td>
           </tr>
-          <tr>
-            <td>
-              <label htmlFor='create-board-challenge'>{t('create_board_challenge_field')}</label>
-            </td>
-            <td>
-              <select
-                id='create-board-challenge'
-                value={form.challengeName}
-                onChange={(e) => setForm((current) => ({ ...current, challengeName: e.target.value, challengeOptions: {} }))}
-              >
-                <option value=''>{t('none')}</option>
-                {challengeNames.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-              {form.challengeName ? (
-                <ChallengeOptionInputs
-                  challenge={availableChallenges[form.challengeName]}
-                  values={form.challengeOptions}
-                  onChange={(option, value) => setForm((current) => ({ ...current, challengeOptions: { ...current.challengeOptions, [option]: value } }))}
-                />
-              ) : (
-                <div className={styles.fieldTip}>{t('create_board_no_challenge_tip')}</div>
-              )}
-            </td>
-          </tr>
-          <tr>
-            <td>{t('create_board_defaults_field')}</td>
-            <td>
-              <label className={styles.checkboxLabel}>
-                <input type='checkbox' checked={form.useBoardDefaults} onChange={(e) => setField('useBoardDefaults', e.target.checked)} />
-                {t('create_board_defaults_label')}
-              </label>
-              <div className={styles.fieldTip}>{t('create_board_defaults_tip')}</div>
-            </td>
-          </tr>
+          {directoryEntry && (
+            <DirectoryRequirementsField boardIdentifier={directoryCode} requirements={directoryRequirements} unmetRequirements={unmetDirectoryRequirements} />
+          )}
+          {isDefaultHost ? (
+            <tr>
+              <td>{t('create_board_spam_protection_field')}</td>
+              <td>{t('create_board_spam_protection_on')}</td>
+            </tr>
+          ) : (
+            <ChallengeField
+              availableChallenges={availableChallenges}
+              challengeName={form.challengeName}
+              challengeOptions={form.challengeOptions}
+              onChallengeChange={(challengeName) => setForm((current) => ({ ...current, challengeName, challengeOptions: {} }))}
+              onOptionChange={(option, value) => setForm((current) => ({ ...current, challengeOptions: { ...current.challengeOptions, [option]: value } }))}
+            />
+          )}
+          {/* A directory board takes the directory's settings, which its requirements above describe. */}
+          {!isDirectoryBoard && (
+            <DefaultsField isDefaultHost={isDefaultHost} checked={form.useBoardDefaults} onChange={(checked) => setField('useBoardDefaults', checked)} />
+          )}
         </tbody>
       </table>
-      <p>
-        <BoardManagerNotice />
-      </p>
+      {isDefaultHost ? (
+        <p className={styles.fieldTip}>
+          {t('create_board_change_later')} {t('forge_board_hosting')}
+        </p>
+      ) : (
+        <p>
+          <BoardManagerNotice />
+        </p>
+      )}
       <div className={styles.submitRow}>
         {isCreating && <LoadingEllipsis string={t('create_board_creating')} />}
-        {status.type === 'error' && <span className={styles.error}>{status.message}</span>}
-        <button type='submit' disabled={isCreating}>
+        {status.type === 'error' && (
+          <span role='alert' className={styles.error}>
+            {status.message}
+          </span>
+        )}
+        {status.type === 'error' && status.limitReached && <ForgeBoardManagement />}
+        <button type='submit' disabled={isCreating || (isDirectoryBoard && !directoryEntry)}>
           {t('create_board')}
         </button>
       </div>
@@ -364,7 +641,13 @@ const CreateBoardForm = ({
   );
 };
 
-const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
+/** The node address the app itself configures (the desktop app's own node), which is not a node the user chose. */
+const isAppDefaultRpcUrl = (rpcUrl: string) => {
+  const appRpcUrls = window.defaultPkcOptions?.pkcRpcClientsOptions;
+  return Array.isArray(appRpcUrls) && appRpcUrls.includes(rpcUrl);
+};
+
+const CreateBoardDialog = ({ directoryCode, onClose }: { directoryCode?: string; onClose: () => void }) => {
   const { t } = useTranslation();
   const account = useAccount();
   const { pkcRpcSettings, state: rpcState } = usePkcRpcSettings();
@@ -376,6 +659,10 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
   const isRpcBlockedAsMixedContent = rpcUrls.some((rpcUrl) => isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const hasUsableNodeRpc = rpcUrls.some((rpcUrl) => !isRpcUrlBlockedAsMixedContent(rpcUrl, window.location.protocol));
   const isConnectingToNode = hasUsableNodeRpc && !isConnectedToNode && rpcState !== 'failed';
+  // Boards go to the default host without asking, also from the desktop app, whose own node goes offline with the
+  // computer. Someone who set an RPC address meant their own node, so a node that fails must not send their board elsewhere.
+  const choseNode = account && 'useConfiguredNodeForBoards' in account && account.useConfiguredNodeForBoards;
+  const createOnForge = useForgeHosting(!rpcUrls.some((rpcUrl) => choseNode || !isAppDefaultRpcUrl(rpcUrl)));
   const [createdBoard, setCreatedBoard] = useState<CreatedBoardResult>();
   // Creation can't be cancelled, so the dialog stays open until it reports the new board's address or an error.
   const [isCreating, setIsCreating] = useState(false);
@@ -391,8 +678,14 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
         <div className={styles.bd}>
           {createdBoard ? (
             <CreatedBoard {...createdBoard} />
-          ) : isConnectedToNode ? (
-            <CreateBoardForm availableChallenges={pkcRpcSettings?.challenges ?? {}} onCreated={setCreatedBoard} onCreatingChange={setIsCreating} />
+          ) : createOnForge || isConnectedToNode ? (
+            <CreateBoardForm
+              createOnForge={createOnForge}
+              availableChallenges={createOnForge ? {} : (pkcRpcSettings?.challenges ?? {})}
+              initialDirectoryCode={directoryCode}
+              onCreated={setCreatedBoard}
+              onCreatingChange={setIsCreating}
+            />
           ) : isConnectingToNode ? (
             <div className={styles.section}>
               <LoadingEllipsis string={t('create_board_connecting_node')} />
@@ -400,41 +693,6 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
           ) : (
             <NodeRequiredNotice isRpcBlockedAsMixedContent={isRpcBlockedAsMixedContent} />
           )}
-
-          <div className={styles.section}>
-            <h3>Building a Following</h3>
-            <p>
-              Users can subscribe to your board via the &quot;[Subscribe]&quot; button, which adds it to their top bar. You can gain subscribers through direct links,
-              word of mouth, or search, no directory assignment or dev approval needed.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Submitting to a Directory</h3>
-            <p>
-              Open a PR editing the relevant file in the{' '}
-              <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' target='_blank' rel='noopener noreferrer'>
-                5chan-directories folder
-              </a>{' '}
-              with your board&apos;s title, address, and NSFW status. Devs will review and merge if approved. 99% uptime is required.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Future: Directory Voting</h3>
-            <p>
-              Each directory will have its own voting page listing the boards competing for that slot. 5chan Pass holders will be able to participate in directory voting,
-              while final governance mechanics are still being designed to include BSO-holder alignment.
-            </p>
-          </div>
-
-          <div className={styles.section}>
-            <h3>Decentralization</h3>
-            <p>
-              Devs can change directories via commits in the open-source repo. The client is static, so anyone can fork, modify, and redeploy it to their own domain.
-              5chan has no global admins.
-            </p>
-          </div>
         </div>
         <div className={styles.createBoardFooter}>
           <button type='button' onClick={onClose} disabled={isCreating}>
@@ -447,10 +705,10 @@ const CreateBoardDialog = ({ onClose }: { onClose: () => void }) => {
 };
 
 const CreateBoardModal = () => {
-  const { showModal, closeCreateBoardModal } = useCreateBoardModalStore();
+  const { showModal, directoryCode, closeCreateBoardModal } = useCreateBoardModalStore();
 
   // Mounting the dialog only while open resets the form each time the modal opens.
-  return showModal ? <CreateBoardDialog onClose={closeCreateBoardModal} /> : null;
+  return showModal ? <CreateBoardDialog directoryCode={directoryCode} onClose={closeCreateBoardModal} /> : null;
 };
 
 export default CreateBoardModal;

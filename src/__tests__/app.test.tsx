@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, parsePath, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import useCreateBoardModalStore from '../stores/use-create-board-modal-store';
 import usePendingPostNavigationStore from '../stores/use-pending-post-navigation-store';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -102,12 +103,6 @@ vi.mock('../hooks/use-directory-vote-refresh', () => ({
 
 vi.mock('../hooks/use-theme', () => ({
   default: () => testState.useThemeMock(),
-}));
-
-vi.mock('../stores/use-create-board-modal-store', () => ({
-  default: () => ({
-    closeCreateBoardModal: testState.closeCreateBoardModalMock,
-  }),
 }));
 
 vi.mock('../stores/use-reply-modal-store', () => ({
@@ -446,6 +441,7 @@ describe('App', () => {
     testState.setActiveAccountMock.mockReset().mockResolvedValue(undefined);
     testState.setAccountMock.mockReset().mockResolvedValue(undefined);
     testState.closeCreateBoardModalMock.mockReset();
+    useCreateBoardModalStore.setState({ showModal: false, closeCreateBoardModal: testState.closeCreateBoardModalMock });
     testState.initSnowMock.mockReset();
     testState.removeSnowMock.mockReset();
 
@@ -476,6 +472,12 @@ describe('App', () => {
     await renderApp(path);
     expect(container.querySelectorAll('[data-testid="directory-modal"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-testid="disclaimer-modal"]')).toHaveLength(1);
+    expect(container.querySelector('[data-testid="create-board-modal"]')).toBeNull();
+    await act(async () => useCreateBoardModalStore.getState().openCreateBoardModal());
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+    expect(container.querySelectorAll('[data-testid="create-board-modal"]')).toHaveLength(1);
   });
 
   it('keeps the board chrome and cached feed mounted during the immediate pending handoff', async () => {

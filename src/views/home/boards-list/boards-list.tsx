@@ -10,6 +10,7 @@ import { BOARD_CATEGORIES, getCustomBoardCategory, getSavedMultiboardSlug, getSe
 import { useSavedMultiboards } from '../../../hooks/use-saved-multiboards';
 import useDisclaimerModalStore from '../../../stores/use-disclaimer-modal-store';
 import useDirectoryModalStore from '../../../stores/use-directory-modal-store';
+import useCreateBoardModalStore from '../../../stores/use-create-board-modal-store';
 import useBoardsFilterStore from '../../../stores/use-boards-filter-store';
 import BoardsFilterModal from './boards-filter-modal';
 import styles from '../home.module.css';
@@ -91,6 +92,7 @@ const BoardsList = ({ multisub }: { multisub: DirectoryCommunity[] }) => {
   const navigate = useNavigate();
   const showDisclaimerModal = useDisclaimerModalStore((state) => state.showDisclaimerModal);
   const openDirectoryModal = useDirectoryModalStore((state) => state.openDirectoryModal);
+  const openCreateBoardModal = useCreateBoardModalStore((state) => state.openCreateBoardModal);
   const useCatalogLinks = useBoardsFilterStore((state) => state.useCatalogLinks);
   const boardFilter = useBoardsFilterStore((state) => state.boardFilter);
   const { error } = useDirectoriesState();
@@ -144,8 +146,11 @@ const BoardsList = ({ multisub }: { multisub: DirectoryCommunity[] }) => {
 
   return (
     <div className={styles.box}>
-      <div className={`${styles.boxBar} ${styles.color2ColorBar}`}>
+      <div className={`${styles.boxBar} ${styles.color2ColorBar} ${styles.boardsBar}`}>
         <h2 className='capitalize'>{t('boards')}</h2>
+        <button type='button' className={styles.createBoard} aria-haspopup='dialog' onClick={() => openCreateBoardModal()}>
+          {t('create_board')}
+        </button>
         <BoardsFilterModal />
       </div>
       <div className={`${styles.boxContent} ${styles.boardsContent}`}>

@@ -8,7 +8,6 @@ import { lazyImport } from './lib/import-failures';
 import { initSnow, removeSnow } from './lib/snow';
 import { getActiveSpecialTheme } from './lib/utils/time-utils';
 import { isAllView, isCatalogView, isModView, isSubscriptionsView } from './lib/utils/view-utils';
-import useCreateBoardModalStore from './stores/use-create-board-modal-store';
 import usePendingPostNavigationStore from './stores/use-pending-post-navigation-store';
 import useSpecialThemeStore, { selectIsSpecialThemeEnabled, shouldShowSnow } from './stores/use-special-theme-store';
 import useIsMobile from './hooks/use-is-mobile';
@@ -45,6 +44,7 @@ import FeedCacheContainer from './components/feed-cache-container';
 import PostForm from './components/post-form';
 import BoardBlotter from './components/board-blotter';
 import BoardsBar from './components/boards-bar';
+import DirectoryBoardBanner from './components/directory-board-banner';
 import ImportErrorBoundary from './components/import-error-boundary';
 import { TripcodeVerifierImportError } from './components/poster-trip';
 import SpookySkeleton from './components/spooky-skeleton';
@@ -55,7 +55,6 @@ export { default as PostView } from './views/post';
 
 const BoardsBarEditModal = lazyImport(() => import('./components/boards-bar-edit-modal'));
 const MultiboardModal = lazyImport(() => import('./components/multiboard-modal'));
-const CreateBoardModal = lazyImport(() => import('./components/create-board-modal'));
 
 const getPostFormRouteKeyPath = (pathname: string) => pathname.replace(/\/settings$/, '').replace(/\/$/, '');
 
@@ -87,7 +86,6 @@ export const BoardLayout = () => {
   const { boardPath: resolvedDirectoryBoardPath, isDirectoryCandidate } = useResolvedDirectoryBoardPath(boardIdentifier);
   const pendingPost = useAccountComment({ commentIndex: normalizeAccountCommentIndex(accountCommentIndex) });
   const pendingPostCommunityAddress = getCommentCommunityAddress(pendingPost) || getCommentCommunityAddress(getPendingPostRoutePost(state));
-  const { closeCreateBoardModal } = useCreateBoardModalStore();
   const isOnPostRoute = isPostRoute(pathname);
   const isCidOnlyThread = isOnPostRoute && !boardIdentifier;
   const isOnPendingPostRoute = isPendingPostRoute(pathname);
@@ -111,11 +109,6 @@ export const BoardLayout = () => {
   }, [isSpecialEnabled, isMobile]);
   // 4chan's board pages all show its Halloween skeleton on desktop, except the catalog.
   const showSpookySkeleton = isSpecialEnabled === true && getActiveSpecialTheme() === 'halloween' && !isMobile && !isInCatalogView;
-
-  // Close create board modal when navigating to a different page
-  useEffect(() => {
-    closeCreateBoardModal();
-  }, [pathname, closeCreateBoardModal]);
 
   // force rerender of post form when navigating between pages, except when opening settings modal in current view
   const key = `${communityAddress}-${getPostFormRouteKeyPath(pathname)}`;
@@ -164,11 +157,6 @@ export const BoardLayout = () => {
       <BoardsBar persistable />
       <ImportErrorBoundary floating>
         <Suspense fallback={null}>
-          <CreateBoardModal />
-        </Suspense>
-      </ImportErrorBoundary>
-      <ImportErrorBoundary floating>
-        <Suspense fallback={null}>
           <BoardsBarEditModal />
         </Suspense>
       </ImportErrorBoundary>
@@ -187,12 +175,14 @@ export const BoardLayout = () => {
           (isInCatalogView ? (
             <>
               <PostForm key={key} />
+              <DirectoryBoardBanner />
               <MobileBoardButtons />
             </>
           ) : (
             <>
               <MobileBoardButtons />
               <PostForm key={key} />
+              {!isOnModQueueRoute && <DirectoryBoardBanner />}
               {isInAllView && <MobileAllFeedFilter />}
             </>
           ))
@@ -203,6 +193,7 @@ export const BoardLayout = () => {
             <>
               <PostForm key={key} />
               {shouldRenderBoardBlotter ? <BoardBlotter /> : null}
+              {!isOnModQueueRoute && <DirectoryBoardBanner />}
               <DesktopBoardButtons />
             </>
           )}

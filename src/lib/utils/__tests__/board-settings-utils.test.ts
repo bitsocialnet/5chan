@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { SPAM_BLOCKER_CHALLENGE_NAME } from '../../../data/board-defaults';
-import { buildCreateBoardOptions, CreateBoardFormValues, getBoardSettingsEdit, getEditableBoardKeys, getEditableBoardSettings } from '../board-settings-utils';
+import {
+  buildCreateBoardOptions,
+  CreateBoardFormValues,
+  getBoardSettingsEdit,
+  getDirectoryBoardTemplate,
+  getEditableBoardKeys,
+  getEditableBoardSettings,
+} from '../board-settings-utils';
 
 const emptyForm: CreateBoardFormValues = {
   title: '',
@@ -129,5 +136,38 @@ describe('buildCreateBoardOptions', () => {
         .flatMap((challenge) => challenge.exclude ?? [])
         .some((exclude) => 'role' in exclude),
     ).toBe(false);
+  });
+
+  it("puts a directory's rules first and layers its features over the defaults, without list-only settings", () => {
+    const directory = getDirectoryBoardTemplate('biz', {
+      features: { pseudonymityMode: 'per-reply', safeForWork: true, requirePostLinkIsMedia: true, bumpLimit: 300, postsPerPage: 20, hasFlags: false },
+      rules: ['Business topics only.', 'No advertising.'],
+    });
+    const options = buildCreateBoardOptions(
+      { ...emptyForm, rules: [' Be civil. ', ''], useBoardDefaults: true, challengeName: SPAM_BLOCKER_CHALLENGE_NAME, directory },
+      'creator.bso',
+    );
+
+    expect(options.rules).toEqual(['Business topics only.', 'No advertising.', 'Be civil.']);
+    expect(options.features).toEqual({
+      noUpvotes: true,
+      noDownvotes: true,
+      requirePostLink: true,
+      requirePostLinkIsMedia: true,
+      requireReplyLink: false,
+      requireReplyLinkIsMedia: true,
+      pseudonymityMode: 'per-reply',
+      safeForWork: true,
+    });
+    expect(options.flairs).toBeUndefined();
+    expect(getChallenges(options).some((challenge) => challenge.pendingApproval)).toBe(true);
+  });
+
+  it('lists the flash tags as post flairs for /f/, which requires one on every thread', () => {
+    const directory = getDirectoryBoardTemplate('f', { features: { postFlairs: true, requirePostFlairs: true }, rules: [] });
+    const options = buildCreateBoardOptions({ ...emptyForm, useBoardDefaults: true, directory }, 'creator.bso');
+
+    expect(options.features).toMatchObject({ postFlairs: true, requirePostFlairs: true });
+    expect((options.flairs as { post: { text: string }[] }).post.map((flair) => flair.text)).toContain('flash:anime');
   });
 });

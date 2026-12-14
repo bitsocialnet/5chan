@@ -33,6 +33,7 @@ type AccountProtocolOptions = {
 };
 
 type AccountShape = {
+  useConfiguredNodeForBoards?: boolean;
   chainProviders?: AccountProtocolOptions['chainProviders'];
   mediaIpfsGatewayUrl?: string;
   pkcOptions?: AccountProtocolOptions;
@@ -300,11 +301,13 @@ const AdvancedSettings = () => {
   const ethRpcRef = useRef<HTMLTextAreaElement>(null);
   const httpRoutersRef = useRef<HTMLTextAreaElement>(null);
   const p2pRpcRef = useRef<HTMLInputElement>(null);
+  const editedNodeRpc = useRef(false);
   const p2pDataPathRef = useRef<HTMLInputElement>(null);
   const pureP2PBrowserRef = useRef<HTMLInputElement>(null);
 
   // Saving pure P2P drops pkcRpcClientsOptions, so entering a full node RPC switches the selection to gateway mode, which keeps it.
   const handleP2pRpcChange = (value: string) => {
+    editedNodeRpc.current = true;
     if (canConfigurePureP2PBrowser && value.trim()) setBrowserPureP2PSelection(false);
   };
 
@@ -354,6 +357,8 @@ const AdvancedSettings = () => {
     try {
       await setAccount({
         ...account,
+        // An explicitly entered address can also be the desktop app's default.
+        ...(editedNodeRpc.current || account?.useConfiguredNodeForBoards ? { useConfiguredNodeForBoards: Boolean(pkcOptions.pkcRpcClientsOptions?.length) } : {}),
         mediaIpfsGatewayUrl,
         chainProviders,
         pkcOptions,
