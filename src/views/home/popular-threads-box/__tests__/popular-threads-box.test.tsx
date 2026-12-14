@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFeedStateString } from '../../../../hooks/use-state-string';
 import usePopularPosts from '../../../../hooks/use-popular-posts';
 import { getProviderPopularPosts, getStatsProviderSnapshot } from '../../../../lib/stats-provider-snapshot';
+import usePrefetchStore from '../../../../stores/use-prefetch-store';
 import useStatsProvidersStore from '../../../../stores/use-stats-providers-store';
 import PopularThreadsBox from '../popular-threads-box';
 
@@ -126,6 +127,7 @@ describe('PopularThreadsBox', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     requests.clear();
+    usePrefetchStore.setState({ popularThreadsReady: false });
     testState.communities = directories.map((entry) => ({ address: entry.address }));
     testState.feedStateString = 'Downloading boards';
     testState.isLoading = false;
@@ -247,6 +249,21 @@ describe('PopularThreadsBox', () => {
     expect(container.textContent).not.toContain('Television & Film Directory');
   });
 
+  it('releases startup downloads when P2P threads appear, not on the loading or empty state', async () => {
+    useStatsProvidersStore.setState({ usePureP2PStats: true });
+    testState.isLoading = true;
+    await renderPopularThreadsBox();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(false);
+    testState.isLoading = false;
+    const posts = testState.popularPosts;
+    testState.popularPosts = [];
+    await renderPopularThreadsBox();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(false);
+    testState.popularPosts = posts;
+    await renderPopularThreadsBox();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(true);
+  });
+
   it('shows verified provider threads without loading the boards over P2P', async () => {
     testState.providerSnapshot = { boards: new Map(), generatedAt: 1, providerId: 'stats-bitsocial-net' };
     testState.providerPopularPosts = [{ ...testState.popularPosts[0], cid: 'provider-thread', title: 'provider thread title' }];
@@ -254,6 +271,7 @@ describe('PopularThreadsBox', () => {
     await renderPopularThreadsBox();
 
     expect(container.textContent).toContain('provider thread title');
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(true);
     expect(vi.mocked(getStatsProviderSnapshot).mock.calls).toEqual(expect.arrayContaining([['boards']]));
     expect(vi.mocked(getStatsProviderSnapshot)).not.toHaveBeenCalledWith('stats');
     expect(vi.mocked(getProviderPopularPosts)).toHaveBeenCalledWith(

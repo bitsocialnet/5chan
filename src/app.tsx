@@ -3,7 +3,8 @@ import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-r
 import { useShallow } from 'zustand/react/shallow';
 import { useAccount, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { lazyImport } from './lib/import-failures';
-import { preloadThemeAssets, preloadUiIcons, scheduleIdlePreload } from './lib/utils/preload-utils';
+import { preloadThemeAssets, preloadUiIcons } from './lib/utils/preload-utils';
+import { createStartupPreloader } from './startup-preloads';
 import { hasModQueueAccessRole } from './lib/utils/mod-access';
 import type { PostProps } from './lib/utils/post-props';
 import useImageFiltersStore from './stores/use-image-filters-store';
@@ -151,18 +152,13 @@ const renderQuotePreviewPost = (props: PostProps) => (
 // Preload all theme assets (buttons, backgrounds) immediately on app load
 // to prevent visible loading delays when switching themes
 preloadThemeAssets();
-// Warm the board routes, reply modal, settings modal, and secondary view chunks, and the icons they
-// use, so the first "No." click or navigation does not wait for a lazy import (routes render without
-// transitions). The pending upload publisher too: a thread with a file needs it as soon as it is posted,
-// even in a tab opened before a deploy replaced its chunk.
-const preloadLazyChunks = () => {
+const schedulePreloads = createStartupPreloader(loadPendingUploadPostPublisher, () => {
   void loadBoardRoutes();
-  void loadPendingUploadPostPublisher();
   void loadReplyModal();
   void loadSettingsModal();
   Object.values(secondaryViewLoaders).forEach((load) => void load());
   preloadUiIcons();
-};
+});
 
 const GlobalLayout = () => {
   useTheme({ applyDocumentEffects: true });
@@ -172,6 +168,8 @@ const GlobalLayout = () => {
 
   const location = useLocation();
   const { pathname } = location;
+  const isHome = pathname === '/';
+  useEffect(() => schedulePreloads(isHome), [isHome]);
   const locationDraftKey = getPageDraftKey(location);
   const { activeCid, parentNumber, threadNumber, threadCid, activeCommunityAddress, showReplyModal, scrollY } = useReplyModalStore(
     useShallow((state) => {
@@ -419,10 +417,6 @@ registerRouteTree(appRoutes);
 
 const App = () => {
   useBrowserPureP2PAccountUpgrade();
-  // Start after the first route has committed, in idle time, so these downloads never compete with it.
-  useEffect(() => {
-    scheduleIdlePreload(preloadLazyChunks);
-  }, []);
 
   return (
     <div className={styles.app}>

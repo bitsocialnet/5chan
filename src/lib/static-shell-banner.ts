@@ -4,6 +4,7 @@
 declare global {
   interface Window {
     __FIVECHAN_SHELL_BANNER__?: string;
+    __FIVECHAN_BANNERS__?: string[];
   }
 }
 

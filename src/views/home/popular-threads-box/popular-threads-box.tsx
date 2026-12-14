@@ -18,6 +18,7 @@ import { useCommunityIdentifiers } from '../../../hooks/use-community-identifier
 import { getCommentCommunityAddress } from '../../../lib/utils/comment-utils';
 import { getBoardPath } from '../../../lib/utils/route-utils';
 import usePrefetchIntent from '../../../hooks/use-prefetch-intent';
+import usePrefetchStore from '../../../stores/use-prefetch-store';
 import { usePromiseResult } from '../../../hooks/use-promise-result';
 import { CATALOG_PREVIEW_MARKDOWN_OPTIONS, removeMarkdown } from '../../../lib/utils/post-utils';
 import { stripPostOptionMarkers } from '../../../lib/utils/post-option-markers';
@@ -111,8 +112,13 @@ const PopularThreadsLoadingContent = ({ children }: { children: ReactNode }) => 
   <div className={`${styles.boxContent} ${styles.popularThreads} ${styles.popularThreadsLoading}`}>{children}</div>
 );
 
+// Both provider and P2P results release the startup downloads once the links are in the DOM.
+const onThreadsShown = (element: HTMLDivElement | null) => {
+  if (element && !usePrefetchStore.getState().popularThreadsReady) usePrefetchStore.setState({ popularThreadsReady: true });
+};
+
 const PopularThreadsList = ({ directories, posts }: { directories: DirectoryCommunity[]; posts: Comment[] }) => (
-  <div className={`${styles.boxContent} ${styles.popularThreads}`}>
+  <div ref={posts.length ? onThreadsShown : undefined} className={`${styles.boxContent} ${styles.popularThreads}`}>
     {posts.map((post) => {
       const communityAddress = getCommentCommunityAddress(post);
       const directoryEntry = findDirectoryByAddress(directories, communityAddress);
