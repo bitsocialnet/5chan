@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "Не вдалося завантажити ціни на 5chan Pass.",
   "pass_auth_connect_wallet": "Підключити гаманець",
   "pass_auth_manual": "Немає гаманця в браузері? Підпишіть повідомлення вручну",
-  "pass_auth_rejected": "Підпис скасовано в гаманці."
+  "pass_auth_rejected": "Підпис скасовано в гаманці.",
+  "pass_auth_success": "Готово! Ваш пристрій авторизовано.",
+  "pass_auth_pass_valid": "Цей гаманець має 5chan Pass, дійсний до {{date}}.",
+  "pass_auth_pass_expired": "5chan Pass цього гаманця закінчився {{date}}.",
+  "pass_auth_pass_none": "Цей гаманець не має 5chan Pass."
 }

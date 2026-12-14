@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "Hindi ma-load ang mga presyo ng 5chan Pass.",
   "pass_auth_connect_wallet": "Ikonekta ang wallet",
   "pass_auth_manual": "Walang browser wallet? Pirmahan nang manu-mano ang mensahe",
-  "pass_auth_rejected": "Kinansela ang pirma sa wallet."
+  "pass_auth_rejected": "Kinansela ang pirma sa wallet.",
+  "pass_auth_success": "Tagumpay! Awtorisado na ang iyong device.",
+  "pass_auth_pass_valid": "May 5chan Pass ang wallet na ito na may bisa hanggang {{date}}.",
+  "pass_auth_pass_expired": "Nag-expire ang 5chan Pass ng wallet na ito noong {{date}}.",
+  "pass_auth_pass_none": "Walang 5chan Pass ang wallet na ito."
 }

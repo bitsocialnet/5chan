@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "לא ניתן היה לטעון את מחירי 5chan Pass.",
   "pass_auth_connect_wallet": "חיבור ארנק",
   "pass_auth_manual": "אין ארנק בדפדפן? חתמו על ההודעה ידנית",
-  "pass_auth_rejected": "החתימה בוטלה בארנק."
+  "pass_auth_rejected": "החתימה בוטלה בארנק.",
+  "pass_auth_success": "הצלחה! המכשיר שלך מורשה כעת.",
+  "pass_auth_pass_valid": "לארנק הזה יש 5chan Pass בתוקף עד {{date}}.",
+  "pass_auth_pass_expired": "ה-5chan Pass של הארנק הזה פג ב-{{date}}.",
+  "pass_auth_pass_none": "לארנק הזה אין 5chan Pass."
 }

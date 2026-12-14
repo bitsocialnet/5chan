@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "5chan Pass ధరలను లోడ్ చేయడం సాధ్యపడలేదు.",
   "pass_auth_connect_wallet": "వాలెట్‌ను కనెక్ట్ చేయండి",
   "pass_auth_manual": "బ్రౌజర్ వాలెట్ లేదా? సందేశంపై మాన్యువల్‌గా సంతకం చేయండి",
-  "pass_auth_rejected": "వాలెట్‌లో సంతకం రద్దు చేయబడింది."
+  "pass_auth_rejected": "వాలెట్‌లో సంతకం రద్దు చేయబడింది.",
+  "pass_auth_success": "విజయవంతం! మీ పరికరం ఇప్పుడు అధీకృతమైంది.",
+  "pass_auth_pass_valid": "ఈ వాలెట్‌కు {{date}} వరకు చెల్లుబాటు అయ్యే 5chan Pass ఉంది.",
+  "pass_auth_pass_expired": "ఈ వాలెట్ 5chan Pass {{date}}న గడువు ముగిసింది.",
+  "pass_auth_pass_none": "ఈ వాలెట్‌కు 5chan Pass లేదు."
 }

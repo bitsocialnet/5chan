@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "5chan Pass की कीमतें लोड नहीं हो सकीं।",
   "pass_auth_connect_wallet": "वॉलेट कनेक्ट करें",
   "pass_auth_manual": "ब्राउज़र वॉलेट नहीं है? संदेश पर मैन्युअल रूप से हस्ताक्षर करें",
-  "pass_auth_rejected": "वॉलेट में हस्ताक्षर रद्द कर दिया गया।"
+  "pass_auth_rejected": "वॉलेट में हस्ताक्षर रद्द कर दिया गया।",
+  "pass_auth_success": "सफल! आपका डिवाइस अब अधिकृत है।",
+  "pass_auth_pass_valid": "इस वॉलेट के पास {{date}} तक मान्य 5chan Pass है।",
+  "pass_auth_pass_expired": "इस वॉलेट का 5chan Pass {{date}} को समाप्त हो गया।",
+  "pass_auth_pass_none": "इस वॉलेट के पास 5chan Pass नहीं है।"
 }

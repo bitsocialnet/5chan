@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "Nem sikerült betölteni a 5chan Pass árait.",
   "pass_auth_connect_wallet": "Tárca csatlakoztatása",
   "pass_auth_manual": "Nincs böngészős tárcád? Írd alá az üzenetet kézzel",
-  "pass_auth_rejected": "Az aláírást megszakították a tárcában."
+  "pass_auth_rejected": "Az aláírást megszakították a tárcában.",
+  "pass_auth_success": "Siker! Az eszközöd mostantól hitelesítve van.",
+  "pass_auth_pass_valid": "Ennek a tárcának {{date}}-ig érvényes 5chan Passa van.",
+  "pass_auth_pass_expired": "Ennek a tárcának a 5chan Passa {{date}}-án lejárt.",
+  "pass_auth_pass_none": "Ennek a tárcának nincs 5chan Passa."
 }

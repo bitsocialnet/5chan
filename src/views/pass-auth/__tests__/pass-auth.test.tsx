@@ -28,9 +28,14 @@ const hookMocks = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => hookMocks);
 vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
-  useTranslation: () => ({ t: (key: string, options?: { address?: string }) => (options?.address ? `${key}:${options.address}` : key) }),
+  useTranslation: () => ({
+    i18n: { language: 'en' },
+    t: (key: string, options?: { address?: string }) => (options?.address ? `${key}:${options.address}` : key),
+  }),
 }));
 vi.mock('../../../components/home-logo', () => ({ default: () => null }));
+const passExpiryMock = vi.hoisted(() => ({ usePassExpiry: vi.fn() }));
+vi.mock('../../../hooks/use-pass-expiry', () => passExpiryMock);
 
 const builtInWallet = { address: BUILT_IN_ADDRESS, timestamp: 1, signature: { signature: '0xbuiltin', type: 'eip191' } };
 const deviceAccount = {
@@ -85,6 +90,7 @@ describe('PassAuth', () => {
     vi.clearAllMocks();
     hookMocks.useAccount.mockReturnValue(deviceAccount);
     hookMocks.isAccountEthWallet.mockImplementation(async (account) => account.author.wallets.eth.address === BUILT_IN_ADDRESS);
+    passExpiryMock.usePassExpiry.mockReturnValue({ status: 'unknown' });
     hookMocks.setAccount.mockResolvedValue(undefined);
     hookMocks.validateEthWallet.mockResolvedValue(undefined);
     hookMocks.getAccountEthWallet.mockResolvedValue(builtInWallet);
@@ -239,13 +245,28 @@ describe('PassAuth', () => {
     expect(container.querySelector('details form')).not.toBeNull();
   });
 
+  it('says whether the logged in wallet holds a pass once the contract answers', async () => {
+    hookMocks.useAccount.mockReturnValue(createLoggedInAccount(PASS_SIGNATURE));
+    passExpiryMock.usePassExpiry.mockReturnValue({ status: 'valid', expiresAt: 1_900_000_000 });
+    await render();
+    expect(passExpiryMock.usePassExpiry.mock.lastCall![1]).toBe(PASS_WALLET_ADDRESS);
+    expect(container.textContent).toContain('pass_auth_pass_valid');
+
+    passExpiryMock.usePassExpiry.mockReturnValue({ status: 'none' });
+    await render();
+    expect(container.textContent).toContain('pass_auth_pass_none');
+    expect(container.textContent).not.toContain('pass_auth_success');
+  });
+
   it('shows the logged in wallet, and logging out puts the device wallet back', async () => {
     const loggedInAccount = createLoggedInAccount(PASS_SIGNATURE);
     hookMocks.useAccount.mockReturnValue(loggedInAccount);
     await render();
 
     expect(container.querySelector('form')).toBeNull();
+    expect(container.textContent).toContain('pass_auth_success');
     expect(container.textContent).toContain(`pass_auth_logged_in:${PASS_WALLET_ADDRESS}`);
+    expect(container.textContent).not.toContain('pass_auth_pass_');
 
     await clickButton('log_out');
 

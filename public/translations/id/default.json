@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "Tidak dapat memuat harga 5chan Pass.",
   "pass_auth_connect_wallet": "Hubungkan dompet",
   "pass_auth_manual": "Tidak ada dompet peramban? Tanda tangani pesan secara manual",
-  "pass_auth_rejected": "Tanda tangan dibatalkan di dompet."
+  "pass_auth_rejected": "Tanda tangan dibatalkan di dompet.",
+  "pass_auth_success": "Berhasil! Perangkat Anda kini diotorisasi.",
+  "pass_auth_pass_valid": "Dompet ini memiliki 5chan Pass yang berlaku hingga {{date}}.",
+  "pass_auth_pass_expired": "5chan Pass dompet ini kedaluwarsa pada {{date}}.",
+  "pass_auth_pass_none": "Dompet ini tidak memiliki 5chan Pass."
 }

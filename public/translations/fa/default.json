@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "قیمت‌های 5chan Pass بارگیری نشد.",
   "pass_auth_connect_wallet": "اتصال کیف پول",
   "pass_auth_manual": "کیف پول مرورگر ندارید؟ پیام را دستی امضا کنید",
-  "pass_auth_rejected": "امضا در کیف پول لغو شد."
+  "pass_auth_rejected": "امضا در کیف پول لغو شد.",
+  "pass_auth_success": "موفق! دستگاه شما اکنون مجاز است.",
+  "pass_auth_pass_valid": "این کیف پول یک 5chan Pass معتبر تا {{date}} دارد.",
+  "pass_auth_pass_expired": "5chan Pass این کیف پول در {{date}} منقضی شد.",
+  "pass_auth_pass_none": "این کیف پول 5chan Pass ندارد."
 }

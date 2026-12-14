@@ -6,10 +6,13 @@
   text-align: center;
 }
 
+/* The heading of sys.4chan.org/auth: its font, size and tight tracking. */
 .title {
-  margin: 0.5em 0;
-  font-size: 131%;
+  margin: 20px 0 0.5em;
+  font-family: 'Helvetica Neue', arial, sans-serif;
+  font-size: 28px;
   font-weight: 700;
+  letter-spacing: -2px;
 }
 
 .table {
@@ -130,4 +133,22 @@
   margin-bottom: 0.75em;
   font-size: 0.85em;
   cursor: pointer;
+}
+
+/* 4chan's .msg-success: an 18px bold green line. */
+.success {
+  margin: 1em 0;
+  color: green;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.passValid {
+  color: green;
+  font-weight: 700;
+}
+
+.passMissing {
+  color: red;
+  font-weight: 700;
 }

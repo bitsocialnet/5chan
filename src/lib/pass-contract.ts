@@ -134,6 +134,14 @@ export const readPassState = async (deployment: PassDeployment, holder: Address 
   };
 };
 
+/** When `holder`'s pass expires, in unix seconds; undefined when it never had one. A past value is an expired pass. */
+export const readPassExpiry = async (deployment: PassDeployment, holder: Address, client = getPassPublicClient(deployment)): Promise<number | undefined> => {
+  const contract = { address: deployment.address, abi: passAbi } as const;
+  const tokenId = await client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] });
+  // Token ids start at 1; 0 means the holder has no pass.
+  return tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
+};
+
 /**
  * What to send with `purchase`: the quote plus 2%, so a price move between the quote and the
  * block that includes the transaction does not revert it. The contract refunds the excess.

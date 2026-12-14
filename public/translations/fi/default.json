@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "5chan Passin hintoja ei voitu ladata.",
   "pass_auth_connect_wallet": "Yhdistä lompakko",
   "pass_auth_manual": "Ei selainlompakkoa? Allekirjoita viesti käsin",
-  "pass_auth_rejected": "Allekirjoitus peruttiin lompakossa."
+  "pass_auth_rejected": "Allekirjoitus peruttiin lompakossa.",
+  "pass_auth_success": "Onnistui! Laitteesi on nyt valtuutettu.",
+  "pass_auth_pass_valid": "Tällä lompakolla on 5chan Pass, joka on voimassa {{date}} asti.",
+  "pass_auth_pass_expired": "Tämän lompakon 5chan Pass vanheni {{date}}.",
+  "pass_auth_pass_none": "Tällä lompakolla ei ole 5chan Passia."
 }

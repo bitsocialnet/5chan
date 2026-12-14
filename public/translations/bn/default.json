@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "5chan Pass-এর মূল্য লোড করা যায়নি।",
   "pass_auth_connect_wallet": "ওয়ালেট সংযুক্ত করুন",
   "pass_auth_manual": "ব্রাউজার ওয়ালেট নেই? বার্তাটি ম্যানুয়ালি সই করুন",
-  "pass_auth_rejected": "ওয়ালেটে স্বাক্ষর বাতিল করা হয়েছে।"
+  "pass_auth_rejected": "ওয়ালেটে স্বাক্ষর বাতিল করা হয়েছে।",
+  "pass_auth_success": "সফল! আপনার ডিভাইস এখন অনুমোদিত।",
+  "pass_auth_pass_valid": "এই ওয়ালেটে {{date}} পর্যন্ত বৈধ একটি 5chan Pass আছে।",
+  "pass_auth_pass_expired": "এই ওয়ালেটের 5chan Pass-এর মেয়াদ {{date}} তারিখে শেষ হয়েছে।",
+  "pass_auth_pass_none": "এই ওয়ালেটে কোনো 5chan Pass নেই।"
 }

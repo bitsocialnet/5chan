@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "Não foi possível carregar os preços do 5chan Pass.",
   "pass_auth_connect_wallet": "Conectar carteira",
   "pass_auth_manual": "Sem carteira no navegador? Assine a mensagem manualmente",
-  "pass_auth_rejected": "A assinatura foi cancelada na carteira."
+  "pass_auth_rejected": "A assinatura foi cancelada na carteira.",
+  "pass_auth_success": "Sucesso! Seu dispositivo agora está autorizado.",
+  "pass_auth_pass_valid": "Esta carteira tem um 5chan Pass válido até {{date}}.",
+  "pass_auth_pass_expired": "O 5chan Pass desta carteira expirou em {{date}}.",
+  "pass_auth_pass_none": "Esta carteira não tem um 5chan Pass."
 }

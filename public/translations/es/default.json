@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "No se pudieron cargar los precios de 5chan Pass.",
   "pass_auth_connect_wallet": "Conectar billetera",
   "pass_auth_manual": "¿Sin billetera en el navegador? Firma el mensaje manualmente",
-  "pass_auth_rejected": "La firma se canceló en la billetera."
+  "pass_auth_rejected": "La firma se canceló en la billetera.",
+  "pass_auth_success": "¡Listo! Tu dispositivo ya está autorizado.",
+  "pass_auth_pass_valid": "Esta billetera tiene un 5chan Pass válido hasta el {{date}}.",
+  "pass_auth_pass_expired": "El 5chan Pass de esta billetera caducó el {{date}}.",
+  "pass_auth_pass_none": "Esta billetera no tiene un 5chan Pass."
 }

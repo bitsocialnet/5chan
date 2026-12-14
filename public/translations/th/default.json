@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "ไม่สามารถโหลดราคา 5chan Pass ได้",
   "pass_auth_connect_wallet": "เชื่อมต่อกระเป๋าเงิน",
   "pass_auth_manual": "ไม่มีกระเป๋าเงินในเบราว์เซอร์? ลงนามข้อความด้วยตนเอง",
-  "pass_auth_rejected": "การลงนามถูกยกเลิกในกระเป๋าเงิน"
+  "pass_auth_rejected": "การลงนามถูกยกเลิกในกระเป๋าเงิน",
+  "pass_auth_success": "สำเร็จ! อุปกรณ์ของคุณได้รับอนุญาตแล้ว",
+  "pass_auth_pass_valid": "กระเป๋าเงินนี้มี 5chan Pass ที่ใช้ได้ถึง {{date}}",
+  "pass_auth_pass_expired": "5chan Pass ของกระเป๋าเงินนี้หมดอายุเมื่อ {{date}}",
+  "pass_auth_pass_none": "กระเป๋าเงินนี้ไม่มี 5chan Pass"
 }

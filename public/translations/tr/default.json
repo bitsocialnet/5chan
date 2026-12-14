@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "5chan Pass fiyatları yüklenemedi.",
   "pass_auth_connect_wallet": "Cüzdanı bağla",
   "pass_auth_manual": "Tarayıcı cüzdanınız yok mu? Mesajı elle imzalayın",
-  "pass_auth_rejected": "İmza cüzdanda iptal edildi."
+  "pass_auth_rejected": "İmza cüzdanda iptal edildi.",
+  "pass_auth_success": "Başarılı! Cihazınız artık yetkilendirildi.",
+  "pass_auth_pass_valid": "Bu cüzdanın {{date}} tarihine kadar geçerli bir 5chan Pass'i var.",
+  "pass_auth_pass_expired": "Bu cüzdanın 5chan Pass'inin süresi {{date}} tarihinde doldu.",
+  "pass_auth_pass_none": "Bu cüzdanın 5chan Pass'i yok."
 }

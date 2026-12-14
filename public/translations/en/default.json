@@ -680,5 +680,9 @@
   "pass_buy_load_failed": "Could not load 5chan Pass prices.",
   "pass_auth_connect_wallet": "Connect wallet",
   "pass_auth_manual": "No browser wallet? Sign the message manually",
-  "pass_auth_rejected": "The signature was cancelled in the wallet."
+  "pass_auth_rejected": "The signature was cancelled in the wallet.",
+  "pass_auth_success": "Success! Your device is now authorized.",
+  "pass_auth_pass_valid": "This wallet has a 5chan Pass valid until {{date}}.",
+  "pass_auth_pass_expired": "This wallet's 5chan Pass expired on {{date}}.",
+  "pass_auth_pass_none": "This wallet does not hold a 5chan Pass."
 }

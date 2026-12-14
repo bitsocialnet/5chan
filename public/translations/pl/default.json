@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "Nie udało się wczytać cen 5chan Pass.",
   "pass_auth_connect_wallet": "Połącz portfel",
   "pass_auth_manual": "Nie masz portfela w przeglądarce? Podpisz wiadomość ręcznie",
-  "pass_auth_rejected": "Podpis został anulowany w portfelu."
+  "pass_auth_rejected": "Podpis został anulowany w portfelu.",
+  "pass_auth_success": "Sukces! Twoje urządzenie jest teraz autoryzowane.",
+  "pass_auth_pass_valid": "Ten portfel ma 5chan Pass ważny do {{date}}.",
+  "pass_auth_pass_expired": "5chan Pass tego portfela wygasł {{date}}.",
+  "pass_auth_pass_none": "Ten portfel nie ma 5chan Pass."
 }

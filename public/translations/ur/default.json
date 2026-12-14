@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "5chan Pass کی قیمتیں لوڈ نہیں ہو سکیں۔",
   "pass_auth_connect_wallet": "والیٹ منسلک کریں",
   "pass_auth_manual": "براؤزر والیٹ نہیں ہے؟ پیغام پر دستی طور پر دستخط کریں",
-  "pass_auth_rejected": "والیٹ میں دستخط منسوخ کر دیے گئے۔"
+  "pass_auth_rejected": "والیٹ میں دستخط منسوخ کر دیے گئے۔",
+  "pass_auth_success": "کامیابی! آپ کا آلہ اب مجاز ہے۔",
+  "pass_auth_pass_valid": "اس والیٹ کے پاس {{date}} تک کارآمد 5chan Pass ہے۔",
+  "pass_auth_pass_expired": "اس والیٹ کا 5chan Pass {{date}} کو ختم ہو گیا۔",
+  "pass_auth_pass_none": "اس والیٹ کے پاس 5chan Pass نہیں ہے۔"
 }

@@ -660,5 +660,9 @@
   "pass_buy_load_failed": "De prijzen van 5chan Pass konden niet worden geladen.",
   "pass_auth_connect_wallet": "Wallet verbinden",
   "pass_auth_manual": "Geen browserwallet? Onderteken het bericht handmatig",
-  "pass_auth_rejected": "De ondertekening is geannuleerd in de wallet."
+  "pass_auth_rejected": "De ondertekening is geannuleerd in de wallet.",
+  "pass_auth_success": "Gelukt! Je apparaat is nu geautoriseerd.",
+  "pass_auth_pass_valid": "Deze wallet heeft een 5chan Pass die geldig is tot {{date}}.",
+  "pass_auth_pass_expired": "De 5chan Pass van deze wallet is verlopen op {{date}}.",
+  "pass_auth_pass_none": "Deze wallet heeft geen 5chan Pass."
 }

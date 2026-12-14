@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { getAccountEthWallet, setAccount, useAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
 import HomeLogo from '../../components/home-logo';
 import LoadingEllipsis from '../../components/loading-ellipsis';
+import { usePassExpiry } from '../../hooks/use-pass-expiry';
+import { PASS_DEPLOYMENT } from '../../lib/pass-contract';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
 import {
   getPassLoginWalletAddress,
@@ -38,7 +40,7 @@ const hasSameLoginWallet = (previous: Account, current: Account) =>
 // holds it plus a signature proving the wallet agreed to be used by this device; there is no server
 // session, the proof is stored on the device and sent to a board with each post.
 const PassAuth = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const account = useAccount();
   // The proof names the device's key address, which stays the same when author.address is a name.
   const authorPublicKey: string | undefined = account?.signer?.address;
@@ -62,6 +64,9 @@ const PassAuth = () => {
       cancelled = true;
     };
   }, [account, currentLogin]);
+
+  // Only a deployed pass can be checked; until then the login says which wallet it is and nothing about a pass.
+  const passExpiry = usePassExpiry(PASS_DEPLOYMENT, currentLogin?.address);
 
   const [walletAddress, setWalletAddress] = useState('');
   const [signature, setSignature] = useState('');
@@ -170,7 +175,18 @@ const PassAuth = () => {
       <h1 className={styles.title}>5chan Pass</h1>
       {!currentLogin || currentLogin.failed ? null : currentLogin.address ? (
         <div className={styles.loggedIn}>
+          {/* A wallet known to hold no valid pass unlocks nothing, so the login is not called a success. */}
+          {(passExpiry.status === 'valid' || passExpiry.status === 'unknown') && <h2 className={styles.success}>{t('pass_auth_success')}</h2>}
           <p>{t('pass_auth_logged_in', { address: currentLogin.address, interpolation: { escapeValue: false } })}</p>
+          {passExpiry.status === 'none' ? (
+            <p className={styles.passMissing}>{t('pass_auth_pass_none')}</p>
+          ) : passExpiry.status !== 'unknown' ? (
+            <p className={passExpiry.status === 'valid' ? styles.passValid : styles.passMissing}>
+              {t(passExpiry.status === 'valid' ? 'pass_auth_pass_valid' : 'pass_auth_pass_expired', {
+                date: new Date(passExpiry.expiresAt * 1000).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' }),
+              })}
+            </p>
+          ) : null}
           <button type='button' disabled={isSaving} onClick={handleLogout}>
             {t('log_out')}
           </button>
