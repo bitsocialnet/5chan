@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Ingen webbläsarplånbok hittades. Installera en, eller öppna den här sidan i din plånboks webbläsare.",
   "pass_buy_rejected": "Betalningen avbröts i plånboken.",
   "pass_buy_failed": "Betalningen misslyckades: {{error}}",
-  "pass_buy_load_failed": "Det gick inte att läsa in priserna för 5chan Pass."
+  "pass_buy_load_failed": "Det gick inte att läsa in priserna för 5chan Pass.",
+  "pass_auth_connect_wallet": "Anslut plånbok",
+  "pass_auth_manual": "Ingen plånbok i webbläsaren? Signera meddelandet manuellt",
+  "pass_auth_rejected": "Signeringen avbröts i plånboken."
 }

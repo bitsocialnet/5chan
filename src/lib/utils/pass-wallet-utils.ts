@@ -34,3 +34,36 @@ export const getPassLoginWalletAddress = async (account?: Account): Promise<stri
   if (!account || typeof walletAddress !== 'string' || !walletAddress) return undefined;
   return (await isAccountEthWallet(account)) ? undefined : walletAddress;
 };
+
+interface BrowserWallet {
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+}
+
+export class PassLoginWalletMissingError extends Error {}
+export class PassLoginRejectedError extends Error {}
+
+const toUtf8Hex = (text: string) => `0x${Array.from(new TextEncoder().encode(text), (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
+
+/**
+ * Ask the browser wallet for its address and for the BSIP-22 proof, in one go: what the login form otherwise has
+ * the user copy to a signing tool and paste back. Plain EIP-1193 calls, so the login page does not load a wallet
+ * library. The caller still validates the proof before storing it.
+ */
+export const signPassLoginWithBrowserWallet = async (
+  authorPublicKey: string,
+  provider: BrowserWallet | undefined = (globalThis as { ethereum?: BrowserWallet }).ethereum,
+): Promise<PassWallet> => {
+  if (!provider) throw new PassLoginWalletMissingError('No browser wallet found');
+  try {
+    const [address] = (await provider.request({ method: 'eth_requestAccounts' })) as string[];
+    const timestamp = Math.floor(Date.now() / 1000);
+    const message = getPassWalletMessage(authorPublicKey, address ?? '', timestamp);
+    if (!message) throw new Error('The browser wallet returned no usable address');
+    const signature = (await provider.request({ method: 'personal_sign', params: [toUtf8Hex(message), address] })) as string;
+    return { address, timestamp, signature: { signature, type: 'eip191' } };
+  } catch (error) {
+    // EIP-1193 code 4001: the user closed the wallet's prompt.
+    if ((error as { code?: unknown } | undefined)?.code === 4001) throw new PassLoginRejectedError('Cancelled in the wallet');
+    throw error;
+  }
+};

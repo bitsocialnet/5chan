@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "未找到浏览器钱包。请安装一个，或在钱包的内置浏览器中打开此页面。",
   "pass_buy_rejected": "支付已在钱包中取消。",
   "pass_buy_failed": "支付失败：{{error}}",
-  "pass_buy_load_failed": "无法加载 5chan Pass 价格。"
+  "pass_buy_load_failed": "无法加载 5chan Pass 价格。",
+  "pass_auth_connect_wallet": "连接钱包",
+  "pass_auth_manual": "没有浏览器钱包？手动签署消息",
+  "pass_auth_rejected": "签名已在钱包中取消。"
 }

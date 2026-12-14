@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Tarayıcı cüzdanı bulunamadı. Bir tane yükleyin veya bu sayfayı cüzdanınızın tarayıcısında açın.",
   "pass_buy_rejected": "Ödeme cüzdanda iptal edildi.",
   "pass_buy_failed": "Ödeme başarısız oldu: {{error}}",
-  "pass_buy_load_failed": "5chan Pass fiyatları yüklenemedi."
+  "pass_buy_load_failed": "5chan Pass fiyatları yüklenemedi.",
+  "pass_auth_connect_wallet": "Cüzdanı bağla",
+  "pass_auth_manual": "Tarayıcı cüzdanınız yok mu? Mesajı elle imzalayın",
+  "pass_auth_rejected": "İmza cüzdanda iptal edildi."
 }

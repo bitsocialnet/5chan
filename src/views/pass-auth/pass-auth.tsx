@@ -3,15 +3,26 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { getAccountEthWallet, setAccount, useAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
 import HomeLogo from '../../components/home-logo';
+import LoadingEllipsis from '../../components/loading-ellipsis';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
-import { getPassLoginWalletAddress, getPassWalletMessage, isEthWalletAddress, type PassWallet } from '../../lib/utils/pass-wallet-utils';
+import {
+  getPassLoginWalletAddress,
+  getPassWalletMessage,
+  isEthWalletAddress,
+  PassLoginRejectedError,
+  PassLoginWalletMissingError,
+  signPassLoginWithBrowserWallet,
+  type PassWallet,
+} from '../../lib/utils/pass-wallet-utils';
 import styles from './pass-auth.module.css';
 
-type LoginError = 'invalid_address' | 'invalid_signature' | 'failed';
+type LoginError = 'invalid_address' | 'invalid_signature' | 'no_wallet' | 'rejected' | 'failed';
 
 const ERROR_KEYS: Record<LoginError, string> = {
   invalid_address: 'pass_auth_invalid_address',
   invalid_signature: 'pass_auth_invalid_signature',
+  no_wallet: 'pass_buy_no_wallet',
+  rejected: 'pass_auth_rejected',
   failed: 'error',
 };
 
@@ -59,6 +70,7 @@ const PassAuth = () => {
   const [hasCopied, setHasCopied] = useState(false);
   const [error, setError] = useState<LoginError>();
   const [isSaving, setIsSaving] = useState(false);
+  const [isAwaitingWallet, setIsAwaitingWallet] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -81,22 +93,12 @@ const PassAuth = () => {
     setTimeout(() => setHasCopied(false), 2000);
   };
 
-  const handleLogin = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const saveLogin = async (wallet: PassWallet) => {
     if (!account || !authorPublicKey) return;
-    const address = walletAddress.trim();
-    if (!isEthWalletAddress(address)) {
-      setError('invalid_address');
-      return;
-    }
-    const wallet: PassWallet = { address, timestamp, signature: { signature: signature.trim(), type: 'eip191' } };
-    setError(undefined);
-    setIsSaving(true);
     try {
       await validateEthWallet(wallet, authorPublicKey);
     } catch {
       setError('invalid_signature');
-      setIsSaving(false);
       return;
     }
     try {
@@ -107,6 +109,41 @@ const PassAuth = () => {
       console.error(saveError);
       setError('failed');
     }
+  };
+
+  const handleLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!account || !authorPublicKey) return;
+    const address = walletAddress.trim();
+    if (!isEthWalletAddress(address)) {
+      setError('invalid_address');
+      return;
+    }
+    setError(undefined);
+    setIsSaving(true);
+    await saveLogin({ address, timestamp, signature: { signature: signature.trim(), type: 'eip191' } });
+    setIsSaving(false);
+  };
+
+  // The one-click login: the browser wallet gives its address and signs the same message the form shows.
+  const handleConnectWallet = async () => {
+    if (!account || !authorPublicKey) return;
+    setError(undefined);
+    setIsSaving(true);
+    setIsAwaitingWallet(true);
+    try {
+      const wallet = await signPassLoginWithBrowserWallet(authorPublicKey);
+      setIsAwaitingWallet(false);
+      await saveLogin(wallet);
+    } catch (walletError) {
+      if (walletError instanceof PassLoginWalletMissingError) setError('no_wallet');
+      else if (walletError instanceof PassLoginRejectedError) setError('rejected');
+      else {
+        console.error(walletError);
+        setError('failed');
+      }
+    }
+    setIsAwaitingWallet(false);
     setIsSaving(false);
   };
 
@@ -139,76 +176,91 @@ const PassAuth = () => {
           </button>
         </div>
       ) : (
-        <form className={styles.form} onSubmit={handleLogin}>
-          <table className={styles.table}>
-            <tbody>
-              <tr>
-                <th scope='row'>
-                  <label htmlFor='pass-auth-wallet'>{t('wallet_address')}</label>
-                </th>
-                <td>
-                  <input
-                    id='pass-auth-wallet'
-                    type='text'
-                    value={walletAddress}
-                    onChange={(event) => setWalletAddress(event.target.value)}
-                    placeholder='0x...'
-                    autoCorrect='off'
-                    autoCapitalize='off'
-                    autoComplete='off'
-                    spellCheck='false'
-                    required
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th scope='row'>
-                  <label htmlFor='pass-auth-message'>{t('pass_auth_message')}</label>
-                </th>
-                <td>
-                  <textarea id='pass-auth-message' value={message} placeholder={t('pass_auth_message_placeholder')} rows={4} readOnly />
-                  <div className={styles.fieldTip}>
-                    <Trans
-                      i18nKey='copy_message_etherscan'
-                      components={{
-                        1: <button type='button' key='copy-message-button' onClick={handleCopyMessage} disabled={!message} />,
-                        // eslint-disable-next-line
-                        2: <a key='etherscan-link' href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
-                      }}
-                      values={{ copy: hasCopied ? t('copied') : t('copy') }}
-                    />
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th scope='row'>
-                  <label htmlFor='pass-auth-signature'>{t('pass_auth_signature')}</label>
-                </th>
-                <td>
-                  <input
-                    id='pass-auth-signature'
-                    type='text'
-                    value={signature}
-                    onChange={(event) => setSignature(event.target.value)}
-                    placeholder='0x...'
-                    autoCorrect='off'
-                    autoCapitalize='off'
-                    autoComplete='off'
-                    spellCheck='false'
-                    required
-                  />
-                </td>
-              </tr>
-              <tr>
-                <td colSpan={2} className={styles.submitCell}>
-                  <button type='submit' disabled={isSaving || !authorPublicKey}>
-                    {t('submit')}
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </form>
+        <>
+          <div className={styles.connect}>
+            <button type='button' disabled={isSaving || !authorPublicKey} onClick={handleConnectWallet}>
+              {t('pass_auth_connect_wallet')}
+            </button>
+            {isAwaitingWallet && (
+              <p role='status'>
+                <LoadingEllipsis string={t('pass_buy_step_connecting')} />
+              </p>
+            )}
+          </div>
+          <details className={styles.manual}>
+            <summary>{t('pass_auth_manual')}</summary>
+            <form className={styles.form} onSubmit={handleLogin}>
+              <table className={styles.table}>
+                <tbody>
+                  <tr>
+                    <th scope='row'>
+                      <label htmlFor='pass-auth-wallet'>{t('wallet_address')}</label>
+                    </th>
+                    <td>
+                      <input
+                        id='pass-auth-wallet'
+                        type='text'
+                        value={walletAddress}
+                        onChange={(event) => setWalletAddress(event.target.value)}
+                        placeholder='0x...'
+                        autoCorrect='off'
+                        autoCapitalize='off'
+                        autoComplete='off'
+                        spellCheck='false'
+                        required
+                      />
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope='row'>
+                      <label htmlFor='pass-auth-message'>{t('pass_auth_message')}</label>
+                    </th>
+                    <td>
+                      <textarea id='pass-auth-message' value={message} placeholder={t('pass_auth_message_placeholder')} rows={4} readOnly />
+                      <div className={styles.fieldTip}>
+                        <Trans
+                          i18nKey='copy_message_etherscan'
+                          components={{
+                            1: <button type='button' key='copy-message-button' onClick={handleCopyMessage} disabled={!message} />,
+                            // eslint-disable-next-line
+                            2: <a key='etherscan-link' href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
+                          }}
+                          values={{ copy: hasCopied ? t('copied') : t('copy') }}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope='row'>
+                      <label htmlFor='pass-auth-signature'>{t('pass_auth_signature')}</label>
+                    </th>
+                    <td>
+                      <input
+                        id='pass-auth-signature'
+                        type='text'
+                        value={signature}
+                        onChange={(event) => setSignature(event.target.value)}
+                        placeholder='0x...'
+                        autoCorrect='off'
+                        autoCapitalize='off'
+                        autoComplete='off'
+                        spellCheck='false'
+                        required
+                      />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colSpan={2} className={styles.submitCell}>
+                      <button type='submit' disabled={isSaving || !authorPublicKey}>
+                        {t('submit')}
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </form>
+          </details>
+        </>
       )}
       {(error || currentLogin?.failed) && (
         <p className={styles.error} role='alert'>

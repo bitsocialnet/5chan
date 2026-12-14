@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "לא נמצא ארנק דפדפן. התקן אחד, או פתח את הדף הזה בדפדפן של הארנק שלך.",
   "pass_buy_rejected": "התשלום בוטל בארנק.",
   "pass_buy_failed": "התשלום נכשל: {{error}}",
-  "pass_buy_load_failed": "לא ניתן היה לטעון את מחירי 5chan Pass."
+  "pass_buy_load_failed": "לא ניתן היה לטעון את מחירי 5chan Pass.",
+  "pass_auth_connect_wallet": "חיבור ארנק",
+  "pass_auth_manual": "אין ארנק בדפדפן? חתמו על ההודעה ידנית",
+  "pass_auth_rejected": "החתימה בוטלה בארנק."
 }

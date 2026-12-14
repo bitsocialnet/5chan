@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Nebyla nalezena žádná peněženka v prohlížeči. Nainstalujte si ji, nebo tuto stránku otevřete v prohlížeči své peněženky.",
   "pass_buy_rejected": "Platba byla v peněžence zrušena.",
   "pass_buy_failed": "Platba se nezdařila: {{error}}",
-  "pass_buy_load_failed": "Ceny 5chan Pass se nepodařilo načíst."
+  "pass_buy_load_failed": "Ceny 5chan Pass se nepodařilo načíst.",
+  "pass_auth_connect_wallet": "Připojit peněženku",
+  "pass_auth_manual": "Nemáte peněženku v prohlížeči? Podepište zprávu ručně",
+  "pass_auth_rejected": "Podpis byl v peněžence zrušen."
 }

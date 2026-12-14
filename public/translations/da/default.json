@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Ingen browser-wallet fundet. Installer en, eller åbn denne side i din wallets browser.",
   "pass_buy_rejected": "Betalingen blev annulleret i walleten.",
   "pass_buy_failed": "Betalingen mislykkedes: {{error}}",
-  "pass_buy_load_failed": "Kunne ikke indlæse priserne for 5chan Pass."
+  "pass_buy_load_failed": "Kunne ikke indlæse priserne for 5chan Pass.",
+  "pass_auth_connect_wallet": "Forbind wallet",
+  "pass_auth_manual": "Ingen browser-wallet? Underskriv beskeden manuelt",
+  "pass_auth_rejected": "Underskriften blev annulleret i walleten."
 }

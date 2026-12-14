@@ -189,6 +189,56 @@ describe('PassAuth', () => {
     expect(container.textContent).not.toContain(PASS_WALLET_ADDRESS);
   });
 
+  describe('with a browser wallet', () => {
+    const request = vi.fn();
+
+    beforeEach(() => {
+      request.mockReset();
+      (globalThis as { ethereum?: unknown }).ethereum = { request };
+    });
+
+    afterEach(() => {
+      delete (globalThis as { ethereum?: unknown }).ethereum;
+    });
+
+    it('logs in from one button: the wallet gives its address and signs the BSIP-22 message', async () => {
+      request.mockImplementation(async ({ method }: { method: string }) => (method === 'eth_requestAccounts' ? [PASS_WALLET_ADDRESS] : PASS_SIGNATURE));
+      await render();
+
+      await clickButton('pass_auth_connect_wallet');
+
+      const [signedHex, signingAddress] = request.mock.calls.find(([call]) => call.method === 'personal_sign')![0].params as [string, string];
+      const signed = JSON.parse(new TextDecoder().decode(Uint8Array.from(signedHex.slice(2).match(/../g)!, (byte) => parseInt(byte, 16))));
+      expect(signingAddress).toBe(PASS_WALLET_ADDRESS);
+      expect(signed).toMatchObject({ domainSeparator: 'bitsocial-author-wallet', authorPublicKey: KEY_ADDRESS, walletAddress: PASS_WALLET_ADDRESS.toLowerCase() });
+      const wallet = { address: PASS_WALLET_ADDRESS, timestamp: signed.timestamp, signature: { signature: PASS_SIGNATURE, type: 'eip191' } };
+      expect(hookMocks.validateEthWallet).toHaveBeenCalledWith(wallet, KEY_ADDRESS);
+      expect(hookMocks.setAccount).toHaveBeenCalledWith({ ...deviceAccount, author: { ...deviceAccount.author, wallets: { eth: wallet } } });
+    });
+
+    it('says so when the signature is cancelled in the wallet, and stores nothing', async () => {
+      request.mockImplementation(async ({ method }: { method: string }) => {
+        if (method === 'eth_requestAccounts') return [PASS_WALLET_ADDRESS];
+        throw Object.assign(new Error('User rejected the request.'), { code: 4001 });
+      });
+      await render();
+
+      await clickButton('pass_auth_connect_wallet');
+
+      expect(container.querySelector('[role="alert"]')?.textContent).toBe('pass_auth_rejected');
+      expect(hookMocks.setAccount).not.toHaveBeenCalled();
+    });
+  });
+
+  it('points to the manual form when the browser has no wallet', async () => {
+    await render();
+
+    await clickButton('pass_auth_connect_wallet');
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('pass_buy_no_wallet');
+    expect(container.querySelector('details form')).not.toBeNull();
+  });
+
   it('shows the logged in wallet, and logging out puts the device wallet back', async () => {
     const loggedInAccount = createLoggedInAccount(PASS_SIGNATURE);
     hookMocks.useAccount.mockReturnValue(loggedInAccount);

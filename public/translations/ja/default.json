@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "ブラウザウォレットが見つかりません。インストールするか、ウォレットのブラウザでこのページを開いてください。",
   "pass_buy_rejected": "ウォレットで支払いがキャンセルされました。",
   "pass_buy_failed": "支払いに失敗しました: {{error}}",
-  "pass_buy_load_failed": "5chan Pass の価格を読み込めませんでした。"
+  "pass_buy_load_failed": "5chan Pass の価格を読み込めませんでした。",
+  "pass_auth_connect_wallet": "ウォレットを接続",
+  "pass_auth_manual": "ブラウザウォレットがない場合は、メッセージに手動で署名",
+  "pass_auth_rejected": "ウォレットで署名がキャンセルされました。"
 }

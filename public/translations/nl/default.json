@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Geen browserwallet gevonden. Installeer er een, of open deze pagina in de browser van je wallet.",
   "pass_buy_rejected": "De betaling is geannuleerd in de wallet.",
   "pass_buy_failed": "De betaling is mislukt: {{error}}",
-  "pass_buy_load_failed": "De prijzen van 5chan Pass konden niet worden geladen."
+  "pass_buy_load_failed": "De prijzen van 5chan Pass konden niet worden geladen.",
+  "pass_auth_connect_wallet": "Wallet verbinden",
+  "pass_auth_manual": "Geen browserwallet? Onderteken het bericht handmatig",
+  "pass_auth_rejected": "De ondertekening is geannuleerd in de wallet."
 }

@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "کوئی براؤزر والیٹ نہیں ملا۔ ایک انسٹال کریں، یا یہ صفحہ اپنے والیٹ کے براؤزر میں کھولیں۔",
   "pass_buy_rejected": "ادائیگی والیٹ میں منسوخ کر دی گئی۔",
   "pass_buy_failed": "ادائیگی ناکام ہو گئی: {{error}}",
-  "pass_buy_load_failed": "5chan Pass کی قیمتیں لوڈ نہیں ہو سکیں۔"
+  "pass_buy_load_failed": "5chan Pass کی قیمتیں لوڈ نہیں ہو سکیں۔",
+  "pass_auth_connect_wallet": "والیٹ منسلک کریں",
+  "pass_auth_manual": "براؤزر والیٹ نہیں ہے؟ پیغام پر دستی طور پر دستخط کریں",
+  "pass_auth_rejected": "والیٹ میں دستخط منسوخ کر دیے گئے۔"
 }

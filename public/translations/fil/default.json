@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Walang nakitang browser wallet. Mag-install ng isa, o buksan ang page na ito sa browser ng wallet mo.",
   "pass_buy_rejected": "Kinansela ang pagbabayad sa wallet.",
   "pass_buy_failed": "Nabigo ang pagbabayad: {{error}}",
-  "pass_buy_load_failed": "Hindi ma-load ang mga presyo ng 5chan Pass."
+  "pass_buy_load_failed": "Hindi ma-load ang mga presyo ng 5chan Pass.",
+  "pass_auth_connect_wallet": "Ikonekta ang wallet",
+  "pass_auth_manual": "Walang browser wallet? Pirmahan nang manu-mano ang mensahe",
+  "pass_auth_rejected": "Kinansela ang pirma sa wallet."
 }

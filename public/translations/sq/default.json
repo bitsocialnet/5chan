@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Nuk u gjet asnjë portofol shfletuesi. Instaloni një ose hapeni këtë faqe në shfletuesin e portofolit tuaj.",
   "pass_buy_rejected": "Pagesa u anulua në portofol.",
   "pass_buy_failed": "Pagesa dështoi: {{error}}",
-  "pass_buy_load_failed": "Çmimet e 5chan Pass nuk u ngarkuan dot."
+  "pass_buy_load_failed": "Çmimet e 5chan Pass nuk u ngarkuan dot.",
+  "pass_auth_connect_wallet": "Lidh portofolin",
+  "pass_auth_manual": "Nuk keni portofol në shfletues? Nënshkruani mesazhin manualisht",
+  "pass_auth_rejected": "Nënshkrimi u anulua në portofol."
 }

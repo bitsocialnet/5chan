@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Nem található böngészős tárca. Telepíts egyet, vagy nyisd meg ezt az oldalt a tárcád böngészőjében.",
   "pass_buy_rejected": "A fizetést megszakították a tárcában.",
   "pass_buy_failed": "A fizetés sikertelen: {{error}}",
-  "pass_buy_load_failed": "Nem sikerült betölteni a 5chan Pass árait."
+  "pass_buy_load_failed": "Nem sikerült betölteni a 5chan Pass árait.",
+  "pass_auth_connect_wallet": "Tárca csatlakoztatása",
+  "pass_auth_manual": "Nincs böngészős tárcád? Írd alá az üzenetet kézzel",
+  "pass_auth_rejected": "Az aláírást megszakították a tárcában."
 }

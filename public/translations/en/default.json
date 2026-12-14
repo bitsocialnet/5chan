@@ -677,5 +677,8 @@
   "pass_buy_no_wallet": "No browser wallet found. Install one, or open this page in your wallet's browser.",
   "pass_buy_rejected": "The payment was cancelled in the wallet.",
   "pass_buy_failed": "The payment failed: {{error}}",
-  "pass_buy_load_failed": "Could not load 5chan Pass prices."
+  "pass_buy_load_failed": "Could not load 5chan Pass prices.",
+  "pass_auth_connect_wallet": "Connect wallet",
+  "pass_auth_manual": "No browser wallet? Sign the message manually",
+  "pass_auth_rejected": "The signature was cancelled in the wallet."
 }

@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Keine Browser-Wallet gefunden. Installiere eine oder öffne diese Seite im Browser deiner Wallet.",
   "pass_buy_rejected": "Die Zahlung wurde in der Wallet abgebrochen.",
   "pass_buy_failed": "Die Zahlung ist fehlgeschlagen: {{error}}",
-  "pass_buy_load_failed": "Die Preise für 5chan Pass konnten nicht geladen werden."
+  "pass_buy_load_failed": "Die Preise für 5chan Pass konnten nicht geladen werden.",
+  "pass_auth_connect_wallet": "Wallet verbinden",
+  "pass_auth_manual": "Kein Browser-Wallet? Nachricht manuell signieren",
+  "pass_auth_rejected": "Die Signatur wurde im Wallet abgebrochen."
 }

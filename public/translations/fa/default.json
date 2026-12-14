@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "هیچ کیف پول مرورگری پیدا نشد. یکی نصب کنید یا این صفحه را در مرورگر کیف پول خود باز کنید.",
   "pass_buy_rejected": "پرداخت در کیف پول لغو شد.",
   "pass_buy_failed": "پرداخت ناموفق بود: {{error}}",
-  "pass_buy_load_failed": "قیمت‌های 5chan Pass بارگیری نشد."
+  "pass_buy_load_failed": "قیمت‌های 5chan Pass بارگیری نشد.",
+  "pass_auth_connect_wallet": "اتصال کیف پول",
+  "pass_auth_manual": "کیف پول مرورگر ندارید؟ پیام را دستی امضا کنید",
+  "pass_auth_rejected": "امضا در کیف پول لغو شد."
 }

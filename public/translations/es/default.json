@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "No se encontró ninguna billetera de navegador. Instala una o abre esta página en el navegador de tu billetera.",
   "pass_buy_rejected": "El pago se canceló en la billetera.",
   "pass_buy_failed": "El pago falló: {{error}}",
-  "pass_buy_load_failed": "No se pudieron cargar los precios de 5chan Pass."
+  "pass_buy_load_failed": "No se pudieron cargar los precios de 5chan Pass.",
+  "pass_auth_connect_wallet": "Conectar billetera",
+  "pass_auth_manual": "¿Sin billetera en el navegador? Firma el mensaje manualmente",
+  "pass_auth_rejected": "La firma se canceló en la billetera."
 }

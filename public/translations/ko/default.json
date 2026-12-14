@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "브라우저 지갑을 찾을 수 없습니다. 지갑을 설치하거나 지갑의 브라우저에서 이 페이지를 여세요.",
   "pass_buy_rejected": "지갑에서 결제가 취소되었습니다.",
   "pass_buy_failed": "결제에 실패했습니다: {{error}}",
-  "pass_buy_load_failed": "5chan Pass 가격을 불러올 수 없습니다."
+  "pass_buy_load_failed": "5chan Pass 가격을 불러올 수 없습니다.",
+  "pass_auth_connect_wallet": "지갑 연결",
+  "pass_auth_manual": "브라우저 지갑이 없나요? 메시지에 수동으로 서명하세요",
+  "pass_auth_rejected": "지갑에서 서명이 취소되었습니다."
 }

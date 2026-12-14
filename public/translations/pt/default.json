@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Nenhuma carteira de navegador encontrada. Instale uma ou abra esta página no navegador da sua carteira.",
   "pass_buy_rejected": "O pagamento foi cancelado na carteira.",
   "pass_buy_failed": "O pagamento falhou: {{error}}",
-  "pass_buy_load_failed": "Não foi possível carregar os preços do 5chan Pass."
+  "pass_buy_load_failed": "Não foi possível carregar os preços do 5chan Pass.",
+  "pass_auth_connect_wallet": "Conectar carteira",
+  "pass_auth_manual": "Sem carteira no navegador? Assine a mensagem manualmente",
+  "pass_auth_rejected": "A assinatura foi cancelada na carteira."
 }

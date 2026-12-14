@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Aucun portefeuille de navigateur détecté. Installez-en un ou ouvrez cette page dans le navigateur de votre portefeuille.",
   "pass_buy_rejected": "Le paiement a été annulé dans le wallet.",
   "pass_buy_failed": "Le paiement a échoué : {{error}}",
-  "pass_buy_load_failed": "Impossible de charger les prix de 5chan Pass."
+  "pass_buy_load_failed": "Impossible de charger les prix de 5chan Pass.",
+  "pass_auth_connect_wallet": "Connecter le portefeuille",
+  "pass_auth_manual": "Pas de portefeuille dans le navigateur ? Signez le message manuellement",
+  "pass_auth_rejected": "La signature a été annulée dans le portefeuille."
 }

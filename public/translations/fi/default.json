@@ -657,5 +657,8 @@
   "pass_buy_no_wallet": "Selainlompakkoa ei löytynyt. Asenna sellainen tai avaa tämä sivu lompakkosi selaimessa.",
   "pass_buy_rejected": "Maksu peruutettiin lompakossa.",
   "pass_buy_failed": "Maksu epäonnistui: {{error}}",
-  "pass_buy_load_failed": "5chan Passin hintoja ei voitu ladata."
+  "pass_buy_load_failed": "5chan Passin hintoja ei voitu ladata.",
+  "pass_auth_connect_wallet": "Yhdistä lompakko",
+  "pass_auth_manual": "Ei selainlompakkoa? Allekirjoita viesti käsin",
+  "pass_auth_rejected": "Allekirjoitus peruttiin lompakossa."
 }
