@@ -4,6 +4,7 @@ import {
   getProviderPopularPosts,
   getStatsProviderSnapshot,
   parseStatsProviderSnapshot,
+  type ProviderBoardRef,
   type ProviderThreadPayload,
 } from '../stats-provider-snapshot';
 
@@ -174,6 +175,16 @@ describe('stats provider snapshot', () => {
     expect(posts.map((post) => post.cid)).toEqual(['tech-top', 'music-top']);
     expect(posts[0]).toMatchObject({ communityAddress: 'tech.bso', postCid: 'tech-top', replyCount: 50, title: 'tech-top title' });
     expect(verifyThread).toHaveBeenCalledWith(createThread('tech-top', 50), { address: 'tech.bso', publicKey: 'tech.bso-key' });
+  });
+
+  it('reuses verified posts while the account starts but verifies again when a directory key changes', async () => {
+    const snapshot = parseStatsProviderSnapshot(createSnapshotResponse([{ address: 'music.bso', threads: [createThread('music-top', 3)] }]), 'first')!;
+    const verifyThread = vi.fn(async (_thread: ProviderThreadPayload, board: ProviderBoardRef) => board.publicKey === 'music.bso-key');
+    const first = getProviderPopularPosts(snapshot, boardRefs('music.bso'), verifyThread);
+    expect(getProviderPopularPosts(snapshot, boardRefs('music.bso'), verifyThread)).toBe(first);
+    await expect(first).resolves.toHaveLength(1);
+    await expect(getProviderPopularPosts(snapshot, [{ address: 'music.bso', publicKey: 'new-key' }], verifyThread)).resolves.toEqual([]);
+    expect(verifyThread).toHaveBeenCalledTimes(2);
   });
 
   it('applies the author edit the way a board page does', async () => {
