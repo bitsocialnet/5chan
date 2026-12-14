@@ -109,8 +109,15 @@ describe('useForgeHosting', () => {
     expect(testState.destroy).toHaveBeenCalledTimes(2);
   });
 
-  it('reports why it could not connect', async () => {
-    testState.connectToForge.mockRejectedValue(new Error('host down'));
+  it('does not issue credentials on a network error', async () => {
+    testState.connectToForge.mockRejectedValue(new Error('Forge did not answer'));
+    await render(true);
+    await expect(latest?.({})).rejects.toThrow('Forge did not answer');
+    expect(testState.requestForgeCredential).not.toHaveBeenCalled();
+  });
+
+  it('renews a rejected key and surfaces a failed verification', async () => {
+    testState.connectToForge.mockRejectedValue(new Error('Unauthorized'));
     testState.requestForgeCredential.mockRejectedValue(new Error('Anti-spam check failed'));
     await render(true);
     await expect(latest?.({})).rejects.toThrow('Anti-spam check failed');
@@ -180,6 +187,21 @@ describe('useForgeBoard', () => {
     act(() => root.unmount());
     expect(testState.destroy).toHaveBeenCalledTimes(1);
     root = createRoot(container);
+  });
+
+  it('closes a host connection when the first board update never arrives', async () => {
+    vi.useFakeTimers();
+    try {
+      testState.connectToForge.mockResolvedValue({ pkc: { createCommunity: () => new Promise(() => {}), destroy: testState.destroy } });
+      await renderBoard('12D3KooWBoard');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20_001);
+      });
+      expect(board.state.status).toBe('failed');
+      expect(testState.destroy).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('reports a board the host could not open and reconnects on request', async () => {

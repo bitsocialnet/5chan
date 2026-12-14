@@ -154,12 +154,14 @@ const ChallengeOptionInputs = ({
 type DirectoryDefaultsEntries = ReturnType<typeof useDirectoryDefaults>['directories'];
 
 const BoardTypeField = ({
+  isCreating,
   isDirectoryBoard,
   directoryCode,
   directories,
   onTypeChange,
   onDirectoryChange,
 }: {
+  isCreating: boolean;
   isDirectoryBoard: boolean;
   directoryCode: string;
   directories: DirectoryDefaultsEntries;
@@ -202,7 +204,7 @@ const BoardTypeField = ({
               ))}
             </select>
             <div className={styles.fieldTip}>
-              {t('create_board_directory_tip')} <Trans i18nKey='directory_footnote' components={{ passLink: <Link to='/pass' /> }} />
+              {t('create_board_directory_tip')} <Trans i18nKey='directory_footnote' components={{ passLink: isCreating ? <span /> : <Link to='/pass' /> }} />
             </div>
           </>
         ) : (
@@ -469,6 +471,7 @@ const CreateBoardForm = ({
       <table className={styles.formTable}>
         <tbody>
           <BoardTypeField
+            isCreating={isCreating}
             isDirectoryBoard={isDirectoryBoard}
             directoryCode={formState.directoryCode}
             directories={directoryDefaults}
@@ -658,7 +661,8 @@ const CreateBoardDialog = ({ directoryCode, onClose }: { directoryCode?: string;
   const isConnectingToNode = hasUsableNodeRpc && !isConnectedToNode && rpcState !== 'failed';
   // Boards go to the default host without asking, also from the desktop app, whose own node goes offline with the
   // computer. Someone who set an RPC address meant their own node, so a node that fails must not send their board elsewhere.
-  const createOnForge = useForgeHosting(!rpcUrls.some((rpcUrl) => !isAppDefaultRpcUrl(rpcUrl)));
+  const choseNode = account && 'useConfiguredNodeForBoards' in account && account.useConfiguredNodeForBoards;
+  const createOnForge = useForgeHosting(!rpcUrls.some((rpcUrl) => choseNode || !isAppDefaultRpcUrl(rpcUrl)));
   const [createdBoard, setCreatedBoard] = useState<CreatedBoardResult>();
   // Creation can't be cancelled, so the dialog stays open until it reports the new board's address or an error.
   const [isCreating, setIsCreating] = useState(false);

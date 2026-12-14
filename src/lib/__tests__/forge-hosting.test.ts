@@ -52,6 +52,7 @@ describe('forge hosting', () => {
 
   it('gets a credential by signing the service-bound challenge with the account key', async () => {
     const account = pkcAccountKey();
+    vi.stubGlobal('crypto', { subtle: {} });
     const requests: { url: string; body?: Record<string, string> }[] = [];
     vi.stubGlobal(
       'fetch',

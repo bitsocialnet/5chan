@@ -166,6 +166,7 @@ describe('AdvancedSettings', () => {
     await clickButton('save_advanced_settings');
 
     expect(testState.setAccountMock).toHaveBeenCalledWith({
+      useConfiguredNodeForBoards: true,
       mediaIpfsGatewayUrl: 'https://media.new.example',
       chainProviders: {
         eth: { chainId: 1, urls: ['https://eth.one.example'] },
@@ -335,6 +336,7 @@ describe('AdvancedSettings', () => {
 
     expect(testState.setAccountMock).toHaveBeenCalledWith(
       expect.objectContaining({
+        useConfiguredNodeForBoards: true,
         pkcOptions: expect.objectContaining({
           libp2pJsClientsOptions: undefined,
           pkcRpcClientsOptions: ['ws://localhost:9138'],

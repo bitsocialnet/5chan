@@ -60,23 +60,13 @@ export const getForgeHttpOrigin = (forgeRpcUrl: string) => normalizeForgeRpcUrl(
 
 const base64ToBytes = (base64: string) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 const bytesToBase64 = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
-const base64UrlToBase64 = (base64Url: string) => {
-  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  return base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-};
 
-// PKCS #8 header for an Ed25519 key; a pkc private key is the 32-byte seed that follows it.
-const PKCS8_ED25519_PREFIX = [0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20];
-
-/** Signs like a pkc-js signer; stored signers may lack publicKey, so it is derived from the seed. */
+/** Use the same signer as 5chan's tripcodes, including in browsers without WebCrypto Ed25519. */
 const signWithAccountKey = async (privateKeyBase64: string, message: string) => {
   const seed = base64ToBytes(privateKeyBase64);
   if (seed.length !== 32) throw new Error('account key is not an ed25519 key');
-  const key = await crypto.subtle.importKey('pkcs8', new Uint8Array([...PKCS8_ED25519_PREFIX, ...seed]), { name: 'Ed25519' }, true, ['sign']);
-  const { x } = await crypto.subtle.exportKey('jwk', key);
-  if (!x) throw new Error('could not derive the account public key');
-  const signature = new Uint8Array(await crypto.subtle.sign('Ed25519', key, new TextEncoder().encode(message)));
-  return { publicKey: base64UrlToBase64(x), signature: bytesToBase64(signature) };
+  const { ed25519 } = await import('@noble/curves/ed25519.js');
+  return { publicKey: bytesToBase64(ed25519.getPublicKey(seed)), signature: bytesToBase64(ed25519.sign(new TextEncoder().encode(message), seed)) };
 };
 
 const readJsonObject = async (response: Response): Promise<Record<string, unknown>> => {
@@ -203,8 +193,22 @@ export const hostBoardOnForge = async (pkc: ForgePkc, createOptions: Record<stri
 export type ForgeBoard = Awaited<ReturnType<ForgePkc['createCommunity']>>;
 
 /** Opens a board this account owns on Forge, the node that holds its private settings. */
-export const openForgeBoard = (pkc: ForgePkc, address: string): Promise<ForgeBoard> =>
-  pkc.createCommunity({ address }).catch((error: unknown) => Promise.reject(toError(error)));
+export const openForgeBoard = async (pkc: ForgePkc, address: string): Promise<ForgeBoard> => {
+  // The RPC subscription can succeed without delivering its first update.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      pkc.createCommunity({ address }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Forge did not answer')), FORGE_CONNECT_TIMEOUT_MS);
+      }),
+    ]);
+  } catch (error) {
+    throw toError(error);
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 // The fields board settings edits; settings (challenges included) only reach a client of the hosting node.
 const FORGE_BOARD_FIELDS = ['address', 'title', 'description', 'rules', 'roles', 'features', 'suggested', 'flairs', 'settings', 'updatedAt'];

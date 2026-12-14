@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { setAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { accountsStore } from '../lib/bitsocial-internals/stores';
 import {
@@ -31,10 +31,15 @@ const connectWithAccountKey = async (forgeRpcUrl: string, accountId: string) => 
     return authKey;
   };
   const savedAuthKey = readForgeHosting(account).authKeys[forgeRpcUrl];
-  // A saved credential may have been revoked; get a new one once before giving up.
-  return savedAuthKey
-    ? connectToForge(forgeRpcUrl, savedAuthKey).catch(async () => connectToForge(forgeRpcUrl, await issueAuthKey()))
-    : connectToForge(forgeRpcUrl, await issueAuthKey());
+  // A transport failure gives no evidence that a credential was revoked.
+  if (savedAuthKey) {
+    try {
+      return await connectToForge(forgeRpcUrl, savedAuthKey);
+    } catch (error) {
+      if (!(error instanceof Error) || !/^(?:Unauthorized|Unexpected server response: 401)$/i.test(error.message)) throw error;
+    }
+  }
+  return connectToForge(forgeRpcUrl, await issueAuthKey());
 };
 
 // The form needs no host data. Wait for submit before asking the user to pass Turnstile or issuing an app credential.
@@ -83,68 +88,75 @@ export type ForgeBoardState =
   | { status: 'connected'; community: Record<string, unknown> }
   | { status: 'failed'; error: string };
 
-type BoardResult = { connectionKey: string } & ({ status: 'connected'; community: Record<string, unknown> } | { status: 'failed'; error: string });
+// Each settings view owns one private RPC subscription. Switching boards or accounts
+// creates a fresh snapshot, so a late response can never populate another board's settings.
+const createBoardConnection = (forgeRpcUrl?: string, accountId?: string, address?: string) => {
+  let state: ForgeBoardState = forgeRpcUrl && accountId && address ? { status: 'connecting' } : { status: 'off' };
+  let activeBoard: ForgeBoard | undefined;
+  let notify: (() => void) | undefined;
+  let cancel: (() => void) | undefined;
 
-/**
- * A board Forge hosts for this account, opened on Forge: only the hosting node
- * has a board's private settings, such as its challenges. Off for any other
- * board. The Forge client lives only as long as the caller.
- */
+  const publish = (next: ForgeBoardState) => {
+    state = next;
+    notify?.();
+  };
+  const connect = () => {
+    if (!forgeRpcUrl || !accountId || !address || !notify) return;
+    cancel?.();
+    let cancelled = false;
+    let pkc: ForgePkc | undefined;
+    const close = () => {
+      cancelled = true;
+      activeBoard = undefined;
+      void pkc?.destroy().catch(() => {});
+      pkc = undefined;
+    };
+    cancel = close;
+    publish({ status: 'connecting' });
+    const open = async () => {
+      try {
+        const client = await connectWithAccountKey(forgeRpcUrl, accountId);
+        if (cancelled) {
+          await client.pkc.destroy().catch(() => {});
+          return;
+        }
+        pkc = client.pkc;
+        const board = await openForgeBoard(pkc, address);
+        if (cancelled) return;
+        activeBoard = board;
+        publish({ status: 'connected', community: readForgeBoard(board) });
+      } catch (error) {
+        if (cancelled) return;
+        close();
+        const message = error instanceof Error ? error.message : String(error);
+        publish({ status: 'failed', error: message.replace(/wss?:\/\/\S+/gi, '[redacted]') });
+      }
+    };
+    void open();
+  };
+
+  const subscribe = (listener: () => void) => {
+    notify = listener;
+    connect();
+    return () => {
+      notify = undefined;
+      cancel?.();
+    };
+  };
+  const edit = async (communityEdit: Record<string, unknown>) => {
+    const board = activeBoard;
+    if (!board) throw new Error('not connected');
+    await editForgeBoard(board, communityEdit);
+    if (activeBoard === board) publish({ status: 'connected', community: readForgeBoard(board) });
+  };
+  return { subscribe, getSnapshot: () => state, edit, retry: connect };
+};
+
 export const useForgeBoard = (communityAddress: string | undefined) => {
   const account = useAccount();
   const accountId: string | undefined = account?.id;
   const forgeRpcUrl = communityAddress ? readForgeHosting(account).boards[communityAddress]?.forgeRpcUrl : undefined;
-  const [attempt, setAttempt] = useState(0);
-  const connectionKey = forgeRpcUrl && accountId && communityAddress ? `${forgeRpcUrl} ${accountId} ${communityAddress} ${attempt}` : undefined;
-  const [result, setResult] = useState<BoardResult>();
-  const boardRef = useRef<ForgeBoard | undefined>(undefined);
-
-  useEffect(() => {
-    if (!connectionKey || !forgeRpcUrl || !accountId || !communityAddress) return;
-    let cancelled = false;
-    let pkc: ForgePkc | undefined;
-    let board: ForgeBoard | undefined;
-    const open = async () => {
-      try {
-        pkc = (await connectWithAccountKey(forgeRpcUrl, accountId)).pkc;
-        if (cancelled) {
-          await pkc.destroy().catch(() => {});
-          return;
-        }
-        board = await openForgeBoard(pkc, communityAddress);
-        if (cancelled) return;
-        boardRef.current = board;
-        setResult({ connectionKey, status: 'connected', community: readForgeBoard(board) });
-      } catch (error) {
-        if (cancelled) return;
-        // RPC failures can include the credential in a WebSocket URL.
-        const message = error instanceof Error ? error.message : String(error);
-        setResult({ connectionKey, status: 'failed', error: message.replace(/wss?:\/\/\S+/gi, '[redacted]') });
-      }
-    };
-    void open();
-    return () => {
-      cancelled = true;
-      if (board && boardRef.current === board) boardRef.current = undefined;
-      void pkc?.destroy().catch(() => {});
-    };
-  }, [connectionKey, forgeRpcUrl, accountId, communityAddress]);
-
-  // A result from an earlier connection (another account or board) does not describe this one.
-  const state: ForgeBoardState = !connectionKey
-    ? { status: 'off' }
-    : result?.connectionKey !== connectionKey
-      ? { status: 'connecting' }
-      : result.status === 'connected'
-        ? { status: 'connected', community: result.community }
-        : { status: 'failed', error: result.error };
-
-  const edit = async (communityEdit: Record<string, unknown>) => {
-    const board = boardRef.current;
-    if (!board || !connectionKey) throw new Error('not connected');
-    await editForgeBoard(board, communityEdit);
-    setResult({ connectionKey, status: 'connected', community: readForgeBoard(board) });
-  };
-
-  return { state, edit, retry: () => setAttempt((current) => current + 1) };
+  const connection = useMemo(() => createBoardConnection(forgeRpcUrl, accountId, communityAddress), [forgeRpcUrl, accountId, communityAddress]);
+  const state = useSyncExternalStore(connection.subscribe, connection.getSnapshot);
+  return { state, edit: connection.edit, retry: connection.retry };
 };

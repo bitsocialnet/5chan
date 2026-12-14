@@ -9,6 +9,7 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 const SPAM_BLOCKER = '@bitsocial/spam-blocker-challenge';
 
 const testState = vi.hoisted(() => ({
+  useConfiguredNodeForBoards: false,
   pkcRpcClientsOptions: ['ws://localhost:9138'] as string[] | undefined,
   rpcState: 'connected',
   startMock: vi.fn(),
@@ -55,6 +56,7 @@ vi.mock('react-router-dom', async () => {
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({
     author: { address: 'creator-address' },
+    useConfiguredNodeForBoards: testState.useConfiguredNodeForBoards,
     pkcOptions: { pkcRpcClientsOptions: testState.pkcRpcClientsOptions },
     signer: { privateKey: 'account-private-key' },
     forgeHosting: { boards: { '12D3KooWForgeBoard': { forgeRpcUrl: 'wss://host.example' } } },
@@ -234,6 +236,24 @@ describe('CreateBoardModal', () => {
     expect(testState.subscribeMock).not.toHaveBeenCalled();
   });
 
+  it('respects a user-entered RPC address even when it matches the desktop default', async () => {
+    const targetWindow = window as { defaultPkcOptions?: Record<string, unknown> };
+    targetWindow.defaultPkcOptions = { pkcRpcClientsOptions: ['ws://localhost:9138'] };
+    testState.useConfiguredNodeForBoards = true;
+    testState.forgeHosting.enabled = true;
+    testState.createCommunityMock.mockResolvedValue({ address: 'my-node', start: testState.startMock });
+    try {
+      await render();
+      await selectOwnBoard();
+      await submitForm();
+      expect(testState.forgeHosting.createBoard).not.toHaveBeenCalled();
+      expect(testState.createCommunityMock).toHaveBeenCalledOnce();
+    } finally {
+      testState.useConfiguredNodeForBoards = false;
+      delete targetWindow.defaultPkcOptions;
+    }
+  });
+
   it("uses the default host instead of the desktop app's own node", async () => {
     const targetWindow = window as { defaultPkcOptions?: Record<string, unknown> };
     targetWindow.defaultPkcOptions = { pkcRpcClientsOptions: ['ws://localhost:9138'] };
@@ -285,6 +305,28 @@ describe('CreateBoardModal', () => {
     expect(container.querySelector('a[href="/12D3KooWForgeBoard/board-settings"]')).not.toBeNull();
   });
 
+  it('keeps the current page and requests no transfer proof when popups are blocked', async () => {
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    testState.forgeHosting.enabled = true;
+    testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard' });
+    await render();
+    await selectOwnBoard();
+    await submitForm();
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transfer'));
+    try {
+      const manage = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'manage_on_forge');
+      await act(async () => manage?.click());
+      expect(open).toHaveBeenCalledWith('about:blank', '_blank');
+      expect(request).not.toHaveBeenCalled();
+      expect(container.querySelector('[role="alert"]')?.textContent).toContain('failed');
+    } finally {
+      request.mockRestore();
+      open.mockRestore();
+    }
+  });
+
   it('keeps the form and shows the error when creation fails', async () => {
     testState.createCommunityMock.mockRejectedValue(new Error('challenge not installed'));
     await render();
@@ -299,7 +341,8 @@ describe('CreateBoardModal', () => {
     let resolveCreation: (community: Record<string, unknown>) => void = () => {};
     testState.createCommunityMock.mockReturnValue(new Promise((resolve) => (resolveCreation = resolve)));
     await render();
-    await selectOwnBoard();
+    await setSelectValue('#create-board-directory', 'biz');
+    expect(container.querySelector('a[href="/pass"]')).not.toBeNull();
     const getCloseControls = () =>
       Array.from(container.querySelectorAll<HTMLButtonElement>('button')).filter(
         (button) => button.textContent === 'close' || button.getAttribute('aria-label') === 'close' || button.getAttribute('aria-label') === 'Close create board modal',
@@ -308,6 +351,7 @@ describe('CreateBoardModal', () => {
 
     await submitForm();
     expect(getCloseControls().every((button) => button.disabled)).toBe(true);
+    expect(container.querySelector('a[href="/pass"]')).toBeNull();
 
     await act(async () => resolveCreation({ address: 'new-board-address', start: testState.startMock }));
     expect(container.textContent).toContain('create_board_created');

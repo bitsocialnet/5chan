@@ -22,12 +22,15 @@ const ForgeBoardManagement = ({ communityAddress }: { communityAddress?: string 
     // Reserve the tab during the user gesture. Never put a transferable link proof in the page.
     const desktop = window.electronApi?.isElectron;
     const tab = desktop ? null : window.open('about:blank', '_blank');
+    if (!desktop && !tab) {
+      setStatus('failed');
+      return;
+    }
     if (tab) tab.opener = null;
     try {
       const url = await createForgeDashboardLink(forgeRpcUrl, privateKey);
       if (desktop) window.open(url, '_blank', 'noopener,noreferrer');
-      else if (tab) tab.location.replace(url);
-      else window.location.assign(url);
+      else tab?.location.replace(url);
       setStatus('idle');
     } catch {
       tab?.close();
