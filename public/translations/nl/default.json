@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Verbinden met je wallet...",
   "pass_buy_step_confirming": "Bevestig de betaling in je wallet...",
   "pass_buy_step_mining": "Wachten tot de transactie is opgenomen...",
-  "pass_buy_success": "Betaling ontvangen.",
+  "pass_buy_success": "Betaling bevestigd. Je 5chan Pass is actief.",
   "pass_buy_view_transaction": "Transactie bekijken",
   "pass_buy_no_wallet": "Geen browserwallet gevonden. Installeer er een, of open deze pagina in de browser van je wallet.",
   "pass_buy_rejected": "De betaling is geannuleerd in de wallet.",

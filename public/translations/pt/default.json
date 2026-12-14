@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Conectando à sua carteira...",
   "pass_buy_step_confirming": "Confirme o pagamento na sua carteira...",
   "pass_buy_step_mining": "Aguardando a inclusão da transação...",
-  "pass_buy_success": "Pagamento recebido.",
+  "pass_buy_success": "Pagamento confirmado. Seu 5chan Pass está ativo.",
   "pass_buy_view_transaction": "Ver transação",
   "pass_buy_no_wallet": "Nenhuma carteira de navegador encontrada. Instale uma ou abra esta página no navegador da sua carteira.",
   "pass_buy_rejected": "O pagamento foi cancelado na carteira.",

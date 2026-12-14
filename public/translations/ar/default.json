@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "جارٍ الاتصال بمحفظتك...",
   "pass_buy_step_confirming": "أكّد الدفع في محفظتك...",
   "pass_buy_step_mining": "في انتظار إدراج المعاملة...",
-  "pass_buy_success": "تم استلام الدفع.",
+  "pass_buy_success": "تم تأكيد الدفع. بطاقة 5chan Pass الخاصة بك مفعّلة.",
   "pass_buy_view_transaction": "عرض المعاملة",
   "pass_buy_no_wallet": "لم يتم العثور على محفظة في المتصفح. ثبّت واحدة، أو افتح هذه الصفحة في متصفح محفظتك.",
   "pass_buy_rejected": "تم إلغاء الدفع في المحفظة.",

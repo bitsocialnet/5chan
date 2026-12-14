@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Łączenie z portfelem...",
   "pass_buy_step_confirming": "Potwierdź płatność w portfelu...",
   "pass_buy_step_mining": "Oczekiwanie na włączenie transakcji...",
-  "pass_buy_success": "Płatność otrzymana.",
+  "pass_buy_success": "Płatność potwierdzona. Twój 5chan Pass jest aktywny.",
   "pass_buy_view_transaction": "Zobacz transakcję",
   "pass_buy_no_wallet": "Nie znaleziono portfela w przeglądarce. Zainstaluj go lub otwórz tę stronę w przeglądarce swojego portfela.",
   "pass_buy_rejected": "Płatność została anulowana w portfelu.",

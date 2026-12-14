@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Cüzdanınıza bağlanılıyor...",
   "pass_buy_step_confirming": "Ödemeyi cüzdanınızda onaylayın...",
   "pass_buy_step_mining": "İşlemin dahil edilmesi bekleniyor...",
-  "pass_buy_success": "Ödeme alındı.",
+  "pass_buy_success": "Ödeme onaylandı. 5chan Pass'iniz etkin.",
   "pass_buy_view_transaction": "İşlemi görüntüle",
   "pass_buy_no_wallet": "Tarayıcı cüzdanı bulunamadı. Bir tane yükleyin veya bu sayfayı cüzdanınızın tarayıcısında açın.",
   "pass_buy_rejected": "Ödeme cüzdanda iptal edildi.",

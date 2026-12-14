@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatEther } from 'viem';
 import { usePassPurchase, type PassPurchaseStatus } from '../../hooks/use-pass-purchase';
+import LoadingEllipsis from '../../components/loading-ellipsis';
 import { getPassTransactionUrl, isTestnetPassDeployment, type PassDeployment, type PassPlan } from '../../lib/pass-contract';
 import styles from './pass.module.css';
 
@@ -19,31 +20,66 @@ const formatDate = (unixSeconds: number, language: string) =>
 // Four significant decimals is under a cent of ETH at any plausible price; the wallet shows the exact amount.
 const formatEth = (wei: bigint) => Number(formatEther(wei)).toFixed(4);
 
-const PurchaseNotice = ({ deployment, purchase }: { deployment: PassDeployment; purchase: PassPurchaseStatus }) => {
+const STEPS = ['connecting', 'confirming', 'mining'] as const;
+
+// The step strings end in an ellipsis; only the running step keeps one, animated.
+const TRAILING_ELLIPSIS_PATTERN = /\s*(?:\.\.\.|\u2026)\s*$/;
+
+interface PurchaseNoticeProps {
+  deployment: PassDeployment;
+  purchase: PassPurchaseStatus;
+  /** The pass's expiry as read after the payment; undefined until that read returns. */
+  validUntil?: string;
+}
+
+const PurchaseNotice = ({ deployment, purchase, validUntil }: PurchaseNoticeProps) => {
   const { t } = useTranslation();
   if (purchase.status === 'idle') return null;
-  if (purchase.status === 'pending') return <p role='status'>{t(STEP_KEYS[purchase.step])}</p>;
+  if (purchase.status === 'pending') {
+    const currentIndex = STEPS.indexOf(purchase.step);
+    return (
+      <ol className={`${styles.notice} ${styles.steps}`} role='status'>
+        {STEPS.map((step, index) => {
+          const label = t(STEP_KEYS[step]);
+          return index === currentIndex ? (
+            <li key={step} className={styles.currentStep} aria-current='step'>
+              <LoadingEllipsis string={label} />
+            </li>
+          ) : (
+            <li key={step} className={index < currentIndex ? styles.doneStep : styles.upcomingStep}>
+              {label.replace(TRAILING_ELLIPSIS_PATTERN, '')}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
   if (purchase.status === 'purchased') {
     const transactionUrl = getPassTransactionUrl(deployment, purchase.hash);
     return (
-      <p role='status'>
-        {t('pass_buy_success')}{' '}
+      <div className={styles.notice} role='status'>
+        <strong>{t('pass_buy_success')}</strong>
+        {validUntil && <div>{validUntil}</div>}
         {transactionUrl && (
-          <a href={transactionUrl} target='_blank' rel='noopener noreferrer'>
-            {t('pass_buy_view_transaction')}
-          </a>
+          <div>
+            <a href={transactionUrl} target='_blank' rel='noopener noreferrer'>
+              {t('pass_buy_view_transaction')}
+            </a>
+          </div>
         )}
-      </p>
+      </div>
     );
   }
   return (
-    <p role='alert'>
-      {purchase.status === 'no-wallet'
-        ? t('pass_buy_no_wallet')
-        : purchase.status === 'rejected'
-          ? t('pass_buy_rejected')
-          : t('pass_buy_failed', { error: purchase.error.message, interpolation: { escapeValue: false } })}
-    </p>
+    <div className={styles.notice} role='alert'>
+      <strong>
+        {purchase.status === 'no-wallet'
+          ? t('pass_buy_no_wallet')
+          : purchase.status === 'rejected'
+            ? t('pass_buy_rejected')
+            : t('pass_buy_failed', { error: purchase.error.message, interpolation: { escapeValue: false } })}
+      </strong>
+    </div>
   );
 };
 
@@ -53,6 +89,11 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
   const [selectedPlanId, setSelectedPlanId] = useState(0);
   const isPending = purchase.status === 'pending';
   const now = Math.floor(Date.now() / 1000);
+  const isValid = pass?.expiresAt !== undefined && pass.expiresAt > now;
+  const passStatus =
+    pass?.expiresAt === undefined ? undefined : t(isValid ? 'pass_buy_status_valid' : 'pass_buy_status_expired', { date: formatDate(pass.expiresAt, i18n.language) });
+  // After a payment the new expiry is the result, so it is shown with the confirmation instead of above the form.
+  const showsStatusInNotice = purchase.status === 'purchased' && isValid;
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -87,13 +128,7 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
             <p>
               <strong>{t('pass_buy_backup')}</strong>
             </p>
-            {pass?.expiresAt !== undefined && (
-              <p>
-                {t(pass.expiresAt > now ? 'pass_buy_status_valid' : 'pass_buy_status_expired', {
-                  date: formatDate(pass.expiresAt, i18n.language),
-                })}
-              </p>
-            )}
+            {passStatus && !showsStatusInNotice && <p>{passStatus}</p>}
             {loadError ? (
               <p role='alert'>
                 {t('pass_buy_load_failed')}{' '}
@@ -119,7 +154,7 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
                 <p>{t('pass_buy_payer_note')}</p>
               </form>
             )}
-            <PurchaseNotice deployment={deployment} purchase={purchase} />
+            <PurchaseNotice deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? passStatus : undefined} />
           </>
         )}
       </div>

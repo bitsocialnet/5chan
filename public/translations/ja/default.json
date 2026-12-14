@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "ウォレットに接続中...",
   "pass_buy_step_confirming": "ウォレットで支払いを確認してください...",
   "pass_buy_step_mining": "トランザクションの取り込みを待っています...",
-  "pass_buy_success": "支払いを受け取りました。",
+  "pass_buy_success": "支払いが確認されました。5chan Pass は有効です。",
   "pass_buy_view_transaction": "トランザクションを表示",
   "pass_buy_no_wallet": "ブラウザウォレットが見つかりません。インストールするか、ウォレットのブラウザでこのページを開いてください。",
   "pass_buy_rejected": "ウォレットで支払いがキャンセルされました。",

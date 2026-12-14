@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Đang kết nối với ví của bạn...",
   "pass_buy_step_confirming": "Xác nhận thanh toán trong ví của bạn...",
   "pass_buy_step_mining": "Đang chờ giao dịch được đưa vào...",
-  "pass_buy_success": "Đã nhận thanh toán.",
+  "pass_buy_success": "Đã xác nhận thanh toán. 5chan Pass của bạn đang hoạt động.",
   "pass_buy_view_transaction": "Xem giao dịch",
   "pass_buy_no_wallet": "Không tìm thấy ví trình duyệt. Hãy cài đặt một ví, hoặc mở trang này trong trình duyệt của ví.",
   "pass_buy_rejected": "Thanh toán đã bị hủy trong ví.",

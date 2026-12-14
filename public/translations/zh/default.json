@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "正在连接你的钱包...",
   "pass_buy_step_confirming": "请在钱包中确认付款...",
   "pass_buy_step_mining": "正在等待交易被打包...",
-  "pass_buy_success": "已收到付款。",
+  "pass_buy_success": "付款已确认。你的 5chan Pass 已生效。",
   "pass_buy_view_transaction": "查看交易",
   "pass_buy_no_wallet": "未找到浏览器钱包。请安装一个，或在钱包的内置浏览器中打开此页面。",
   "pass_buy_rejected": "支付已在钱包中取消。",

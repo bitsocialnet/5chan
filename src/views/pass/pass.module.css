@@ -181,3 +181,29 @@
 .purchase p {
   margin: 0.5em 0;
 }
+
+/* The bar's colors, which every theme defines with readable contrast, so a payment's progress and result stand out from the box's text. */
+.notice {
+  margin: 0.75em 0 0.5em;
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--homepage-box-border-color);
+  background: var(--homepage-box-bar-background-color);
+  color: var(--homepage-box-bar-text-color);
+}
+
+.steps {
+  padding-left: 2.25em;
+}
+
+.currentStep {
+  font-weight: 700;
+}
+
+.doneStep {
+  text-decoration: line-through;
+}
+
+.doneStep,
+.upcomingStep {
+  opacity: 0.6;
+}

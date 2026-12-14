@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "지갑에 연결하는 중...",
   "pass_buy_step_confirming": "지갑에서 결제를 확인하세요...",
   "pass_buy_step_mining": "트랜잭션이 포함되기를 기다리는 중...",
-  "pass_buy_success": "결제가 접수되었습니다.",
+  "pass_buy_success": "결제가 확인되었습니다. 5chan Pass가 활성화되었습니다.",
   "pass_buy_view_transaction": "트랜잭션 보기",
   "pass_buy_no_wallet": "브라우저 지갑을 찾을 수 없습니다. 지갑을 설치하거나 지갑의 브라우저에서 이 페이지를 여세요.",
   "pass_buy_rejected": "지갑에서 결제가 취소되었습니다.",

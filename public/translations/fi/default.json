@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Yhdistetään lompakkoosi...",
   "pass_buy_step_confirming": "Vahvista maksu lompakossasi...",
   "pass_buy_step_mining": "Odotetaan transaktion sisällyttämistä...",
-  "pass_buy_success": "Maksu vastaanotettu.",
+  "pass_buy_success": "Maksu vahvistettu. 5chan Passisi on aktiivinen.",
   "pass_buy_view_transaction": "Näytä transaktio",
   "pass_buy_no_wallet": "Selainlompakkoa ei löytynyt. Asenna sellainen tai avaa tämä sivu lompakkosi selaimessa.",
   "pass_buy_rejected": "Maksu peruutettiin lompakossa.",

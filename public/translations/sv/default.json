@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Ansluter till din plånbok...",
   "pass_buy_step_confirming": "Bekräfta betalningen i din plånbok...",
   "pass_buy_step_mining": "Väntar på att transaktionen ska inkluderas...",
-  "pass_buy_success": "Betalning mottagen.",
+  "pass_buy_success": "Betalningen är bekräftad. Ditt 5chan Pass är aktivt.",
   "pass_buy_view_transaction": "Visa transaktion",
   "pass_buy_no_wallet": "Ingen webbläsarplånbok hittades. Installera en, eller öppna den här sidan i din plånboks webbläsare.",
   "pass_buy_rejected": "Betalningen avbröts i plånboken.",

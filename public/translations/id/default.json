@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Menghubungkan ke dompet Anda...",
   "pass_buy_step_confirming": "Konfirmasi pembayaran di dompet Anda...",
   "pass_buy_step_mining": "Menunggu transaksi disertakan...",
-  "pass_buy_success": "Pembayaran diterima.",
+  "pass_buy_success": "Pembayaran dikonfirmasi. 5chan Pass Anda aktif.",
   "pass_buy_view_transaction": "Lihat transaksi",
   "pass_buy_no_wallet": "Dompet browser tidak ditemukan. Pasang salah satu, atau buka halaman ini di browser dompet Anda.",
   "pass_buy_rejected": "Pembayaran dibatalkan di dompet.",

@@ -672,7 +672,7 @@
   "pass_buy_step_connecting": "Connecting to your wallet...",
   "pass_buy_step_confirming": "Confirm the payment in your wallet...",
   "pass_buy_step_mining": "Waiting for the transaction to be included...",
-  "pass_buy_success": "Payment received.",
+  "pass_buy_success": "Payment confirmed. Your 5chan Pass is active.",
   "pass_buy_view_transaction": "View transaction",
   "pass_buy_no_wallet": "No browser wallet found. Install one, or open this page in your wallet's browser.",
   "pass_buy_rejected": "The payment was cancelled in the wallet.",

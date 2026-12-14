@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "آپ کے والیٹ سے منسلک ہو رہا ہے...",
   "pass_buy_step_confirming": "اپنے والیٹ میں ادائیگی کی تصدیق کریں...",
   "pass_buy_step_mining": "لین دین کے شامل ہونے کا انتظار...",
-  "pass_buy_success": "ادائیگی موصول ہو گئی۔",
+  "pass_buy_success": "ادائیگی کی تصدیق ہو گئی۔ آپ کا 5chan Pass فعال ہے۔",
   "pass_buy_view_transaction": "لین دین دیکھیں",
   "pass_buy_no_wallet": "کوئی براؤزر والیٹ نہیں ملا۔ ایک انسٹال کریں، یا یہ صفحہ اپنے والیٹ کے براؤزر میں کھولیں۔",
   "pass_buy_rejected": "ادائیگی والیٹ میں منسوخ کر دی گئی۔",

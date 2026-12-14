@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Se conectează la portofelul tău...",
   "pass_buy_step_confirming": "Confirmă plata în portofelul tău...",
   "pass_buy_step_mining": "Se așteaptă includerea tranzacției...",
-  "pass_buy_success": "Plată primită.",
+  "pass_buy_success": "Plată confirmată. 5chan Pass-ul tău este activ.",
   "pass_buy_view_transaction": "Vezi tranzacția",
   "pass_buy_no_wallet": "Nu a fost găsit niciun portofel de browser. Instalează unul sau deschide această pagină în browserul portofelului tău.",
   "pass_buy_rejected": "Plata a fost anulată în portofel.",

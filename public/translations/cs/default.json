@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Připojování k peněžence...",
   "pass_buy_step_confirming": "Potvrďte platbu v peněžence...",
   "pass_buy_step_mining": "Čeká se na zařazení transakce...",
-  "pass_buy_success": "Platba přijata.",
+  "pass_buy_success": "Platba potvrzena. Váš 5chan Pass je aktivní.",
   "pass_buy_view_transaction": "Zobrazit transakci",
   "pass_buy_no_wallet": "Nebyla nalezena žádná peněženka v prohlížeči. Nainstalujte si ji, nebo tuto stránku otevřete v prohlížeči své peněženky.",
   "pass_buy_rejected": "Platba byla v peněžence zrušena.",

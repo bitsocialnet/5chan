@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Kumokonekta sa wallet mo...",
   "pass_buy_step_confirming": "Kumpirmahin ang bayad sa wallet mo...",
   "pass_buy_step_mining": "Hinihintay na maisama ang transaksyon...",
-  "pass_buy_success": "Natanggap ang bayad.",
+  "pass_buy_success": "Nakumpirma ang bayad. Aktibo na ang iyong 5chan Pass.",
   "pass_buy_view_transaction": "Tingnan ang transaksyon",
   "pass_buy_no_wallet": "Walang nakitang browser wallet. Mag-install ng isa, o buksan ang page na ito sa browser ng wallet mo.",
   "pass_buy_rejected": "Kinansela ang pagbabayad sa wallet.",

@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "در حال اتصال به کیف پول شما...",
   "pass_buy_step_confirming": "پرداخت را در کیف پول خود تأیید کنید...",
   "pass_buy_step_mining": "در انتظار ثبت تراکنش...",
-  "pass_buy_success": "پرداخت دریافت شد.",
+  "pass_buy_success": "پرداخت تأیید شد. 5chan Pass شما فعال است.",
   "pass_buy_view_transaction": "مشاهده تراکنش",
   "pass_buy_no_wallet": "هیچ کیف پول مرورگری پیدا نشد. یکی نصب کنید یا این صفحه را در مرورگر کیف پول خود باز کنید.",
   "pass_buy_rejected": "پرداخت در کیف پول لغو شد.",

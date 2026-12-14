@@ -96,12 +96,24 @@ describe('PassPurchase', () => {
     await render(loadedState({ purchase: { status: 'pending', step: 'confirming' } }));
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
     expect(container.querySelector<HTMLFieldSetElement>('fieldset')!.disabled).toBe(true);
-    expect(container.querySelector('[role="status"]')?.textContent).toBe(strings.pass_buy_step_confirming);
+    const steps = [...container.querySelectorAll('[role="status"] li')];
+    expect(steps.map((step) => step.textContent)).toEqual([
+      'Connecting to your wallet',
+      'Confirm the payment in your wallet',
+      'Waiting for the transaction to be included',
+    ]);
+    expect(steps.findIndex((step) => step.getAttribute('aria-current') === 'step')).toBe(1);
   });
 
   it('links the transaction after a purchase and reports failures as alerts', async () => {
     await render(loadedState({ purchase: { status: 'purchased', hash: HASH } }));
     expect(container.querySelector<HTMLAnchorElement>('[role="status"] a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(strings.pass_buy_success);
+
+    // The expiry read after the payment moves into the confirmation, and is not repeated above the form.
+    await render(loadedState({ pass: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR }, purchase: { status: 'purchased', hash: HASH } }));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('valid until');
+    expect(container.textContent!.split('valid until')).toHaveLength(2);
 
     await render(loadedState({ purchase: { status: 'no-wallet' } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.pass_buy_no_wallet);

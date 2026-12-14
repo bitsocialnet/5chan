@@ -652,7 +652,7 @@
   "pass_buy_step_connecting": "Kobler til lommeboken din...",
   "pass_buy_step_confirming": "Bekreft betalingen i lommeboken din...",
   "pass_buy_step_mining": "Venter på at transaksjonen blir inkludert...",
-  "pass_buy_success": "Betaling mottatt.",
+  "pass_buy_success": "Betalingen er bekreftet. Ditt 5chan Pass er aktivt.",
   "pass_buy_view_transaction": "Vis transaksjon",
   "pass_buy_no_wallet": "Fant ingen nettleserlommebok. Installer en, eller åpne denne siden i nettleseren til lommeboken din.",
   "pass_buy_rejected": "Betalingen ble avbrutt i lommeboken.",
