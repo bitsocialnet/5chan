@@ -30,8 +30,12 @@ import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import Tooltip from '../tooltip';
 import { BANNERS } from '../../generated/asset-manifest';
 
+// Production already ships the banner list in index.html for the first board frame.
+// The dev server and the build-time renderer run without that script.
+const banners = import.meta.env.DEV || import.meta.env.SSR ? BANNERS : (window.__FIVECHAN_BANNERS__ ?? []);
+
 const ImageBanner = () => {
-  const [banner] = useState(() => takeStaticShellBanner() ?? BANNERS[Math.floor(Math.random() * BANNERS.length)]);
+  const [banner] = useState(() => takeStaticShellBanner() ?? banners[Math.floor(Math.random() * banners.length)]);
 
   return <img src={banner} alt='' width={300} height={100} loading='eager' decoding='async' />;
 };

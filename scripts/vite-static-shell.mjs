@@ -147,11 +147,13 @@ const directoryFrameSignature = (communities) => {
 
 const SHELL_SCRIPT = `(function () {
   try {
+    // Even when the visitor skips the static frame, later board headers use this same list.
+    var data = JSON.parse(document.getElementById('${SHELL_DATA_ID}').textContent);
+    window.__FIVECHAN_BANNERS__ = data.boards.banners.map(function (name) { return 'assets/banners/' + name; });
     // Electron's preload and Capacitor's Android bridge are both in place before page scripts run.
     if (window.isElectron || (window.electronApi && window.electronApi.isElectron) || window.androidBridge) return;
     var language = localStorage.getItem('5chan-interface-language');
     if (language && !/^en(-|$)/i.test(language)) return;
-    var data = JSON.parse(document.getElementById('${SHELL_DATA_ID}').textContent);
     if (data.proposalCodes.some(function (code) { return localStorage.getItem('5chan-published-proposal:' + code) === '1'; })) return;
     var savedIndex = localStorage.getItem('5chan-directories-cache');
     if (savedIndex) {
@@ -192,7 +194,8 @@ const SHELL_SCRIPT = `(function () {
             var slot = frame.slots[index];
             html += (typeof slot === 'number' ? values[slot] : slot.split('\\u0000').join(code)) + boards.segments[frame.segmentIndexes[index + 1]];
           }
-          var banner = boards.banners[Math.floor(Math.random() * boards.banners.length)];
+          var banners = window.__FIVECHAN_BANNERS__;
+          var banner = banners[Math.floor(Math.random() * banners.length)];
           root.innerHTML = html.split(boards.bannerPlaceholder).join(banner);
           window.__FIVECHAN_SHELL_BANNER__ = banner;
           // React sets a select element's value as a property, not markup.
@@ -350,7 +353,12 @@ export function injectStaticShell(html, { home, boards, communities = [], propos
   if (!html.includes('<div id="root"></div>')) throw new Error('static shell: index.html has no empty <div id="root"></div>');
   const defaultsOf = (keys) =>
     Object.fromEntries(keys.map((key) => [key, [...new Set([storage[key], ...(PREVIOUSLY_SAVED_DEFAULTS[key] ?? [])].filter((value) => typeof value === 'string'))]]));
-  const data = toScriptJson({ directorySignature: directoryFrameSignature(communities), proposalCodes, home: defaultsOf(HOME_PREFERENCE_KEYS), boards: { ...boards, preferences: defaultsOf(BOARD_PREFERENCE_KEYS) } });
+  const data = toScriptJson({
+    directorySignature: directoryFrameSignature(communities),
+    proposalCodes,
+    home: defaultsOf(HOME_PREFERENCE_KEYS),
+    boards: { ...boards, banners: (boards.banners ?? []).map((file) => path.basename(file)), preferences: defaultsOf(BOARD_PREFERENCE_KEYS) },
+  });
   if (!html.includes(`id="${THEME_DATA_ID}"`)) throw new Error('static shell: inject the theme script first; the frame script reads its class');
   // A replacer function keeps `$` sequences in the rendered markup literal.
   return html.replace(

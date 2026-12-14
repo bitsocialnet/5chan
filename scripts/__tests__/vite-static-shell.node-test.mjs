@@ -144,8 +144,15 @@ const load = ({ hash = '', storage = {}, globals = {}, width = 1280, date = NON_
     html: root.innerHTML,
     selects: [...root.querySelectorAll('select')].map((select) => select.value),
     banner: dom.window.__FIVECHAN_SHELL_BANNER__,
+    banners: [...dom.window.__FIVECHAN_BANNERS__],
   };
 };
+
+test('shares the banner paths with React even when the first route has no board frame', () => {
+  assert.deepEqual(load().banners, BANNERS);
+  assert.deepEqual(load({ hash: '#/biz', storage: { '5chan-interface-language': 'de' } }).banners, BANNERS);
+  assert.deepEqual(load({ globals: { isElectron: true } }).banners, BANNERS);
+});
 
 test('applies the theme React applies on its first commit', () => {
   assert.equal(load().bodyClass, 'yotsuba');

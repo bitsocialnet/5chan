@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFeedStateString } from '../../../../hooks/use-state-string';
 import usePopularPosts from '../../../../hooks/use-popular-posts';
 import { getProviderPopularPosts, getStatsProviderSnapshot } from '../../../../lib/stats-provider-snapshot';
+import usePrefetchStore from '../../../../stores/use-prefetch-store';
 import useStatsProvidersStore from '../../../../stores/use-stats-providers-store';
 import PopularThreadsBox from '../popular-threads-box';
 
@@ -37,7 +38,7 @@ const testState = vi.hoisted(() => ({
     thumbnailUrl: string;
     title: string;
   }>,
-  providerPopularPosts: [] as unknown[],
+  providerPopularPosts: [] as unknown[] | Promise<unknown[]>,
   providerSnapshot: null as unknown,
   account: { id: 'account' } as unknown,
   rolesByCommunity: {} as Record<string, Record<string, { role: string }>>,
@@ -65,8 +66,11 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+vi.mock('../../../../hooks/use-active-account-field', () => ({
+  useActiveAccountField: (select: (account: unknown) => unknown) => select(testState.account),
+}));
+
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => testState.account,
   useCommunities: ({ communities }: { communities: unknown[] }) => {
     testState.requestedCommunities.push(communities);
     return { communities: testState.communities };
@@ -100,7 +104,8 @@ vi.mock('../../../../hooks/use-popular-posts', () => ({
 }));
 
 vi.mock('../../../../components/catalog-post-media', () => ({
-  CatalogPostMedia: ({ cid }: { cid: string }) => createElement('div', { 'data-testid': 'popular-thread-media' }, cid),
+  CatalogPostMedia: ({ cid, commentMediaInfo }: { cid: string; commentMediaInfo?: unknown }) =>
+    createElement('div', { 'data-testid': 'popular-thread-media', 'data-preview': commentMediaInfo ? 'ready' : 'waiting' }, cid),
 }));
 
 vi.mock('../../box-modal', () => ({
@@ -126,6 +131,7 @@ describe('PopularThreadsBox', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     requests.clear();
+    usePrefetchStore.setState({ popularThreadsReady: false });
     testState.communities = directories.map((entry) => ({ address: entry.address }));
     testState.feedStateString = 'Downloading boards';
     testState.isLoading = false;
@@ -247,6 +253,21 @@ describe('PopularThreadsBox', () => {
     expect(container.textContent).not.toContain('Television & Film Directory');
   });
 
+  it('releases startup downloads when P2P threads appear, not on the loading or empty state', async () => {
+    useStatsProvidersStore.setState({ usePureP2PStats: true });
+    testState.isLoading = true;
+    await renderPopularThreadsBox();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(false);
+    testState.isLoading = false;
+    const posts = testState.popularPosts;
+    testState.popularPosts = [];
+    await renderPopularThreadsBox();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(false);
+    testState.popularPosts = posts;
+    await renderPopularThreadsBox();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(true);
+  });
+
   it('shows verified provider threads without loading the boards over P2P', async () => {
     testState.providerSnapshot = { boards: new Map(), generatedAt: 1, providerId: 'stats-bitsocial-net' };
     testState.providerPopularPosts = [{ ...testState.popularPosts[0], cid: 'provider-thread', title: 'provider thread title' }];
@@ -254,6 +275,7 @@ describe('PopularThreadsBox', () => {
     await renderPopularThreadsBox();
 
     expect(container.textContent).toContain('provider thread title');
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(true);
     expect(vi.mocked(getStatsProviderSnapshot).mock.calls).toEqual(expect.arrayContaining([['boards']]));
     expect(vi.mocked(getStatsProviderSnapshot)).not.toHaveBeenCalledWith('stats');
     expect(vi.mocked(getProviderPopularPosts)).toHaveBeenCalledWith(
@@ -265,15 +287,57 @@ describe('PopularThreadsBox', () => {
     expect(testState.requestedCommunities).toEqual([]);
   });
 
-  it('waits for the account before verifying provider threads', async () => {
+  it('shows only verified threads before account startup finishes and keeps them after it finishes', async () => {
     testState.providerSnapshot = { boards: new Map(), generatedAt: 1, providerId: 'stats-bitsocial-net' };
     testState.account = undefined;
-
+    const posts = [{ ...testState.popularPosts[0], cid: 'verified', title: 'verified title' }];
+    let finishVerification!: (posts: typeof testState.popularPosts) => void;
+    testState.providerPopularPosts = new Promise<typeof testState.popularPosts>((resolve) => {
+      finishVerification = resolve;
+    });
     await renderPopularThreadsBox();
-
-    expect(vi.mocked(getProviderPopularPosts)).not.toHaveBeenCalled();
-    expect(vi.mocked(usePopularPosts)).not.toHaveBeenCalled();
+    expect(getProviderPopularPosts).toHaveBeenCalled();
     expect(container.textContent).toContain('loading');
+    expect(container.querySelector('a')).toBeNull();
+
+    await act(async () => finishVerification(posts));
+    const link = container.querySelector('a');
+    expect(link?.getAttribute('href')).toContain('/thread/verified');
+    expect(container.textContent).toContain('verified title');
+    expect(link?.getAttribute('aria-label')).toBe('verified title');
+    expect(link?.querySelector('[data-preview="waiting"]')).toBeTruthy();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(false);
+
+    testState.account = { id: 'account' };
+    await renderPopularThreadsBox();
+    expect(container.querySelector('a')).toBe(link);
+    expect(link?.querySelector('[data-preview="ready"]')).toBeTruthy();
+    expect(usePrefetchStore.getState().popularThreadsReady).toBe(true);
+    expect(vi.mocked(usePopularPosts)).not.toHaveBeenCalled();
+    expect(testState.requestedCommunities).toEqual([]);
+  });
+
+  it('releases previews and preloads even when account startup stalls', async () => {
+    vi.useFakeTimers();
+    try {
+      testState.providerSnapshot = { boards: new Map(), generatedAt: 1, providerId: 'stats-bitsocial-net' };
+      testState.providerPopularPosts = testState.popularPosts;
+      testState.account = undefined;
+      await renderPopularThreadsBox();
+
+      expect(container.querySelector('a')?.getAttribute('href')).toContain('/thread/thread-1');
+      await act(async () => {
+        vi.advanceTimersByTime(2999);
+      });
+      expect(container.querySelector('[data-preview="waiting"]')).toBeTruthy();
+      await act(async () => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(container.querySelector('[data-preview="ready"]')).toBeTruthy();
+      expect(usePrefetchStore.getState().popularThreadsReady).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('falls back to P2P when the provider has no usable threads', async () => {

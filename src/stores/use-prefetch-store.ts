@@ -6,6 +6,7 @@ export interface PrefetchTarget {
 }
 
 interface PrefetchState extends PrefetchTarget {
+  popularThreadsReady: boolean;
   setPrefetchTarget: (target: PrefetchTarget) => void;
   clearPrefetchTarget: (target: PrefetchTarget) => void;
 }
@@ -14,6 +15,7 @@ interface PrefetchState extends PrefetchTarget {
 // same Bitsocial hooks its page uses, so peer data starts loading before the click. One target at a
 // time keeps a pointer moving across a feed from starting many background updates.
 const usePrefetchStore = create<PrefetchState>((set) => ({
+  popularThreadsReady: false,
   commentCid: undefined,
   communityAddress: undefined,
   setPrefetchTarget: ({ commentCid, communityAddress }) => set({ commentCid, communityAddress }),
