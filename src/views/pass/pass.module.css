@@ -207,3 +207,17 @@
 .upcomingStep {
   opacity: 0.6;
 }
+
+/* Bold colored text, not a box: inside the purchase box a filled panel reads as a second box. */
+.passValid,
+.passExpired {
+  font-weight: 700;
+}
+
+.passValid {
+  color: green;
+}
+
+.passExpired {
+  color: red;
+}
