@@ -664,5 +664,6 @@
   "pass_auth_success": "สำเร็จ! อุปกรณ์ของคุณได้รับอนุญาตแล้ว",
   "pass_auth_pass_valid": "กระเป๋าเงินนี้มี 5chan Pass ที่ใช้ได้ถึง {{date}}",
   "pass_auth_pass_expired": "5chan Pass ของกระเป๋าเงินนี้หมดอายุเมื่อ {{date}}",
-  "pass_auth_pass_none": "กระเป๋าเงินนี้ไม่มี 5chan Pass"
+  "pass_auth_pass_none": "กระเป๋าเงินนี้ไม่มี 5chan Pass",
+  "pass_notice_using": "คุณกำลังใช้ 5chan Pass"
 }

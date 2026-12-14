@@ -664,5 +664,6 @@
   "pass_auth_success": "सफल! आपका डिवाइस अब अधिकृत है।",
   "pass_auth_pass_valid": "इस वॉलेट के पास {{date}} तक मान्य 5chan Pass है।",
   "pass_auth_pass_expired": "इस वॉलेट का 5chan Pass {{date}} को समाप्त हो गया।",
-  "pass_auth_pass_none": "इस वॉलेट के पास 5chan Pass नहीं है।"
+  "pass_auth_pass_none": "इस वॉलेट के पास 5chan Pass नहीं है।",
+  "pass_notice_using": "आप 5chan Pass का उपयोग कर रहे हैं।"
 }

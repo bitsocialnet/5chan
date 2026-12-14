@@ -664,5 +664,6 @@
   "pass_auth_success": "成功！你的设备现已获得授权。",
   "pass_auth_pass_valid": "此钱包持有的 5chan Pass 有效期至 {{date}}。",
   "pass_auth_pass_expired": "此钱包的 5chan Pass 已于 {{date}} 过期。",
-  "pass_auth_pass_none": "此钱包没有 5chan Pass。"
+  "pass_auth_pass_none": "此钱包没有 5chan Pass。",
+  "pass_notice_using": "你正在使用 5chan Pass。"
 }

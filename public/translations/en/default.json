@@ -684,5 +684,6 @@
   "pass_auth_success": "Success! Your device is now authorized.",
   "pass_auth_pass_valid": "This wallet has a 5chan Pass valid until {{date}}.",
   "pass_auth_pass_expired": "This wallet's 5chan Pass expired on {{date}}.",
-  "pass_auth_pass_none": "This wallet does not hold a 5chan Pass."
+  "pass_auth_pass_none": "This wallet does not hold a 5chan Pass.",
+  "pass_notice_using": "You are using a 5chan Pass."
 }

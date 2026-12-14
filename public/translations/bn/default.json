@@ -664,5 +664,6 @@
   "pass_auth_success": "সফল! আপনার ডিভাইস এখন অনুমোদিত।",
   "pass_auth_pass_valid": "এই ওয়ালেটে {{date}} পর্যন্ত বৈধ একটি 5chan Pass আছে।",
   "pass_auth_pass_expired": "এই ওয়ালেটের 5chan Pass-এর মেয়াদ {{date}} তারিখে শেষ হয়েছে।",
-  "pass_auth_pass_none": "এই ওয়ালেটে কোনো 5chan Pass নেই।"
+  "pass_auth_pass_none": "এই ওয়ালেটে কোনো 5chan Pass নেই।",
+  "pass_notice_using": "আপনি একটি 5chan Pass ব্যবহার করছেন।"
 }

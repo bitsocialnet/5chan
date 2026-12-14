@@ -664,5 +664,6 @@
   "pass_auth_success": "విజయవంతం! మీ పరికరం ఇప్పుడు అధీకృతమైంది.",
   "pass_auth_pass_valid": "ఈ వాలెట్‌కు {{date}} వరకు చెల్లుబాటు అయ్యే 5chan Pass ఉంది.",
   "pass_auth_pass_expired": "ఈ వాలెట్ 5chan Pass {{date}}న గడువు ముగిసింది.",
-  "pass_auth_pass_none": "ఈ వాలెట్‌కు 5chan Pass లేదు."
+  "pass_auth_pass_none": "ఈ వాలెట్‌కు 5chan Pass లేదు.",
+  "pass_notice_using": "మీరు 5chan Pass ఉపయోగిస్తున్నారు."
 }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { getAccountEthWallet, setAccount, useAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
+import { setAccount, useAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
 import HomeLogo from '../../components/home-logo';
 import LoadingEllipsis from '../../components/loading-ellipsis';
 import { usePassExpiry } from '../../hooks/use-pass-expiry';
 import { PASS_DEPLOYMENT } from '../../lib/pass-contract';
+import { logOutOfPass } from '../../lib/posting-pass';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
 import {
   getPassLoginWalletAddress,
@@ -157,11 +158,7 @@ const PassAuth = () => {
     setError(undefined);
     setIsSaving(true);
     try {
-      // Logging out puts back the wallet derived from the device's own key, which is what a device that
-      // never logged in has.
-      const builtInWallet = account.signer?.privateKey ? await getAccountEthWallet(account) : undefined;
-      const { eth: _loggedInWallet, ...otherWallets } = account.author?.wallets ?? {};
-      await setAccount({ ...account, author: { ...account.author, wallets: builtInWallet ? { ...otherWallets, eth: builtInWallet } : otherWallets } });
+      await logOutOfPass(account);
     } catch (saveError) {
       console.error(saveError);
       setError('failed');

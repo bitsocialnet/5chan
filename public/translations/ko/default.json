@@ -664,5 +664,6 @@
   "pass_auth_success": "성공! 이제 기기가 인증되었습니다.",
   "pass_auth_pass_valid": "이 지갑에는 {{date}}까지 유효한 5chan Pass가 있습니다.",
   "pass_auth_pass_expired": "이 지갑의 5chan Pass는 {{date}}에 만료되었습니다.",
-  "pass_auth_pass_none": "이 지갑에는 5chan Pass가 없습니다."
+  "pass_auth_pass_none": "이 지갑에는 5chan Pass가 없습니다.",
+  "pass_notice_using": "5chan Pass를 사용 중입니다."
 }

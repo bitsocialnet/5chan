@@ -664,5 +664,6 @@
   "pass_auth_success": "Vellykket! Enheten din er nå autorisert.",
   "pass_auth_pass_valid": "Denne lommeboken har et 5chan Pass som er gyldig til {{date}}.",
   "pass_auth_pass_expired": "Denne lommebokens 5chan Pass utløp {{date}}.",
-  "pass_auth_pass_none": "Denne lommeboken har ikke et 5chan Pass."
+  "pass_auth_pass_none": "Denne lommeboken har ikke et 5chan Pass.",
+  "pass_notice_using": "Du bruker et 5chan Pass."
 }

@@ -664,5 +664,6 @@
   "pass_auth_success": "Готово! Ваше устройство авторизовано.",
   "pass_auth_pass_valid": "У этого кошелька есть 5chan Pass, действующий до {{date}}.",
   "pass_auth_pass_expired": "5chan Pass этого кошелька истёк {{date}}.",
-  "pass_auth_pass_none": "У этого кошелька нет 5chan Pass."
+  "pass_auth_pass_none": "У этого кошелька нет 5chan Pass.",
+  "pass_notice_using": "Вы используете 5chan Pass."
 }

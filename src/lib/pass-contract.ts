@@ -12,6 +12,7 @@ import {
   type PublicClient,
 } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
+import { PASS_DEPLOYMENT_ID } from './pass-deployment-id';
 
 /** Where the 5chan Pass (a MintPass contract, https://github.com/bitsocialnet/mintpass) is on sale. */
 export interface PassDeployment {
@@ -88,15 +89,7 @@ export const parsePassDeployment = (value: string | undefined, rpcUrl?: string):
   return rpcUrls ? { chain, address, rpcUrls } : undefined;
 };
 
-// Not deployed yet: see docs/LAUNCH.md in bitsocialnet/mintpass. Set this to the Sepolia rehearsal,
-// then the mainnet address, as `<chainId>:<address>`.
-const DEFAULT_PASS_DEPLOYMENT: string | undefined = undefined;
-
-// The override is for development against a local or test deployment; production builds leave it unset.
-export const PASS_DEPLOYMENT: PassDeployment | undefined = parsePassDeployment(
-  import.meta.env.VITE_PASS_DEPLOYMENT ?? DEFAULT_PASS_DEPLOYMENT,
-  import.meta.env.VITE_PASS_RPC_URL,
-);
+export const PASS_DEPLOYMENT: PassDeployment | undefined = parsePassDeployment(PASS_DEPLOYMENT_ID, import.meta.env.VITE_PASS_RPC_URL);
 
 export const isTestnetPassDeployment = (deployment: PassDeployment): boolean => deployment.chain.id !== mainnet.id;
 

@@ -664,5 +664,6 @@
   "pass_auth_success": "Tagumpay! Awtorisado na ang iyong device.",
   "pass_auth_pass_valid": "May 5chan Pass ang wallet na ito na may bisa hanggang {{date}}.",
   "pass_auth_pass_expired": "Nag-expire ang 5chan Pass ng wallet na ito noong {{date}}.",
-  "pass_auth_pass_none": "Walang 5chan Pass ang wallet na ito."
+  "pass_auth_pass_none": "Walang 5chan Pass ang wallet na ito.",
+  "pass_notice_using": "Gumagamit ka ng 5chan Pass."
 }

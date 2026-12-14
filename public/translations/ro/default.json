@@ -664,5 +664,6 @@
   "pass_auth_success": "Succes! Dispozitivul tău este acum autorizat.",
   "pass_auth_pass_valid": "Acest portofel are un 5chan Pass valabil până la {{date}}.",
   "pass_auth_pass_expired": "5chan Pass-ul acestui portofel a expirat la {{date}}.",
-  "pass_auth_pass_none": "Acest portofel nu are un 5chan Pass."
+  "pass_auth_pass_none": "Acest portofel nu are un 5chan Pass.",
+  "pass_notice_using": "Folosești un 5chan Pass."
 }

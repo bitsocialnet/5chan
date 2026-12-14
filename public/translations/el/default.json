@@ -664,5 +664,6 @@
   "pass_auth_success": "Επιτυχία! Η συσκευή σας είναι πλέον εξουσιοδοτημένη.",
   "pass_auth_pass_valid": "Αυτό το πορτοφόλι έχει 5chan Pass που ισχύει έως {{date}}.",
   "pass_auth_pass_expired": "Το 5chan Pass αυτού του πορτοφολιού έληξε στις {{date}}.",
-  "pass_auth_pass_none": "Αυτό το πορτοφόλι δεν έχει 5chan Pass."
+  "pass_auth_pass_none": "Αυτό το πορτοφόλι δεν έχει 5chan Pass.",
+  "pass_notice_using": "Χρησιμοποιείτε 5chan Pass."
 }

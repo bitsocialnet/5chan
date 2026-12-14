@@ -664,5 +664,6 @@
   "pass_auth_success": "Başarılı! Cihazınız artık yetkilendirildi.",
   "pass_auth_pass_valid": "Bu cüzdanın {{date}} tarihine kadar geçerli bir 5chan Pass'i var.",
   "pass_auth_pass_expired": "Bu cüzdanın 5chan Pass'inin süresi {{date}} tarihinde doldu.",
-  "pass_auth_pass_none": "Bu cüzdanın 5chan Pass'i yok."
+  "pass_auth_pass_none": "Bu cüzdanın 5chan Pass'i yok.",
+  "pass_notice_using": "5chan Pass kullanıyorsunuz."
 }

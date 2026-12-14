@@ -664,5 +664,6 @@
   "pass_auth_success": "Succes! Din enhed er nu godkendt.",
   "pass_auth_pass_valid": "Denne wallet har et 5chan Pass, der er gyldigt til {{date}}.",
   "pass_auth_pass_expired": "Denne wallets 5chan Pass udløb den {{date}}.",
-  "pass_auth_pass_none": "Denne wallet har ikke et 5chan Pass."
+  "pass_auth_pass_none": "Denne wallet har ikke et 5chan Pass.",
+  "pass_notice_using": "Du bruger et 5chan Pass."
 }

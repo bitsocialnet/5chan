@@ -664,5 +664,6 @@
   "pass_auth_success": "Succès ! Votre appareil est maintenant autorisé.",
   "pass_auth_pass_valid": "Ce portefeuille a un 5chan Pass valable jusqu'au {{date}}.",
   "pass_auth_pass_expired": "Le 5chan Pass de ce portefeuille a expiré le {{date}}.",
-  "pass_auth_pass_none": "Ce portefeuille n'a pas de 5chan Pass."
+  "pass_auth_pass_none": "Ce portefeuille n'a pas de 5chan Pass.",
+  "pass_notice_using": "Vous utilisez un 5chan Pass."
 }

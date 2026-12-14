@@ -664,5 +664,6 @@
   "pass_auth_success": "تم بنجاح! جهازك مخوَّل الآن.",
   "pass_auth_pass_valid": "هذه المحفظة لديها 5chan Pass صالح حتى {{date}}.",
   "pass_auth_pass_expired": "انتهت صلاحية 5chan Pass لهذه المحفظة في {{date}}.",
-  "pass_auth_pass_none": "هذه المحفظة لا تملك 5chan Pass."
+  "pass_auth_pass_none": "هذه المحفظة لا تملك 5chan Pass.",
+  "pass_notice_using": "أنت تستخدم 5chan Pass."
 }

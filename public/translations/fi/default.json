@@ -664,5 +664,6 @@
   "pass_auth_success": "Onnistui! Laitteesi on nyt valtuutettu.",
   "pass_auth_pass_valid": "Tällä lompakolla on 5chan Pass, joka on voimassa {{date}} asti.",
   "pass_auth_pass_expired": "Tämän lompakon 5chan Pass vanheni {{date}}.",
-  "pass_auth_pass_none": "Tällä lompakolla ei ole 5chan Passia."
+  "pass_auth_pass_none": "Tällä lompakolla ei ole 5chan Passia.",
+  "pass_notice_using": "Käytät 5chan Passia."
 }

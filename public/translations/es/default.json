@@ -664,5 +664,6 @@
   "pass_auth_success": "¡Listo! Tu dispositivo ya está autorizado.",
   "pass_auth_pass_valid": "Esta billetera tiene un 5chan Pass válido hasta el {{date}}.",
   "pass_auth_pass_expired": "El 5chan Pass de esta billetera caducó el {{date}}.",
-  "pass_auth_pass_none": "Esta billetera no tiene un 5chan Pass."
+  "pass_auth_pass_none": "Esta billetera no tiene un 5chan Pass.",
+  "pass_notice_using": "Estás usando un 5chan Pass."
 }

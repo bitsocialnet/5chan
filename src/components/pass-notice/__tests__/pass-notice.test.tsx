@@ -1,0 +1,60 @@
+import * as React from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import PassNotice from '../pass-notice';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
+
+const hookMock = vi.hoisted(() => ({ usePostingPass: vi.fn() }));
+vi.mock('../../../hooks/use-posting-pass', () => hookMock);
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+
+let root: Root;
+let container: HTMLDivElement;
+
+describe('PassNotice', () => {
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it('shows nothing until the posting wallet is known to hold a valid pass', () => {
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: false });
+    act(() => root.render(<PassNotice />));
+    expect(container.textContent).toBe('');
+  });
+
+  it('says a pass is in use, without a logout for a pass held by the device address', () => {
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true });
+    act(() => root.render(<PassNotice />));
+    expect(container.textContent).toBe('pass_notice_using');
+    expect(container.querySelector('button')).toBeNull();
+  });
+
+  it('offers [Logout] when the pass comes from a wallet login', async () => {
+    const logOut = vi.fn(async () => {});
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true, logOut });
+    act(() => root.render(<PassNotice />));
+    expect(container.textContent).toBe('pass_notice_using [log_out]');
+    await act(async () => container.querySelector('button')!.click());
+    expect(logOut).toHaveBeenCalledOnce();
+  });
+
+  it('renders as a table row for the post form', () => {
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true });
+    const table = document.createElement('table');
+    const tbody = table.appendChild(document.createElement('tbody'));
+    container.appendChild(table);
+    const rowRoot = createRoot(tbody);
+    act(() => rowRoot.render(<PassNotice row />));
+    expect(tbody.querySelector('tr > td[colspan="2"]')?.textContent).toBe('pass_notice_using');
+    act(() => rowRoot.unmount());
+  });
+});

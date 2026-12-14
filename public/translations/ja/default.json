@@ -664,5 +664,6 @@
   "pass_auth_success": "成功しました。お使いのデバイスは認証されました。",
   "pass_auth_pass_valid": "このウォレットには {{date}} まで有効な 5chan Pass があります。",
   "pass_auth_pass_expired": "このウォレットの 5chan Pass は {{date}} に期限切れになりました。",
-  "pass_auth_pass_none": "このウォレットには 5chan Pass がありません。"
+  "pass_auth_pass_none": "このウォレットには 5chan Pass がありません。",
+  "pass_notice_using": "5chan Pass を使用中です。"
 }

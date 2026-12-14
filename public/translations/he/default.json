@@ -664,5 +664,6 @@
   "pass_auth_success": "הצלחה! המכשיר שלך מורשה כעת.",
   "pass_auth_pass_valid": "לארנק הזה יש 5chan Pass בתוקף עד {{date}}.",
   "pass_auth_pass_expired": "ה-5chan Pass של הארנק הזה פג ב-{{date}}.",
-  "pass_auth_pass_none": "לארנק הזה אין 5chan Pass."
+  "pass_auth_pass_none": "לארנק הזה אין 5chan Pass.",
+  "pass_notice_using": "אתם משתמשים ב-5chan Pass."
 }

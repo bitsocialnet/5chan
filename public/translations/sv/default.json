@@ -664,5 +664,6 @@
   "pass_auth_success": "Klart! Din enhet är nu auktoriserad.",
   "pass_auth_pass_valid": "Den här plånboken har ett 5chan Pass som gäller till {{date}}.",
   "pass_auth_pass_expired": "Den här plånbokens 5chan Pass gick ut den {{date}}.",
-  "pass_auth_pass_none": "Den här plånboken har inget 5chan Pass."
+  "pass_auth_pass_none": "Den här plånboken har inget 5chan Pass.",
+  "pass_notice_using": "Du använder ett 5chan Pass."
 }

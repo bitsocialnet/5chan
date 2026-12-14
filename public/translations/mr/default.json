@@ -664,5 +664,6 @@
   "pass_auth_success": "यशस्वी! तुमचे डिव्हाइस आता अधिकृत आहे.",
   "pass_auth_pass_valid": "या वॉलेटकडे {{date}} पर्यंत वैध 5chan Pass आहे.",
   "pass_auth_pass_expired": "या वॉलेटचा 5chan Pass {{date}} रोजी कालबाह्य झाला.",
-  "pass_auth_pass_none": "या वॉलेटकडे 5chan Pass नाही."
+  "pass_auth_pass_none": "या वॉलेटकडे 5chan Pass नाही.",
+  "pass_notice_using": "तुम्ही 5chan Pass वापरत आहात."
 }

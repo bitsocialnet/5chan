@@ -664,5 +664,6 @@
   "pass_auth_success": "Sucesso! Seu dispositivo agora está autorizado.",
   "pass_auth_pass_valid": "Esta carteira tem um 5chan Pass válido até {{date}}.",
   "pass_auth_pass_expired": "O 5chan Pass desta carteira expirou em {{date}}.",
-  "pass_auth_pass_none": "Esta carteira não tem um 5chan Pass."
+  "pass_auth_pass_none": "Esta carteira não tem um 5chan Pass.",
+  "pass_notice_using": "Você está usando um 5chan Pass."
 }
