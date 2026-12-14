@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import useCreateBoardModalStore from '../../../../stores/use-create-board-modal-store';
 import useBoardsFilterStore from '../../../../stores/use-boards-filter-store';
 import useFramesStore from '../../../../stores/use-frames-store';
 import BoardsList from '../boards-list';
@@ -84,6 +85,14 @@ describe('homepage board catalog links', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it('opens the create board dialog from the homepage without choosing a directory or changing routes', () => {
+    renderBoards();
+    clickButton('create_board');
+    expect(useCreateBoardModalStore.getState()).toMatchObject({ showModal: true, directoryCode: undefined });
+    expect(container.querySelector('output')?.textContent).toBe('/');
+    useCreateBoardModalStore.getState().closeCreateBoardModal();
   });
 
   it('toggles every multiboard and directory link through Use Catalog', () => {

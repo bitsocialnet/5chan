@@ -96,6 +96,35 @@
   color: var(--homepage-box-bar-text-color-hover);
 }
 
+.boardsBar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.65em;
+}
+
+.boardsBar > button {
+  position: static;
+}
+
+.boardsBar > .createBoard {
+  margin-inline-end: auto;
+  text-transform: none;
+}
+
+.boardsBar > .createBoard::before {
+  content: '[';
+}
+
+.boardsBar > .createBoard::after {
+  content: ']';
+}
+
+.boardsBar > .filterModal {
+  top: 100%;
+}
+
 .boxContent {
   line-height: 1.5em;
   font-size: 93%;

@@ -16,7 +16,7 @@ const testState = vi.hoisted(() => ({
   createCommunityMock: vi.fn(),
   subscribeMock: vi.fn(),
   forgeHosting: {
-    state: { status: 'off' } as { status: string; error?: string },
+    enabled: false,
     createBoard: vi.fn(),
   },
   directoryDefaults: {
@@ -31,7 +31,7 @@ const testState = vi.hoisted(() => ({
 
 // Like the hook, the default host stays off unless the dialog enables it.
 vi.mock('../../../hooks/use-forge-hosting', () => ({
-  useForgeHosting: (enabled: boolean) => (enabled ? testState.forgeHosting : { state: { status: 'off' }, createBoard: testState.forgeHosting.createBoard }),
+  useForgeHosting: (enabled: boolean) => (enabled && testState.forgeHosting.enabled ? testState.forgeHosting.createBoard : undefined),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -53,7 +53,12 @@ vi.mock('react-router-dom', async () => {
 });
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ author: { address: 'creator-address' }, pkcOptions: { pkcRpcClientsOptions: testState.pkcRpcClientsOptions } }),
+  useAccount: () => ({
+    author: { address: 'creator-address' },
+    pkcOptions: { pkcRpcClientsOptions: testState.pkcRpcClientsOptions },
+    signer: { privateKey: 'account-private-key' },
+    forgeHosting: { boards: { '12D3KooWForgeBoard': { forgeRpcUrl: 'wss://host.example' } } },
+  }),
   usePkcRpcSettings: () => ({ state: testState.rpcState, pkcRpcSettings: { challenges: testState.rpcChallenges } }),
 }));
 
@@ -114,6 +119,12 @@ const getChallengeNames = (options: Record<string, unknown>) => (options.setting
 
 const getInputs = (ariaLabel: string) => Array.from(container.querySelectorAll<HTMLInputElement>(`input[aria-label="${ariaLabel}"]`));
 
+const selectOwnBoard = async () => {
+  await act(async () => {
+    container.querySelectorAll<HTMLInputElement>('input[name="create-board-type"]')[1]?.click();
+  });
+};
+
 const submitForm = async () => {
   const form = container.querySelector('form');
   expect(form).toBeTruthy();
@@ -133,7 +144,8 @@ describe('CreateBoardModal', () => {
     testState.createCommunityMock.mockReset();
     testState.subscribeMock.mockReset();
     testState.subscribeMock.mockResolvedValue(undefined);
-    testState.forgeHosting = { state: { status: 'off' }, createBoard: vi.fn() };
+    testState.forgeHosting = { enabled: false, createBoard: vi.fn() };
+    vi.stubEnv('VITE_FORGE_RPC_URL', 'wss://host.example');
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -141,6 +153,7 @@ describe('CreateBoardModal', () => {
 
   afterEach(() => {
     act(() => root.unmount());
+    vi.unstubAllEnvs();
     container.remove();
   });
 
@@ -171,6 +184,7 @@ describe('CreateBoardModal', () => {
   it('creates the board with the creator as owner, subscribes to it, and points to the board manager', async () => {
     testState.createCommunityMock.mockResolvedValue({ address: 'new-board-address', start: testState.startMock });
     await render();
+    await selectOwnBoard();
 
     expect(container.querySelector<HTMLSelectElement>('#create-board-challenge')?.value).toBe(SPAM_BLOCKER);
     await setInputValue(container.querySelector<HTMLInputElement>('#create-board-title'), 'Tech');
@@ -192,39 +206,42 @@ describe('CreateBoardModal', () => {
     expect(container.querySelector('form')).toBeNull();
   });
 
-  it('uses the default host without offering a choice when no node is configured, and never when the account set its own node', async () => {
-    testState.pkcRpcClientsOptions = undefined;
-    testState.rpcState = 'initializing';
-    testState.forgeHosting.state = { status: 'connecting' };
-    await render();
-    expect(container.textContent).toContain('loading');
-    expect(container.textContent).not.toContain('create_board_requires_node');
-    expect(container.querySelector('form')).toBeNull();
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    testState.forgeHosting.state = { status: 'failed', error: 'Anti-spam check failed' };
-    await render();
-    expect(container.textContent).toContain('create_board_host_failed:Anti-spam check failed');
-    expect(container.textContent).not.toContain('create_board_requires_node');
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    testState.forgeHosting.state = { status: 'connected' };
-    testState.pkcRpcClientsOptions = ['ws://localhost:9138'];
+  it('keeps a failed custom node private rather than falling back to Forge', async () => {
+    testState.forgeHosting.enabled = true;
     testState.rpcState = 'failed';
     await render();
     expect(container.textContent).toContain('create_board_requires_node');
     expect(container.querySelector('form')).toBeNull();
   });
 
+  it('starts with an explicit directory choice, keeps the draft on quota rejection, and offers the dashboard', async () => {
+    const { ForgeBoardLimitError } = await import('../../../lib/forge-hosting');
+    testState.forgeHosting.enabled = true;
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    testState.forgeHosting.createBoard.mockRejectedValueOnce(new ForgeBoardLimitError());
+    await render();
+    expect(container.querySelector<HTMLSelectElement>('#create-board-directory')?.value).toBe('');
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+    expect(container.textContent).toContain('directory_footnote');
+    await submitForm();
+    expect(testState.forgeHosting.createBoard).not.toHaveBeenCalled();
+    await setSelectValue('#create-board-directory', 'biz');
+    await submitForm();
+    expect(container.textContent).toContain('forge_board_limit');
+    expect(container.textContent).toContain('manage_on_forge');
+    expect(container.querySelector<HTMLSelectElement>('#create-board-directory')?.value).toBe('biz');
+    expect(testState.subscribeMock).not.toHaveBeenCalled();
+  });
+
   it("uses the default host instead of the desktop app's own node", async () => {
     const targetWindow = window as { defaultPkcOptions?: Record<string, unknown> };
     targetWindow.defaultPkcOptions = { pkcRpcClientsOptions: ['ws://localhost:9138'] };
-    testState.forgeHosting.state = { status: 'connected' };
+    testState.forgeHosting.enabled = true;
     testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
     try {
       await render();
+      await selectOwnBoard();
       await submitForm();
       expect(testState.forgeHosting.createBoard).toHaveBeenCalledTimes(1);
       expect(testState.createCommunityMock).not.toHaveBeenCalled();
@@ -236,10 +253,13 @@ describe('CreateBoardModal', () => {
   it('creates the board on the default host, not the account node, and asks for an account backup', async () => {
     testState.pkcRpcClientsOptions = undefined;
     testState.rpcState = 'initializing';
-    testState.forgeHosting.state = { status: 'connected' };
+    testState.forgeHosting.enabled = true;
     testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
-    await render();
+    await render('biz');
+    await selectOwnBoard();
 
+    expect(container.textContent).toContain('create_board_custom_tip');
+    expect(container.textContent).toContain('forge_board_hosting');
     expect(container.textContent).not.toContain('board_manager_notice');
     expect(container.textContent).toContain('create_board_defaults_tip_forge');
     // The default host takes 5chan's spam protection, with nothing to pick or switch off.
@@ -258,11 +278,17 @@ describe('CreateBoardModal', () => {
     expect(testState.subscribeMock).toHaveBeenCalledWith('12D3KooWForgeBoard');
     expect(container.textContent).toContain('create_board_backup_notice');
     expect(container.textContent).not.toContain('5chan board add');
+    expect(container.textContent).not.toContain('create_board_submit_to_directory');
+    expect(container.textContent).toContain('manage_on_forge');
+    expect(container.querySelector('a[href="/12D3KooWForgeBoard/settings?section=advanced-settings"]')).not.toBeNull();
+    expect(container.querySelector('a[href*="delegated-ipns.md"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/12D3KooWForgeBoard/board-settings"]')).not.toBeNull();
   });
 
   it('keeps the form and shows the error when creation fails', async () => {
     testState.createCommunityMock.mockRejectedValue(new Error('challenge not installed'));
     await render();
+    await selectOwnBoard();
     await submitForm();
 
     expect(container.textContent).toContain('create_board_failed:challenge not installed');
@@ -273,6 +299,7 @@ describe('CreateBoardModal', () => {
     let resolveCreation: (community: Record<string, unknown>) => void = () => {};
     testState.createCommunityMock.mockReturnValue(new Promise((resolve) => (resolveCreation = resolve)));
     await render();
+    await selectOwnBoard();
     const getCloseControls = () =>
       Array.from(container.querySelectorAll<HTMLButtonElement>('button')).filter(
         (button) => button.textContent === 'close' || button.getAttribute('aria-label') === 'close' || button.getAttribute('aria-label') === 'Close create board modal',
@@ -291,6 +318,7 @@ describe('CreateBoardModal', () => {
     testState.startMock.mockRejectedValue(new Error('kubo offline'));
     testState.createCommunityMock.mockResolvedValue({ address: 'new-board-address', start: testState.startMock });
     await render();
+    await selectOwnBoard();
     await submitForm();
 
     expect(container.textContent).toContain('create_board_created');
@@ -316,6 +344,7 @@ describe('CreateBoardModal', () => {
   it('adds, focuses, and removes rule and moderator rows, keeping each moderator role', async () => {
     testState.createCommunityMock.mockResolvedValue({ address: 'new-board-address', start: testState.startMock });
     await render();
+    await selectOwnBoard();
 
     expect(getInputs('create_board_rule_label')).toHaveLength(1);
     expect(getInputs('create_board_moderator_label')).toHaveLength(0);
@@ -355,7 +384,7 @@ describe('CreateBoardModal', () => {
   it('copies the directory it opens from, so the board can compete for it, and links to submitting the board there', async () => {
     testState.pkcRpcClientsOptions = undefined;
     testState.rpcState = 'initializing';
-    testState.forgeHosting.state = { status: 'connected' };
+    testState.forgeHosting.enabled = true;
     testState.forgeHosting.createBoard.mockResolvedValue({ address: '12D3KooWForgeBoard', start: testState.startMock });
     await render('biz');
 
@@ -389,10 +418,6 @@ describe('CreateBoardModal', () => {
   it("warns when a node's chosen challenge keeps a directory board from competing, and offers no defaults switch", async () => {
     await render();
 
-    expect(container.querySelector('#create-board-directory')).toBeNull();
-    await act(async () => {
-      container.querySelector<HTMLInputElement>('input[name="create-board-type"]')?.click();
-    });
     expect(container.querySelector<HTMLSelectElement>('#create-board-directory')?.value).toBe('');
     expect(container.querySelector<HTMLSelectElement>('#create-board-directory')?.required).toBe(true);
 

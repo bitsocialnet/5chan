@@ -22,6 +22,7 @@ const testState = vi.hoisted(() => ({
   respondWithChallenge: false,
   forgeBoardState: { status: 'off' } as Record<string, unknown>,
   forgeBoardEdit: vi.fn(),
+  createForgeDashboardLink: vi.fn(),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -32,6 +33,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('react-router-dom', () => ({
+  Link: () => null,
   Navigate: ({ to }: { to: string }) => `navigate:${to}`,
   useNavigate: () => testState.navigateMock,
   useParams: () => ({ boardIdentifier: 'tech' }),
@@ -59,7 +61,11 @@ vi.mock('../../../hooks/use-directories', () => ({ useDirectories: () => [] }));
 vi.mock('../../../hooks/use-forge-hosting', () => ({ useForgeBoard: () => ({ state: testState.forgeBoardState, edit: testState.forgeBoardEdit }) }));
 vi.mock('../../../hooks/use-community-identifiers', () => ({ useCommunityIdentifier: (address?: string) => (address ? { name: address } : undefined) }));
 vi.mock('../../../hooks/use-resolved-community-address', () => ({ useResolvedCommunityAddress: () => 'tech.bso' }));
-vi.mock('../../../lib/utils/route-utils', () => ({ getBoardPath: () => 'tech' }));
+vi.mock('../../../lib/utils/route-utils', () => ({ getBoardPath: () => 'tech', getSettingsSectionPath: () => '/tech/settings' }));
+vi.mock('../../../lib/forge-hosting', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../lib/forge-hosting')>()),
+  createForgeDashboardLink: testState.createForgeDashboardLink,
+}));
 vi.mock('../../../components/json-editor', async () => {
   const ReactModule = await vi.importActual<typeof import('react')>('react');
   return {
@@ -140,6 +146,7 @@ describe('BoardSettings', () => {
     await render();
 
     expect(container.textContent).toContain('board_settings_remote_notice');
+    expect(container.textContent).not.toContain('manage_on_forge');
     expect(JSON.parse(getEditor()?.value ?? '')).toEqual({ title: 'Tech', rules: ['be nice'], roles: remoteBoard.roles });
 
     await setEditorValue(JSON.stringify({ ...JSON.parse(getEditor()?.value ?? ''), title: 'Technology' }));
@@ -169,6 +176,7 @@ describe('BoardSettings', () => {
     await render();
 
     expect(container.textContent).toContain('board_settings_hosted_notice');
+    expect(container.textContent).not.toContain('forge_board_hosting');
     const current = JSON.parse(getEditor()?.value ?? '');
     expect(current).toMatchObject({ settings: { challenges: [] } });
     await setEditorValue(JSON.stringify({ ...current, settings: { challenges: [spamBlocker] } }));
@@ -177,6 +185,32 @@ describe('BoardSettings', () => {
     expect(testState.forgeBoardEdit).toHaveBeenCalledWith({ settings: { challenges: [spamBlocker] } });
     expect(testState.publishCommunityEditMock).not.toHaveBeenCalled();
     expect(container.textContent).toContain('board_settings_saved');
+  });
+
+  it('opens the signed dashboard handover only after the owner requests it', async () => {
+    testState.account = {
+      author: { address: 'owner-address' },
+      signer: { privateKey: 'account-key' },
+      forgeHosting: { boards: { 'tech.bso': { forgeRpcUrl: 'wss://host.example', anchorPrivateKey: 'board-key' } } },
+    };
+    testState.forgeBoardState = { status: 'connected', community: { ...remoteBoard, suggested: { uiType: '5chan' }, settings: { challenges: [] } } };
+    const tab = { opener: window as Window | null, location: { replace: vi.fn() }, close: vi.fn() };
+    const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    testState.createForgeDashboardLink.mockResolvedValue('https://host.example/dashboard#link-app/signed-proof');
+    try {
+      await render();
+      expect(container.textContent).toContain('create_board_backup_notice');
+      expect(container.textContent).toContain('forge_board_hosting');
+      expect(container.textContent).not.toContain('board_manager_notice');
+      expect(testState.createForgeDashboardLink).not.toHaveBeenCalled();
+      await clickButton('manage_on_forge');
+      expect(testState.createForgeDashboardLink).toHaveBeenCalledWith('wss://host.example', 'account-key');
+      expect(tab.opener).toBeNull();
+      expect(tab.location.replace).toHaveBeenCalledWith('https://host.example/dashboard#link-app/signed-proof');
+      expect(container.innerHTML).not.toContain('signed-proof');
+    } finally {
+      open.mockRestore();
+    }
   });
 
   it('reports an edit the default host refused and keeps the draft', async () => {

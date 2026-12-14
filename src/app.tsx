@@ -161,6 +161,7 @@ const GlobalLayout = () => {
   const closeModal = useCallback(() => closeReplyModal(locationDraftKey), [closeReplyModal, locationDraftKey]);
   const isInSettingsView = pathname.endsWith('/settings');
   // Mounted here, not only on board pages: the missing-board modal offers it on the home page too.
+  const showCreateBoardModal = useCreateBoardModalStore((state) => state.showModal);
   const closeCreateBoardModal = useCreateBoardModalStore((state) => state.closeCreateBoardModal);
   useEffect(() => {
     closeCreateBoardModal();
@@ -188,9 +189,6 @@ const GlobalLayout = () => {
           <DirectoryModal />
         </ImportErrorBoundary>
         <ImportErrorBoundary floating>
-          <CreateBoardModal />
-        </ImportErrorBoundary>
-        <ImportErrorBoundary floating>
           <DisclaimerModal />
         </ImportErrorBoundary>
       </Suspense>
@@ -199,6 +197,13 @@ const GlobalLayout = () => {
           <ChallengeModal />
         </Suspense>
       </ImportErrorBoundary>
+      {showCreateBoardModal && (
+        <ImportErrorBoundary floating>
+          <Suspense fallback={null}>
+            <CreateBoardModal />
+          </Suspense>
+        </ImportErrorBoundary>
+      )}
       {hasPendingUploadPost && (
         <ImportErrorBoundary floating>
           <Suspense fallback={null}>

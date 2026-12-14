@@ -11,20 +11,22 @@ import {
   getUnmetDirectoryBoardRequirements,
   type DirectoryBoardRequirement,
 } from '../../lib/directory-board-requirements';
+import { ForgeBoardLimitError } from '../../lib/forge-hosting';
 import { BoardStaffRole, buildCreateBoardOptions, CreateBoardFormValues, getDirectoryBoardTemplate } from '../../lib/utils/board-settings-utils';
 import { getBoardNameFromDirectoryTitle, getBoardPath, getSettingsSectionPath, isDirectoryRoute } from '../../lib/utils/route-utils';
 import { isRpcUrlBlockedAsMixedContent } from '../../lib/utils/url-utils';
 import { useDirectories, useDirectoryDefaults } from '../../hooks/use-directories';
 import { useForgeHosting } from '../../hooks/use-forge-hosting';
 import useCreateBoardModalStore from '../../stores/use-create-board-modal-store';
+import ForgeBoardManagement from '../forge-board-management';
 import LoadingEllipsis from '../loading-ellipsis';
 import styles from './create-board-modal.module.css';
 
-type CreatedCommunity = { address?: string; start?: () => Promise<void> };
+type CreatedCommunity = { address?: string; startError?: string; start?: () => Promise<void> };
 type CreateCommunityAction = (createCommunityOptions: Record<string, unknown>, accountName?: string) => Promise<CreatedCommunity | undefined>;
 type SubscribeAction = (communityAddress: string, accountName?: string) => Promise<void>;
 
-type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string };
+type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string; limitReached?: boolean };
 type CreatedBoardResult = { address: string; startError?: string; hostedOnForge?: boolean; directoryCode?: string };
 
 type BoardType = 'directory' | 'own';
@@ -84,7 +86,7 @@ const CreatedBoard = ({ address, startError, hostedOnForge, directoryCode }: Cre
       </p>
       {startError && <p className={styles.error}>{t('create_board_start_failed', { error: startError, interpolation: { escapeValue: false } })}</p>}
       {hostedOnForge ? (
-        <p>{t('create_board_backup_notice')}</p>
+        <ForgeBoardManagement communityAddress={address} />
       ) : (
         <>
           <p>{t('create_board_keep_online')}</p>
@@ -108,6 +110,12 @@ const CreatedBoard = ({ address, startError, hostedOnForge, directoryCode }: Cre
       )}
       <p>
         [<Link to={`/${getBoardPath(address, directories)}`}>{t('go_to_board')}</Link>]
+        {hostedOnForge && (
+          <>
+            {' '}
+            [<Link to={`/${address}/board-settings`}>{t('board_settings')}</Link>]
+          </>
+        )}
       </p>
     </div>
   );
@@ -177,7 +185,7 @@ const BoardTypeField = ({
             {t('create_board_type_own')}
           </label>
         </div>
-        {isDirectoryBoard && (
+        {isDirectoryBoard ? (
           <>
             <select
               id='create-board-directory'
@@ -193,8 +201,12 @@ const BoardTypeField = ({
                 </option>
               ))}
             </select>
-            <div className={styles.fieldTip}>{t('create_board_directory_tip')}</div>
+            <div className={styles.fieldTip}>
+              {t('create_board_directory_tip')} <Trans i18nKey='directory_footnote' components={{ passLink: <Link to='/pass' /> }} />
+            </div>
           </>
+        ) : (
+          <div className={styles.fieldTip}>{t('create_board_custom_tip')}</div>
         )}
       </td>
     </tr>
@@ -377,7 +389,7 @@ const CreateBoardForm = ({
   const [formState, setForm] = useState<FormState>(() => {
     const directoryCode = initialDirectoryCode && directoryDefaults[initialDirectoryCode] ? initialDirectoryCode : '';
     return {
-      boardType: directoryCode ? 'directory' : 'own',
+      boardType: Object.keys(directoryDefaults).length ? 'directory' : 'own',
       directoryCode,
       description: '',
       rules: [{ id: createRowId(), text: '' }],
@@ -419,6 +431,7 @@ const CreateBoardForm = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (status.type === 'creating' || (isDirectoryBoard && !directoryEntry)) return;
     setStatus({ type: 'creating' });
     onCreatingChange(true);
     try {
@@ -428,7 +441,7 @@ const CreateBoardForm = ({
       }
       // Creating only writes the board to the node; it publishes and accepts posts once started, and the node
       // restarts started boards on boot. A failed start must not hide the board that now exists.
-      let startError: string | undefined;
+      let startError = community.startError;
       try {
         await community.start?.();
       } catch (error) {
@@ -438,6 +451,10 @@ const CreateBoardForm = ({
       await subscribe(community.address).catch((error: unknown) => console.warn('Failed to subscribe to the new board:', error));
       onCreated({ address: community.address, startError, hostedOnForge: isDefaultHost, directoryCode: directoryCode || undefined });
     } catch (error) {
+      if (isDefaultHost && error instanceof ForgeBoardLimitError) {
+        setStatus({ type: 'error', message: t('forge_board_limit'), limitReached: true });
+        return;
+      }
       const message = error instanceof Error ? error.message : String(error);
       setStatus({ type: 'error', message: t('create_board_failed', { error: message, interpolation: { escapeValue: false } }) });
     } finally {
@@ -597,7 +614,9 @@ const CreateBoardForm = ({
         </tbody>
       </table>
       {isDefaultHost ? (
-        <p className={styles.fieldTip}>{t('create_board_change_later')}</p>
+        <p className={styles.fieldTip}>
+          {t('create_board_change_later')} {t('forge_board_hosting')}
+        </p>
       ) : (
         <p>
           <BoardManagerNotice />
@@ -605,48 +624,18 @@ const CreateBoardForm = ({
       )}
       <div className={styles.submitRow}>
         {isCreating && <LoadingEllipsis string={t('create_board_creating')} />}
-        {status.type === 'error' && <span className={styles.error}>{status.message}</span>}
-        <button type='submit' disabled={isCreating}>
+        {status.type === 'error' && (
+          <span role='alert' className={styles.error}>
+            {status.message}
+          </span>
+        )}
+        {status.type === 'error' && status.limitReached && <ForgeBoardManagement />}
+        <button type='submit' disabled={isCreating || (isDirectoryBoard && !directoryEntry)}>
           {t('create_board')}
         </button>
       </div>
     </form>
   );
-};
-
-/** Creating the board on the default host (Forge RPC), which the dialog uses unless the account set its own node. */
-const DefaultHostSection = ({
-  forgeHosting,
-  initialDirectoryCode,
-  onCreated,
-  onCreatingChange,
-}: {
-  forgeHosting: ReturnType<typeof useForgeHosting>;
-  initialDirectoryCode?: string;
-  onCreated: (result: CreatedBoardResult) => void;
-  onCreatingChange: (isCreating: boolean) => void;
-}) => {
-  const { t } = useTranslation();
-  const { state, createBoard } = forgeHosting;
-
-  if (state.status === 'connected') {
-    return <CreateBoardForm initialDirectoryCode={initialDirectoryCode} onCreated={onCreated} onCreatingChange={onCreatingChange} createOnForge={createBoard} />;
-  }
-  if (state.status === 'connecting') {
-    return (
-      <div className={styles.section}>
-        <LoadingEllipsis string={t('loading')} />
-      </div>
-    );
-  }
-  if (state.status === 'failed') {
-    return (
-      <div className={styles.section}>
-        <p className={styles.error}>{t('create_board_host_failed', { error: state.error, interpolation: { escapeValue: false } })}</p>
-      </div>
-    );
-  }
-  return null;
 };
 
 /** The node address the app itself configures (the desktop app's own node), which is not a node the user chose. */
@@ -669,7 +658,7 @@ const CreateBoardDialog = ({ directoryCode, onClose }: { directoryCode?: string;
   const isConnectingToNode = hasUsableNodeRpc && !isConnectedToNode && rpcState !== 'failed';
   // Boards go to the default host without asking, also from the desktop app, whose own node goes offline with the
   // computer. Someone who set an RPC address meant their own node, so a node that fails must not send their board elsewhere.
-  const forgeHosting = useForgeHosting(!rpcUrls.some((rpcUrl) => !isAppDefaultRpcUrl(rpcUrl)));
+  const createOnForge = useForgeHosting(!rpcUrls.some((rpcUrl) => !isAppDefaultRpcUrl(rpcUrl)));
   const [createdBoard, setCreatedBoard] = useState<CreatedBoardResult>();
   // Creation can't be cancelled, so the dialog stays open until it reports the new board's address or an error.
   const [isCreating, setIsCreating] = useState(false);
@@ -685,11 +674,10 @@ const CreateBoardDialog = ({ directoryCode, onClose }: { directoryCode?: string;
         <div className={styles.bd}>
           {createdBoard ? (
             <CreatedBoard {...createdBoard} />
-          ) : forgeHosting.state.status !== 'off' ? (
-            <DefaultHostSection forgeHosting={forgeHosting} initialDirectoryCode={directoryCode} onCreated={setCreatedBoard} onCreatingChange={setIsCreating} />
-          ) : isConnectedToNode ? (
+          ) : createOnForge || isConnectedToNode ? (
             <CreateBoardForm
-              availableChallenges={pkcRpcSettings?.challenges ?? {}}
+              createOnForge={createOnForge}
+              availableChallenges={createOnForge ? {} : (pkcRpcSettings?.challenges ?? {})}
               initialDirectoryCode={directoryCode}
               onCreated={setCreatedBoard}
               onCreatingChange={setIsCreating}

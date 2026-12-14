@@ -20,6 +20,12 @@ export const BOARD_DEFAULT_FEATURES = {
   pseudonymityMode: 'per-post',
 };
 
+// The named sort is installed on Forge. A user-configured node may not have it.
+export const FORGE_BOARD_PAGES = {
+  posts: [{ name: '@pkcprotocol/active-page-sort', options: { noBumpKeywords: 'sage', bumpLimit: '300' }, preloaded: true }],
+  replies: [{ name: 'old', preloaded: true }, { name: 'new' }],
+};
+
 export const BOARD_DEFAULT_SETTINGS = {
   // Lets clients size link-hosted media before it loads. The node fetches the links directly
   // unless settings.fetchThumbnailUrlsProxyUrl is also set.

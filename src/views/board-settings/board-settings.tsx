@@ -12,6 +12,7 @@ import {
   getEditableBoardSettings,
 } from '../../lib/utils/board-settings-utils';
 import { isCommunitySyncTerminal } from '../../lib/utils/community-freshness-utils';
+import { isRecord } from '../../lib/utils/directory-list-utils';
 import { canEditBoardSettings } from '../../lib/utils/mod-access';
 import { getChallengeVerificationErrorMessages } from '../../lib/utils/challenge-utils';
 import { onFinalPublishError } from '../../lib/utils/publish-error-utils';
@@ -22,6 +23,7 @@ import { useForgeBoard, type ForgeBoardState } from '../../hooks/use-forge-hosti
 import { useCommunityIdentifier } from '../../hooks/use-community-identifiers';
 import { useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import ErrorDisplay from '../../components/error-display';
+import ForgeBoardManagement from '../../components/forge-board-management';
 import JsonEditor from '../../components/json-editor';
 import LoadingEllipsis from '../../components/loading-ellipsis';
 import styles from './board-settings.module.css';
@@ -70,6 +72,9 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
   const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
   const { editedCommunity, hostState, editOnHost } = useEditedBoard(communityAddress, community);
 
+  const isForgeBoard = hostState.status !== 'off';
+  // Boards created on earlier Forge previews did not opt into 5chan Board Manager.
+  const usesBoardManager = isForgeBoard && isRecord(editedCommunity?.suggested) && editedCommunity.suggested.uiType === '5chan';
   const accountAddress = account?.author?.address;
   const accountRole = accountAddress ? community?.roles?.[accountAddress]?.role : undefined;
   // pkc-js only exposes private settings to the node that hosts the board.
@@ -155,6 +160,7 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
       <div className={styles.container}>
         <div className={styles.loadingMessage}>{t('community_offline_info')}</div>
         <ErrorDisplay error={community?.error} />
+        {isForgeBoard && <ForgeBoardManagement communityAddress={communityAddress} />}
       </div>
     );
   }
@@ -183,16 +189,23 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
       </div>
       <div className={styles.notice}>{isHostedOnConnectedNode ? t('board_settings_hosted_notice') : t('board_settings_remote_notice')}</div>
       <div className={styles.notice}>
-        <Trans
-          i18nKey='board_manager_notice'
-          components={{
-            1: (
-              <a href={BOARD_MANAGER_URL} target='_blank' rel='noopener noreferrer'>
-                5chan Board Manager
-              </a>
-            ),
-          }}
-        />
+        {isForgeBoard ? (
+          <>
+            {usesBoardManager && <p>{t('forge_board_hosting')}</p>}
+            <ForgeBoardManagement communityAddress={communityAddress} />
+          </>
+        ) : (
+          <Trans
+            i18nKey='board_manager_notice'
+            components={{
+              1: (
+                <a href={BOARD_MANAGER_URL} target='_blank' rel='noopener noreferrer'>
+                  5chan Board Manager
+                </a>
+              ),
+            }}
+          />
+        )}
       </div>
       <JsonEditor value={text} onChange={handleEditorChange} ariaLabel={t('board_settings')} readOnly={saveStatus.type === 'saving'} />
       <div className={styles.controls}>

@@ -15,9 +15,11 @@ const testState = vi.hoisted(() => ({
   connectToForge: vi.fn(),
   requestForgeCredential: vi.fn(),
   destroy: vi.fn(),
+  hostBoardOnForge: vi.fn(),
+  setAccount: vi.fn(),
 }));
 
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account, setAccount: vi.fn() }));
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account, setAccount: testState.setAccount }));
 vi.mock('../../lib/bitsocial-internals/stores', () => ({
   accountsStore: { getState: () => ({ accounts: { [testState.account.id as string]: testState.account } }) },
 }));
@@ -25,9 +27,11 @@ vi.mock('../../lib/forge-hosting', async () => ({
   ...(await vi.importActual<typeof import('../../lib/forge-hosting')>('../../lib/forge-hosting')),
   getForgeRpcUrl: () => 'wss://host.example',
   connectToForge: testState.connectToForge,
+  hostBoardOnForge: testState.hostBoardOnForge,
   requestForgeCredential: testState.requestForgeCredential,
 }));
 
+import { ForgeBoardLimitError } from '../../lib/forge-hosting';
 import { useForgeBoard, useForgeHosting } from '../use-forge-hosting';
 
 let root: Root;
@@ -49,6 +53,14 @@ describe('useForgeHosting', () => {
   beforeEach(() => {
     testState.connectToForge.mockReset();
     testState.requestForgeCredential.mockReset();
+    testState.hostBoardOnForge.mockReset();
+    testState.setAccount.mockReset().mockImplementation(async (account) => {
+      testState.account = account;
+    });
+    testState.account.forgeHosting = { authKeys: { 'wss://host.example': 'saved-key' }, boards: {} };
+    testState.connectToForge.mockResolvedValue({
+      pkc: { createSigner: async () => ({ address: 'anchor', privateKey: 'private' }), destroy: testState.destroy },
+    });
     testState.destroy.mockReset();
     testState.destroy.mockResolvedValue(undefined);
     container = document.createElement('div');
@@ -63,31 +75,45 @@ describe('useForgeHosting', () => {
 
   it('stays off and connects to nothing unless enabled', async () => {
     await render(false);
-    expect(latest.state).toEqual({ status: 'off' });
+    expect(latest).toBeUndefined();
     expect(testState.connectToForge).not.toHaveBeenCalled();
   });
 
-  it('connects on mount with the saved credential and closes the client on unmount', async () => {
-    let finish: (connection: unknown) => void = () => {};
-    testState.connectToForge.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+  it('waits for submit, saves the anchor before creation, and closes the client after start', async () => {
+    const start = vi.fn();
+    testState.hostBoardOnForge.mockImplementation(async () => {
+      expect(testState.account.forgeHosting).toMatchObject({ boards: { anchor: { anchorPrivateKey: 'private', forgeRpcUrl: 'wss://host.example' } } });
+      return { address: 'anchor', start };
+    });
     await render(true);
-    expect(latest.state).toEqual({ status: 'connecting' });
+    expect(testState.connectToForge).not.toHaveBeenCalled();
+    await expect(latest?.({})).resolves.toEqual({ address: 'anchor' });
     expect(testState.connectToForge).toHaveBeenCalledWith('wss://host.example', 'saved-key');
     expect(testState.requestForgeCredential).not.toHaveBeenCalled();
+    expect(start).toHaveBeenCalledOnce();
+    expect(testState.destroy).toHaveBeenCalledOnce();
+  });
 
-    await act(async () => finish({ pkc: { destroy: testState.destroy } }));
-    expect(latest.state).toEqual({ status: 'connected' });
-
-    act(() => root.unmount());
-    expect(testState.destroy).toHaveBeenCalledTimes(1);
-    root = createRoot(container);
+  it('removes only an unused key after a quota refusal and retains a created board after a failed start', async () => {
+    testState.hostBoardOnForge.mockRejectedValueOnce(new ForgeBoardLimitError()).mockResolvedValueOnce({
+      address: 'anchor',
+      start: async () => {
+        throw new Error('offline');
+      },
+    });
+    await render(true);
+    await expect(latest?.({})).rejects.toBeInstanceOf(ForgeBoardLimitError);
+    expect(testState.account.forgeHosting).toEqual({ authKeys: { 'wss://host.example': 'saved-key' }, boards: {} });
+    await expect(latest?.({})).resolves.toEqual({ address: 'anchor', startError: 'offline' });
+    expect(testState.account.forgeHosting).toMatchObject({ boards: { anchor: { anchorPrivateKey: 'private' } } });
+    expect(testState.destroy).toHaveBeenCalledTimes(2);
   });
 
   it('reports why it could not connect', async () => {
     testState.connectToForge.mockRejectedValue(new Error('host down'));
     testState.requestForgeCredential.mockRejectedValue(new Error('Anti-spam check failed'));
     await render(true);
-    expect(latest.state).toEqual({ status: 'failed', error: 'Anti-spam check failed' });
+    await expect(latest?.({})).rejects.toThrow('Anti-spam check failed');
   });
 });
 

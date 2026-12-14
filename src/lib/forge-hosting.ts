@@ -1,4 +1,6 @@
 import PKC, { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
+import { FORGE_BOARD_PAGES } from '../data/board-defaults';
+import { getTurnstileToken } from './utils/turnstile-utils';
 
 /**
  * Board hosting on Forge RPC, for creating a board when no node is connected,
@@ -22,7 +24,25 @@ export type ForgeHostedBoard = { forgeRpcUrl: string; anchorPrivateKey: string; 
 /** Kept on the account, so account export backs up the anchor keys. */
 export type ForgeHosting = { authKeys: Record<string, string>; boards: Record<string, ForgeHostedBoard> };
 
-export const getForgeRpcUrl = (): string | undefined => import.meta.env.VITE_FORGE_RPC_URL?.trim().replace(/\/+$/, '') || undefined;
+// A credential or link proof must only travel to an unambiguous, secure origin.
+const normalizeForgeRpcUrl = (value: string) => {
+  const url = new URL(value.trim());
+  const loopback = url.hostname === 'localhost' || url.hostname === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(url.hostname);
+  if ((url.protocol !== 'wss:' && !(url.protocol === 'ws:' && loopback)) || url.username || url.password || url.search || url.hash || !/^\/*$/.test(url.pathname)) {
+    throw new Error('Invalid Forge RPC URL');
+  }
+  return url.origin;
+};
+
+export const getForgeRpcUrl = (): string | undefined => {
+  const configured = import.meta.env.VITE_FORGE_RPC_URL?.trim();
+  if (!configured) return undefined;
+  try {
+    return normalizeForgeRpcUrl(configured);
+  } catch {
+    return undefined;
+  }
+};
 
 export const readForgeHosting = (account: object | undefined): ForgeHosting => {
   const stored = account && 'forgeHosting' in account ? (account.forgeHosting as Partial<ForgeHosting> | undefined) : undefined;
@@ -32,8 +52,11 @@ export const readForgeHosting = (account: object | undefined): ForgeHosting => {
 /** The text Forge's /auth/key-credential expects the account key to sign. */
 export const forgeCredentialMessage = (service: string, challenge: string) => `forge-rpc-credential-v1\nservice: ${service}\nchallenge: ${challenge}`;
 
+/** The text Forge's dashboard expects the account key to sign to link this account there. */
+export const forgeLinkMessage = (service: string, challenge: string) => `forge-rpc-link-v1\nservice: ${service}\nchallenge: ${challenge}`;
+
 /** The HTTP origin of a Forge RPC websocket URL, which the signed message names. */
-export const getForgeHttpOrigin = (forgeRpcUrl: string) => new URL(forgeRpcUrl.replace(/^ws(s?):/i, 'http$1:')).origin;
+export const getForgeHttpOrigin = (forgeRpcUrl: string) => normalizeForgeRpcUrl(forgeRpcUrl).replace(/^ws/, 'http');
 
 const base64ToBytes = (base64: string) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 const bytesToBase64 = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
@@ -64,6 +87,8 @@ const readJsonObject = async (response: Response): Promise<Record<string, unknow
 const postToForge = async (url: string, body?: unknown) => {
   const response = await fetch(url, {
     method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(20_000),
     ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });
   if (!response.ok) {
@@ -79,16 +104,34 @@ export const requestForgeCredential = async (forgeRpcUrl: string, accountPrivate
   const { challenge } = await postToForge(`${origin}/auth/key-challenge`);
   if (typeof challenge !== 'string') throw new Error('Forge sent no challenge');
   const { publicKey, signature } = await signWithAccountKey(accountPrivateKey, forgeCredentialMessage(origin, challenge));
-  const { authKey } = await postToForge(`${origin}/auth/key-credential`, { publicKey, challenge, signature, label: '5chan' });
+  const siteKey = import.meta.env.VITE_FORGE_RPC_TURNSTILE_SITEKEY?.trim();
+  const getToken = window.electronApi?.getForgeTurnstileToken ?? getTurnstileToken;
+  const turnstileToken = siteKey ? await getToken(siteKey) : undefined;
+  const { authKey } = await postToForge(`${origin}/auth/key-credential`, { publicKey, challenge, signature, label: '5chan', turnstileToken });
   if (typeof authKey !== 'string') throw new Error('Forge sent no credential');
   return authKey;
+};
+
+/**
+ * A Forge dashboard URL that links this account's Forge user, and the boards it
+ * hosts there, to the dashboard account that opens it, so they can be managed
+ * and exported there. The owner confirms in the dashboard; the link works once,
+ * for 5 minutes. The proof rides in the URL fragment, which is not sent to servers.
+ */
+export const createForgeDashboardLink = async (forgeRpcUrl: string, accountPrivateKey: string) => {
+  const origin = getForgeHttpOrigin(forgeRpcUrl);
+  const { challenge } = await postToForge(`${origin}/auth/key-challenge`);
+  if (typeof challenge !== 'string') throw new Error('Forge sent no challenge');
+  const { publicKey, signature } = await signWithAccountKey(accountPrivateKey, forgeLinkMessage(origin, challenge));
+  const payload = btoa(JSON.stringify({ publicKey, signature, challenge })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${origin}/dashboard#link-app/${payload}`;
 };
 
 const FORGE_CONNECT_TIMEOUT_MS = 20_000;
 
 /** A pkc-js client that talks only to Forge; the account's own client is untouched. */
 export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
-  const pkc = await PKC({ pkcRpcClientsOptions: [`${forgeRpcUrl}/${authKey}`] });
+  const pkc = await PKC({ pkcRpcClientsOptions: [`${normalizeForgeRpcUrl(forgeRpcUrl)}/${authKey}`] });
   try {
     const rpcClient = Object.values(pkc.clients.pkcRpcClients)[0];
     if (!rpcClient) throw new Error('no Forge RPC client');
@@ -106,19 +149,26 @@ export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
         });
       });
     }
-    pkc.on('error', (error) => console.warn('Forge RPC error:', error));
+    // RPC errors can include the authenticated WebSocket URL. Surface only the operation's error.
+    pkc.on('error', () => {});
     return { pkc };
   } catch (error) {
     await pkc.destroy().catch(() => {});
-    throw error;
+    throw new Error(toError(error).message.replaceAll(authKey, '[redacted]'));
   }
 };
 
+export class ForgeBoardLimitError extends Error {}
+
 /** pkc-js rejects RPC calls with the plain JSON-RPC error object, not an Error. */
 const toError = (error: unknown) => {
+  const object = error && typeof error === 'object' ? error : {};
+  const data = 'data' in object && object.data && typeof object.data === 'object' ? object.data : {};
+  // Forge's top-level message can be just "Permission denied". Its reason gives the board limit.
+  if ('requiredPermission' in data && data.requiredPermission === 'maxCommunities') return new ForgeBoardLimitError();
+  if ('reason' in data && typeof data.reason === 'string') return new Error(data.reason);
   if (error instanceof Error) return error;
-  const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : String(error);
-  return new Error(message);
+  return new Error('message' in object && typeof object.message === 'string' ? object.message : String(error));
 };
 
 /**
@@ -127,9 +177,15 @@ const toError = (error: unknown) => {
  */
 export const hostBoardOnForge = async (pkc: ForgePkc, createOptions: Record<string, unknown>, anchorSigner: { address: string; privateKey: string }) => {
   // Forge refuses node-side thumbnail fetches: on a shared node, any poster's link could make them reach internal addresses.
-  const settings = { ...(createOptions.settings && typeof createOptions.settings === 'object' ? createOptions.settings : {}), fetchThumbnailUrls: false };
+  const settings = {
+    ...(createOptions.settings && typeof createOptions.settings === 'object' ? createOptions.settings : {}),
+    fetchThumbnailUrls: false,
+    pages: FORGE_BOARD_PAGES,
+  };
+  // Both directory candidates and independent boards use Forge's 5chan Board Manager.
+  const suggested = { ...(createOptions.suggested && typeof createOptions.suggested === 'object' ? createOptions.suggested : {}), uiType: '5chan' };
   const community = await pkc
-    .createCommunity({ ...createOptions, settings, anchor: { publicKey: anchorSigner.address } } as Parameters<ForgePkc['createCommunity']>[0])
+    .createCommunity({ ...createOptions, suggested, settings, anchor: { publicKey: anchorSigner.address } } as Parameters<ForgePkc['createCommunity']>[0])
     .catch((error: unknown) => Promise.reject(toError(error)));
   const minterAddress = community.signer?.address;
   if (!('publishAnchorRecord' in community) || !minterAddress) throw new Error('Forge did not create a board it hosts');
