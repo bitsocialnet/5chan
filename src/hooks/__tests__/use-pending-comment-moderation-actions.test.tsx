@@ -43,7 +43,7 @@ const HookHarness = () => {
   latestValue = usePendingCommentModerationActions({
     comment: baseComment,
     commentCid: 'cid-1',
-    communityAddress: 'board.eth',
+    communityAddress: 'board.bso',
     ...harnessProps,
   });
   return null;

@@ -93,23 +93,23 @@ describe('useCatalogFiltersStore', () => {
     const useCatalogFiltersStore = await loadStore();
 
     useCatalogFiltersStore.getState().setFilterItems([createFilterItem('spam', { hide: true }), createFilterItem('highlight', { hide: false, top: true })] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
     useCatalogFiltersStore.getState().setSearchFilter('topic');
 
     const filter = useCatalogFiltersStore.getState().filter;
     expect(filter).toBeTypeOf('function');
 
-    expect(filter?.({ cid: 'cid-1', content: 'topic spam', communityAddress: 'music.eth' } as never)).toBe(false);
-    expect(filter?.({ cid: 'cid-1', content: 'topic spam', communityAddress: 'music.eth' } as never)).toBe(false);
-    expect(filter?.({ cid: 'cid-2', content: 'topic spam', communityAddress: 'tech.eth' } as never)).toBe(false);
-    expect(filter?.({ cid: 'cid-3', content: 'topic highlight', communityAddress: 'music.eth' } as never)).toBe(true);
-    expect(filter?.({ cid: 'cid-4', content: 'ordinary update', communityAddress: 'music.eth' } as never)).toBe(false);
+    expect(filter?.({ cid: 'cid-1', content: 'topic spam', communityAddress: 'music.bso' } as never)).toBe(false);
+    expect(filter?.({ cid: 'cid-1', content: 'topic spam', communityAddress: 'music.bso' } as never)).toBe(false);
+    expect(filter?.({ cid: 'cid-2', content: 'topic spam', communityAddress: 'tech.bso' } as never)).toBe(false);
+    expect(filter?.({ cid: 'cid-3', content: 'topic highlight', communityAddress: 'music.bso' } as never)).toBe(true);
+    expect(filter?.({ cid: 'cid-4', content: 'ordinary update', communityAddress: 'music.bso' } as never)).toBe(false);
 
     const state = useCatalogFiltersStore.getState();
     expect(testState.commentMatchesPatternMock).toHaveBeenCalled();
     expect(state.filterItems[0].count).toBe(0);
     expect(state.filterItems[0].filteredCids).toEqual(new Set());
-    expect(state.filterItems[0].communityCounts.get('music.eth')).toBe(0);
+    expect(state.filterItems[0].communityCounts.get('music.bso')).toBe(0);
     expect(state.filteredCount).toBe(0);
     expect(state.getFilteredCountForCurrentCommunity()).toBe(0);
   });
@@ -118,8 +118,8 @@ describe('useCatalogFiltersStore', () => {
     const useCatalogFiltersStore = await loadStore();
 
     useCatalogFiltersStore.getState().setFilterItems([createFilterItem('spam')] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-1', 'music.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-1', 'music.bso');
     useCatalogFiltersStore.getState().setMatchedFilter('cid-1', 'red');
 
     useCatalogFiltersStore
@@ -130,7 +130,7 @@ describe('useCatalogFiltersStore', () => {
     expect(filterItems).toHaveLength(2);
     expect(filterItems[0].text).toBe('spam');
     expect(filterItems[0].count).toBe(1);
-    expect(filterItems[0].communityCounts.get('music.eth')).toBe(1);
+    expect(filterItems[0].communityCounts.get('music.bso')).toBe(1);
     expect(filterItems[0].color).toBe('orange');
     expect(filterItems[1]).toMatchObject({
       text: 'eggs',
@@ -147,14 +147,14 @@ describe('useCatalogFiltersStore', () => {
     const useCatalogFiltersStore = await loadStore();
 
     useCatalogFiltersStore.getState().setFilterItems([createFilterItem('old', { enabled: false }), createFilterItem('spam')] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
     useCatalogFiltersStore.getState().saveAndApplyFilters([createFilterItem('spam'), createFilterItem('old', { enabled: false })] as never);
-    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-1', 'music.eth');
+    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-1', 'music.bso');
 
     const { filterItems, filteredCount } = useCatalogFiltersStore.getState();
     expect(filterItems[0].text).toBe('spam');
-    expect(filterItems[0].communityCounts.get('music.eth')).toBe(1);
-    expect(filterItems[1].communityCounts.get('music.eth')).toBe(0);
+    expect(filterItems[0].communityCounts.get('music.bso')).toBe(1);
+    expect(filterItems[1].communityCounts.get('music.bso')).toBe(0);
     expect(filteredCount).toBe(1);
   });
 
@@ -162,14 +162,14 @@ describe('useCatalogFiltersStore', () => {
     const useCatalogFiltersStore = await loadStore();
 
     useCatalogFiltersStore.getState().setFilterItems([createFilterItem('cats', { hide: false, top: true }), createFilterItem('cats')] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
     // The content filter reports a match for every enabled filter the thread matches, in list order.
-    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true }, 'cid-1', 'music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: true, top: false }, 'cid-1', 'music.eth');
+    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true }, 'cid-1', 'music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: true, top: false }, 'cid-1', 'music.bso');
 
     const { filterItems, filteredCount } = useCatalogFiltersStore.getState();
-    expect(filterItems[0].communityCounts.get('music.eth')).toBe(1);
-    expect(filterItems[1].communityCounts.get('music.eth')).toBe(1);
+    expect(filterItems[0].communityCounts.get('music.bso')).toBe(1);
+    expect(filterItems[1].communityCounts.get('music.bso')).toBe(1);
     expect(filteredCount).toBe(1);
   });
 
@@ -179,29 +179,29 @@ describe('useCatalogFiltersStore', () => {
     useCatalogFiltersStore
       .getState()
       .setFilterItems([createFilterItem('cats', { hide: false, top: true, color: 'red' }), createFilterItem('cats', { hide: false, top: true, color: 'blue' })] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true, occurrence: 0 }, 'cid-1', 'music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true, occurrence: 1 }, 'cid-1', 'music.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true, occurrence: 0 }, 'cid-1', 'music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true, occurrence: 1 }, 'cid-1', 'music.bso');
 
     const { filterItems } = useCatalogFiltersStore.getState();
-    expect(filterItems[0].communityCounts.get('music.eth')).toBe(1);
-    expect(filterItems[1].communityCounts.get('music.eth')).toBe(1);
+    expect(filterItems[0].communityCounts.get('music.bso')).toBe(1);
+    expect(filterItems[1].communityCounts.get('music.bso')).toBe(1);
   });
 
   it('keeps separate counts for a hide filter saved next to a top filter with the same text', async () => {
     const useCatalogFiltersStore = await loadStore();
 
     useCatalogFiltersStore.getState().setFilterItems([createFilterItem('cats')] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
     // Same sequence as the filters modal's save
     useCatalogFiltersStore.getState().saveAndApplyFilters([createFilterItem('cats', { hide: false, top: true }), createFilterItem('cats')] as never);
     useCatalogFiltersStore.getState().resetCountsForCurrentCommunity();
-    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true }, 'cid-1', 'music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: true, top: false }, 'cid-1', 'music.eth');
+    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: false, top: true }, 'cid-1', 'music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount({ text: 'cats', hide: true, top: false }, 'cid-1', 'music.bso');
 
     const { filterItems, filteredCount } = useCatalogFiltersStore.getState();
-    expect(filterItems[0].communityCounts.get('music.eth')).toBe(1);
-    expect(filterItems[1].communityCounts.get('music.eth')).toBe(1);
+    expect(filterItems[0].communityCounts.get('music.bso')).toBe(1);
+    expect(filterItems[1].communityCounts.get('music.bso')).toBe(1);
     expect(filteredCount).toBe(1);
   });
 
@@ -210,41 +210,41 @@ describe('useCatalogFiltersStore', () => {
     const catsTop = { text: 'cats', hide: false, top: true };
 
     useCatalogFiltersStore.getState().setFilterItems([createFilterItem('cats', { ...catsTop }), createFilterItem('cats', { ...catsTop })] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount({ ...catsTop, occurrence: 1 }, 'cid-0', 'tech.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount({ ...catsTop, occurrence: 1 }, 'cid-0', 'tech.bso');
     useCatalogFiltersStore
       .getState()
       .saveAndApplyFilters([createFilterItem('cats', { ...catsTop, color: 'red' }), createFilterItem('cats', { ...catsTop, color: 'blue' })] as never);
     useCatalogFiltersStore.getState().resetCountsForCurrentCommunity();
-    useCatalogFiltersStore.getState().incrementFilterCount({ ...catsTop, occurrence: 0 }, 'cid-1', 'music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount({ ...catsTop, occurrence: 1 }, 'cid-1', 'music.eth');
+    useCatalogFiltersStore.getState().incrementFilterCount({ ...catsTop, occurrence: 0 }, 'cid-1', 'music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount({ ...catsTop, occurrence: 1 }, 'cid-1', 'music.bso');
 
     const { filterItems } = useCatalogFiltersStore.getState();
-    expect(filterItems[0].communityCounts.get('music.eth')).toBe(1);
-    expect(filterItems[1].communityCounts.get('music.eth')).toBe(1);
+    expect(filterItems[0].communityCounts.get('music.bso')).toBe(1);
+    expect(filterItems[1].communityCounts.get('music.bso')).toBe(1);
     // Each saved row kept the counts of its own row
-    expect(filterItems[0].communityCounts.get('tech.eth')).toBeUndefined();
-    expect(filterItems[1].communityCounts.get('tech.eth')).toBe(1);
+    expect(filterItems[0].communityCounts.get('tech.bso')).toBeUndefined();
+    expect(filterItems[1].communityCounts.get('tech.bso')).toBe(1);
   });
 
   it('switches current boards, recalculates counts, and resets only the active board counters', async () => {
     const useCatalogFiltersStore = await loadStore();
 
     useCatalogFiltersStore.getState().setFilterItems([createFilterItem('spam')] as never);
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-1', 'music.eth');
-    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-2', 'tech.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-1', 'music.bso');
+    useCatalogFiltersStore.getState().incrementFilterCount(SPAM_FILTER, 'cid-2', 'tech.bso');
 
     expect(useCatalogFiltersStore.getState().getFilteredCountForCurrentCommunity()).toBe(1);
 
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('tech.eth');
-    expect(useCatalogFiltersStore.getState().currentCommunityAddress).toBe('tech.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('tech.bso');
+    expect(useCatalogFiltersStore.getState().currentCommunityAddress).toBe('tech.bso');
     expect(useCatalogFiltersStore.getState().getFilteredCountForCurrentCommunity()).toBe(1);
 
     useCatalogFiltersStore.getState().resetCountsForCurrentCommunity();
     expect(useCatalogFiltersStore.getState().getFilteredCountForCurrentCommunity()).toBe(0);
 
-    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.eth');
+    useCatalogFiltersStore.getState().setCurrentCommunityAddress('music.bso');
     expect(useCatalogFiltersStore.getState().getFilteredCountForCurrentCommunity()).toBe(1);
 
     useCatalogFiltersStore.getState().clearSearchFilter();

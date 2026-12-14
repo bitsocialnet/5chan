@@ -126,7 +126,7 @@ const getSearchUrl = (provider: SearchProvider, query: string, page: number, pos
   return url.toString();
 };
 
-const fetchProviderJson = async (url: string): Promise<unknown> => {
+const fetchProviderJson = async (url: string, allowNotFound = false): Promise<unknown> => {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 15_000);
   try {
@@ -134,6 +134,7 @@ const fetchProviderJson = async (url: string): Promise<unknown> => {
       headers: { Accept: 'application/json' },
       signal: controller.signal,
     });
+    if (allowNotFound && response.status === 404) return null;
     if (!response.ok) throw new Error(`Search provider returned ${response.status}`);
     return await response.json();
   } finally {
@@ -141,21 +142,17 @@ const fetchProviderJson = async (url: string): Promise<unknown> => {
   }
 };
 
-const fetchIndexedPost = async (provider: SearchProvider, cid: string): Promise<IndexedPost | null> => {
-  try {
-    const result = await fetchProviderJson(getApiUrl(provider, `api/posts/${encodeURIComponent(cid)}`).toString());
-    const post = (result as { post?: unknown } | null)?.post;
-    return isIndexedPost(post) ? post : null;
-  } catch {
-    // A thread OP that cannot be loaded only costs the reply its thread context.
-    return null;
-  }
+export const fetchIndexedPost = async (provider: SearchProvider, cid: string): Promise<IndexedPost | null> => {
+  const result = await fetchProviderJson(getApiUrl(provider, `api/posts/${encodeURIComponent(cid)}`).toString(), true);
+  const post = (result as { post?: unknown } | null)?.post;
+  return isIndexedPost(post) ? post : null;
 };
 
 /** Reply matches are rendered under their thread OP, so every distinct thread of the page is fetched once. */
 const fetchThreadPosts = async (provider: SearchProvider, posts: IndexedPost[]): Promise<Record<string, IndexedPost>> => {
   const threadCids = [...new Set(posts.filter((post) => post.depth > 0 && post.post_cid !== post.cid).map((post) => post.post_cid))];
-  const threadPosts = await Promise.all(threadCids.map((cid) => fetchIndexedPost(provider, cid)));
+  // A thread OP that cannot be loaded only costs the reply its thread context.
+  const threadPosts = await Promise.all(threadCids.map((cid) => fetchIndexedPost(provider, cid).catch(() => null)));
 
   return Object.fromEntries(threadPosts.filter((post) => post !== null).map((post) => [post.cid, post]));
 };

@@ -11,9 +11,9 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 const testState = vi.hoisted(() => ({
   communities: {} as Record<string, { rules?: string[]; shortAddress?: string; state?: string; title?: string }>,
   directories: [
-    { address: 'anime-posting.eth', title: '/a/ - Anime & Manga' },
-    { address: 'random-posting.eth', title: '/b/ - Random' },
-    { address: 'flash-posting.eth', title: '/f/ - Flash' },
+    { address: 'anime-posting.bso', title: '/a/ - Anime & Manga' },
+    { address: 'random-posting.bso', title: '/b/ - Random' },
+    { address: 'flash-posting.bso', title: '/f/ - Flash' },
   ] as Array<{ address: string; title?: string; directoryCode?: string }>,
   directoryDefaults: {
     directories: {
@@ -104,9 +104,9 @@ describe('Rules', () => {
     vi.clearAllMocks();
     testState.communities = {};
     testState.directories = [
-      { address: 'anime-posting.eth', title: '/a/ - Anime & Manga' },
-      { address: 'random-posting.eth', title: '/b/ - Random' },
-      { address: 'flash-posting.eth', title: '/f/ - Flash' },
+      { address: 'anime-posting.bso', title: '/a/ - Anime & Manga' },
+      { address: 'random-posting.bso', title: '/b/ - Random' },
+      { address: 'flash-posting.bso', title: '/f/ - Flash' },
     ];
     testState.directoryDefaults = {
       directories: {
@@ -163,7 +163,7 @@ describe('Rules', () => {
     await renderRules('/rules#b');
     expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
 
-    testState.directories = [{ address: 'animals-posting.eth', title: '/an/ - Animals & Nature', directoryCode: 'an' }, ...testState.directories];
+    testState.directories = [{ address: 'animals-posting.bso', title: '/an/ - Animals & Nature', directoryCode: 'an' }, ...testState.directories];
     testState.directoryDefaults = {
       directories: {
         ...testState.directoryDefaults.directories,
@@ -178,63 +178,63 @@ describe('Rules', () => {
 
   it('ignores address hashes instead of resolving them to directory rules or P2P rules', async () => {
     testState.communities = {
-      'anime-posting.eth': {
+      'anime-posting.bso': {
         rules: ['P2P address rules should not render from a hash.'],
-        shortAddress: 'anime-posting.eth',
+        shortAddress: 'anime-posting.bso',
         state: 'succeeded',
       },
     };
 
-    await renderRules('/rules#anime-posting.eth');
+    await renderRules('/rules#anime-posting.bso');
 
     expect(scrollIntoViewMock).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain('Rules for: anime-posting.eth');
+    expect(container.textContent).not.toContain('Rules for: anime-posting.bso');
     expect(container.textContent).not.toContain('P2P address rules should not render from a hash.');
   });
 
   it('loads a board over P2P when an address is submitted in the loader', async () => {
     testState.communities = {
-      'custom-board.eth': {
+      'custom-board.bso': {
         rules: ['No spamming.'],
-        shortAddress: 'custom-board.eth',
+        shortAddress: 'custom-board.bso',
         state: 'succeeded',
       },
     };
 
     await renderRules();
-    await submitBoardAddress('custom-board.eth');
+    await submitBoardAddress('custom-board.bso');
 
-    expect(container.textContent).toContain('Rules for: custom-board.eth');
+    expect(container.textContent).toContain('Rules for: custom-board.bso');
     expect(container.textContent).toContain('No spamming.');
   });
 
   it('clears a loaded P2P rules box when navigating to a directory hash link', async () => {
     testState.communities = {
-      'custom-board.eth': {
+      'custom-board.bso': {
         rules: ['No spamming.'],
-        shortAddress: 'custom-board.eth',
+        shortAddress: 'custom-board.bso',
         state: 'succeeded',
       },
     };
 
     await renderRules();
-    await submitBoardAddress('custom-board.eth');
-    expect(container.textContent).toContain('Rules for: custom-board.eth');
+    await submitBoardAddress('custom-board.bso');
+    expect(container.textContent).toContain('Rules for: custom-board.bso');
 
     const link = container.querySelector('a[href="/rules#a"]') as HTMLAnchorElement;
     await act(async () => {
       link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     });
 
-    expect(container.textContent).not.toContain('Rules for: custom-board.eth');
+    expect(container.textContent).not.toContain('Rules for: custom-board.bso');
     expect(scrollIntoViewMock).toHaveBeenCalled();
   });
 
   it('keeps a cleared P2P rules box cleared when navigating back to the hash it was loaded under', async () => {
     testState.communities = {
-      'custom-board.eth': {
+      'custom-board.bso': {
         rules: ['No spamming.'],
-        shortAddress: 'custom-board.eth',
+        shortAddress: 'custom-board.bso',
         state: 'succeeded',
       },
     };
@@ -247,8 +247,8 @@ describe('Rules', () => {
     await act(async () => {
       root.render(createElement(MemoryRouter, { initialEntries: ['/rules'] }, createElement(NavigateCapture), createElement(Rules)));
     });
-    await submitBoardAddress('custom-board.eth');
-    expect(container.textContent).toContain('Rules for: custom-board.eth');
+    await submitBoardAddress('custom-board.bso');
+    expect(container.textContent).toContain('Rules for: custom-board.bso');
 
     const link = container.querySelector('a[href="/rules#a"]') as HTMLAnchorElement;
     await act(async () => {
@@ -258,18 +258,18 @@ describe('Rules', () => {
       navigate?.(-1);
     });
 
-    expect(container.textContent).not.toContain('Rules for: custom-board.eth');
+    expect(container.textContent).not.toContain('Rules for: custom-board.bso');
   });
 
   it('shows a friendly loading state string while a board is downloading from peers', async () => {
     testState.communities = {
-      'custom-board.eth': {
+      'custom-board.bso': {
         state: 'fetching-ipns',
       },
     };
 
     await renderRules();
-    await submitBoardAddress('custom-board.eth');
+    await submitBoardAddress('custom-board.bso');
 
     expect(container.textContent).toContain('Downloading board from peers');
     expect(container.textContent).not.toContain('loading...');
@@ -293,7 +293,7 @@ describe('Rules', () => {
     expect(window.scrollTo).toHaveBeenCalled();
 
     vi.mocked(window.scrollTo).mockClear();
-    testState.directories = [...testState.directories, { address: 'travel-posting.eth', title: '/trv/ - Travel', directoryCode: 'trv' }];
+    testState.directories = [...testState.directories, { address: 'travel-posting.bso', title: '/trv/ - Travel', directoryCode: 'trv' }];
     testState.directoryDefaults = {
       directories: {
         ...testState.directoryDefaults.directories,
@@ -308,16 +308,16 @@ describe('Rules', () => {
 
   it('toggles the loader action to Clear, which removes the loaded rules and empties the input', async () => {
     testState.communities = {
-      'custom-board.eth': {
+      'custom-board.bso': {
         rules: ['No spamming.'],
-        shortAddress: 'custom-board.eth',
+        shortAddress: 'custom-board.bso',
         state: 'succeeded',
       },
     };
 
     await renderRules();
-    await submitBoardAddress('custom-board.eth');
-    expect(container.textContent).toContain('Rules for: custom-board.eth');
+    await submitBoardAddress('custom-board.bso');
+    expect(container.textContent).toContain('Rules for: custom-board.bso');
 
     const clearButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Clear');
     expect(clearButton).toBeTruthy();
@@ -326,7 +326,7 @@ describe('Rules', () => {
       clearButton?.click();
     });
 
-    expect(container.textContent).not.toContain('Rules for: custom-board.eth');
+    expect(container.textContent).not.toContain('Rules for: custom-board.bso');
     expect((container.querySelector('input[type="text"]') as HTMLInputElement).value).toBe('');
   });
 });

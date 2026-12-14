@@ -447,10 +447,12 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'Why are my (You)s missing on another device?',
         answer: (
           <>
-            5chan adds <code>(You)</code> to quotes of your posts by checking the post history stored on your device. Posts made on another device or browser are not in
-            that history, and most boards replace your address with a per-thread or per-reply ID, so 5chan cannot recognize them as yours. On the device you posted from,
-            use Download Backup in the advanced settings, then use Import Backup here. The import is a separate copy, so posts made from this device before the import
-            keep their <code>(You)</code> only while the earlier copy is selected in the advanced settings.
+            5chan adds <code>(You)</code> to quotes of your posts. It recognizes them by the posting key stored in your browser, and every device or browser creates its
+            own key, so it cannot recognize posts made from another one. To share one key, use Download Backup in the advanced settings on the device you posted from,
+            then use Import Backup here. Each device then recognizes posts made from the other, except on boards that replace your address with a per-thread or per-reply
+            ID. Unless such a board still runs older software that marks your posts, 5chan only knows the posts in this browser's history there, so posts made from the
+            other device after the backup are not recognized until you import a newer one, which updates the copy you imported before. The import is a separate copy, so
+            posts made from this device before the import keep their <code>(You)</code> only while the earlier copy is selected in the advanced settings.
           </>
         ),
       },
@@ -691,8 +693,8 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'What are .bso addresses?',
         answer: (
           <>
-            <code>.bso</code> names are readable Bitsocial names that resolve to public keys through Bitsocial TXT records. 5chan also recognizes some legacy or
-            compatible crypto-domain aliases, but the current Bitsocial-first naming is <code>.bso</code>.
+            <code>.bso</code> names are readable Bitsocial names that resolve to public keys through Bitsocial TXT records in the <code>.bso</code> registry on Ethereum.
+            A <code>.bso</code> name is not an alias of any other name.
           </>
         ),
       },

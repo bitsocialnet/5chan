@@ -8,7 +8,7 @@ describe('getBoardCodeGroups', () => {
     const result = getBoardCodeGroups(getFallbackDirectoriesData().communities);
 
     expect(result.publishedCodes).toEqual([]);
-    expect(result.groups).toBe(BOARD_CODE_GROUPS);
+    expect(result.groups).toEqual(BOARD_CODE_GROUPS);
     expect(result.codes).toEqual(getAllBoardCodes());
   });
 
@@ -22,8 +22,9 @@ describe('getBoardCodeGroups', () => {
 
     expect(result.publishedCodes).toEqual(['diyaudio', 'zines']);
     expect(result.groups.at(-1)).toEqual(['diyaudio', 'zines']);
-    expect(result.groups.slice(0, -1)).toEqual(BOARD_CODE_GROUPS);
-    expect(result.codes).toEqual([...getAllBoardCodes(), 'diyaudio', 'zines']);
+    expect(result.codes).toContain('biz');
+    expect(result.codes).toContain('cgl');
+    expect(result.codes).not.toContain('mu');
   });
 });
 

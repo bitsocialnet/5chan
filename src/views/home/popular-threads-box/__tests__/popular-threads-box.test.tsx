@@ -29,6 +29,7 @@ const testState = vi.hoisted(() => ({
       }>
     | undefined,
   popularPosts: [] as Array<{
+    author?: { address: string };
     cid: string;
     communityAddress: string;
     content: string;
@@ -39,6 +40,7 @@ const testState = vi.hoisted(() => ({
   providerPopularPosts: [] as unknown[],
   providerSnapshot: null as unknown,
   account: { id: 'account' } as unknown,
+  rolesByCommunity: {} as Record<string, Record<string, { role: string }>>,
 }));
 
 // The app requests each result once, so every render reads the same promise.
@@ -78,6 +80,12 @@ vi.mock('../../../../hooks/use-community-identifiers', () => ({
   },
 }));
 
+// A board missing here is one the communities store has not loaded.
+vi.mock('../../../../hooks/use-stable-community', () => ({
+  useCommunityField: (address: string | undefined, selector: (community: { roles: Record<string, { role: string }> }) => unknown) =>
+    address && testState.rolesByCommunity[address] ? selector({ roles: testState.rolesByCommunity[address] }) : undefined,
+}));
+
 vi.mock('../../../../hooks/use-state-string', () => ({
   useFeedStateString: vi.fn(() => testState.feedStateString),
 }));
@@ -100,9 +108,9 @@ vi.mock('../../box-modal', () => ({
 }));
 
 const directories = [
-  { address: 'music-posting.eth', title: '/mu/ - Music' },
-  { address: 'tech-posting.eth', title: '/g/ - Technology' },
-  { address: 'tv-posting.eth', title: '/tv/ - Television & Film Directory' },
+  { address: 'music-posting.bso', title: '/mu/ - Music' },
+  { address: 'tech-posting.bso', title: '/g/ - Technology' },
+  { address: 'tv-posting.bso', title: '/tv/ - Television & Film Directory' },
 ];
 
 let container: HTMLDivElement;
@@ -127,11 +135,12 @@ describe('PopularThreadsBox', () => {
     testState.providerPopularPosts = [];
     testState.providerSnapshot = null;
     testState.account = { id: 'account' };
+    testState.rolesByCommunity = {};
     useStatsProvidersStore.setState({ usePureP2PStats: false });
     testState.popularPosts = [
       {
         cid: 'thread-1',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'thread content',
         link: 'https://cdn.example/thread-1.jpg',
         thumbnailUrl: 'https://cdn.example/thread-1-thumb.jpg',
@@ -171,7 +180,7 @@ describe('PopularThreadsBox', () => {
     testState.popularPosts = [
       {
         cid: 'thread-markers',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: '>we got 5chan before Half Life 3\n*poisons u*',
         link: 'https://cdn.example/thread-markers.jpg',
         thumbnailUrl: 'https://cdn.example/thread-markers-thumb.jpg',
@@ -204,11 +213,27 @@ describe('PopularThreadsBox', () => {
     expect(container.textContent).toContain('typed title: [dice=1d6] syntax');
   });
 
+  it('drops BBCode tags unless the board shows the author is not staff', async () => {
+    testState.rolesByCommunity = { 'music-posting.bso': { 'mod-address': { role: 'moderator' } } };
+    const thread = { ...testState.popularPosts[0], content: '[b][color=red]Rules[/color][/b] [u]here[/u]', title: '' };
+    testState.popularPosts = [
+      { ...thread, author: { address: 'mod-address' }, cid: 'thread-staff' },
+      { ...thread, author: { address: 'user-address' }, cid: 'thread-user' },
+      // tech-posting.bso is not in the store yet, as on a stats provider's list.
+      { ...thread, author: { address: 'user-address' }, cid: 'thread-unloaded-board', communityAddress: 'tech-posting.bso' },
+    ];
+
+    await renderPopularThreadsBox();
+
+    const previews = [...container.querySelectorAll('[class*="threadContent"]')].map((preview) => preview.textContent);
+    expect(previews).toEqual(['Rules here', '[b][color=red]Rules[/color][/b] [u]here[/u]', 'Rules here']);
+  });
+
   it('does not show a stale directory suffix in board titles', async () => {
     testState.popularPosts = [
       {
         cid: 'thread-tv',
-        communityAddress: 'tv-posting.eth',
+        communityAddress: 'tv-posting.bso',
         content: 'thread content',
         link: 'https://cdn.example/thread-tv.jpg',
         thumbnailUrl: 'https://cdn.example/thread-tv-thumb.jpg',
@@ -284,7 +309,7 @@ describe('PopularThreadsBox', () => {
     await renderPopularThreadsBox();
 
     expect(container.textContent).toContain('Downloading boards');
-    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['music-posting.eth', 'tech-posting.eth', 'tv-posting.eth']);
+    expect(vi.mocked(useFeedStateString)).toHaveBeenCalledWith(['music-posting.bso', 'tech-posting.bso', 'tv-posting.bso']);
   });
 
   it('still loads boards after a reload when the worksafe-only and nsfw-only options were both saved as on', async () => {
@@ -304,7 +329,7 @@ describe('PopularThreadsBox', () => {
         );
       });
 
-      expect(testState.requestedCommunityIdentifiers[0]).toEqual(['music-posting.eth', 'tech-posting.eth', 'tv-posting.eth']);
+      expect(testState.requestedCommunityIdentifiers[0]).toEqual(['music-posting.bso', 'tech-posting.bso', 'tv-posting.bso']);
     } finally {
       vi.doUnmock('../../../../lib/utils/media-utils');
       localStorage.clear();

@@ -134,7 +134,7 @@ const basePostMenu = {
   parentCid: undefined as string | undefined,
   postCid: 'cid-1',
   removed: false,
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   thumbnailUrl: undefined as string | undefined,
 };
 

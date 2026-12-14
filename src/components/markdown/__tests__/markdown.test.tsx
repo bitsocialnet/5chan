@@ -15,7 +15,7 @@ type TestComment = {
 
 const testState = vi.hoisted(() => ({
   comments: {} as Record<string, TestComment>,
-  directories: [{ address: 'music-posting.eth', name: 'music-posting.bso', title: '/mu/ - Music' }] as Array<{
+  directories: [{ address: 'music-posting.bso', name: 'music-posting.bso', title: '/mu/ - Music' }] as Array<{
     address: string;
     directoryCode?: string;
     name?: string;
@@ -255,7 +255,7 @@ describe('Markdown', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.comments = {};
-    testState.directories = [{ address: 'music-posting.eth', name: 'music-posting.bso', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', name: 'music-posting.bso', title: '/mu/ - Music' }];
     testState.typesetCalls = [];
     testState.embeddableHosts = new Set<string>();
     testState.cidToNumber = {};
@@ -357,7 +357,7 @@ describe('Markdown', () => {
   it('renders greentext for any leading marker run while preserving quote links', async () => {
     await renderMarkdown({
       content: '>green line\n>>test\n>>>>>>>test\n>>42\n>>>/fit/',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
 
     expect(Array.from(container.querySelectorAll('.greentext')).map((node) => node.textContent)).toEqual(['>green line', '>>test', '>>>>>>>test']);
@@ -380,7 +380,7 @@ describe('Markdown', () => {
     ['>>>/biz/test', '/biz/catalog?s=test'],
     ['>>>/biz/test-term', '/biz/catalog?s=test-term'],
     ['>>>/biz/test_term', '/biz/catalog?s=test_term'],
-    ['>>>/board.eth/test', '/board.eth/catalog?s=test'],
+    ['>>>/board.bso/test', '/board.bso/catalog?s=test'],
   ])('renders board search path %s as a catalog search hash link', async (quoteLink, href) => {
     await renderMarkdown({
       content: `see ${quoteLink}.`,
@@ -518,7 +518,7 @@ describe('Markdown', () => {
       'comment-42': 42,
     };
     testState.numberToCid = {
-      'music-posting.eth': {
+      'music-posting.bso': {
         42: 'comment-42',
       },
     };
@@ -527,7 +527,7 @@ describe('Markdown', () => {
     await renderMarkdown({
       content: '>>42',
       postCid: 'comment-42',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
 
     const quotePreview = container.querySelector('[data-testid="reply-quote-preview"]');
@@ -614,7 +614,7 @@ describe('Markdown', () => {
   it('renders lazy same-board and cross-board number quotes when the cid is not cached', async () => {
     await renderMarkdown({
       content: '>>42 >>>/fit/77',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
 
     const lazyLinks = Array.from(container.querySelectorAll('[data-testid="external-number-quote-link"]'));
@@ -624,7 +624,7 @@ describe('Markdown', () => {
   it('keeps punctuation that follows a cross-board number quote as text', async () => {
     await renderMarkdown({
       content: 'Moved to >>>/trash/123, see >>>/fit/77.',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
 
     const lazyLinks = Array.from(container.querySelectorAll('[data-testid="external-number-quote-link"]'));
@@ -636,7 +636,7 @@ describe('Markdown', () => {
     await renderMarkdown({
       content: '>>161 >>42',
       postCid: 'thread-cid',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       purgedQuoteNumbers: new Set([161]),
     });
 
@@ -647,14 +647,14 @@ describe('Markdown', () => {
   });
 
   it('strikes through a purged quote whose number was cached before the purge', async () => {
-    testState.numberToCid = { 'music-posting.eth': { 161: 'purged-161' } };
+    testState.numberToCid = { 'music-posting.bso': { 161: 'purged-161' } };
     testState.cidToNumber = { 'purged-161': 161 };
     testState.comments = { 'purged-161': { cid: 'purged-161', number: 161 } };
 
     await renderMarkdown({
       content: '>>161',
       postCid: 'thread-cid',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       purgedQuoteNumbers: new Set([161]),
     });
 
@@ -665,13 +665,13 @@ describe('Markdown', () => {
     // #2 lives in another thread: its number->cid mapping is registered, but the comment body is not
     // cached. It must NOT render the lazy external link (cid is known); it renders the quote preview
     // with the cid so the body can be fetched on hover instead of staying inert.
-    testState.numberToCid = { 'music-posting.eth': { 2: 'comment-2' } };
+    testState.numberToCid = { 'music-posting.bso': { 2: 'comment-2' } };
     testState.cidToNumber = { 'comment-2': 2 };
 
     await renderMarkdown({
       content: '>>2',
       postCid: 'thread-cid',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     });
 
     expect(container.querySelector('[data-testid="external-number-quote-link"]')).toBeNull();
@@ -800,8 +800,8 @@ describe('Markdown', () => {
   describe('math tags on /sci/', () => {
     const useSciDirectory = () => {
       testState.directories = [
-        { address: 'music-posting.eth', name: 'music-posting.bso', title: '/mu/ - Music' },
-        { address: 'science-and-math.eth', directoryCode: 'sci', name: 'science-and-math.bso', title: '/sci/ - Science & Math' },
+        { address: 'music-posting.bso', name: 'music-posting.bso', title: '/mu/ - Music' },
+        { address: 'science-and-math.bso', directoryCode: 'sci', name: 'science-and-math.bso', title: '/sci/ - Science & Math' },
       ];
     };
 

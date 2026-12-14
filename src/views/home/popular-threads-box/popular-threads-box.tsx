@@ -21,6 +21,9 @@ import usePrefetchIntent from '../../../hooks/use-prefetch-intent';
 import { usePromiseResult } from '../../../hooks/use-promise-result';
 import { CATALOG_PREVIEW_MARKDOWN_OPTIONS, removeMarkdown } from '../../../lib/utils/post-utils';
 import { stripPostOptionMarkers } from '../../../lib/utils/post-option-markers';
+import { stripBbcode } from '../../../lib/utils/bbcode-utils';
+import { hasModQueueAccessRole } from '../../../lib/utils/mod-access';
+import { useCommunityField } from '../../../hooks/use-stable-community';
 import { getDirectoryCodeForIdentifier } from '../../../lib/code-tags';
 
 interface PopularThreadProps {
@@ -37,8 +40,9 @@ const PopularThreadsLoading = ({ boardAddresses }: { boardAddresses: string[] })
   return <LoadingEllipsis string={loadingStateString} />;
 };
 
-const getContentPreview = (content: string, directoryCode: string | undefined, timestamp: number | undefined, maxLength = 99) => {
-  const plainText = removeMarkdown(stripPostOptionMarkers(content, { directoryCode, timestamp }), CATALOG_PREVIEW_MARKDOWN_OPTIONS)
+const getContentPreview = (content: string, directoryCode: string | undefined, timestamp: number | undefined, stripsBbcode: boolean, maxLength = 99) => {
+  const markerFreeContent = stripPostOptionMarkers(content, { directoryCode, timestamp });
+  const plainText = removeMarkdown(stripsBbcode ? stripBbcode(markerFreeContent) : markerFreeContent, CATALOG_PREVIEW_MARKDOWN_OPTIONS)
     .trim()
     .replaceAll('&nbsp;', '')
     .replace(/\n\n/g, '\n')
@@ -50,11 +54,18 @@ const getContentPreview = (content: string, directoryCode: string | undefined, t
 
 const PopularThreadCard = memo(
   ({ post, boardTitle, boardPath, directoryCode }: PopularThreadProps) => {
-    const { cid, content, timestamp, title } = post || {};
+    const { author, cid, content, timestamp, title } = post || {};
+    const communityAddress = getCommentCommunityAddress(post);
+    // Undefined until the board is in the store, which a stats provider's list never waits for; null once its roles
+    // show the author has none.
+    const authorRole = useCommunityField(communityAddress, (community) => community?.roles?.[author?.address]?.role ?? null);
+    // A staff post renders its BBCode in the thread, so the preview keeps only the tagged text. Unknown roles strip
+    // the tags too: a short preview loses little from a user's literal tags, while raw staff markup reads as broken.
+    const stripsBbcode = authorRole === undefined || hasModQueueAccessRole(authorRole ?? undefined);
     // A body that is only a fortune or dice marker has no preview, so the title gets no `: ` after it.
-    const contentPreview = content ? getContentPreview(content, directoryCode, timestamp, 99) : '';
+    const contentPreview = content ? getContentPreview(content, directoryCode, timestamp, stripsBbcode, 99) : '';
     const commentMediaInfo = getCommentCoverMediaInfo(post);
-    const prefetchThread = usePrefetchIntent({ commentCid: cid, communityAddress: getCommentCommunityAddress(post) });
+    const prefetchThread = usePrefetchIntent({ commentCid: cid, communityAddress });
 
     return (
       <div className={styles.popularThread} key={cid}>

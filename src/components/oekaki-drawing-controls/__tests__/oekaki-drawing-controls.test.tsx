@@ -3,22 +3,17 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OekakiDrawingControls from '../oekaki-drawing-controls';
-import { OEKAKI_MOBILE_PORTRAIT_MESSAGE, OEKAKI_WEB_DOWNLOAD_MESSAGE } from '../../../lib/oekaki/oekaki-copy';
+import { OEKAKI_DOWNLOAD_MESSAGE, OEKAKI_MOBILE_PORTRAIT_MESSAGE } from '../../../lib/oekaki/oekaki-copy';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  runtime: 'web' as 'web' | 'electron' | 'android',
   loadTegakiMock: vi.fn(),
   openMock: vi.fn(),
   flattenMock: vi.fn(),
   destroyMock: vi.fn(),
   onOpenImageLoadedMock: vi.fn(),
-}));
-
-vi.mock('../../../lib/media-hosting/show-upload-controls', () => ({
-  getMediaHostingRuntime: () => testState.runtime,
 }));
 
 vi.mock('../../../lib/oekaki/tegaki-loader', () => ({
@@ -74,11 +69,11 @@ class MockImage {
   }
 }
 
-const renderControls = async () => {
+const renderControls = async ({ canAttach = true }: { canAttach?: boolean } = {}) => {
   const onAttachDrawing = vi.fn<(file: File) => void>();
   const onDetachDrawing = vi.fn<(file: File) => void>();
   await act(async () => {
-    root.render(createElement(OekakiDrawingControls, { onAttachDrawing, onDetachDrawing }));
+    root.render(createElement(OekakiDrawingControls, { canAttach, onAttachDrawing, onDetachDrawing }));
   });
   return { onAttachDrawing, onDetachDrawing };
 };
@@ -114,7 +109,6 @@ const triggerTegakiDone = async () => {
 describe('OekakiDrawingControls', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    testState.runtime = 'web';
     testState.openMock.mockReset();
     testState.flattenMock.mockReset();
     testState.destroyMock.mockReset();
@@ -211,12 +205,12 @@ describe('OekakiDrawingControls', () => {
     expect(getButton('Draw').disabled).toBe(false);
   });
 
-  it('downloads the web drawing only after confirmation', async () => {
-    await renderControls();
+  it('downloads the drawing only after confirmation when the form cannot upload it', async () => {
+    await renderControls({ canAttach: false });
     await clickButton('Draw');
     await triggerTegakiDone();
 
-    expect(globalThis.confirm).toHaveBeenCalledWith(OEKAKI_WEB_DOWNLOAD_MESSAGE);
+    expect(globalThis.confirm).toHaveBeenCalledWith(OEKAKI_DOWNLOAD_MESSAGE);
     expect(testState.destroyMock).toHaveBeenCalledTimes(1);
     expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledTimes(1);
     expect(URL.createObjectURL).toHaveBeenCalledOnce();
@@ -276,24 +270,22 @@ describe('OekakiDrawingControls', () => {
     expect(getButton('Draw').disabled).toBe(false);
   });
 
-  it('does not download the web drawing when confirmation is cancelled', async () => {
+  it('does not download the drawing when confirmation is cancelled', async () => {
     Object.defineProperty(globalThis, 'confirm', {
       configurable: true,
       value: vi.fn(() => false),
     });
 
-    await renderControls();
+    await renderControls({ canAttach: false });
     await clickButton('Draw');
     await triggerTegakiDone();
 
-    expect(globalThis.confirm).toHaveBeenCalledWith(OEKAKI_WEB_DOWNLOAD_MESSAGE);
+    expect(globalThis.confirm).toHaveBeenCalledWith(OEKAKI_DOWNLOAD_MESSAGE);
     expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
     expect(URL.createObjectURL).not.toHaveBeenCalled();
   });
 
-  it('attaches the finished drawing to the form instead of uploading it', async () => {
-    testState.runtime = 'electron';
-
+  it('attaches the finished drawing to the form, which uploads it on Post', async () => {
     const { onAttachDrawing } = await renderControls();
     await clickButton('Draw');
     await triggerTegakiDone();
@@ -302,11 +294,10 @@ describe('OekakiDrawingControls', () => {
     expect(onAttachDrawing.mock.calls[0][0]).toBeInstanceOf(File);
     expect(onAttachDrawing.mock.calls[0][0].type).toBe('image/png');
     expect(globalThis.confirm).not.toHaveBeenCalled();
+    expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
   });
 
   it('replaces the attachment with an edited drawing and detaches the current one on Clear', async () => {
-    testState.runtime = 'android';
-
     const { onAttachDrawing, onDetachDrawing } = await renderControls();
     await clickButton('Draw');
     await triggerTegakiDone();
@@ -320,8 +311,8 @@ describe('OekakiDrawingControls', () => {
     expect(getButton('Clear').disabled).toBe(true);
   });
 
-  it('keeps web drawings out of the form, where they are downloaded instead', async () => {
-    const { onAttachDrawing, onDetachDrawing } = await renderControls();
+  it('keeps drawings out of a form that cannot upload them, where they are downloaded instead', async () => {
+    const { onAttachDrawing, onDetachDrawing } = await renderControls({ canAttach: false });
     await clickButton('Draw');
     await triggerTegakiDone();
     await clickButton('Clear');
@@ -331,8 +322,6 @@ describe('OekakiDrawingControls', () => {
   });
 
   it('starts edited drawings from a fresh Tegaki session with the saved image loaded', async () => {
-    testState.runtime = 'electron';
-
     await renderControls();
     await clickButton('Draw');
     await triggerTegakiDone();
@@ -345,8 +334,6 @@ describe('OekakiDrawingControls', () => {
   });
 
   it('destroys Tegaki when an edited drawing cannot be loaded', async () => {
-    testState.runtime = 'electron';
-
     await renderControls();
     await clickButton('Draw');
     await triggerTegakiDone();

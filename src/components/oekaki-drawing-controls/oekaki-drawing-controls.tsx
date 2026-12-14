@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { getMediaHostingRuntime } from '../../lib/media-hosting/show-upload-controls';
 import { loadTegaki, TEGAKI_DRAWING_FILE_NAME, type TegakiGlobal } from '../../lib/oekaki/tegaki-loader';
-import { OEKAKI_MOBILE_PORTRAIT_MESSAGE, OEKAKI_WEB_DOWNLOAD_MESSAGE } from '../../lib/oekaki/oekaki-copy';
+import { OEKAKI_DOWNLOAD_MESSAGE, OEKAKI_MOBILE_PORTRAIT_MESSAGE } from '../../lib/oekaki/oekaki-copy';
 import styles from './oekaki-drawing-controls.module.css';
 
 const DEFAULT_DIMENSION = '400';
@@ -12,6 +11,8 @@ const PNG_MIME_TYPE = 'image/png';
 interface OekakiDrawingControlsProps {
   disabled?: boolean;
   className?: string;
+  /** Whether the form can upload an attached file here; when it cannot, the drawing is offered as a download instead. */
+  canAttach: boolean;
   /** Attaches the finished drawing to the form; it is uploaded with the post, like a chosen file. */
   onAttachDrawing: (file: File) => void;
   /** Drops the drawing from the form if it is still the attachment. */
@@ -82,7 +83,7 @@ const destroyTegaki = (tegaki: TegakiGlobal): void => {
   }
 };
 
-const OekakiDrawingControls = ({ disabled = false, className, onAttachDrawing, onDetachDrawing }: OekakiDrawingControlsProps) => {
+const OekakiDrawingControls = ({ disabled = false, className, canAttach, onAttachDrawing, onDetachDrawing }: OekakiDrawingControlsProps) => {
   const [width, setWidth] = useState(DEFAULT_DIMENSION);
   const [height, setHeight] = useState(DEFAULT_DIMENSION);
   const [saveReplay, setSaveReplay] = useState(true);
@@ -91,7 +92,6 @@ const OekakiDrawingControls = ({ disabled = false, className, onAttachDrawing, o
   const [isTegakiOpen, setIsTegakiOpen] = useState(false);
   const [isSavingDrawing, setIsSavingDrawing] = useState(false);
   const tegakiSessionOpenRef = useRef(false);
-  const runtime = getMediaHostingRuntime();
   const isBusy = disabled || isOpening || isTegakiOpen || isSavingDrawing;
   const hasDrawing = drawingFile !== null;
 
@@ -103,8 +103,8 @@ const OekakiDrawingControls = ({ disabled = false, className, onAttachDrawing, o
   const handleDrawingFile = (file: File) => {
     setDrawingFile(file);
 
-    if (runtime === 'web') {
-      if (window.confirm(OEKAKI_WEB_DOWNLOAD_MESSAGE)) {
+    if (!canAttach) {
+      if (window.confirm(OEKAKI_DOWNLOAD_MESSAGE)) {
         downloadDrawing(file);
       }
       return;
@@ -171,7 +171,7 @@ const OekakiDrawingControls = ({ disabled = false, className, onAttachDrawing, o
   };
 
   const clearDrawing = () => {
-    if (drawingFile && runtime !== 'web') {
+    if (drawingFile && canAttach) {
       onDetachDrawing(drawingFile);
     }
     setDrawingFile(null);

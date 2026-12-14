@@ -117,7 +117,7 @@ const createPublication = (): Record<string, any> => ({
   parentCid: 'parent-1',
   publishChallengeAnswers: vi.fn(),
   shortCommunityAddress: 'mu',
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   title: 'Subject',
 });
 

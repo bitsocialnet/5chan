@@ -20,6 +20,7 @@ type TestComment = {
   };
   cid: string;
   content?: string;
+  crosspost?: { cid: string; comment: Record<string, unknown> };
   commentModeration?: {
     archived?: boolean;
   };
@@ -48,7 +49,8 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
-  directories: [{ address: 'music-posting.eth', features: {}, title: '/mu/ - Music' }] as Array<{
+  crosspostSources: {} as Record<string, Record<string, unknown>>,
+  directories: [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }] as Array<{
     address: string;
     features?: Record<string, unknown>;
     title?: string;
@@ -74,6 +76,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useCrosspost: ({ crosspost }: { crosspost?: { cid: string } }) => (crosspost && testState.crosspostSources[crosspost.cid]) || {},
   useReplies: vi.fn(({ comment, sortType }: { comment?: TestComment; sortType?: string }) => {
     const replies = React.useSyncExternalStore(
       (listener) => {
@@ -153,16 +156,7 @@ vi.mock('../../../lib/utils/post-menu-props', () => ({
 }));
 
 vi.mock('../../../hooks/use-directories', () => ({
-  findDirectoryByAddress: (directories: typeof testState.directories, address?: string) => {
-    if (!address) {
-      return undefined;
-    }
-
-    const normalizeBoardAddress = (value: string) => value.replace(/\.(bso|eth)$/, '');
-
-    return directories.find((entry) => entry.address === address) ?? directories.find((entry) => normalizeBoardAddress(entry.address) === normalizeBoardAddress(address));
-  },
-  normalizeBoardAddress: (address: string) => address.replace(/\.(bso|eth)$/, ''),
+  findDirectoryByAddress: (directories: typeof testState.directories, address?: string) => directories.find((entry) => entry.address === address),
   useDirectories: () => testState.directories,
 }));
 
@@ -229,7 +223,8 @@ describe('CatalogRow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
-    testState.directories = [{ address: 'music-posting.eth', features: {}, title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }];
+    testState.crosspostSources = {};
     testState.gifFrameStatus = 'idle';
     testState.gifFrameUrl = undefined;
     testState.hiddenCids = new Set<string>();
@@ -322,9 +317,9 @@ describe('CatalogRow', () => {
 
   it('marks a pinned thread like 4chan: dashed thumbnail, new replies since it was read, and its board page', async () => {
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
-    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.eth', title: 'Pinned' };
-    const otherPost: TestComment = { cid: 'other-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.eth', title: 'Other' };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 4 } } });
+    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.bso', title: 'Pinned' };
+    const otherPost: TestComment = { cid: 'other-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.bso', title: 'Other' };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 4 } } });
 
     await renderWithRouter(createElement(CatalogRow, { row: [pinnedPost, otherPost], showPinnedThreads: true }));
 
@@ -344,8 +339,8 @@ describe('CatalogRow', () => {
 
   it('shows pinned threads plainly in the hidden threads list', async () => {
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
-    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.eth', title: 'Pinned' };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 4 } } });
+    const pinnedPost: TestComment = { cid: 'pinned-post', link: 'https://example.com/media.png', replyCount: 7, communityAddress: 'music-posting.bso', title: 'Pinned' };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 4 } } });
 
     await renderWithRouter(createElement(CatalogRow, { row: [pinnedPost], showHiddenPosts: true, showPinnedThreads: true }));
 
@@ -366,7 +361,7 @@ describe('CatalogRow', () => {
       },
       content: 'Archived thread',
       replyCount: 3,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       title: 'Old thread',
     };
 
@@ -472,7 +467,7 @@ describe('CatalogRow', () => {
   });
 
   it('renders media posts with board links, counts, and hover previews in all view', async () => {
-    testState.directories = [{ address: 'music-posting.eth', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' }];
     testState.linkCount = 2;
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
     testState.replies = [
@@ -497,7 +492,7 @@ describe('CatalogRow', () => {
       locked: true,
       pinned: true,
       replyCount: 5,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       timestamp: 100,
       title: 'Thread title',
     };
@@ -552,7 +547,7 @@ describe('CatalogRow', () => {
       author: { address: 'author-1', displayName: 'Alice' },
       cid: 'post-pending',
       link: 'https://example.com/pending.png',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       replyCount: 1,
       timestamp: 100,
     };
@@ -590,7 +585,7 @@ describe('CatalogRow', () => {
       author: { address: 'author-1', displayName: 'Alice' },
       cid: 'post-focus',
       link: 'https://example.com/focus.png',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       replyCount: 0,
       timestamp: 100,
     };
@@ -637,7 +632,7 @@ describe('CatalogRow', () => {
       content: 'Developer post',
       link: 'https://example.com/dev.png',
       replyCount: 1,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       timestamp: 100,
       title: 'Dev thread',
     };
@@ -656,32 +651,32 @@ describe('CatalogRow', () => {
     expect(document.body.textContent).toContain('last_reply_by Anonymous ## 5chan Dev');
   });
 
-  it('uses alias-aware board features when deciding whether reply links are media', async () => {
+  it('keeps historical posts from inheriting features from a similarly named board', async () => {
     testState.directories = [{ address: 'music-posting.bso', features: { requirePostLinkIsMedia: true }, title: '/mu/ - Music' }];
     testState.linkCount = 3;
     testState.mediaInfoByLink['https://example.com/media.png'] = { type: 'image', url: 'https://example.com/media.png' };
 
     const post: TestComment = {
       author: { address: 'author-1', displayName: 'Alice' },
-      cid: 'post-alias',
-      content: 'Alias test',
+      cid: 'post-historical',
+      content: 'Historical post',
       link: 'https://example.com/media.png',
       replyCount: 4,
       communityAddress: 'music-posting.eth',
-      title: 'Alias title',
+      title: 'Historical title',
     };
 
     await renderWithRouter(createElement(CatalogRow, { row: [post] }), '/mu/catalog');
 
     expect(container.textContent).toContain('R: 4');
-    expect(container.textContent).toContain('/ I: 3');
-    expect(container.textContent).not.toContain('/ L: 3');
-    expect(document.body.querySelector('a[href="/mu/thread/post-alias"]')).toBeTruthy();
-    expect(container.querySelector('[title="(R)eplies / (I)mage Replies"]')).toBeTruthy();
+    expect(container.textContent).toContain('/ L: 3');
+    expect(container.textContent).not.toContain('/ I: 3');
+    expect(document.body.querySelector('a[href="/music-posting.eth/thread/post-historical"]')).toBeTruthy();
+    expect(container.querySelector('[title="(R)eplies / (L)ink Replies"]')).toBeTruthy();
   });
 
   it('normalizes legacy board addresses before fetching hover preview replies', async () => {
-    testState.directories = [{ address: 'music-posting.eth', features: {}, title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }];
     testState.mediaInfoByLink['https://example.com/legacy.png'] = { type: 'image', url: 'https://example.com/legacy.png' };
     testState.replies = [];
 
@@ -698,14 +693,14 @@ describe('CatalogRow', () => {
               {
                 author: { address: 'author-2', displayName: 'Bob' },
                 cid: 'reply-legacy',
-                communityAddress: 'music-posting.eth',
+                communityAddress: 'music-posting.bso',
                 timestamp: 200,
               },
             ],
           },
         },
       },
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       timestamp: 100,
       title: 'Legacy title',
     };
@@ -720,8 +715,8 @@ describe('CatalogRow', () => {
       await Promise.resolve();
     });
 
-    expect(testState.lastRepliesComment?.communityAddress).toBe('music-posting.eth');
-    expect(testState.lastRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.eth');
+    expect(testState.lastRepliesComment?.communityAddress).toBe('music-posting.bso');
+    expect(testState.lastRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.bso');
     expect(document.body.textContent).toContain('Legacy title by Alice');
     expect(document.body.textContent).toContain('last_reply_by Bob');
   });
@@ -735,7 +730,7 @@ describe('CatalogRow', () => {
       cid: 'hidden-1',
       content: 'hidden text',
       link: 'https://example.com/hidden.png',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
     const posts: TestComment[] = [
       hiddenPost,
@@ -744,7 +739,7 @@ describe('CatalogRow', () => {
         cid: 'text-1',
         content: 'Plain thread body',
         replyCount: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Text title',
       },
     ];
@@ -764,12 +759,111 @@ describe('CatalogRow', () => {
     expect(container.textContent).not.toContain('(hidden)');
   });
 
+  it('fills the cell of a crosspost that adds nothing with the reposted comment, labeled, and without its board-set thumbnail', async () => {
+    testState.mediaInfoByLink = { 'https://example.com/source.png': { type: 'image', url: 'https://example.com/source.png' } };
+    const crosspost = {
+      cid: 'source-cid',
+      comment: { content: 'Source body', link: 'https://example.com/source.png', thumbnailUrl: 'https://board-set.example/thumbnail.png', title: 'Source title' },
+    };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [{ cid: 'bare-crosspost', communityAddress: 'music-posting.bso', crosspost }] }), '/mu/catalog');
+
+    expect(container.textContent).toContain('crosspost: Source title: Source body');
+    expect(Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'))).toEqual(['https://example.com/source.png']);
+
+    await renderWithRouter(
+      createElement(CatalogRow, { row: [{ cid: 'crosspost-with-title', communityAddress: 'music-posting.bso', crosspost, title: 'My take' }] }),
+      '/mu/catalog',
+    );
+
+    expect(container.textContent).toContain('My take');
+    expect(container.textContent).not.toContain('Source title');
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it.each([
+    ['removed', { removed: true }],
+    ['deleted', { deleted: true }],
+    ['purged', { commentModeration: { purged: true } }],
+  ])('stops showing a reposted comment its board says was %s', async (_state, update) => {
+    testState.mediaInfoByLink = { 'https://example.com/source.png': { type: 'image', url: 'https://example.com/source.png' } };
+    testState.crosspostSources = { 'source-cid': { ...update, isCommunityVerified: true } };
+    const crosspost = { cid: 'source-cid', comment: { content: 'Source body', link: 'https://example.com/source.png', title: 'Source title' } };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [{ cid: 'bare-crosspost', communityAddress: 'music-posting.bso', crosspost }] }), '/mu/catalog');
+
+    expect(container.textContent).not.toContain('Source title');
+    expect(container.textContent).not.toContain('Source body');
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it("keeps the crossposter's spoiler mark over the reposted file and leaves the reposted text's markers as written", async () => {
+    testState.mediaInfoByLink = { 'https://example.com/source.png': { type: 'image', url: 'https://example.com/source.png' } };
+    const crosspost = { cid: 'source-cid', comment: { content: 'use [fortune] for luck', link: 'https://example.com/source.png' } };
+
+    await renderWithRouter(
+      createElement(CatalogRow, { row: [{ cid: 'bare-crosspost', communityAddress: 'music-posting.bso', crosspost, spoiler: true, timestamp: 4102444800 }] }),
+      '/mu/catalog',
+    );
+
+    expect(container.textContent).toContain('use [fortune] for luck');
+    expect(Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'))).not.toContain('https://example.com/source.png');
+  });
+
+  it("shows the reposted comment's edited text once its board confirms it", async () => {
+    testState.crosspostSources = { 'source-cid': { content: 'Edited body', isCommunityVerified: true } };
+    const crosspost = { cid: 'source-cid', comment: { content: 'Source body', title: 'Source title' } };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [{ cid: 'edited-crosspost', communityAddress: 'music-posting.bso', crosspost }] }), '/mu/catalog');
+
+    expect(container.textContent).toContain('Source title: Edited body');
+    expect(container.textContent).not.toContain('Source body');
+  });
+
+  it('follows a chain of bare crossposts, keeping a spoiler mark from the middle and stopping at one taken down', async () => {
+    testState.mediaInfoByLink = { 'https://example.com/origin.png': { type: 'image', url: 'https://example.com/origin.png' } };
+    const origin = { content: 'Origin body', link: 'https://example.com/origin.png' };
+    const row = (cid: string, spoiler: boolean) => [
+      {
+        cid,
+        communityAddress: 'music-posting.bso',
+        crosspost: { cid: 'middle-cid', comment: { spoiler, crosspost: { cid: 'origin-cid', comment: origin } } },
+      },
+    ];
+    const getImageSources = () => Array.from(container.querySelectorAll('img')).map((image) => image.getAttribute('src'));
+
+    await renderWithRouter(createElement(CatalogRow, { row: row('plain-chain', false) }), '/mu/catalog');
+    expect(container.textContent).toContain('Origin body');
+    expect(getImageSources()).toContain('https://example.com/origin.png');
+
+    await renderWithRouter(createElement(CatalogRow, { row: row('spoiler-chain', true) }), '/mu/catalog');
+    expect(container.textContent).toContain('Origin body');
+    expect(getImageSources()).not.toContain('https://example.com/origin.png');
+
+    // a mark its board set on a step after the crosspost was made
+    testState.crosspostSources = { 'middle-cid': { spoiler: true, isCommunityVerified: true } };
+    await renderWithRouter(createElement(CatalogRow, { row: row('later-spoiler-chain', false) }), '/mu/catalog');
+    expect(container.textContent).toContain('Origin body');
+    expect(getImageSources()).not.toContain('https://example.com/origin.png');
+
+    // a step given text after it was signed bare is shown itself
+    testState.crosspostSources = { 'middle-cid': { content: 'Added later', isCommunityVerified: true } };
+    await renderWithRouter(createElement(CatalogRow, { row: row('edited-chain', false) }), '/mu/catalog');
+    expect(container.textContent).toContain('Added later');
+    expect(container.textContent).not.toContain('Origin body');
+
+    testState.crosspostSources = { 'middle-cid': { removed: true, isCommunityVerified: true } };
+    await renderWithRouter(createElement(CatalogRow, { row: row('removed-chain', false) }), '/mu/catalog');
+    expect(container.textContent).not.toContain('Origin body');
+    expect(getImageSources()).not.toContain('https://example.com/origin.png');
+  });
+
   it('preserves literal catalog teaser markers without applying body markdown styles', async () => {
     const post: TestComment = {
       cid: 'literal-markers',
       content: '>we got 5chan before Half Life 3\n*poisons u*',
       replyCount: 2,
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     await renderWithRouter(createElement(CatalogRow, { row: [post] }), '/mu/catalog');
@@ -780,11 +874,24 @@ describe('CatalogRow', () => {
     expect(container.querySelector('.spoilertext')).toBeNull();
   });
 
+  it('drops the BBCode tags of a staff post from its teaser and keeps them for other authors', async () => {
+    testState.roleByAddress = { 'mod-address': { commentAuthorRole: 'moderator', isCommentAuthorMod: true } };
+    const content = 'Go /p/ro.\n[b][color=red]Only upload your own photos.[/color][/b]\n[u]Want[/u]: [spoiler]crit[/spoiler]';
+    const staffPost: TestComment = { author: { address: 'mod-address' }, cid: 'staff-post', content, communityAddress: 'music-posting.bso' };
+    const userPost: TestComment = { author: { address: 'user-address' }, cid: 'user-post', content, communityAddress: 'music-posting.bso' };
+
+    await renderWithRouter(createElement(CatalogRow, { row: [staffPost, userPost] }), '/mu/catalog');
+
+    const [staffTeaser, userTeaser] = [...container.querySelectorAll('[class*="teaser"]')].map((teaser) => teaser.textContent);
+    expect(staffTeaser).toBe('Go /p/ro.\nOnly upload your own photos.\nWant: crit');
+    expect(userTeaser).toBe('Go /p/ro.\n[b][color=red]Only upload your own photos.[/color][/b]\n[u]Want[/u]: crit');
+  });
+
   it('applies the estimated row height to the virtualization wrapper', async () => {
     const post: TestComment = {
       cid: 'estimated-post',
       content: 'Estimated row body',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     await renderWithRouter(createElement(CatalogRow, { estimatedHeight: 246, row: [post] }), '/mu/catalog');

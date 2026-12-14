@@ -180,7 +180,7 @@ describe('SettingsModal', () => {
   it('preserves pending route state while using and closing settings', async () => {
     const routeState = {
       boardPath: 'mu',
-      pendingPost: { communityAddress: 'music-posting.eth', index: 7 },
+      pendingPost: { communityAddress: 'music-posting.bso', index: 7 },
     };
     await render({ pathname: '/pending/7/settings', state: routeState });
 

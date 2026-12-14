@@ -150,8 +150,8 @@ describe('PendingPost', () => {
       boardPath: 'mu',
       draftKey: '/mu',
       nonokoRedirectPath: null,
-      post: { communityAddress: 'music-posting.eth', content: 'uploading body' },
-      publishOptions: { communityAddress: 'music-posting.eth', content: 'uploading body' },
+      post: { communityAddress: 'music-posting.bso', content: 'uploading body' },
+      publishOptions: { communityAddress: 'music-posting.bso', content: 'uploading body' },
     });
 
     await renderPendingPost();
@@ -171,8 +171,8 @@ describe('PendingPost', () => {
         boardPath: 'mu',
         draftKey: '/mu',
         nonokoRedirectPath: null,
-        post: { communityAddress: 'music-posting.eth', content },
-        publishOptions: { communityAddress: 'music-posting.eth', content },
+        post: { communityAddress: 'music-posting.bso', content },
+        publishOptions: { communityAddress: 'music-posting.bso', content },
       });
     const first = startUpload('first body');
     startUpload('second body');
@@ -192,8 +192,8 @@ describe('PendingPost', () => {
       boardPath: 'mu',
       draftKey: '/mu/catalog',
       nonokoRedirectPath: null,
-      post: { communityAddress: 'music-posting.eth', content: 'uploading body' },
-      publishOptions: { communityAddress: 'music-posting.eth', content: 'uploading body' },
+      post: { communityAddress: 'music-posting.bso', content: 'uploading body' },
+      publishOptions: { communityAddress: 'music-posting.bso', content: 'uploading body' },
     });
     await renderPendingPost();
 
@@ -219,7 +219,7 @@ describe('PendingPost', () => {
     testState.accountCommentIndex = '0';
     testState.accountComments = [{}];
     testState.post = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     await renderPendingPost();
@@ -232,7 +232,7 @@ describe('PendingPost', () => {
   it('marks its pending post as on screen until the page closes', async () => {
     testState.accountCommentIndex = '0';
     testState.accountComments = [{}];
-    testState.post = { communityAddress: 'music-posting.eth' };
+    testState.post = { communityAddress: 'music-posting.bso' };
 
     await renderPendingPost();
     expect(usePendingPostNavigationStore.getState().visiblePendingPostIndex).toBe(0);
@@ -247,7 +247,7 @@ describe('PendingPost', () => {
     testState.accountCommentIndex = '0';
     testState.accountComments = [{}];
     testState.post = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     await renderPendingPost();
@@ -301,7 +301,7 @@ describe('PendingPost', () => {
     testState.accountCommentIndex = '1';
     testState.accountComments = [{ index: 1 }];
     testState.post = {
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       index: 1,
     };
 
@@ -317,7 +317,7 @@ describe('PendingPost', () => {
     testState.locationState = {
       boardPath: 'mu',
       pendingPost: {
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         index: 2,
       },
     };
@@ -334,14 +334,14 @@ describe('PendingPost', () => {
     testState.accountCommentIndex = '2';
     testState.locationState = {
       boardPath: 'mu',
-      pendingPost: { communityAddress: 'music-posting.eth', index: 2 },
+      pendingPost: { communityAddress: 'music-posting.bso', index: 2 },
     };
     usePendingPostNavigationStore.getState().beginPendingPostNavigation(2);
 
     await renderPendingPost();
     expect(container.querySelector('[data-testid="post-view"]')).not.toBeNull();
 
-    testState.post = { communityAddress: 'music-posting.eth', index: 2 };
+    testState.post = { communityAddress: 'music-posting.bso', index: 2 };
     await renderPendingPost();
 
     testState.post = undefined;
@@ -357,9 +357,9 @@ describe('PendingPost', () => {
     testState.accountComments = [{ index: 0 }];
     testState.locationState = {
       boardPath: 'mu',
-      pendingPost: { communityAddress: 'music-posting.eth', index: 0 },
+      pendingPost: { communityAddress: 'music-posting.bso', index: 0 },
     };
-    testState.post = { communityAddress: 'music-posting.eth', index: 0 };
+    testState.post = { communityAddress: 'music-posting.bso', index: 0 };
     usePendingPostNavigationStore.getState().beginPendingPostNavigation(0);
 
     await renderPendingPost();
@@ -367,7 +367,7 @@ describe('PendingPost', () => {
     testState.accountCommentIndex = '1';
     testState.locationState = {
       boardPath: 'mu',
-      pendingPost: { communityAddress: 'music-posting.eth', index: 1 },
+      pendingPost: { communityAddress: 'music-posting.bso', index: 1 },
     };
     testState.post = undefined;
     testState.navigateMock.mockClear();
@@ -384,7 +384,7 @@ describe('PendingPost', () => {
     testState.accountComments = [{ index: 0 }, { index: 1 }];
     testState.locationState = {
       boardPath: 'mu',
-      pendingPost: { communityAddress: 'music-posting.eth', index: 2 },
+      pendingPost: { communityAddress: 'music-posting.bso', index: 2 },
     };
     testState.post = undefined;
 
@@ -399,9 +399,9 @@ describe('PendingPost', () => {
     testState.accountComments = [{ index: 0 }, { index: 1 }, { index: 2 }];
     testState.locationState = {
       boardPath: 'mu',
-      pendingPost: { communityAddress: 'music-posting.eth', index: 2 },
+      pendingPost: { communityAddress: 'music-posting.bso', index: 2 },
     };
-    testState.post = { communityAddress: 'music-posting.eth', index: 2 };
+    testState.post = { communityAddress: 'music-posting.bso', index: 2 };
 
     await renderPendingPost();
 
@@ -419,7 +419,7 @@ describe('PendingPost', () => {
     const cancelAnimationFrameSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
     testState.accountCommentIndex = '0';
     testState.accountComments = [{}];
-    testState.post = { communityAddress: 'music-posting.eth', index: 0 };
+    testState.post = { communityAddress: 'music-posting.bso', index: 0 };
     usePendingPostNavigationStore.getState().beginPendingPostNavigation(0);
 
     await renderPendingPost();
@@ -447,14 +447,14 @@ describe('PendingPost', () => {
     try {
       testState.accountCommentIndex = '0';
       testState.accountComments = [{ index: 0 }];
-      testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.eth', index: 0 } };
+      testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.bso', index: 0 } };
       usePendingPostNavigationStore.getState().beginPendingPostNavigation(0);
 
       await renderPendingPost();
 
       testState.accountCommentIndex = '1';
       testState.accountComments = [{ index: 0 }, { index: 1 }];
-      testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.eth', index: 1 } };
+      testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.bso', index: 1 } };
       act(() => usePendingPostNavigationStore.getState().beginPendingPostNavigation(1));
 
       await renderPendingPost();
@@ -472,7 +472,7 @@ describe('PendingPost', () => {
   it('renders a new addressless pending post when the route index changes', async () => {
     testState.accountCommentIndex = '0';
     testState.accountComments = [{ index: 0 }];
-    testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.eth', index: 0 } };
+    testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.bso', index: 0 } };
     usePendingPostNavigationStore.getState().beginPendingPostNavigation(0);
 
     await renderPendingPost();
@@ -481,7 +481,7 @@ describe('PendingPost', () => {
 
     testState.accountCommentIndex = '1';
     testState.accountComments = [{ index: 0 }, { index: 1 }];
-    testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.eth', index: 1 } };
+    testState.locationState = { boardPath: 'mu', pendingPost: { communityAddress: 'music-posting.bso', index: 1 } };
     act(() => usePendingPostNavigationStore.getState().beginPendingPostNavigation(1));
 
     await renderPendingPost();
@@ -546,9 +546,9 @@ describe('PendingPost', () => {
     // Deleting the failed row moves every later account comment down one index.
     testState.accountCommentIndex = '0';
     testState.accountComments = [{ index: 0 }];
-    testState.directories = [{ address: 'music-posting.eth', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', title: '/mu/ - Music' }];
     testState.getBoardPathMock.mockReturnValue('mu');
-    testState.post = { cid: 'unrelated-thread-cid', communityAddress: 'music-posting.eth', index: 0 };
+    testState.post = { cid: 'unrelated-thread-cid', communityAddress: 'music-posting.bso', index: 0 };
     testState.retryingAccountCommentIndex = 0;
 
     await renderPendingPost();
@@ -568,16 +568,16 @@ describe('PendingPost', () => {
   it('redirects resolved pending posts to the canonical thread route', async () => {
     testState.accountCommentIndex = '1';
     testState.accountComments = [{}, {}];
-    testState.directories = [{ address: 'music-posting.eth', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', title: '/mu/ - Music' }];
     testState.getBoardPathMock.mockReturnValue('mu');
     testState.post = {
       cid: 'post-cid',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
     };
 
     await renderPendingPost();
 
-    expect(testState.getBoardPathMock).toHaveBeenCalledWith('music-posting.eth');
+    expect(testState.getBoardPathMock).toHaveBeenCalledWith('music-posting.bso');
     expect(testState.navigateMock).toHaveBeenCalledWith('/mu/thread/post-cid', { replace: true });
   });
 });

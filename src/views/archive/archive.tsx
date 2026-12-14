@@ -16,12 +16,15 @@ import { getBoardPath } from '../../lib/utils/route-utils';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import { removeMarkdown } from '../../lib/utils/post-utils';
 import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
+import { stripBbcode } from '../../lib/utils/bbcode-utils';
+import { hasModQueueAccessRole } from '../../lib/utils/mod-access';
 import { getDirectoryCodeForIdentifier } from '../../lib/code-tags';
 import { type DirectoryCommunity, useDirectories } from '../../hooks/use-directories';
 import { useCommunityIdentifier, useCommunityIdentifiers } from '../../hooks/use-community-identifiers';
 import styles from './archive.module.css';
 
 type BoardFeedComment = {
+  author?: { address?: string };
   cid?: string;
   [key: string]: unknown;
   threadCid?: string;
@@ -62,10 +65,13 @@ const getArchiveDirectoryCode = (communityAddress: string | undefined, boardIden
 const getArchiveExcerpt = (
   { content, title, link, timestamp }: Pick<BoardFeedComment, 'content' | 'title' | 'link' | 'timestamp'>,
   directoryCode: string | undefined,
+  isStaffAuthor: boolean,
   t: (key: string) => string,
 ) => {
   const cleanTitle = typeof title === 'string' ? collapseWhitespace(removeMarkdown(title)) : '';
-  const cleanContent = typeof content === 'string' ? collapseWhitespace(removeMarkdown(stripPostOptionMarkers(content, { directoryCode, timestamp }))) : '';
+  const markerFreeContent = typeof content === 'string' ? stripPostOptionMarkers(content, { directoryCode, timestamp }) : '';
+  // A staff post renders its BBCode in the thread, so the excerpt keeps only the tagged text.
+  const cleanContent = collapseWhitespace(removeMarkdown(isStaffAuthor ? stripBbcode(markerFreeContent) : markerFreeContent));
   const cleanLink = typeof link === 'string' ? collapseWhitespace(link) : '';
   const cleanBody = cleanTitle || cleanContent ? cleanContent : cleanLink || t('no_content');
   const separator = cleanTitle && cleanBody ? ARCHIVE_EXCERPT_SEPARATOR : '';
@@ -194,6 +200,7 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
 
   const directoryCode = getArchiveDirectoryCode(communityAddress, boardIdentifier, directories);
   const boardTitle = useCommunityField(communityAddress, (community) => community?.title) || `/${boardIdentifier || communityAddress || t('archive')}/`;
+  const roles = useCommunityField(communityAddress, (community) => community?.roles);
 
   const archiveFilter = useMemo(
     () => ({
@@ -292,7 +299,7 @@ const ArchiveListing = ({ boardIdentifier, communityAddress }: { boardIdentifier
             {feed.map((comment, index) => {
               const threadLink = getThreadLink(boardPath, comment);
               const threadNumber = comment.threadCid || comment.number || comment.cid;
-              const excerpt = getArchiveExcerpt(comment, directoryCode, t);
+              const excerpt = getArchiveExcerpt(comment, directoryCode, hasModQueueAccessRole(roles?.[comment.author?.address ?? '']?.role), t);
 
               return (
                 <tr key={comment.cid || `archive-${index}`} className={`${styles.arcRow} ${index % 2 === 0 ? styles.rowOdd : ''}`}>

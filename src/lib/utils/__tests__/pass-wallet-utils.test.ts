@@ -55,7 +55,7 @@ describe('isEthWalletAddress', () => {
   it('accepts only 0x followed by 40 hex characters', () => {
     expect(isEthWalletAddress(EXTERNAL_ADDRESS)).toBe(true);
     expect(isEthWalletAddress('0x1234')).toBe(false);
-    expect(isEthWalletAddress('vitalik.eth')).toBe(false);
+    expect(isEthWalletAddress('vitalik.bso')).toBe(false);
     expect(isEthWalletAddress(`${EXTERNAL_ADDRESS}0`)).toBe(false);
   });
 });

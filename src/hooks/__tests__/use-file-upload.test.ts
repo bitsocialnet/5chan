@@ -30,7 +30,8 @@ vi.mock('../../lib/utils/catbox-utils', () => ({
   uploadToCatbox: vi.fn(),
 }));
 
-vi.mock('../../lib/media-hosting/upload-orchestrator', () => ({
+vi.mock('../../lib/media-hosting/upload-orchestrator', async (importOriginal) => ({
+  isInvalidFileError: (await importOriginal<typeof import('../../lib/media-hosting/upload-orchestrator')>()).isInvalidFileError,
   orchestrateUpload: vi.fn(),
 }));
 
@@ -297,6 +298,17 @@ describe('useFileUpload', () => {
       expect(hook().isUploading).toBe(false);
     });
 
+    it('alerts a corrupted image with its own message, not provider guidance, in preferred mode too', async () => {
+      uploadModeRef.value = 'preferred';
+      preferredProviderRef.value = 'forge';
+      vi.mocked(orchestrateUpload).mockRejectedValue(Object.assign(new Error('This image seems to be corrupted or incomplete.'), { stage: 'invalid_file' }));
+      const hook = mountHook();
+
+      expect(await upload(hook, fileMedia(new File(['x'], 'x.png', { type: 'image/png' })))).toBeNull();
+      expect(window.alert).toHaveBeenCalledWith('upload_failed_corrupt_image');
+      expect(window.alert).toHaveBeenCalledTimes(1);
+    });
+
     it('reuses the link of a file it already uploaded, so a retry after a later file fails uploads only that file', async () => {
       const first = fileMedia(new File(['a'], 'first.png', { type: 'image/png' }));
       const second = fileMedia(new File(['b'], 'second.png', { type: 'image/png' }));
@@ -431,6 +443,19 @@ describe('useFileUpload', () => {
       },
     );
 
+    it('alerts a corrupted image with its own message and does not try the Android plugin', async () => {
+      androidOrderRef.value = ['forge', 'catbox'];
+      vi.mocked(Capacitor.getPlatform).mockReturnValue('android');
+      vi.mocked(orchestrateUpload).mockRejectedValue(Object.assign(new Error('This image seems to be corrupted or incomplete.'), { stage: 'invalid_file' }));
+      const hook = mountHook();
+
+      expect(await upload(hook, fileMedia(new File(['x'], 'x.png', { type: 'image/png' })))).toBeNull();
+      expect(FileUploader.uploadPickedMedia).not.toHaveBeenCalled();
+      expect(FileUploader.uploadGeneratedMedia).not.toHaveBeenCalled();
+      expect(window.alert).toHaveBeenCalledWith('upload_failed_corrupt_image');
+      expect(setShowLinkFieldMock).toHaveBeenCalledWith(true);
+    });
+
     it('uploads a generated Android file through the base64 path', async () => {
       uploadModeRef.value = 'preferred';
       vi.mocked(Capacitor.getPlatform).mockReturnValue('android');
@@ -473,10 +498,11 @@ describe('useFileUpload', () => {
 
       await upload(hook, getPickedMedia());
 
-      expect(window.alert).toHaveBeenCalledWith('upload_failed. upload_failed_all_providers: catbox: timeout (stage=timeout, 5000ms)');
+      expect(window.alert).toHaveBeenCalledWith('upload_failed. Catbox: timeout');
     });
 
-    it('lists every failed Android provider and its stage', async () => {
+    it('lists every failed Android provider, with its stage in the console', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       vi.mocked(Capacitor.getPlatform).mockReturnValue('android');
       const rejection = new Error('All providers failed') as Error & { data: { attempts: unknown[] } };
       rejection.data = {
@@ -493,8 +519,10 @@ describe('useFileUpload', () => {
       await upload(hook, getPickedMedia());
 
       expect(window.alert).toHaveBeenCalledWith(
-        'upload_failed. upload_failed_all_providers: catbox: timeout; imgbb: rate limit; imgur: Provider error: CREATE_ALBUM_FAIL (stage=provider_error, 2200ms, tried=[#file-input])',
+        'upload_failed. upload_failed_all_providers:\n- Catbox: timeout\n- ImgBB: rate limit\n- Imgur: Provider error: CREATE_ALBUM_FAIL',
       );
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('imgur: Provider error: CREATE_ALBUM_FAIL, stage=provider_error, 2200ms, tried=[#file-input]'));
+      warn.mockRestore();
       expect(setShowLinkFieldMock).toHaveBeenCalledWith(true);
     });
 
@@ -558,7 +586,7 @@ describe('useFileUpload', () => {
       expect(await upload(hook, getPickedMedia())).toBeNull();
       expect(orchestrateUpload).not.toHaveBeenCalled();
       expect(window.alert).toHaveBeenCalledWith(
-        'upload_failed. upload_failed_all_providers: forge: Picked file is no longer available. Choose it again.; catbox: timeout (stage=timeout)',
+        'upload_failed. upload_failed_all_providers:\n- Forge Images: Picked file is no longer available. Choose it again.\n- Catbox: timeout',
       );
     });
 
@@ -571,7 +599,7 @@ describe('useFileUpload', () => {
 
       await upload(hook, getPickedMedia());
 
-      expect(window.alert).toHaveBeenCalledWith('upload_failed. upload_failed_all_providers: forge: blocked (stage=blocked)');
+      expect(window.alert).toHaveBeenCalledWith('upload_failed. Forge Images: blocked');
     });
 
     it('shows the generic no-providers error on web when forge is unreachable', async () => {
@@ -639,7 +667,7 @@ describe('useFileUpload', () => {
       const hook = mountHook();
 
       expect(await upload(hook, fileMedia(new File(['x'], 'fail.png', { type: 'image/png' })))).toBeNull();
-      expect(window.alert).toHaveBeenCalledWith('upload_failed. upload_failed_all_providers: catbox: timeout; imgur: rate limit; imgbb: blocked');
+      expect(window.alert).toHaveBeenCalledWith('upload_failed. upload_failed_all_providers:\n- Catbox: timeout\n- Imgur: rate limit\n- ImgBB: blocked');
       expect(hook().isUploading).toBe(false);
     });
   });

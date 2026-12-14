@@ -12,7 +12,6 @@ import {
   type DirectoryCommunity,
   type DirectoryList,
 } from './directory-list-utils';
-import { normalizeBoardAddress } from './directory-list-lookup-utils';
 
 export interface DirectoriesMetadata {
   title: string;
@@ -103,20 +102,7 @@ export const findDirectoryByAddress = (directories: DirectoryCommunity[], addres
     return exactMatch;
   }
 
-  const exactIdentifierMatch = directories.find((community) => getDirectoryIdentifiers(community).includes(address));
-  if (exactIdentifierMatch) {
-    return exactIdentifierMatch;
-  }
-
-  const normalizedAddress = normalizeBoardAddress(address);
-  const normalizedMatch = directories.find((community) =>
-    getDirectoryIdentifiers(community).some((identifier) => normalizeBoardAddress(identifier) === normalizedAddress),
-  );
-  if (normalizedMatch) {
-    return normalizedMatch;
-  }
-
-  return undefined;
+  return directories.find((community) => getDirectoryIdentifiers(community).includes(address));
 };
 
 const adaptV1Communities = (value: Record<string, unknown>): DirectoryCommunity[] => {
@@ -170,7 +156,7 @@ export const normalizeDirectoriesData = (value: unknown): DirectoriesData | null
   const adapters: Array<(raw: Record<string, unknown>) => DirectoryCommunity[]> = [adaptDirectoryLists, adaptV2Directories, adaptV1Communities];
   const communities = (adapters.map((adapter) => adapter(value)).find((normalized) => normalized.length > 0) ?? []).filter(isVisibleDirectoryCommunity);
 
-  if (communities.length === 0) {
+  if (communities.length === 0 && ![value.communities, value.directories].some((entries) => Array.isArray(entries) && entries.length === 0)) {
     return null;
   }
 

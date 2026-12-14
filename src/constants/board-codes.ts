@@ -68,3 +68,20 @@ export const getAllBoardCodes = (): string[] => {
  * a later release, still count as visible. It is never a board code.
  */
 export const ALL_BOARDS_VISIBLE = '*';
+
+// Proposal slots shown until the corresponding directory has been published.
+export const PROPOSED_BOARDS: Record<string, { title: string; nsfw: boolean }> = {
+  aco: { title: 'Adult Cartoons', nsfw: true },
+  cgl: { title: 'Cosplay & EGL', nsfw: false },
+  cm: { title: 'Cute/Male', nsfw: false },
+  d: { title: 'Hentai/Alternative', nsfw: true },
+  e: { title: 'Ecchi', nsfw: true },
+  h: { title: 'Hentai', nsfw: true },
+  hc: { title: 'Hardcore', nsfw: true },
+  hm: { title: 'Handsome Men', nsfw: true },
+  hr: { title: 'High Resolution', nsfw: true },
+  lgbt: { title: 'LGBT', nsfw: false },
+  s: { title: 'Sexy Beautiful Women', nsfw: true },
+  u: { title: 'Yuri', nsfw: true },
+  y: { title: 'Yaoi', nsfw: true },
+};

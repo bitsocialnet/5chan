@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "release-0.13.1",
+      "kind": "release",
+      "timestamp": 1796644800,
+      "message": "v0.13.1: Updated backups merge into your existing account",
+      "version": "0.13.1"
+    },
+    {
+      "id": "release-0.13.0",
+      "kind": "release",
+      "timestamp": 1796472000,
+      "message": "v0.13.0: Archive links for old replies, 35 new board banners",
+      "version": "0.13.0"
+    },
+    {
+      "id": "release-0.12.0",
+      "kind": "release",
+      "timestamp": 1795608000,
+      "message": "v0.12.0: Save your own multiboards, (You)s for posts from your other devices",
+      "version": "0.12.0"
+    },
+    {
       "id": "release-0.11.0",
       "kind": "release",
       "timestamp": 1795176000,

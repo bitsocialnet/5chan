@@ -4,7 +4,6 @@ import { accountsStore as useAccountsStore, communitiesStore as useCommunitiesSt
 import { useDirectories } from './use-directories';
 import { areStringArraysEqual, useAccountCommunityAddresses } from './use-account-community-addresses';
 import { getModeratedCommunityAddresses } from '../lib/utils/mod-queue-utils';
-import { normalizeBoardAddress } from '../lib/utils/directory-list-lookup-utils';
 
 type AccountModerationSnapshot = {
   accountAddress: string | undefined;
@@ -65,10 +64,9 @@ const getCommunityByAddress = (communities: Record<string, Community | undefined
     return exactMatch;
   }
 
-  const normalizedAddress = normalizeBoardAddress(communityAddress);
   return Object.entries(communities).find(([key, community]) => {
     const candidateAddress = typeof community?.address === 'string' ? community.address : key;
-    return normalizeBoardAddress(candidateAddress) === normalizedAddress;
+    return candidateAddress === communityAddress;
   })?.[1];
 };
 

@@ -20,7 +20,7 @@ import usePersistentBoardsBarStore from '../../../stores/use-persistent-boards-b
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  directories: [{ address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' }] as Array<{
+  directories: [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }] as Array<{
     address: string;
     directoryCode?: string;
     title?: string;
@@ -177,7 +177,7 @@ describe('footer', () => {
         createElement(StyleOnlyFooterFirstRow),
         createElement(CatalogFooterFirstRow, {
           isInAllView: true,
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
         }),
         createElement(CatalogFooterStyleRow),
         createElement(ThreadFooterStyleRow),
@@ -188,8 +188,8 @@ describe('footer', () => {
 
     expect(container.textContent).toContain('style:');
     expect(container.querySelectorAll('[data-testid="style-selector"]')).toHaveLength(3);
-    expect(container.querySelector('[data-testid="return-button"]')?.textContent).toBe('music-posting.eth|true|false|false');
-    expect(container.querySelector('[data-testid="catalog-button"]')?.textContent).toBe('music-posting.eth|true|false|false');
+    expect(container.querySelector('[data-testid="return-button"]')?.textContent).toBe('music-posting.bso|true|false|false');
+    expect(container.querySelector('[data-testid="catalog-button"]')?.textContent).toBe('music-posting.bso|true|false|false');
     expect(container.textContent).toContain('refresh-button');
     expect(container.querySelector('[data-testid="mobile-child"]')?.textContent).toBe('mobile-child');
   });
@@ -198,7 +198,7 @@ describe('footer', () => {
     await renderWithRouter(
       createElement(ThreadFooterFirstRow, {
         postCid: 'post-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         threadNumber: 42,
       }),
       '/all/thread/post-cid',
@@ -209,7 +209,7 @@ describe('footer', () => {
       button?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
-    expect(testState.openReplyModalEmptyMock).toHaveBeenCalledWith('/all/thread/post-cid', 'post-cid', 42, 'music-posting.eth');
+    expect(testState.openReplyModalEmptyMock).toHaveBeenCalledWith('/all/thread/post-cid', 'post-cid', 42, 'music-posting.bso');
     expect(container.querySelector('[data-testid="post-page-stats"]')?.textContent).toBe('post-page-stats');
     expect(container.querySelector('[data-testid="thread-update-status"]')?.textContent).toBe('status');
 
@@ -218,7 +218,7 @@ describe('footer', () => {
       createElement(ThreadFooterFirstRow, {
         isThreadClosed: true,
         postCid: 'post-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         threadNumber: 42,
       }),
       '/all/thread/post-cid',
@@ -238,7 +238,7 @@ describe('footer', () => {
     await renderWithRouter(
       createElement(ThreadFooterMobile, {
         postCid: 'post-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         threadNumber: 55,
       }),
     );
@@ -249,8 +249,8 @@ describe('footer', () => {
       {
         commentCid: 'post-cid',
         community: {
-          name: 'music-posting.eth',
-          publicKey: 'music-posting.eth-public-key',
+          name: 'music-posting.bso',
+          publicKey: 'music-posting.bso-public-key',
         },
       },
     ]);
@@ -260,7 +260,7 @@ describe('footer', () => {
       button?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
 
-    expect(testState.openReplyModalEmptyMock).toHaveBeenCalledWith('/mu/thread/post-1', 'post-cid', 55, 'music-posting.eth');
+    expect(testState.openReplyModalEmptyMock).toHaveBeenCalledWith('/mu/thread/post-1', 'post-cid', 55, 'music-posting.bso');
   });
 
   it('falls back to link stats and unknown counts when thread data is unavailable or closed on mobile', async () => {
@@ -273,7 +273,7 @@ describe('footer', () => {
       createElement(ThreadFooterMobile, {
         isThreadClosed: true,
         postCid: 'post-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         threadNumber: 55,
       }),
     );
@@ -292,8 +292,8 @@ describe('footer', () => {
     const threadFooters = createElement(
       React.Fragment,
       {},
-      createElement(ThreadFooterFirstRow, { postCid: 'post-cid', communityAddress: 'music-posting.eth', threadNumber: 42 }),
-      createElement(ThreadFooterMobile, { postCid: 'post-cid', communityAddress: 'music-posting.eth', threadNumber: 42 }),
+      createElement(ThreadFooterFirstRow, { postCid: 'post-cid', communityAddress: 'music-posting.bso', threadNumber: 42 }),
+      createElement(ThreadFooterMobile, { postCid: 'post-cid', communityAddress: 'music-posting.bso', threadNumber: 42 }),
     );
     useThreadLiveUpdatesStore.getState().openThread('post-cid');
 

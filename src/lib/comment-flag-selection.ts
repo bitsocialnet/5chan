@@ -1,17 +1,16 @@
-import { getBoardFlagDefinition, getBoardFlagDefinitions, type BoardFlagKind } from './board-flags';
+import { getBoardFlagDefinition, getBoardFlagDefinitions, hasCommentFlagsForDirectory, type BoardFlagKind } from './board-flags';
 import type { ChallengeAnswersByIndex } from '@bitsocial/bitsocial-react-hooks';
 import type { DirectoryCommunity } from './utils/directory-list-utils';
+import { FLAG_FAMILIES, getPublicFlagPolicy, isFlagsChallenge, isRecord, type PublicFlagPolicy } from './flag-challenge-policy';
+export { hasCommentFlagsForDirectory } from './board-flags';
 
 const GEOGRAPHIC_LOCATION_FLAG_VALUE = 'country:auto';
 const NO_FLAG_VALUE = 'none';
 const FLAG_CHALLENGE_ANSWER_PREFIX = 'bitsocial-flags:5chan:';
-// How @bitsocial/flags-challenge describes itself in `community.challenges`, which exposes no challenge name.
-const FLAGS_CHALLENGE_TYPE = 'url/iframe';
-const FLAGS_CHALLENGE_DESCRIPTION = 'Add verified flag assertions to Bitsocial comments.';
-
 export interface CommentFlagSelectOption {
   value: string;
   label: string;
+  disabled?: boolean;
 }
 
 export interface CommentFlagRequest {
@@ -28,6 +27,47 @@ export interface CommentFlagPublishOptions {
   challengeRequest: CommentFlagChallengeRequest | undefined;
   flairs: CommentFlagRequest[] | undefined;
 }
+
+export interface CommentFlagContext {
+  publicationType?: 'post' | 'reply';
+  /** null means the author has no board role; undefined means it has not been determined. */
+  authorRole?: string | null;
+}
+
+const getPublicFlagPolicies = (challenges: unknown): PublicFlagPolicy[] =>
+  Array.isArray(challenges)
+    ? challenges.flatMap((challenge) => {
+        const policy = getPublicFlagPolicy(challenge);
+        return policy ? [policy] : [];
+      })
+    : [];
+
+/** The node resolves identities, scores and challenge results; only role/type exclusions can be certain here. */
+const getPublicationExclusion = (challenge: Record<string, unknown>, context: CommentFlagContext): 'excluded' | 'possible' | 'none' => {
+  let result: 'possible' | 'none' = 'none';
+  if (!Array.isArray(challenge.exclude)) return result;
+  for (const exclude of challenge.exclude) {
+    if (!isRecord(exclude) || Object.keys(exclude).length === 0) continue;
+    if (isRecord(exclude.publicationType) && context.publicationType && exclude.publicationType[context.publicationType] !== true) continue;
+    if (Array.isArray(exclude.roles) && context.authorRole !== undefined && !exclude.roles.includes(context.authorRole)) continue;
+    const uncertain =
+      (exclude.publicationType !== undefined && context.publicationType === undefined) ||
+      (exclude.roles !== undefined && context.authorRole === undefined) ||
+      Object.keys(exclude).some((key) => key !== 'roles' && key !== 'publicationType');
+    if (!uncertain) return 'excluded';
+    result = 'possible';
+  }
+  return result;
+};
+
+const getPublicFlagOptions = (policies: PublicFlagPolicy[], context: CommentFlagContext): CommentFlagSelectOption[] => {
+  const applicablePolicies = policies.filter((policy) => getPublicationExclusion(policy.challenge, context) !== 'excluded');
+  const required = applicablePolicies.some((policy) => policy.requireFlag && getPublicationExclusion(policy.challenge, context) === 'none');
+  const families = FLAG_FAMILIES.filter((kind) =>
+    applicablePolicies.length ? applicablePolicies.every((policy) => policy.allowedFlags.includes(kind)) : policies.some((policy) => policy.allowedFlags.includes(kind)),
+  );
+  return [...(!required ? [NO_FLAG_OPTION] : []), ...families.flatMap((kind) => (kind === 'country' ? [GEOGRAPHIC_LOCATION_OPTION] : getBoardFlagOptions(kind)))];
+};
 
 export type CommentFlagDirectory = Partial<Pick<DirectoryCommunity, 'directoryCode' | 'features' | 'title'>>;
 
@@ -49,17 +89,35 @@ const getDirectoryCode = (directory: Pick<DirectoryCommunity, 'directoryCode' | 
   return directoryCode || directory?.title?.match(/^\/([^/]+)\//)?.[1]?.toLowerCase();
 };
 
-export const hasCommentFlagsForDirectory = (directory: CommentFlagDirectory | undefined): boolean => {
-  return directory?.features?.hasFlags === true;
-};
-
 const getBoardFlagOptions = (kind: BoardFlagKind): CommentFlagSelectOption[] =>
   getBoardFlagDefinitions(kind).map((flag) => ({
     value: `${flag.kind}:${flag.code}`,
     label: flag.label,
   }));
 
-export const getCommentFlagOptionsForDirectory = (directory: CommentFlagDirectory | undefined): CommentFlagSelectOption[] => {
+export const getCommentFlagOptionsForDirectory = (
+  directory: CommentFlagDirectory | undefined,
+  challenges?: unknown,
+  context: CommentFlagContext = {},
+  savedValue?: string,
+): CommentFlagSelectOption[] => {
+  const policies = getPublicFlagPolicies(challenges);
+  if (policies.length) {
+    const options = getPublicFlagOptions(policies, context);
+    if (options.length && savedValue && !options.some((option) => option.value === savedValue)) {
+      const flag = getCommentFlagRequestFromSelection(savedValue);
+      const label =
+        savedValue === NO_FLAG_VALUE
+          ? NO_FLAG_OPTION.label
+          : flag?.type === 'country'
+            ? GEOGRAPHIC_LOCATION_OPTION.label
+            : getBoardFlagDefinition(flag?.type, flag?.code)?.label;
+      // Preserve the author's earlier choice visibly until they choose a supported flag, including country-only boards.
+      if (label) options.unshift({ value: savedValue, label, disabled: true });
+    }
+    return options;
+  }
+
   if (!hasCommentFlagsForDirectory(directory)) {
     return [];
   }
@@ -85,7 +143,16 @@ export const getCommentFlagPublishOptionsForDirectory = (
   directory: CommentFlagDirectory | undefined,
   selectedValue?: string,
   challenges?: unknown,
+  context: CommentFlagContext = {},
 ): CommentFlagPublishOptions => {
+  const policies = getPublicFlagPolicies(challenges);
+  if (policies.length) {
+    const options = getPublicFlagOptions(policies, context);
+    const value = selectedValue ?? options[0]?.value;
+    // Never replace an explicit None or stale selection with a geographic flag.
+    return getCommentFlagPublishOptionsFromSelection(options.some((option) => option.value === value) ? value : undefined, challenges);
+  }
+
   if (!hasCommentFlagsForDirectory(directory)) {
     return {
       challengeRequest: undefined,
@@ -140,9 +207,7 @@ export const getCommentFlagRequestFromSelection = (value: string | undefined): C
 
 /** The challenge index of each flags challenge in the board's `community.challenges`. */
 const getFlagsChallengeIndexes = (challenges: unknown): number[] =>
-  Array.isArray(challenges)
-    ? challenges.flatMap((challenge, index) => (challenge?.type === FLAGS_CHALLENGE_TYPE && challenge?.description === FLAGS_CHALLENGE_DESCRIPTION ? [index] : []))
-    : [];
+  Array.isArray(challenges) ? challenges.flatMap((challenge, index) => (isFlagsChallenge(challenge) ? [index] : [])) : [];
 
 /**
  * A country flag is also pre-answered to the flags challenge, which reads its own answer first. The answer goes

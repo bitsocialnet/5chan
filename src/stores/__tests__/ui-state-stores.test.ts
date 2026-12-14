@@ -52,15 +52,15 @@ describe('ui state stores', () => {
 
     const store = (await import('../use-community-offline-store')).default;
 
-    store.getState().initializeCommunityOfflineState('music-posting.eth');
-    expect(store.getState().communityOfflineState['music-posting.eth']).toEqual({ initialLoad: true });
+    store.getState().initializeCommunityOfflineState('music-posting.bso');
+    expect(store.getState().communityOfflineState['music-posting.bso']).toEqual({ initialLoad: true });
 
-    store.getState().setCommunityOfflineState('music-posting.eth', {
+    store.getState().setCommunityOfflineState('music-posting.bso', {
       state: 'succeeded',
       updatedAt: 123,
     });
 
-    expect(store.getState().communityOfflineState['music-posting.eth']).toEqual({
+    expect(store.getState().communityOfflineState['music-posting.bso']).toEqual({
       initialLoad: true,
       state: 'succeeded',
       updatedAt: 123,
@@ -68,7 +68,7 @@ describe('ui state stores', () => {
 
     vi.advanceTimersByTime(30_000);
 
-    expect(store.getState().communityOfflineState['music-posting.eth']).toEqual({
+    expect(store.getState().communityOfflineState['music-posting.bso']).toEqual({
       initialLoad: false,
       state: 'succeeded',
       updatedAt: 123,

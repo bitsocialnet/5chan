@@ -70,8 +70,8 @@ vi.mock('../../../hooks/use-publish-post', () => ({
 
 const attachment: AttachedMedia = { kind: 'file', file: new File(['png'], 'chosen.png', { type: 'image/png' }), name: 'chosen.png', mimeType: 'image/png' };
 const challenges = [{ type: 'url/iframe', challenge: 'https://spamblocker.example/api/v1/precheck' }];
-const publishOptions = { communityAddress: 'music-posting.eth', content: 'thread body', displayName: 'anon', title: 'subject' };
-const publishedPost = { communityAddress: 'music-posting.eth', link: 'https://forgeimg.net/abc/chosen.png' };
+const publishOptions = { communityAddress: 'music-posting.bso', content: 'thread body', displayName: 'anon', title: 'subject' };
+const publishedPost = { communityAddress: 'music-posting.bso', link: 'https://forgeimg.net/abc/chosen.png' };
 
 let container: HTMLDivElement;
 let root: Root;
@@ -104,7 +104,7 @@ const submitPost = async (
     boardPath: 'mu',
     draftKey: '/mu',
     nonokoRedirectPath: overrides.nonokoRedirectPath ?? null,
-    post: { communityAddress: 'music-posting.eth', content: 'thread body' },
+    post: { communityAddress: 'music-posting.bso', content: 'thread body' },
     publishOptions: overrides.publishOptions ?? publishOptions,
   });
   await act(async () => {
@@ -185,7 +185,7 @@ describe('PendingUploadPostPublisher', () => {
     await submitPost();
     unsubscribe();
 
-    expect(testState.precheckHookOptions).toEqual({ communityAddress: 'music-posting.eth' });
+    expect(testState.precheckHookOptions).toEqual({ communityAddress: 'music-posting.bso' });
     expect(testState.precheckMock).toHaveBeenCalledWith({
       challenges,
       publication: { content: 'thread body', displayName: 'anon', flairs: undefined, spoiler: undefined, title: 'subject' },
@@ -333,7 +333,7 @@ describe('PendingUploadPostPublisher', () => {
     const finishUploads: Array<(value: { url: string; fileName: string }) => void> = [];
     testState.uploadAttachmentMock.mockImplementation(() => new Promise((resolve) => finishUploads.push(resolve)));
     testState.publishPostMock.mockImplementation(async (options: { communityAddress: string }) =>
-      testState.publishPostOptionsByBoard[options.communityAddress]?.onPendingPost?.(options.communityAddress === 'music-posting.eth' ? 7 : 8, publishedPost),
+      testState.publishPostOptionsByBoard[options.communityAddress]?.onPendingPost?.(options.communityAddress === 'music-posting.bso' ? 7 : 8, publishedPost),
     );
     const first = await submitPost();
     // The author posts another thread with a file on /biz/ and watches that one upload.
@@ -343,8 +343,8 @@ describe('PendingUploadPostPublisher', () => {
       boardPath: 'biz',
       draftKey: '/biz',
       nonokoRedirectPath: null,
-      post: { communityAddress: 'business.eth', content: 'second thread' },
-      publishOptions: { ...publishOptions, communityAddress: 'business.eth', content: 'second thread' },
+      post: { communityAddress: 'business.bso', content: 'second thread' },
+      publishOptions: { ...publishOptions, communityAddress: 'business.bso', content: 'second thread' },
     });
     testState.locationState = { boardPath: 'biz', pendingUploadId: second.id };
     await act(async () => {
@@ -357,7 +357,7 @@ describe('PendingUploadPostPublisher', () => {
     await flush();
 
     expect(testState.publishPostMock).toHaveBeenCalledWith(
-      expect.objectContaining({ communityAddress: 'music-posting.eth', link: 'https://forgeimg.net/abc/first.png' }),
+      expect.objectContaining({ communityAddress: 'music-posting.bso', link: 'https://forgeimg.net/abc/first.png' }),
     );
     expect(testState.navigateMock).not.toHaveBeenCalled();
     expect(usePendingUploadPostStore.getState().pendingUploadPosts.map((post) => post.id)).toEqual([second.id]);

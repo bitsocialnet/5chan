@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import { accountsStore } from '../lib/bitsocial-internals/stores';
 import { getImageFilterKey } from '../lib/utils/image-filter-utils';
+import { getRepostedComments } from '../lib/utils/comment-utils';
 import { getCommentGalleryMediaInfos } from '../lib/utils/media-utils';
 import useHiddenCatalogThreadsStore from '../stores/use-hidden-catalog-threads-store';
 import useImageFiltersStore from '../stores/use-image-filters-store';
@@ -35,10 +36,15 @@ const isLinkImageFiltered = (link: string | undefined, filterKeys: Set<string>, 
   return Boolean((key && filterKeys.has(key)) || (matchedHash && filterKeys.has(matchedHash)));
 };
 
-// A post is filtered when any of its files is: its link, or one of its gallery files.
-const isCommentImageFiltered = (comment: Comment | undefined, filterKeys: Set<string>, matchedLinks: Record<string, string>): boolean =>
+const hasFilteredFile = (comment: Comment | undefined, filterKeys: Set<string>, matchedLinks: Record<string, string>): boolean =>
   isLinkImageFiltered(comment?.link, filterKeys, matchedLinks) ||
   getCommentGalleryMediaInfos(comment?.gallery).some(({ url }) => isLinkImageFiltered(url, filterKeys, matchedLinks));
+
+// A post is filtered when any of the files it shows is: its link, one of its gallery files, or a file of a comment it
+// reposts, which its thread embeds and its catalog cell shows when it adds nothing of its own.
+const isCommentImageFiltered = (comment: Comment | undefined, filterKeys: Set<string>, matchedLinks: Record<string, string>): boolean =>
+  filterKeys.size > 0 &&
+  (hasFilteredFile(comment, filterKeys, matchedLinks) || getRepostedComments(comment).some((reposted) => hasFilteredFile(reposted, filterKeys, matchedLinks)));
 
 const useIsAccountCommentCid = (cid: string | undefined): boolean =>
   accountsStore((state) => isActiveAccountCommentCid(state.commentCidsToAccountsComments, state.activeAccountId, cid));

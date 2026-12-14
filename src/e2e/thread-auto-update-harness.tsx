@@ -14,7 +14,7 @@ import useThreadLiveUpdatesStore from '../stores/use-thread-live-updates-store';
 // browser check can add replies, fail refreshes, and fast-forward the Auto countdown.
 
 const THREAD_CID = 'thread-root';
-const BOARD_ADDRESS = 'music-posting.eth';
+const BOARD_ADDRESS = 'music-posting.bso';
 const INITIAL_REPLY_COUNT = 30;
 const REFRESH_DELAY_MS = 300;
 const NOOP = async () => {};

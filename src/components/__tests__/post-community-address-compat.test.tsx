@@ -54,6 +54,8 @@ type TestComment = {
 const testState = vi.hoisted(() => ({
   addChallengeMock: vi.fn(),
   accountCommentsByCid: {} as Record<string, TestComment | undefined>,
+  communities: {} as Record<string, { challenges?: unknown[] }>,
+  flagPolicySubscriptions: [] as Array<string | undefined>,
   directoryEntryByAddress: {} as Record<string, { address: string; directoryCode?: string; features?: Record<string, unknown>; title?: string } | undefined>,
   hasMoreReplies: false,
   freshReplyInputs: [] as TestComment[][],
@@ -108,6 +110,8 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
   );
   return {
     resolveReplySortType,
+    isAccountComment: () => false,
+    useIsAccountComment: () => false,
     useAccount: () => ({ id: 'viewer-account', author: { address: '0xviewer' } }),
     useAccountComment: (options?: { commentCid?: string }) => (options?.commentCid ? testState.accountCommentsByCid[options.commentCid] : undefined),
     useEditedComment: () => ({ editedComment: undefined }),
@@ -252,10 +256,17 @@ vi.mock('../../stores/use-mod-queue-store', () => ({
 vi.mock('../../hooks/use-directories', () => ({
   findDirectoryByAddress: (_directories: unknown[], address?: string) => (address ? { address, features: {} } : undefined),
   useDirectories: () => [
-    { address: 'music-posting.eth', title: '/mu/ - Music' },
+    { address: 'music-posting.bso', title: '/mu/ - Music' },
     { address: 'anime.example.bso', title: '/a/ - Anime' },
     { address: 'games.example.bso', title: '/v/ - Video Games' },
   ],
+}));
+
+vi.mock('../../hooks/use-stable-community', () => ({
+  useCommunityField: (address: string | undefined, selector: (community?: { challenges?: unknown[] }) => unknown) => {
+    testState.flagPolicySubscriptions.push(address);
+    return selector(address ? testState.communities[address] : undefined);
+  },
 }));
 
 vi.mock('../../hooks/use-directory-entry', () => ({
@@ -494,13 +505,13 @@ const makeLegacyThread = (): TestComment => ({
             number: 2,
             parentCid: 'post-1',
             postCid: 'post-1',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
           },
         ],
       },
     },
   },
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   timestamp: 1_710_000_000,
 });
 
@@ -520,8 +531,10 @@ describe('post community address compatibility', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.accountCommentsByCid = {};
+    testState.communities = {};
+    testState.flagPolicySubscriptions = [];
     testState.directoryEntryByAddress = {
-      'music-posting.eth': { address: 'music-posting.eth', features: {} },
+      'music-posting.bso': { address: 'music-posting.bso', features: {} },
     };
     testState.hasMoreReplies = false;
     testState.freshReplyInputs = [];
@@ -547,9 +560,9 @@ describe('post community address compatibility', () => {
     await renderWithRoute(createElement(PostDesktop, { post: makeLegacyThread() }));
 
     const primaryRepliesComment = testState.replyComments.find((comment) => comment?.cid === 'post-1');
-    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.eth');
-    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.eth');
-    expect(container.querySelector('[data-testid="post-menu-desktop"]')?.textContent).toBe('music-posting.eth');
+    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.bso');
+    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.bso');
+    expect(container.querySelector('[data-testid="post-menu-desktop"]')?.textContent).toBe('music-posting.bso');
     expect(document.body.querySelector('a[href="/mu"]')?.textContent).toContain('mu');
     expect(container.querySelector('[data-testid="comment-media"]')).toBeTruthy();
     expect(container.textContent).toContain('reply-1');
@@ -571,9 +584,9 @@ describe('post community address compatibility', () => {
     await renderWithRoute(createElement(PostMobile, { post: makeLegacyThread() }));
 
     const primaryRepliesComment = testState.replyComments.find((comment) => comment?.cid === 'post-1');
-    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.eth');
-    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.eth');
-    expect(container.querySelector('[data-testid="post-menu-mobile"]')?.textContent).toBe('music-posting.eth');
+    expect(primaryRepliesComment?.communityAddress).toBe('music-posting.bso');
+    expect(primaryRepliesComment?.replies?.pages?.new?.comments?.[0]?.communityAddress).toBe('music-posting.bso');
+    expect(container.querySelector('[data-testid="post-menu-mobile"]')?.textContent).toBe('music-posting.bso');
     expect(document.body.querySelector('a[href="/mu"]')?.textContent).toContain('Board: mu');
     expect(container.querySelector('[data-testid="comment-media"]')).toBeTruthy();
     expect(container.textContent).toContain('reply-1');
@@ -742,6 +755,47 @@ describe('post community address compatibility', () => {
     expect(container.textContent).toContain('Anonymous');
     expect(container.textContent).toContain('## 5chan Dev');
     expect(container.querySelector('.capcodeAdminIcon')).toBeTruthy();
+  });
+
+  it.each([PostDesktop, PostMobile])('renders flags from signed policies outside the directory without subscribing flagless rows', async (Component) => {
+    const address = 'independent.example';
+    testState.communities[address] = {
+      challenges: [
+        { type: 'url/iframe', description: 'Add verified flag assertions to Bitsocial comments.', publicOptions: { allowedFlags: 'pol', requireFlag: 'false' } },
+      ],
+    };
+    const post = { ...makeLegacyThreadWithoutReplies(), communityAddress: address, flairs: [{ text: 'flag:pol:AC' }] };
+    await renderWithRoute(createElement(Component, { post } as any));
+    expect(container.querySelector('img[title="Anarcho-Capitalist"]')).toBeTruthy();
+    expect(testState.flagPolicySubscriptions).toContain(address);
+    for (const suppressed of [
+      { deleted: true },
+      { removed: true },
+      { commentModeration: { purged: true } },
+      { commentModeration: { flairs: [{ text: '5chan:transferred' }] } },
+      { raw: { commentUpdate: { flairs: [{ text: '5chan:transferred' }] } } },
+    ]) {
+      testState.flagPolicySubscriptions = [];
+      await renderWithRoute(createElement(Component, { post: { ...post, ...suppressed } } as any));
+      expect(container.querySelector('img[title="Anarcho-Capitalist"]')).toBeNull();
+      expect(testState.flagPolicySubscriptions).toEqual([]);
+    }
+    testState.flagPolicySubscriptions = [];
+    await renderWithRoute(createElement(Component, { post: { ...post, flairs: [] } } as any));
+    expect(testState.flagPolicySubscriptions).toEqual([]);
+  });
+
+  it.each([PostDesktop, PostMobile])('does not enable flag display from unrelated or incomplete challenges', async (Component) => {
+    const address = 'independent.example';
+    const post = { ...makeLegacyThreadWithoutReplies(), communityAddress: address, flairs: [{ text: 'flag:pol:AC' }] };
+    for (const challenge of [
+      { type: 'url/iframe', description: 'Another challenge.', publicOptions: { allowedFlags: 'pol', requireFlag: 'false' } },
+      { type: 'url/iframe', description: 'Add verified flag assertions to Bitsocial comments.', publicOptions: { allowedFlags: 'pol' } },
+    ]) {
+      testState.communities[address] = { challenges: [challenge] };
+      await renderWithRoute(createElement(Component, { post } as any));
+      expect(container.querySelector('img[title="Anarcho-Capitalist"]')).toBeNull();
+    }
   });
 
   it('renders author flags for raw-address posts on non-primary directory candidate boards', async () => {

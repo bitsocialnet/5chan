@@ -1,30 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getDefaultElectronConfig, getDefaultWebConfig, getImportedAccountActiveName, processImportedAccount } from './account-import-utils';
+import { getDefaultElectronConfig, getDefaultWebConfig, processImportedAccount } from './account-import-utils';
 import { shouldUpgradeBrowserPureP2PAccount } from '../p2p-runtime';
 
 const browserWindow = {} as Window;
-
-describe('imported account activation name', () => {
-  it('uses the imported name when it is available', () => {
-    expect(getImportedAccountActiveName('Account dress', [{ name: 'Account stitch' }])).toBe('Account dress');
-  });
-
-  it('uses the next available suffix when the imported name exists', () => {
-    const accounts = [{ name: 'Account dress' }, { name: 'Account dress 2' }, { name: 'Account dress 3' }];
-
-    expect(getImportedAccountActiveName('Account dress', accounts)).toBe('Account dress 4');
-  });
-
-  it('returns undefined when the imported backup has no account name', () => {
-    expect(getImportedAccountActiveName(undefined, [])).toBeUndefined();
-  });
-
-  it('tolerates account entries the hooks store has not hydrated yet', () => {
-    const accounts = [{ name: 'Account dress' }, undefined] as unknown as Array<{ name?: string }>;
-
-    expect(getImportedAccountActiveName('Account dress', accounts)).toBe('Account dress 2');
-  });
-});
 
 describe('imported account metadata', () => {
   it('rejects invalid backup shapes before calling hooks', () => {
@@ -44,8 +22,8 @@ describe('imported account metadata', () => {
       processImportedAccount(
         JSON.stringify({
           account: {
-            communities: { 'business.eth': {}, 'music.bso': {} },
-            subscriptions: ['business.eth', 'technology.bso'],
+            communities: { 'business.bso': {}, 'music.bso': {} },
+            subscriptions: ['business.bso', 'technology.bso'],
           },
         }),
         false,
@@ -53,7 +31,7 @@ describe('imported account metadata', () => {
       ),
     );
 
-    expect(result.account.subscriptions).toEqual(['business.eth', 'technology.bso', 'music.bso']);
+    expect(result.account.subscriptions).toEqual(['business.bso', 'technology.bso', 'music.bso']);
   });
 
   it("keeps a backup's name and its wallets, since board roles are bound to that name and wallet proofs to its key", () => {

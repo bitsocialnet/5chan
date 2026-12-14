@@ -90,7 +90,7 @@ import { getReplyListKey, withResolvedCommentCommunityAddress } from '../../lib/
 import { getCommentUserID, preservePublishedUserID } from '../../lib/utils/comment-user-id-utils';
 import { getFeedPostHeightEstimate, getReplyHeightEstimates, reportReplyHeightAuditSample } from '../../lib/utils/pretext-height-estimates';
 import { getAuthorBadge } from '../../lib/utils/author-display-utils';
-import { hasCommentFlagsForDirectory } from '../../lib/comment-flag-selection';
+import { hasCommentFlagsForDirectory } from '../../lib/board-flags';
 import { shouldSuppressPostLoadingState } from '../../lib/utils/post-loading-state-utils';
 import { getCompleteThreadCids, getPreloadedThreadReplies } from '../../lib/utils/quote-link-utils';
 
@@ -216,7 +216,7 @@ const PostInfo = ({
   const directories = useDirectories();
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
   const directoryEntry = useDirectoryEntry(communityAddress);
-  const showAuthorFlags = hasCommentFlagsForDirectory(directoryEntry) && !(deleted || removed || purged);
+  const showAuthorFlags = !(deleted || removed || purged);
   const postMenuProps = selectPostMenuProps(post);
 
   const params = useParams();
@@ -392,7 +392,13 @@ const PostInfo = ({
             </>
           )}
         </span>
-        <PostAuthorFlags author={author} comment={post} enabled={showAuthorFlags} />
+        <PostAuthorFlags
+          author={author}
+          comment={post}
+          enabled={showAuthorFlags}
+          directoryEnabled={hasCommentFlagsForDirectory(directoryEntry)}
+          communityAddress={communityAddress}
+        />
         <PostTransferredTag comment={post} />
         <PostFlashTag comment={post} directory={directoryEntry} />
         <span className={styles.dateTime}>
@@ -661,14 +667,7 @@ const PostMedia = ({
     : undefined;
   const mediaTypeLabel = type ? getPostMediaTypeLabel(commentMediaInfo, type, t).toLowerCase() : '';
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
-  const displayBoardPath =
-    boardPath && communityAddress && boardPath !== communityAddress
-      ? boardPath
-      : communityAddress && communityAddress.endsWith('.eth')
-        ? communityAddress
-        : communityAddress
-          ? getShortAddress(communityAddress)
-          : undefined;
+  const displayBoardPath = boardPath && communityAddress && boardPath !== communityAddress ? boardPath : communityAddress ? getShortAddress(communityAddress) : undefined;
 
   return (
     <div className={styles.file}>
@@ -928,14 +927,7 @@ const PostDesktop = ({
   const directories = useDirectories();
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
   const deleteFailedPostRedirectPath = isInPendingPostView ? (boardPath ? `/${boardPath}` : '/') : undefined;
-  const displayBoardPath =
-    boardPath && communityAddress
-      ? boardPath !== communityAddress
-        ? boardPath
-        : communityAddress.endsWith('.eth')
-          ? communityAddress
-          : getShortAddress(communityAddress)
-      : undefined;
+  const displayBoardPath = boardPath && communityAddress ? (boardPath !== communityAddress ? boardPath : getShortAddress(communityAddress)) : undefined;
 
   const { hidden, unhide, hide } = useHide({ cid, comment: resolvedPost });
   const isHidden = hidden && !isInPostPageView;

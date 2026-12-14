@@ -98,9 +98,10 @@ export const getBoardListEntryLabel = (board: string): string => (isBoardAddress
 /** The multiboard for a picked list of boards; its slug is the canonical ?c= value. */
 export const getCustomBoardCategory = ({ codes, addresses }: BoardList): BoardCategory | undefined => {
   const boards = [...codes, ...addresses];
-  return boards.length > 0
-    ? { slug: boards.join(BOARD_LIST_SEPARATOR), name: boards.map(getBoardListEntryLabel).join('+'), directoryCodes: codes, addresses, custom: true }
-    : undefined;
+  const list = boards.join(BOARD_LIST_SEPARATOR);
+  // The parser accepts /code/ as a custom singleton even when the bare code names a category.
+  const slug = BOARD_CATEGORIES.some((category) => category.slug === list) ? `/${list}/` : list;
+  return boards.length > 0 ? { slug, name: boards.map(getBoardListEntryLabel).join('+'), directoryCodes: codes, addresses, custom: true } : undefined;
 };
 
 export const getSavedMultiboardSlug = (id: string): string => `${SAVED_MULTIBOARD_PREFIX}${id}`;

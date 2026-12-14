@@ -82,6 +82,15 @@ describe('orchestrateUpload', () => {
     },
   );
 
+  it('stops at a file forge says is corrupted, since every other host would get the same broken bytes', async () => {
+    const error = new ForgeUploadError('This image seems to be corrupted or incomplete. Re-save it and try again.', 'invalid_file');
+    vi.mocked(uploadToForge).mockRejectedValue(error);
+    vi.mocked(uploadToCatbox).mockResolvedValue('https://files.catbox.moe/should-not-upload.png');
+
+    await expect(orchestrateUpload(new File(['a'], 'a.png', { type: 'image/png' }), ['forge', 'catbox'])).rejects.toBe(error);
+    expect(uploadToCatbox).not.toHaveBeenCalled();
+  });
+
   it('passes through a forge upload that is awaiting review', async () => {
     vi.mocked(uploadToForge).mockResolvedValue({ url: 'https://forgeimg.net/abc/game.swf', awaitingReview: true });
     const file = new File(['FWS'], 'game.swf', { type: 'application/x-shockwave-flash' });

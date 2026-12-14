@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useCreateBoardModalStore from '../../../../stores/use-create-board-modal-store';
 import useBoardsFilterStore from '../../../../stores/use-boards-filter-store';
 import useFramesStore from '../../../../stores/use-frames-store';
+import { registerDirectoryCandidates } from '../../../../lib/utils/directory-list-lookup-utils';
+import { getBoardCategoryFromSearch } from '../../../../lib/utils/board-category-utils';
 import BoardsList from '../boards-list';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -45,11 +47,11 @@ const Location = () => <output data-testid='location'>{useLocation().pathname}</
 let container: HTMLDivElement;
 let root: Root;
 
-const renderBoards = () => {
+const renderBoards = (boards = directories) => {
   act(() => {
     root.render(
       <MemoryRouter>
-        <BoardsList multisub={directories} />
+        <BoardsList multisub={boards} />
         <Location />
       </MemoryRouter>,
     );
@@ -93,6 +95,24 @@ describe('homepage board catalog links', () => {
     expect(useCreateBoardModalStore.getState()).toMatchObject({ showModal: true, directoryCode: undefined });
     expect(container.querySelector('output')?.textContent).toBe('/');
     useCreateBoardModalStore.getState().closeCreateBoardModal();
+  });
+
+  it('shows published titles and new codes, drops retired boards, and keeps unpublished proposals', () => {
+    const boards = [{ address: 'new.bso', directoryCode: 'newcode', title: '/newcode/ - New directory' }];
+    registerDirectoryCandidates(boards, [], ['mu', 'h', 'newcode']);
+    renderBoards(boards);
+    expect(getLink('New directory').getAttribute('href')).toBe('/newcode');
+    expect(container.textContent).not.toContain('Music');
+    expect(Array.from(container.querySelectorAll('a')).some((link) => link.textContent === 'Hentai')).toBe(false);
+    act(() => getLink('Cosplay & EGL').click());
+    expect(testState.openDirectoryModal).toHaveBeenCalledOnce();
+  });
+
+  it('opens the board when Other contains only a code which is also a category name', () => {
+    renderBoards([{ address: 'art_board.bso', directoryCode: 'creative', title: '/creative/ - New art' }]);
+    const target = new URL(getLink('Other').href);
+    expect(target.pathname).toBe('/all');
+    expect(getBoardCategoryFromSearch(target.search)).toMatchObject({ custom: true, directoryCodes: ['creative'], slug: '/creative/' });
   });
 
   it('toggles every multiboard and directory link through Use Catalog', () => {

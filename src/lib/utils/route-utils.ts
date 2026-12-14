@@ -1,5 +1,4 @@
 import { findDirectoryByAddress } from './directories';
-import { normalizeBoardAddress } from './directory-list-lookup-utils';
 import type { DirectoryCommunity } from './directory-list-utils';
 import { getSpecialBoardByAddress, getSpecialBoardByCode } from '../special-boards';
 import { isFlashDirectory, isFlashDirectoryCode } from '../flash-tags';
@@ -89,7 +88,6 @@ const getAddressToDirectoryMap = (communities: DirectoryCommunity[]): Map<string
 
 /**
  * Convert community address to URL path (directory code if available, otherwise full address).
- * Uses findDirectoryByAddress for alias resolution (.bso/.eth) so music-posting.eth maps to mu.
  */
 export const getBoardPath = (communityAddress: string, communities: DirectoryCommunity[]): string => {
   const specialBoard = getSpecialBoardByAddress(communityAddress) ?? getSpecialBoardByCode(communityAddress);
@@ -123,14 +121,8 @@ export const getCommunityAddress = (boardIdentifier: string, communities: Direct
   return boardIdentifier;
 };
 
-/**
- * Compare two addresses; returns true if they refer to the same board (handles .bso/.eth aliases).
- */
-export const areSameBoardAddress = (a: string | undefined, b: string | undefined): boolean => {
-  if (!a || !b) return false;
-  if (a === b) return true;
-  return normalizeBoardAddress(a) === normalizeBoardAddress(b);
-};
+/** Compare board addresses as signed, including the suffix and case. */
+export const areSameBoardAddress = (a: string | undefined, b: string | undefined): boolean => Boolean(a) && a === b;
 
 /**
  * True when the URL board segment is a directory short code (e.g. /biz), not a full board address (e.g. /board.bso).

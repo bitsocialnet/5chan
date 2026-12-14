@@ -54,7 +54,7 @@ let root: Root;
 
 const HookHarness = () => {
   latestValue = usePublishPost({
-    communityAddress: 'music.eth',
+    communityAddress: 'music.bso',
     onAbandonPost: testState.abandonNavigationMock,
     onDuplicateMediaRejected: testState.duplicateMediaRejectedMock,
     onPublishAccepted: testState.publishAcceptedMock,
@@ -100,8 +100,8 @@ describe('usePublishPost', () => {
     await act(async () => {
       root.render(null);
     });
-    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.eth' });
-    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.eth' });
+    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.bso' });
+    await callbacks?.onChallengeVerification?.({ challengeSuccess: false, reason: 'rejected' }, { communityAddress: 'music.bso' });
     expect(testState.analyticsMock.mock.calls).toEqual([['post_challenge_failed', { kind: 'thread' }]]);
   });
 
@@ -110,7 +110,7 @@ describe('usePublishPost', () => {
     await act(async () => {
       latestValue.publishPost({ content: 'private draft' }, attempt);
     });
-    await testState.lastPublishOptions?.onChallengeVerification?.({ challengeSuccess: true }, { communityAddress: 'music.eth' });
+    await testState.lastPublishOptions?.onChallengeVerification?.({ challengeSuccess: true }, { communityAddress: 'music.bso' });
     expect(testState.analyticsMock).not.toHaveBeenCalled();
   });
 
@@ -138,7 +138,7 @@ describe('usePublishPost', () => {
     });
 
     expect(testState.signTripcodeMock).toHaveBeenCalledWith(expect.objectContaining({ secret: { normal: 'hunter2' } }));
-    expect(signedFrom).toMatchObject({ author: { displayName: 'Anon' }, communityAddress: 'music.eth', content: 'trip thread', title: 'subject' });
+    expect(signedFrom).toMatchObject({ author: { displayName: 'Anon' }, communityAddress: 'music.bso', content: 'trip thread', title: 'subject' });
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
     expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: 'Anon#tc1:proof' }, timestamp: 1_800_000_000, content: 'trip thread' });
     expect(JSON.stringify(testState.lastPublishOptions)).not.toContain('hunter2');
@@ -162,7 +162,7 @@ describe('usePublishPost', () => {
 
     // The form closes once the post is pending, before any answer to its challenge.
     act(() => root.unmount());
-    const published = { communityAddress: 'music.eth', content: 'trip thread', author: { displayName: getProofName('1') }, timestamp: 1_800_000_060 };
+    const published = { communityAddress: 'music.bso', content: 'trip thread', author: { displayName: getProofName('1') }, timestamp: 1_800_000_060 };
     const republished = await callbacks.onBeforeRepublish(published);
 
     expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
@@ -185,7 +185,7 @@ describe('usePublishPost', () => {
       writeOptions({ ...readOptions(), displayName: proofName, timestamp: 1_800_000_001 });
       return true;
     });
-    const published = { communityAddress: 'music.eth', content: 'trip thread', author: { displayName: proofName }, timestamp: 1_800_000_060 };
+    const published = { communityAddress: 'music.bso', content: 'trip thread', author: { displayName: proofName }, timestamp: 1_800_000_060 };
     const publishTripcodePost = async () => {
       await act(async () => {
         latestValue.publishPost({ content: 'trip thread', displayName: 'Anon' } as never, undefined, { normal: 'hunter2' });
@@ -223,7 +223,7 @@ describe('usePublishPost', () => {
       latestValue.publishPost({ content: 'trip thread', displayName: 'Anon' } as never, attempt, { normal: 'hunter2' });
     });
     const callbacks = testState.lastPublishOptions as Record<string, any>;
-    const published = { communityAddress: 'music.eth', content: 'trip thread', author: { displayName: proofName }, timestamp: 1_800_000_060 };
+    const published = { communityAddress: 'music.bso', content: 'trip thread', author: { displayName: proofName }, timestamp: 1_800_000_060 };
     const publication = { cid: undefined };
 
     // e.g. a challenge pkc-js could not decrypt: the post keeps publishing and can still be accepted.
@@ -300,7 +300,7 @@ describe('usePublishPost', () => {
     const ownStore = createPublishPostStore();
     let ownValue: ReturnType<typeof usePublishPost> | undefined;
     const OwnStoreHarness = () => {
-      ownValue = usePublishPost({ communityAddress: 'music.eth', publishPostStore: ownStore });
+      ownValue = usePublishPost({ communityAddress: 'music.bso', publishPostStore: ownStore });
       return null;
     };
     act(() => {
@@ -331,7 +331,7 @@ describe('usePublishPost', () => {
     expect(typeof latestValue.publishPost).toBe('function');
     expect(latestValue.publishPostOptions).toMatchObject({
       author: { displayName: 'Alice' },
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       content: undefined,
       link: undefined,
       spoiler: true,
@@ -374,7 +374,7 @@ describe('usePublishPost', () => {
   });
 
   it('forwards pending comments before the index state update is rendered', async () => {
-    const pendingPost = { communityAddress: 'music.eth', content: 'Thread body', index: 12 };
+    const pendingPost = { communityAddress: 'music.bso', content: 'Thread body', index: 12 };
 
     await act(async () => {
       await testState.lastPublishOptions?.onPendingComment?.(12, pendingPost);
@@ -413,7 +413,7 @@ describe('usePublishPost', () => {
           },
           challengeSuccess: false,
         },
-        { communityAddress: 'music.eth' },
+        { communityAddress: 'music.bso' },
       );
     });
 
@@ -426,7 +426,7 @@ describe('usePublishPost', () => {
   it('clears the preserved draft on successful challenge verification and forwards the verification', async () => {
     const existingOnChallengeVerification = vi.fn();
     const verification = { challengeSuccess: true };
-    const comment = { communityAddress: 'music.eth' };
+    const comment = { communityAddress: 'music.bso' };
     usePublishPostStore.setState({ publishCommentOptions: { onChallengeVerification: existingOnChallengeVerification } });
     renderHook();
 

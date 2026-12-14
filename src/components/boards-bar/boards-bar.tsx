@@ -240,7 +240,7 @@ const BoardsBarDesktop = memo(({ persistent, autoHide }: { persistent: boolean; 
   // Render a subscription link
   const renderSubscription = (address: string, index: number, total: number) => {
     const boardPath = getBoardPath(address, directories);
-    const displayText = address.endsWith('.eth') ? address : getShortAddress(address);
+    const displayText = getShortAddress(address);
 
     return (
       <span key={address}>

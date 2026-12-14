@@ -42,7 +42,7 @@ const ReadHarness = ({ post }: { post: Comment | undefined }) => {
 };
 
 let pinCount = 0;
-const pin = (cid: string, communityAddress = 'music-posting.eth', readReplyCount = 0) =>
+const pin = (cid: string, communityAddress = 'music-posting.bso', readReplyCount = 0) =>
   usePinnedCatalogThreadsStore.setState((state) => ({ pinnedThreads: { ...state.pinnedThreads, [cid]: { communityAddress, pinnedAt: ++pinCount, readReplyCount } } }));
 
 describe('usePinnedCatalogThreads', () => {
@@ -62,11 +62,12 @@ describe('usePinnedCatalogThreads', () => {
   });
 
   it("keeps the catalog boards' pinned threads updating and returns the ones that can show", async () => {
-    pin('shown');
-    pin('hidden');
-    pin('filtered-out');
-    pin('loading');
-    pin('other-board', 'other-board.eth');
+    pin('shown', 'music-posting.bso');
+    pin('hidden', 'music-posting.bso');
+    pin('filtered-out', 'music-posting.bso');
+    pin('loading', 'music-posting.bso');
+    pin('retired-name', 'music-posting.eth');
+    pin('other-board', 'other-board.bso');
     testState.commentsByCid = {
       shown: { cid: 'shown', timestamp: 1, title: 'shown' },
       hidden: { cid: 'hidden', timestamp: 1, title: 'hidden' },
@@ -101,7 +102,7 @@ describe('usePinnedCatalogThreads', () => {
       purged: { cid: 'purged', timestamp: 1, purged: true } as Partial<Comment>,
       'moderated-purged': { cid: 'moderated-purged', timestamp: 1, commentModeration: { purged: true } } as Partial<Comment>,
     };
-    const props = { communityAddresses: ['music-posting.eth'], hiddenCids: {}, live: true };
+    const props = { communityAddresses: ['music-posting.bso'], hiddenCids: {}, live: true };
 
     await act(async () => {
       root.render(createElement(PinnedThreadsHarness, { ...props, enabled: false }));
@@ -119,14 +120,14 @@ describe('usePinnedCatalogThreads', () => {
   it('returns pinned threads in the order they were pinned', async () => {
     usePinnedCatalogThreadsStore.setState({
       pinnedThreads: {
-        second: { communityAddress: 'music-posting.eth', pinnedAt: 20, readReplyCount: 0 },
-        first: { communityAddress: 'music-posting.eth', pinnedAt: 10, readReplyCount: 0 },
+        second: { communityAddress: 'music-posting.bso', pinnedAt: 20, readReplyCount: 0 },
+        first: { communityAddress: 'music-posting.bso', pinnedAt: 10, readReplyCount: 0 },
       },
     });
     testState.commentsByCid = { first: { cid: 'first', timestamp: 1 }, second: { cid: 'second', timestamp: 2 } };
 
     await act(async () => {
-      root.render(createElement(PinnedThreadsHarness, { communityAddresses: ['music-posting.eth'], enabled: true, hiddenCids: {}, live: true }));
+      root.render(createElement(PinnedThreadsHarness, { communityAddresses: ['music-posting.bso'], enabled: true, hiddenCids: {}, live: true }));
     });
 
     expect(pinnedPosts.map((post) => post.cid)).toEqual(['first', 'second']);
@@ -137,7 +138,7 @@ describe('usePinnedCatalogThreads', () => {
     testState.commentsByCid = { 'thread-1': { cid: 'thread-1', timestamp: 1 } };
 
     await act(async () => {
-      root.render(createElement(PinnedThreadsHarness, { communityAddresses: ['music-posting.eth'], enabled: true, hiddenCids: {}, live: false }));
+      root.render(createElement(PinnedThreadsHarness, { communityAddresses: ['music-posting.bso'], enabled: true, hiddenCids: {}, live: false }));
     });
 
     expect(testState.useCommentsCalls.at(-1)).toEqual({ commentCids: ['thread-1'], autoUpdate: false });
@@ -160,7 +161,7 @@ describe('useMarkPinnedThreadRead', () => {
   });
 
   it('marks the replies of an open pinned thread read, and leaves other threads alone', async () => {
-    pin('thread-1', 'music-posting.eth', 4);
+    pin('thread-1', 'music-posting.bso', 4);
 
     await act(async () => {
       root.render(createElement(ReadHarness, { post: { cid: 'thread-1', replyCount: 9 } as Comment }));
@@ -171,12 +172,12 @@ describe('useMarkPinnedThreadRead', () => {
       root.render(createElement(ReadHarness, { post: { cid: 'thread-2', replyCount: 3 } as Comment }));
     });
     expect(usePinnedCatalogThreadsStore.getState().pinnedThreads).toEqual({
-      'thread-1': { communityAddress: 'music-posting.eth', pinnedAt: expect.any(Number), readReplyCount: 9 },
+      'thread-1': { communityAddress: 'music-posting.bso', pinnedAt: expect.any(Number), readReplyCount: 9 },
     });
   });
 
   it('keeps replies under the thread unread line unread until they are scrolled to', async () => {
-    pin('thread-1', 'music-posting.eth', 4);
+    pin('thread-1', 'music-posting.bso', 4);
     const getReadReplyCount = () => usePinnedCatalogThreadsStore.getState().pinnedThreads['thread-1'].readReplyCount;
 
     await act(async () => {

@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
-import { getEquivalentCommunityAddressGroupKey } from '../lib/bitsocial-internals/utils';
 import { getCurrentCommunity } from './use-stable-community';
 
 export type BoardAnonymity = 'anonymous' | 'not-anonymous' | 'unknown';
@@ -34,13 +33,8 @@ export const isPseudonymityExempt = (roles: CommunitySnapshot['roles'], authorAd
   authorAddresses.some((address) => Boolean(address) && PSEUDONYMITY_EXEMPT_ROLES.has(roles?.[address as string]?.role ?? ''));
 
 // Saved with the device's data, so it answers before the board's own record has loaded.
-export const hasRecordedExemptRole = (recordedRoles: RecordedBoardRoles | undefined, communityAddress: string): boolean => {
-  if (!recordedRoles) return false;
-  const boardKey = getEquivalentCommunityAddressGroupKey(communityAddress);
-  return Object.entries(recordedRoles).some(
-    ([address, entry]) => getEquivalentCommunityAddressGroupKey(address) === boardKey && PSEUDONYMITY_EXEMPT_ROLES.has(entry?.role?.role ?? ''),
-  );
-};
+export const hasRecordedExemptRole = (recordedRoles: RecordedBoardRoles | undefined, communityAddress: string): boolean =>
+  PSEUDONYMITY_EXEMPT_ROLES.has(recordedRoles?.[communityAddress]?.role?.role ?? '');
 
 /**
  * 5chan shows no identity to its users, so posting is assumed anonymous. Returns a callback that lets a

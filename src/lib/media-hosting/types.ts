@@ -11,6 +11,7 @@ export type MediaHostingRuntime = 'web' | 'electron' | 'android';
 export type UploadAttemptStage =
   | 'blocked' /** captcha/login/challenge detected */
   | 'provider_error' /** provider returned an upload-specific error */
+  | 'invalid_file' /** provider says the file itself is broken (e.g. a truncated image); no other provider is tried */
   | 'file_input' /** file input not found */
   | 'submit' /** submit button not found */
   | 'timeout' /** upload or extraction timeout */
@@ -39,6 +40,8 @@ export interface ProviderAttempt {
   elapsedMs?: number;
   /** Selectors tried (e.g. when file input / submit not found); from plugin or parsed from error */
   matchedSelectors?: string[];
+  /** Translation key explaining the failure in plain words; `error` then stays as the technical detail. */
+  reasonKey?: string;
 }
 
 /** Media chosen in a post or reply form. It is only uploaded once the post is submitted. */

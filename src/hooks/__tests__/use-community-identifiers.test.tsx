@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCommunityIdentifier, useCommunityIdentifiers } from '../use-community-identifiers';
+import { registerDirectoryCandidates } from '../../lib/utils/directory-list-lookup-utils';
 import { TRASH_BOARD_ADDRESS, TRASH_BOARD_PUBLIC_KEY } from '../../lib/special-boards';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -81,6 +82,13 @@ describe('useCommunityIdentifier', () => {
     });
   });
 
+  it('retains exact address verification for direct links after a directory retires', async () => {
+    registerDirectoryCandidates(testState.directories, [], ['an']);
+    testState.address = 'animals-and-nature.bso';
+    await renderHarness(createElement(SingleHarness));
+    expect(latestIdentifier).toEqual({ name: 'animals-and-nature.bso', publicKey: '12D3KooWSpKszPM2c17KBgbnoRrkWPCHJosGGFg3bKnzarYhHeSc' });
+  });
+
   it('uses candidate public keys for non-primary boards in a directory list', async () => {
     testState.address = 'bizraelis.bso';
     testState.directories = [
@@ -104,7 +112,7 @@ describe('useCommunityIdentifier', () => {
     testState.address = TRASH_BOARD_ADDRESS;
     testState.directories = [
       {
-        address: 'off-topic.eth',
+        address: 'off-topic.bso',
         directoryCode: 'trash',
         publicKey: 'stale-directory-key',
         title: '/trash/ - Off-topic',
@@ -119,15 +127,12 @@ describe('useCommunityIdentifier', () => {
     });
   });
 
-  it('canonicalizes hidden special board aliases before loading communities', async () => {
+  it('keeps a historical ENS name distinct from the special board identity', async () => {
     testState.address = 'off-topic.eth';
 
     await renderHarness(createElement(SingleHarness));
 
-    expect(latestIdentifier).toEqual({
-      name: TRASH_BOARD_ADDRESS,
-      publicKey: TRASH_BOARD_PUBLIC_KEY,
-    });
+    expect(latestIdentifier).toEqual({ name: 'off-topic.eth' });
   });
 
   it('keeps unlisted domain routes as direct community names', async () => {

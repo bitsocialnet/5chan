@@ -6,6 +6,7 @@ import Archive from '../archive';
 import { renderArchiveRoute } from './helpers';
 
 type TestComment = {
+  author?: { address?: string };
   cid: string;
   archived?: boolean;
   commentModeration?: {
@@ -18,18 +19,19 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
-  directories: [{ address: 'music-posting.eth', title: '/mu/ - Music' }],
+  directories: [{ address: 'music-posting.bso', title: '/mu/ - Music' }],
   feed: [] as TestComment[],
   hasMore: false,
   feedState: undefined as string | undefined,
   isMobile: false,
   loadMoreMock: vi.fn(),
   feedOptions: undefined as { sortType?: string } | undefined,
-  resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
+  resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   community: {
     error: undefined as Error | undefined,
     features: undefined as { noArchive?: boolean } | undefined,
     firstLoadFailed: undefined as boolean | undefined,
+    roles: undefined as Record<string, { role: string }> | undefined,
     title: '/mu/ - Music',
   },
 }));
@@ -148,6 +150,7 @@ describe('Archive', () => {
       error: undefined,
       features: undefined,
       firstLoadFailed: undefined,
+      roles: undefined,
       title: '/mu/ - Music',
     };
     testState.loadMoreMock = vi.fn();
@@ -312,6 +315,20 @@ describe('Archive', () => {
     expect(teaser.querySelector('b')?.textContent).toBe('e'.repeat(100));
     expect(teaser.textContent).toBe(`${'e'.repeat(100)}\u2026`);
     expect(teaser.textContent).not.toContain('dropped content');
+  });
+
+  it('drops the BBCode tags of a staff post from its excerpt and keeps them for other authors', async () => {
+    testState.community.roles = { 'mod-address': { role: 'moderator' } };
+    const content = '[b][color=red]Rules[/color][/b] [u]here[/u]';
+    testState.feed = [
+      { author: { address: 'mod-address' }, cid: 'a', archived: true, threadCid: '111', content },
+      { author: { address: 'user-address' }, cid: 'b', archived: true, threadCid: '222', content },
+    ];
+
+    await renderArchiveRoute({ root, element: createElement(Archive), initialEntry: '/mu/archive', routePath: '/:boardIdentifier/archive' });
+
+    const teasers = [...container.querySelectorAll('#arc-list tbody tr td:nth-child(2)')].map((teaser) => teaser.textContent);
+    expect(teasers).toEqual(['Rules here', content]);
   });
 
   it('leaves short excerpts untruncated', async () => {

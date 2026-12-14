@@ -48,12 +48,14 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
+  archiveLookup: vi.fn(),
   accountCommentsByCid: {} as Record<string, TestComment | undefined>,
   cachedComments: {} as Record<string, TestComment>,
   cidCommunityAddress: undefined as string | undefined,
+  cidPayloadFailed: false,
   communityFieldAddress: undefined as string | undefined,
   commentsByCid: {} as Record<string, TestComment>,
-  directories: [{ address: 'music-posting.eth', name: 'music-posting.eth', publicKey: 'music-public-key', title: '/mu/ - Music' }] as Array<{
+  directories: [{ address: 'music-posting.bso', name: 'music-posting.bso', publicKey: 'music-public-key', title: '/mu/ - Music' }] as Array<{
     address: string;
     name?: string;
     publicKey?: string;
@@ -63,12 +65,12 @@ const testState = vi.hoisted(() => ({
   isMobile: false,
   navigateMock: vi.fn(),
   repliesByCommentCid: {} as Record<string, TestComment[]>,
-  resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
+  resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   resolvedDirectoryBoardPath: undefined as string | undefined,
   isDirectoryCandidate: false,
   community: {
     error: undefined as Error | undefined,
-    shortAddress: 'music-posting.eth',
+    shortAddress: 'music-posting.bso',
     title: '/mu/ - Music',
   },
   communitySnapshot: {
@@ -108,6 +110,10 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
+}));
+
+vi.mock('../../../lib/archive-post-link', () => ({
+  get5archiveThreadUrl: testState.archiveLookup,
 }));
 
 vi.mock('react-router-dom', async () => {
@@ -163,7 +169,10 @@ vi.mock('../../../hooks/use-stable-community', () => ({
 }));
 
 vi.mock('../../../hooks/use-comment-cid-payload', () => ({
-  useCommentCidPayload: () => ({ communityAddress: testState.cidCommunityAddress, state: testState.cidCommunityAddress ? 'succeeded' : 'idle' }),
+  useCommentCidPayload: () => ({
+    communityAddress: testState.cidCommunityAddress,
+    state: testState.cidPayloadFailed ? 'failed' : testState.cidCommunityAddress ? 'succeeded' : 'idle',
+  }),
 }));
 
 vi.mock('../../../hooks/use-resolved-community-address', () => ({
@@ -320,7 +329,7 @@ const flushEffects = async (count = 5) => {
   }
 };
 
-const renderPostPage = async (initialEntry: string | { pathname: string; state?: unknown }) => {
+const renderPostPage = async (initialEntry: string | { pathname: string; hash?: string; search?: string; state?: unknown }) => {
   await act(async () => {
     root.render(
       createElement(
@@ -329,7 +338,7 @@ const renderPostPage = async (initialEntry: string | { pathname: string; state?:
         createElement(
           Routes,
           {},
-          createElement(Route, { path: '/all/thread/:commentCid', element: createElement(PostPage) }),
+          createElement(Route, { path: '/thread/:commentCid', element: createElement(PostPage) }),
           createElement(Route, { path: '/:boardIdentifier/thread/:commentCid', element: createElement(PostPage) }),
         ),
       ),
@@ -341,15 +350,17 @@ const renderPostPage = async (initialEntry: string | { pathname: string; state?:
 describe('Post', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.archiveLookup.mockReset().mockResolvedValue(null);
     testState.accountCommentsByCid = {};
     testState.cachedComments = {};
     testState.cidCommunityAddress = undefined;
+    testState.cidPayloadFailed = false;
     testState.communityFieldAddress = undefined;
     testState.commentsByCid = {};
-    testState.directories = [{ address: 'music-posting.eth', name: 'music-posting.eth', publicKey: 'music-public-key', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', name: 'music-posting.bso', publicKey: 'music-public-key', title: '/mu/ - Music' }];
     testState.editedCommentsByCid = {};
     testState.isMobile = false;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.resolvedDirectoryBoardPath = undefined;
     testState.isDirectoryCandidate = false;
     testState.repliesByCommentCid = {};
@@ -359,7 +370,7 @@ describe('Post', () => {
     useThreadLiveUpdatesStore.getState().resetState();
     testState.community = {
       error: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       title: '/mu/ - Music',
     };
     testState.communitySnapshot = {
@@ -422,17 +433,17 @@ describe('Post', () => {
 
   it('renders edited posts through the desktop and mobile presenters with stable role data', async () => {
     testState.editedCommentsByCid = {
-      'post-1': { cid: 'edited-post', communityAddress: 'music-posting.eth' },
+      'post-1': { cid: 'edited-post', communityAddress: 'music-posting.bso' },
     };
 
     await act(async () => {
-      root.render(createElement(Post, { post: { cid: 'post-1', communityAddress: 'music-posting.eth' } }));
+      root.render(createElement(Post, { post: { cid: 'post-1', communityAddress: 'music-posting.bso' } }));
     });
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('edited-post:none:1');
 
     testState.isMobile = true;
     await act(async () => {
-      root.render(createElement(Post, { post: { cid: 'post-2', communityAddress: 'music-posting.eth' } }));
+      root.render(createElement(Post, { post: { cid: 'post-2', communityAddress: 'music-posting.bso' } }));
     });
     expect(container.querySelector('[data-testid="post-mobile"]')?.textContent).toBe('post-2:none:1');
   });
@@ -441,7 +452,7 @@ describe('Post', () => {
     testState.editedCommentsByCid = {
       'post-edited-id': {
         cid: 'post-edited-id',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         content: 'edited body',
         author: { address: 'account-author.bso', shortAddress: 'account-author' },
       },
@@ -452,7 +463,7 @@ describe('Post', () => {
         createElement(Post, {
           post: {
             cid: 'post-edited-id',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'body',
             author: { address: 'published-address', shortAddress: 'PostKid9' },
           },
@@ -474,18 +485,18 @@ describe('Post', () => {
     };
 
     await act(async () => {
-      root.render(createElement(Post, { post: { cid: 'post-shell', communityAddress: 'music-posting.eth', content: 'body' } }));
+      root.render(createElement(Post, { post: { cid: 'post-shell', communityAddress: 'music-posting.bso', content: 'body' } }));
     });
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('post-shell:none:1');
-    expect(testState.communityFieldAddress).toBe('music-posting.eth');
+    expect(testState.communityFieldAddress).toBe('music-posting.bso');
   });
 
   it('passes an empty role map after a community with no roles is loaded', async () => {
     testState.communitySnapshot = {};
 
     await act(async () => {
-      root.render(createElement(Post, { post: { cid: 'post-no-roles', communityAddress: 'music-posting.eth', content: '[b]raw[/b]' } }));
+      root.render(createElement(Post, { post: { cid: 'post-no-roles', communityAddress: 'music-posting.bso', content: '[b]raw[/b]' } }));
     });
 
     const postDesktop = container.querySelector('[data-testid="post-desktop"]');
@@ -495,10 +506,10 @@ describe('Post', () => {
 
   it('keeps roles pending for matching board routes until the community loads', async () => {
     testState.communitySnapshot = undefined;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
 
     await act(async () => {
-      root.render(createElement(Post, { post: { cid: 'post-pending-roles', communityAddress: 'music-posting.eth', content: '[color=red]raw[/color]' } }));
+      root.render(createElement(Post, { post: { cid: 'post-pending-roles', communityAddress: 'music-posting.bso', content: '[color=red]raw[/color]' } }));
     });
 
     const postDesktop = container.querySelector('[data-testid="post-desktop"]');
@@ -511,7 +522,7 @@ describe('Post', () => {
     testState.resolvedCommunityAddress = undefined;
 
     await act(async () => {
-      root.render(createElement(Post, { post: { cid: 'post-multiboard', communityAddress: 'other-board.eth', content: '[color=red]raw[/color]' } }));
+      root.render(createElement(Post, { post: { cid: 'post-multiboard', communityAddress: 'other-board.bso', content: '[color=red]raw[/color]' } }));
     });
 
     const postDesktop = container.querySelector('[data-testid="post-desktop"]');
@@ -525,7 +536,7 @@ describe('Post', () => {
         createElement(Post, {
           post: {
             cid: 'post-approval',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             pendingApproval: true,
             replyCount: 0,
           },
@@ -544,7 +555,7 @@ describe('Post', () => {
           post: {
             approved: true,
             cid: 'post-approval',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             number: 2,
             pendingApproval: false,
             postNumber: 2,
@@ -565,7 +576,7 @@ describe('Post', () => {
         createElement(Post, {
           post: {
             cid: 'post-author',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'body',
             replyCount: 0,
           },
@@ -583,7 +594,7 @@ describe('Post', () => {
               address: 'account-author',
             },
             cid: 'post-author',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'body',
             replyCount: 0,
           },
@@ -600,7 +611,7 @@ describe('Post', () => {
         createElement(Post, {
           post: {
             cid: 'post-transferred',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'body',
             replyCount: 0,
           },
@@ -618,7 +629,7 @@ describe('Post', () => {
             commentModeration: {
               flairs: [{ text: '5chan:transferred' }],
             },
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'body',
             replyCount: 0,
           },
@@ -638,7 +649,7 @@ describe('Post', () => {
           onTransfer: handleTransfer,
           post: {
             cid: 'post-transfer-handler',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'body',
             replyCount: 0,
           },
@@ -654,7 +665,7 @@ describe('Post', () => {
           onTransfer: handleTransfer,
           post: {
             cid: 'post-transfer-handler',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'body',
             parentCid: 'thread-cid',
             replyCount: 0,
@@ -670,7 +681,7 @@ describe('Post', () => {
     testState.isMobile = isMobile;
     const rawPost = {
       cid: 'cold-cid',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       timestamp: Date.now() / 1000,
       title: 'Unmoderated title',
       content: 'Unmoderated body',
@@ -697,7 +708,7 @@ describe('Post', () => {
   });
 
   it.each(['visible', 'deleted', 'purged'])('waits for the update before presenting a %s thread', async (status) => {
-    const rawPost = { cid: 'cold-cid', communityAddress: 'music-posting.eth', timestamp: 1, content: 'Original body', state: 'fetching-update-ipns' };
+    const rawPost = { cid: 'cold-cid', communityAddress: 'music-posting.bso', timestamp: 1, content: 'Original body', state: 'fetching-update-ipns' };
     testState.commentsByCid = { 'cold-cid': rawPost };
     await renderPostPage('/mu/thread/cold-cid');
     expect(container.querySelector('[data-testid="post-desktop"]')?.getAttribute('data-content')).toBe('');
@@ -712,10 +723,10 @@ describe('Post', () => {
   });
 
   it('does not insert an unmoderated linked reply into a loaded thread', async () => {
-    const rawReply = { cid: 'reply-cid', communityAddress: 'music-posting.eth', parentCid: 'root-cid', postCid: 'root-cid', timestamp: 1, content: 'Unmoderated reply' };
+    const rawReply = { cid: 'reply-cid', communityAddress: 'music-posting.bso', parentCid: 'root-cid', postCid: 'root-cid', timestamp: 1, content: 'Unmoderated reply' };
     testState.commentsByCid = {
       'reply-cid': rawReply,
-      'root-cid': { cid: 'root-cid', communityAddress: 'music-posting.eth', timestamp: 1, updatedAt: 100, content: 'Root body' },
+      'root-cid': { cid: 'root-cid', communityAddress: 'music-posting.bso', timestamp: 1, updatedAt: 100, content: 'Root body' },
     };
     await renderPostPage('/mu/thread/reply-cid');
     expect(container.querySelector('[data-testid="post-desktop"]')?.getAttribute('data-content')).toBe('Root body');
@@ -731,7 +742,7 @@ describe('Post', () => {
       'cached-cid': {
         cid: 'cached-cid',
         state: 'updating',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     };
     testState.cachedComments = {
@@ -741,7 +752,7 @@ describe('Post', () => {
         number: 42,
         updatedAt: 100,
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Cached thread',
       },
     };
@@ -749,9 +760,9 @@ describe('Post', () => {
     await renderPostPage('/mu/thread/cached-cid');
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('cached-cid:none:1');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('cached-cid:42:music-posting.eth:false');
-    expect(container.querySelector('[data-testid="thread-footer-mobile"]')?.textContent).toBe('cached-cid:42:music-posting.eth:false');
-    expect(testState.communityFieldAddress).toBe('music-posting.eth');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('cached-cid:42:music-posting.bso:false');
+    expect(container.querySelector('[data-testid="thread-footer-mobile"]')?.textContent).toBe('cached-cid:42:music-posting.bso:false');
+    expect(testState.communityFieldAddress).toBe('music-posting.bso');
     expect(document.title).toBe('/mu/ - Cached thread... - 5chan');
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled();
@@ -763,7 +774,7 @@ describe('Post', () => {
         cid: 'owned-loading-cid',
         state: 'updating',
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     };
     testState.accountCommentsByCid = {
@@ -776,7 +787,7 @@ describe('Post', () => {
         content: 'local body',
         number: 13,
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Local thread',
       },
     };
@@ -801,7 +812,7 @@ describe('Post', () => {
         number: 14,
         updatedAt: 100,
         replyCount: 3,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Remote thread',
       },
     };
@@ -814,7 +825,7 @@ describe('Post', () => {
         },
         content: 'local body',
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Local thread',
       },
     };
@@ -825,7 +836,7 @@ describe('Post', () => {
     expect(desktopPresenter?.getAttribute('data-author-address')).toBe('account-author');
     expect(desktopPresenter?.getAttribute('data-number')).toBe('14');
     expect(desktopPresenter?.getAttribute('data-reply-count')).toBe('3');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('owned-cid:14:music-posting.eth:false');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('owned-cid:14:music-posting.bso:false');
     expect(document.title).toBe('/mu/ - Remote thread... - 5chan');
   });
 
@@ -840,7 +851,7 @@ describe('Post', () => {
         number: 16,
         updatedAt: 100,
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Remote thread',
       },
     };
@@ -853,7 +864,7 @@ describe('Post', () => {
           community: { displayName: 'Anonymous' },
         },
         content: 'local body',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Local thread',
       },
     };
@@ -877,7 +888,7 @@ describe('Post', () => {
         updatedAt: 100,
         pendingApproval: false,
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Remote thread',
       },
     };
@@ -891,7 +902,7 @@ describe('Post', () => {
             address: 'account-author',
           },
           content: 'queued body',
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
           pendingApproval: true,
           title: 'Queued thread',
         },
@@ -902,7 +913,7 @@ describe('Post', () => {
     expect(desktopPresenter?.getAttribute('data-author-address')).toBe('account-author');
     expect(desktopPresenter?.getAttribute('data-number')).toBe('15');
     expect(desktopPresenter?.getAttribute('data-pending-approval')).toBe('false');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('queued-owned-cid:15:music-posting.eth:false');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('queued-owned-cid:15:music-posting.bso:false');
   });
 
   it('passes archived OP state through to thread footers as closed', async () => {
@@ -916,15 +927,15 @@ describe('Post', () => {
         number: 777,
         updatedAt: 100,
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Archived thread',
       },
     };
 
     await renderPostPage('/mu/thread/archived-thread');
 
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('archived-thread:777:music-posting.eth:true');
-    expect(container.querySelector('[data-testid="thread-footer-mobile"]')?.textContent).toBe('archived-thread:777:music-posting.eth:true');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('archived-thread:777:music-posting.bso:true');
+    expect(container.querySelector('[data-testid="thread-footer-mobile"]')?.textContent).toBe('archived-thread:777:music-posting.bso:true');
   });
 
   it('only aligns the OP container when navigation explicitly requests it', async () => {
@@ -934,7 +945,7 @@ describe('Post', () => {
         number: 8,
         updatedAt: 100,
         replyCount: 0,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Thread title',
       },
     };
@@ -972,12 +983,28 @@ describe('Post', () => {
     expect(testState.navigateMock).toHaveBeenCalledWith('/business-and-finance.bso/thread/comment-1?focus=1#reply-2', { replace: true });
   });
 
+  it('restores the board route and preserves the reply target after a CID-only live thread resolves', async () => {
+    const replyCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    const rootCid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    testState.resolvedDirectoryBoardPath = 'mu';
+    testState.isDirectoryCandidate = true;
+    testState.commentsByCid = {
+      [replyCid]: { cid: replyCid, parentCid: rootCid, postCid: rootCid, communityAddress: 'music-posting.bso', timestamp: 2, updatedAt: 3 },
+      [rootCid]: { cid: rootCid, postCid: rootCid, communityAddress: 'music-posting.bso', timestamp: 1, updatedAt: 3 },
+    };
+    const state = { scrollThreadContainerCid: rootCid };
+
+    await renderPostPage({ pathname: `/thread/${replyCid}`, search: '?focus=1', hash: `#${replyCid}`, state });
+
+    expect(testState.navigateMock).toHaveBeenCalledWith(`/mu/thread/${replyCid}?focus=1#${replyCid}`, { replace: true, state });
+  });
+
   it('does not subscribe to an OP a second time when its postCid points to itself', async () => {
     testState.commentsByCid = {
       'thread-cid': {
         cid: 'thread-cid',
         postCid: 'thread-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Thread title',
         timestamp: 1,
         replyCount: 0,
@@ -1041,7 +1068,7 @@ describe('Post', () => {
     expect(testState.navigateMock).toHaveBeenCalledWith('/biz/thread/comment-1', { replace: true });
   });
 
-  it('hydrates multiboard thread pages from a legacy-only comment address', async () => {
+  it('hydrates CID-only thread pages with the legacy board identity', async () => {
     testState.resolvedCommunityAddress = undefined;
     testState.commentsByCid = {
       'legacy-cid': {
@@ -1062,12 +1089,12 @@ describe('Post', () => {
       },
     };
 
-    await renderPostPage('/all/thread/legacy-cid');
+    await renderPostPage('/thread/legacy-cid');
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('legacy-cid:none:1');
     expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('legacy-cid:7:music-posting.eth:false');
     expect(testState.communityFieldAddress).toBe('music-posting.eth');
-    expect(document.title).toBe('all - Legacy thread... - 5chan');
+    expect(document.title).toBe('/mu/ - Music - Legacy thread... - 5chan');
     expect(testState.navigateMock).not.toHaveBeenCalled();
   });
 
@@ -1077,7 +1104,7 @@ describe('Post', () => {
         cid: 'reply-cid',
         parentCid: 'root-cid',
         postCid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
       'root-cid': {
         cid: 'root-cid',
@@ -1087,7 +1114,7 @@ describe('Post', () => {
         updatedAt: 100,
         replies: [],
         replyCount: 4,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Root thread',
       },
     };
@@ -1095,7 +1122,7 @@ describe('Post', () => {
     await renderPostPage('/mu/thread/reply-cid');
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('root-cid:reply-cid:1');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('root-cid:99:music-posting.eth:true');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('root-cid:99:music-posting.bso:true');
     expect(container.textContent).toContain('thread failed');
     expect(testState.useCommentCalls).toContainEqual(expect.objectContaining({ commentCid: 'reply-cid' }));
     expect(testState.useCommentCalls).toContainEqual(expect.objectContaining({ commentCid: 'root-cid' }));
@@ -1106,14 +1133,14 @@ describe('Post', () => {
       'pending-reply-cid': {
         cid: 'pending-reply-cid',
         state: 'updating',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
       'root-cid': {
         cid: 'root-cid',
         number: 33,
         updatedAt: 100,
         replyCount: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         title: 'Root thread',
       },
     };
@@ -1122,7 +1149,7 @@ describe('Post', () => {
         {
           cid: 'approved-reply-cid',
           content: 'approved body',
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
           parentCid: 'root-cid',
           postCid: 'root-cid',
         },
@@ -1135,7 +1162,7 @@ describe('Post', () => {
         queuedComment: {
           cid: 'pending-reply-cid',
           content: 'pending body',
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
           parentCid: 'root-cid',
           pendingApproval: true,
           postCid: 'root-cid',
@@ -1146,7 +1173,7 @@ describe('Post', () => {
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('root-cid:pending-reply-cid:1');
     expect(container.querySelector('[data-testid="post-desktop"]')?.getAttribute('data-replies')).toBe('approved-reply-cid,pending-reply-cid');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('root-cid:33:music-posting.eth:false');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('root-cid:33:music-posting.bso:false');
   });
 
   it('renders pending thread routes from queued mod-queue state when the thread CID only resolves to a loading shell', async () => {
@@ -1154,7 +1181,7 @@ describe('Post', () => {
       'pending-thread-cid': {
         cid: 'pending-thread-cid',
         state: 'updating',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     };
 
@@ -1163,7 +1190,7 @@ describe('Post', () => {
       state: {
         queuedComment: {
           cid: 'pending-thread-cid',
-          communityAddress: 'music-posting.eth',
+          communityAddress: 'music-posting.bso',
           content: 'pending thread body',
           number: 71,
           pendingApproval: true,
@@ -1175,7 +1202,7 @@ describe('Post', () => {
     });
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('pending-thread-cid:none:1');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('pending-thread-cid:71:music-posting.eth:false');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('pending-thread-cid:71:music-posting.bso:false');
     expect(document.title).toBe('/mu/ - Pending thread... - 5chan');
   });
 
@@ -1184,7 +1211,7 @@ describe('Post', () => {
       'wrapped-thread-cid': {
         cid: 'wrapped-thread-cid',
         state: 'updating',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     };
 
@@ -1194,7 +1221,7 @@ describe('Post', () => {
         usr: {
           queuedComment: {
             cid: 'wrapped-thread-cid',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'wrapped pending body',
             number: 72,
             pendingApproval: true,
@@ -1207,7 +1234,7 @@ describe('Post', () => {
     });
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('wrapped-thread-cid:none:1');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('wrapped-thread-cid:72:music-posting.eth:false');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('wrapped-thread-cid:72:music-posting.bso:false');
     expect(document.title).toBe('/mu/ - Wrapped pending thread... - 5chan');
   });
 
@@ -1216,7 +1243,7 @@ describe('Post', () => {
       'history-thread-cid': {
         cid: 'history-thread-cid',
         state: 'waiting retry',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     };
     window.history.replaceState(
@@ -1224,7 +1251,7 @@ describe('Post', () => {
         usr: {
           queuedComment: {
             cid: 'history-thread-cid',
-            communityAddress: 'music-posting.eth',
+            communityAddress: 'music-posting.bso',
             content: 'history pending body',
             number: 73,
             pendingApproval: true,
@@ -1241,7 +1268,7 @@ describe('Post', () => {
     await renderPostPage('/mu/thread/history-thread-cid');
 
     expect(container.querySelector('[data-testid="post-desktop"]')?.textContent).toBe('history-thread-cid:none:1');
-    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('history-thread-cid:73:music-posting.eth:false');
+    expect(container.querySelector('[data-testid="thread-footer-first-row"]')?.textContent).toBe('history-thread-cid:73:music-posting.bso:false');
     expect(document.title).toBe('/mu/ - History pending thread... - 5chan');
   });
 
@@ -1253,7 +1280,7 @@ describe('Post', () => {
     };
     testState.community = {
       error: new Error('board failed'),
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       title: '/mu/ - Music',
     };
 
@@ -1276,7 +1303,7 @@ describe('Post', () => {
   it('shows the load error instead of an empty post when a thread failed to load', async () => {
     // its CommentIpfs failed non-retriably, e.g. an invalid signature
     testState.commentsByCid = {
-      'failed-cid': { cid: 'failed-cid', communityAddress: 'music-posting.eth', error: new Error('invalid signature'), state: 'failed' },
+      'failed-cid': { cid: 'failed-cid', communityAddress: 'music-posting.bso', error: new Error('invalid signature'), state: 'failed' },
     };
 
     await renderPostPage('/mu/thread/failed-cid');
@@ -1285,11 +1312,125 @@ describe('Post', () => {
     expect(Array.from(container.querySelectorAll('[data-testid="error-display"]')).map((node) => node.textContent)).toEqual(['invalid signature']);
   });
 
+  it('offers the exact old reply permalink alongside the terminal live error', async () => {
+    const replyCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    testState.commentsByCid = { [replyCid]: { error: new Error('reply unavailable'), state: 'failed' } };
+    testState.archiveLookup.mockResolvedValueOnce(`https://5archive.org/c/${replyCid}`);
+
+    await renderPostPage(`/mu/thread/${replyCid}`);
+    await act(async () => {
+      await vi.waitFor(() => expect(testState.archiveLookup).toHaveBeenCalledWith(replyCid, ''));
+    });
+
+    expect(container.textContent).toContain('reply unavailable');
+    expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(`https://5archive.org/c/${replyCid}`);
+  });
+
+  it('retries a temporary archive failure and shows the validated link after recovery', async () => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    const href = `https://5archive.org/c/${cid}`;
+    testState.commentsByCid = { [cid]: { error: new Error('thread unavailable'), state: 'failed' } };
+    testState.archiveLookup.mockRejectedValueOnce(new Error('search provider unavailable')).mockResolvedValueOnce(href);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    try {
+      await renderPostPage(`/mu/thread/${cid}`);
+      await act(async () => {
+        await vi.dynamicImportSettled();
+      });
+      expect(testState.archiveLookup).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('a[href^="https://5archive.org/"]')).toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+      expect(testState.archiveLookup).toHaveBeenCalledTimes(2);
+      expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(href);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('offers an exact archive link when a historical CID keeps retrying', async () => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    const hash = '#pQmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    const href = `https://5archive.org/c/${hash.slice(2)}`;
+    testState.commentsByCid = { [cid]: { cid, state: 'fetching-ipfs' } };
+    testState.archiveLookup.mockResolvedValueOnce(href);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    try {
+      await renderPostPage({ pathname: `/thread/${cid}`, hash, state: { archiveBoardAddress: 'music-posting.eth' } });
+      expect(testState.archiveLookup).not.toHaveBeenCalled();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    await act(async () => {
+      await vi.waitFor(() => expect(testState.archiveLookup).toHaveBeenCalledWith(cid, hash));
+    });
+    expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(href);
+  });
+
+  it.each(['CID lookup', 'thread update'])('offers the archive after a failed %s while the live thread keeps retrying', async (lookup) => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    const replyCid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+    testState.cidPayloadFailed = lookup === 'CID lookup';
+    testState.commentsByCid = {
+      [cid]: { cid, state: 'fetching-ipfs', ...(lookup === 'thread update' && { error: new Error('live lookup failed') }) },
+    };
+    testState.archiveLookup.mockResolvedValueOnce(`https://5archive.org/c/${replyCid}`);
+
+    await renderPostPage(`/mu/thread/${cid}#p${replyCid}`);
+    await act(async () => {
+      await vi.waitFor(() => expect(testState.archiveLookup).toHaveBeenCalledWith(cid, `#p${replyCid}`));
+    });
+
+    expect(container.querySelector('[data-testid="post-desktop"]')).not.toBeNull();
+    expect(container.querySelector('a[href^="https://5archive.org/"]')?.getAttribute('href')).toBe(`https://5archive.org/c/${replyCid}`);
+  });
+
+  it.each(['/thread', '/all/thread', '/12D3KooWBmBuPgqdWd1xfP1f1QW6dcC5knpvW9zpY1aVDgrJUCH9/thread', '/mu/thread'])(
+    'keeps failed unlisted CIDs private on %s',
+    async (path) => {
+      const cid = 'QmdgqXYdYS9RmR4iteLi7HazsW954ZXd2uv4f77THUSztZ';
+      testState.commentsByCid = {
+        [cid]: {
+          cid,
+          state: 'failed',
+          error: new Error('thread unavailable'),
+          ...(path === '/mu/thread' && { communityAddress: 'private-board.bso', timestamp: 1 }),
+        },
+      };
+
+      await renderPostPage(`${path}/${cid}`);
+      await act(async () => {
+        await vi.dynamicImportSettled();
+      });
+
+      expect(testState.archiveLookup).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['loading', 'ready'])('does not ask 5archive while a live thread is %s', async (phase) => {
+    const cid = 'QmVun2SrP71pkDQ8VFpgD4TssWHbgnV2PumFfC6PaeL8ZJ';
+    testState.cidPayloadFailed = phase === 'ready';
+    testState.commentsByCid = {
+      [cid]: phase === 'loading' ? { cid, state: 'fetching-ipfs' } : { cid, state: 'succeeded', updatedAt: 2, timestamp: 1 },
+    };
+
+    await renderPostPage(`/mu/thread/${cid}`);
+
+    expect(testState.archiveLookup).not.toHaveBeenCalled();
+    expect(container.querySelector('a[href^="https://5archive.org/"]')).toBeNull();
+  });
+
   it('keeps thread comments frozen even with Auto checked, so only updates change the thread', async () => {
     testState.commentsByCid = {
       'reply-cid': {
         cid: 'reply-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         parentCid: 'root-cid',
         postCid: 'root-cid',
         replyCount: 0,
@@ -1297,7 +1438,7 @@ describe('Post', () => {
       },
       'root-cid': {
         cid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         postCid: 'root-cid',
         replyCount: 4,
         timestamp: 1,
@@ -1315,24 +1456,24 @@ describe('Post', () => {
         expect.objectContaining({
           autoUpdate: false,
           commentCid: 'reply-cid',
-          community: { name: 'music-posting.eth', publicKey: 'music-public-key' },
+          community: { name: 'music-posting.bso', publicKey: 'music-public-key' },
         }),
         expect.objectContaining({
           autoUpdate: false,
           commentCid: 'root-cid',
-          community: { name: 'music-posting.eth', publicKey: 'music-public-key' },
+          community: { name: 'music-posting.bso', publicKey: 'music-public-key' },
         }),
       ]),
     );
   });
 
   it('shows the refreshed reply pages copy of a linked reply once it is newer than the reply loaded with the page', async () => {
-    const linkedReply = { cid: 'reply-cid', communityAddress: 'music-posting.eth', parentCid: 'root-cid', postCid: 'root-cid', timestamp: 2 };
+    const linkedReply = { cid: 'reply-cid', communityAddress: 'music-posting.bso', parentCid: 'root-cid', postCid: 'root-cid', timestamp: 2 };
     testState.commentsByCid = {
       'reply-cid': { ...linkedReply, content: 'original body', updatedAt: 100 },
       'root-cid': {
         cid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         number: 31,
         postCid: 'root-cid',
         replyCount: 1,
@@ -1368,14 +1509,14 @@ describe('Post', () => {
     testState.commentsByCid = {
       'reply-cid': {
         cid: 'reply-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         parentCid: 'root-cid',
         postCid: 'root-cid',
         refresh: refreshReply,
       },
       'root-cid': {
         cid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         number: 31,
         updatedAt: 100,
         postCid: 'root-cid',
@@ -1411,7 +1552,7 @@ describe('Post', () => {
   it('refreshes automatic updates without evicting the thread caches', async () => {
     const refreshPost = vi.fn(async () => undefined);
     testState.commentsByCid = {
-      'root-cid': { cid: 'root-cid', communityAddress: 'music-posting.eth', number: 31, postCid: 'root-cid', refresh: refreshPost, replyCount: 0 },
+      'root-cid': { cid: 'root-cid', communityAddress: 'music-posting.bso', number: 31, postCid: 'root-cid', refresh: refreshPost, replyCount: 0 },
     };
     sessionStorage.setItem('5chan-thread-auto-update:root-cid', '1');
 
@@ -1434,7 +1575,7 @@ describe('Post', () => {
     testState.commentsByCid = {
       'root-cid': {
         cid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         number: 31,
         updatedAt: 100,
         postCid: 'root-cid',
@@ -1465,7 +1606,7 @@ describe('Post', () => {
     testState.commentsByCid = {
       'root-cid': {
         cid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         number: 31,
         updatedAt: 100,
         postCid: 'root-cid',
@@ -1494,7 +1635,7 @@ describe('Post', () => {
     testState.commentsByCid = {
       'root-cid': {
         cid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         number: 31,
         updatedAt: 100,
         postCid: 'root-cid',
@@ -1528,7 +1669,7 @@ describe('Post', () => {
     testState.commentsByCid = {
       'root-cid': {
         cid: 'root-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         number: 31,
         updatedAt: 100,
         postCid: 'root-cid',

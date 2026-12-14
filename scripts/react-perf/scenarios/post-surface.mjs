@@ -90,7 +90,7 @@ async function measureAccountUpdate(page, measure, field, surface) {
                     cid,
                     parentCid: 'react-perf-unrelated-parent',
                     postCid: 'react-perf-unrelated-thread',
-                    communityAddress: 'react-perf-unrelated.eth',
+                    communityAddress: 'react-perf-unrelated.bso',
                     author: { address: 'react-perf-unrelated-author' },
                     content: 'Unrelated read notification for an in-memory subscription capture.',
                     timestamp: 1700000000,

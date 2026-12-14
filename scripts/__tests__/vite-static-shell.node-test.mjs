@@ -83,14 +83,16 @@ const BOARD_RENDERS = {
 };
 
 test('builds one template per width that rebuilds every board of the common shape', () => {
-  const { frames, codes, excluded } = buildBoardFrames(BOARD_RENDERS);
+  const { frames, segments, codes, excluded } = buildBoardFrames(BOARD_RENDERS);
   assert.deepEqual(excluded, ['f']);
   // Only the title and the winner line are stored per board; code links share one pattern.
   assert.deepEqual(codes.biz, ['/biz/ - Business &amp; Finance', 'Current /biz/ winner: bizraelis.bso']);
   assert.ok(frames.desktop.slots.includes('#/\u0000/settings'));
   assert.deepEqual(frames.mobile.selects, ['code', 'theme']);
+  assert.equal(frames.desktop.segmentIndexes[0], frames.mobile.segmentIndexes[0]);
+  assert.equal(new Set(segments).size, segments.length);
   for (const code of ['biz', 'b', 'g']) {
-    for (const width of ['desktop', 'mobile']) assert.equal(assembleBoardFrame(frames[width], code, codes[code]), BOARD_RENDERS[code].frames[width].html);
+    for (const width of ['desktop', 'mobile']) assert.equal(assembleBoardFrame(frames[width], segments, code, codes[code]), BOARD_RENDERS[code].frames[width].html);
   }
 });
 
@@ -105,10 +107,11 @@ const SAVED_FEED_VIEW = '{"state":{"enableInfiniteScroll":false},"version":0}';
 const SAVED_BLOTTER = '{"state":{"isHidden":false},"version":0}';
 
 const buildHtml = () => {
-  const { frames, codes } = buildBoardFrames(BOARD_RENDERS);
+  const { frames, segments, codes } = buildBoardFrames(BOARD_RENDERS);
   return injectStaticShell(injectThemeScript('<!doctype html><html><head></head><body><div id="root"></div></body></html>', CATEGORIES, DEFAULT_THEMES), {
     home: '<div class="app">shell</div>',
-    boards: { mobileBreakpointWidth: 640, banners: BANNERS, bannerPlaceholder: BANNER_PLACEHOLDER, frames, codes },
+    proposalCodes: ['h'],
+    boards: { mobileBreakpointWidth: 640, banners: BANNERS, bannerPlaceholder: BANNER_PLACEHOLDER, frames, segments, codes },
     storage: { '5chan-frames': 'saved', 'unrelated-store': '{}' },
   });
 };
@@ -215,7 +218,21 @@ test('shows a directory board frame for the width, with the board and theme Reac
   assert.deepEqual(mobile.selects, ['b', 'tomorrow']);
 });
 
+test('reuses a matching frame after an ordinary retirement but skips a retired proposal slot', () => {
+  for (const hash of ['', '#/biz']) {
+    const loadWithHistory = (publishedCodes) => load({ hash, storage: { '5chan-directories-cache': JSON.stringify({ communities: [], publishedCodes }) } });
+    assert.equal(loadWithHistory(['retired']).shown, true);
+    assert.equal(loadWithHistory(undefined).shown, false);
+    assert.equal(load({ hash, storage: { '5chan-published-proposal:h': '1' } }).shown, false);
+    assert.equal(loadWithHistory(['retired', 'h']).shown, false);
+  }
+});
+
 test('skips the frame when the first frame would differ', () => {
+  const changedIndex = { publishedCodes: [], communities: [{ directoryCode: 'newboard', title: 'New board', address: 'new.bso' }] };
+  for (const hash of ['', '#/biz']) {
+    assert.equal(load({ hash, storage: { '5chan-directories-cache': JSON.stringify(changedIndex) } }).shown, false);
+  }
   assert.equal(load({ storage: { '5chan-interface-language': 'de' } }).shown, false);
   assert.equal(load({ storage: { 'homepage-introduction': '{"state":{"showIntroduction":false},"version":0}' } }).shown, false);
   assert.equal(load({ storage: { '5chan-boards-filter': 'worksafe' } }).shown, false);

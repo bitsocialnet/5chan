@@ -60,7 +60,7 @@ describe('BoardPagination', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.enableInfiniteScroll = false;
-    testState.directories = [{ address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }];
 
     container = document.createElement('div');
     document.body.appendChild(container);

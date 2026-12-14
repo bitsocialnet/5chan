@@ -124,7 +124,7 @@ describe('DataSettings', () => {
       name: 'Account 1',
       author: { address: '0x123', shortAddress: '0x1...3' },
       signer: { address: '12D3KooWSigner' },
-      subscriptions: ['business.eth'],
+      subscriptions: ['business.bso'],
     });
     hookMocks.useAccounts.mockReturnValue({
       accounts: [{ id: 'test-id', name: 'Account 1', author: { shortAddress: '0x1...3' } }],
@@ -359,11 +359,26 @@ describe('DataSettings', () => {
       await Promise.resolve();
     });
 
+    expect(confirmSpy).toHaveBeenCalledWith('download_backup_confirm');
     expect(hookMocks.exportAccount).toHaveBeenCalledOnce();
     expect(createObjectUrlSpy).toHaveBeenCalledOnce();
     expect(anchorClickSpy).toHaveBeenCalledOnce();
     expect(createdAnchor?.download).toBe('5chan-backup.json');
     expect(revokeObjectUrlSpy).toHaveBeenCalledWith('blob:test-account');
+  });
+
+  it('does not export the backup when its warning is rejected', async () => {
+    confirmSpy.mockReturnValueOnce(false);
+
+    render();
+
+    await act(async () => {
+      getButtonByText('download_backup').click();
+      await Promise.resolve();
+    });
+
+    expect(hookMocks.exportAccount).not.toHaveBeenCalled();
+    expect(createObjectUrlSpy).not.toHaveBeenCalled();
   });
 
   it('alerts when export returns malformed JSON', async () => {
@@ -416,7 +431,7 @@ describe('DataSettings', () => {
 
   it('still imports a file chosen after the window regains focus', async () => {
     fileReaderState.result = JSON.stringify({ account: { name: 'Imported', author: { address: '0x999' } } });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
@@ -465,14 +480,14 @@ describe('DataSettings', () => {
       account: {
         name: 'Imported',
         author: { address: '0x999' },
-        subscriptions: ['business.eth'],
+        subscriptions: ['business.bso'],
         communities: {
-          'business.eth': { title: '/biz/' },
+          'business.bso': { title: '/biz/' },
           'music-posting.bso': { title: '/mu/' },
         },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();
@@ -495,7 +510,7 @@ describe('DataSettings', () => {
     expect(createdInput?.isConnected).toBe(false);
     expect(hookMocks.importAccount).toHaveBeenCalledOnce();
     const importedPayload = JSON.parse(hookMocks.importAccount.mock.calls[0][0]);
-    expect(importedPayload.account.subscriptions).toEqual(['business.eth', 'music-posting.bso']);
+    expect(importedPayload.account.subscriptions).toEqual(['business.bso', 'music-posting.bso']);
     expect(importedPayload.account.pkcOptions.httpRoutersOptions).toEqual(LEGACY_DEFAULT_HTTP_ROUTERS);
     expect(hookMocks.setActiveAccount).toHaveBeenCalledWith('Imported');
     expect(alertSpy).toHaveBeenCalledWith('backup_imported');
@@ -509,6 +524,26 @@ describe('DataSettings', () => {
     );
   });
 
+  it('selects the account the import updated when the backup is of a key already on this device', async () => {
+    fileReaderState.result = JSON.stringify({ account: { name: 'Renamed elsewhere', author: { address: '0x999' } } });
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported earlier' });
+    hookMocks.setActiveAccount.mockResolvedValue(undefined);
+
+    render();
+
+    await act(async () => {
+      getButtonByText('import_backup').click();
+    });
+    await act(async () => {
+      selectImportFile(new File(['{}'], 'account.json', { type: 'application/json' }));
+      await Promise.resolve();
+    });
+    await flushMicrotasks();
+
+    expect(hookMocks.setActiveAccount).toHaveBeenCalledWith('Imported earlier');
+    expect(alertSpy).toHaveBeenCalledWith('backup_imported');
+  });
+
   it('preserves explicit HTTP routers when importing a backup', async () => {
     fileReaderState.result = JSON.stringify({
       account: {
@@ -520,7 +555,7 @@ describe('DataSettings', () => {
         },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();
@@ -557,7 +592,7 @@ describe('DataSettings', () => {
         },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();
@@ -583,7 +618,7 @@ describe('DataSettings', () => {
     expect(importedPayload.account.pkcOptions).not.toHaveProperty('ipfsGatewayUrls');
   });
 
-  it('activates the imported copy when its stored name is already taken', async () => {
+  it('activates the imported copy by the name the import gave it when its stored name is taken', async () => {
     hookMocks.useAccounts.mockReturnValue({
       accounts: [
         { id: 'test-id', name: 'Account 1', author: { shortAddress: '0x1...3' } },
@@ -599,7 +634,7 @@ describe('DataSettings', () => {
         author: { address: '0xabc' },
       },
     });
-    hookMocks.importAccount.mockResolvedValue(undefined);
+    hookMocks.importAccount.mockResolvedValue({ name: 'Imported 3' });
     hookMocks.setActiveAccount.mockResolvedValue(undefined);
 
     render();

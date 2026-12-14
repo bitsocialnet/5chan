@@ -1,3 +1,64 @@
+## [0.13.1](https://github.com/bitsocialnet/5chan/compare/v0.13.0...v0.13.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **board names:** use .bso names in board labels and help ([#1353](https://github.com/bitsocialnet/5chan/pull/1353))
+* **settings:** select the account an import updated or added, with hooks 0.5.1 ([#1355](https://github.com/bitsocialnet/5chan/issues/1355)) ([1867d14](https://github.com/bitsocialnet/5chan/commit/1867d1455ab160b781b6802c508bca289b706040)), closes [#1344](https://github.com/bitsocialnet/5chan/issues/1344)
+* **upload:** offer Forge Images only on hosts its bot check accepts, and explain failures ([#1354](https://github.com/bitsocialnet/5chan/issues/1354)) ([fccc47b](https://github.com/bitsocialnet/5chan/commit/fccc47b6336807ec4ac0e611f2ffea138ce001dd))
+
+# [0.13.0](https://github.com/bitsocialnet/5chan/compare/v0.12.0...v0.13.0) (2026-12-05)
+
+### Board names and local data
+
+5chan now uses the Bitsocial registry for `.bso` names. Live pages use exact signed board names, and eligible historical public replies can open in 5archive.
+
+Back up your local board data before upgrading a database older than version 50. The [database upgrade](https://github.com/pkcprotocol/pkc-js/pull/640) removes posts, edits, and moderation records signed for a different `.eth` board name, along with replies under the removed posts.
+
+
+### Bug Fixes
+
+* **archive:** recover links from missing replies and temporary errors ([675aff9](https://github.com/bitsocialnet/5chan/commit/675aff92d3e32845b52d39f924f1d8ac2fa23476))
+* **previews:** drop staff BBCode tags from catalog, popular thread and archive text ([4edc623](https://github.com/bitsocialnet/5chan/commit/4edc623cc482fc96e29547a0848b47d96b3324f9))
+* **routing:** give historical links a dedicated CID route ([23b3616](https://github.com/bitsocialnet/5chan/commit/23b36164ed5ee9bf6aeca41df3762022e30b34cf))
+* **routing:** keep CID threads outside the multiboard view ([9c2b0b5](https://github.com/bitsocialnet/5chan/commit/9c2b0b51f18d831bb0e466605f75767b2cd41422))
+* **routing:** preserve public thread links after the name upgrade ([3c37c22](https://github.com/bitsocialnet/5chan/commit/3c37c22baddb5db9b1916c1b18886e2e584c44fe))
+* **uploads:** say when the spam blocker is unreachable before an upload ([#1345](https://github.com/bitsocialnet/5chan/issues/1345)) ([d32035d](https://github.com/bitsocialnet/5chan/commit/d32035d6eee7e2254f9cc1f925f49fc6e859caa6))
+* **upload:** stop and explain when Forge Images says an image is corrupted ([#1350](https://github.com/bitsocialnet/5chan/issues/1350)) ([9500834](https://github.com/bitsocialnet/5chan/commit/9500834fc64f358a365ec0d80f0a6752da4b8b18))
+
+
+### Features
+
+* **banners:** add 35 imageboard banners ([d1be600](https://github.com/bitsocialnet/5chan/commit/d1be6009534107f24e41aca80ee225fa5ed6212a))
+
+
+### Performance Improvements
+
+* **startup:** share static board frame segments ([535b8ba](https://github.com/bitsocialnet/5chan/commit/535b8ba1797723692c41564cb73c08efb7d3c4cb))
+
+# [0.12.0](https://github.com/bitsocialnet/5chan/compare/v0.11.0...v0.12.0) (2026-11-25)
+
+
+### Bug Fixes
+
+* **bans:** show "User was banned for this post" on the banned post only ([#1339](https://github.com/bitsocialnet/5chan/issues/1339)) ([8cd8066](https://github.com/bitsocialnet/5chan/commit/8cd80664343d5e39a76572612a5fe4381938abc0))
+* **boards:** show failed loads from bitsocial-react-hooks 0.3.1 ([#1332](https://github.com/bitsocialnet/5chan/issues/1332)) ([eb208cf](https://github.com/bitsocialnet/5chan/commit/eb208cffdea4240b5eb3a27800e0213d0120a326))
+* **challenges:** close a challenge once its publication's exchange ends ([#1334](https://github.com/bitsocialnet/5chan/issues/1334)) ([b55994c](https://github.com/bitsocialnet/5chan/commit/b55994c2f72d70911a2607658bc2c1fa9fbc5836))
+* **modal-frame:** give portalled modals the theme's color scheme ([beffac2](https://github.com/bitsocialnet/5chan/commit/beffac26bfe7d26e8d2f41e3e21aeb116ed57d9d))
+* **pass:** sign the 5chan Pass message as BSIP-22 defines it ([#1341](https://github.com/bitsocialnet/5chan/issues/1341)) ([0c53e12](https://github.com/bitsocialnet/5chan/commit/0c53e12e64c1b03a9367d9603deb9944e4c01c87))
+* **pending-post:** keep a retried reply in its thread instead of opening a pending page ([#1337](https://github.com/bitsocialnet/5chan/issues/1337)) ([25d1408](https://github.com/bitsocialnet/5chan/commit/25d1408bcc18fa5e7c11a6c634f25c3c2d463246))
+* **publishing:** keep a failed post failed after a reload ([#1338](https://github.com/bitsocialnet/5chan/issues/1338)) ([d55fcf3](https://github.com/bitsocialnet/5chan/commit/d55fcf3ee3d7e0d46074b03427fd376a2a096415))
+* **publishing:** stop treating publish errors pkc-js recovers from as final ([#1335](https://github.com/bitsocialnet/5chan/issues/1335)) ([3c38aa7](https://github.com/bitsocialnet/5chan/commit/3c38aa714da63267648ea90c1cc849cf4d28b09d))
+* **quotes:** recognize posts made from another device in (You) and replies-to-you alerts ([#1343](https://github.com/bitsocialnet/5chan/issues/1343)) ([2abe136](https://github.com/bitsocialnet/5chan/commit/2abe136fcc3fabb0ff8c9a2ed6bdb0d2e20088d0))
+* **replies:** give the viewer's unpublished replies a list key ([45aef02](https://github.com/bitsocialnet/5chan/commit/45aef025cfc76ed86db85dc0413c2fc564e07dac))
+* **trash:** share one /trash/ transfer between the mod queue and the post edit menu ([#1342](https://github.com/bitsocialnet/5chan/issues/1342)) ([2b2ba2e](https://github.com/bitsocialnet/5chan/commit/2b2ba2e00e24a4f5804a827ccfeb09a5e6384894)), closes [#1309](https://github.com/bitsocialnet/5chan/issues/1309) [#1310](https://github.com/bitsocialnet/5chan/issues/1310)
+
+
+### Features
+
+* **analytics:** attribute 5chan.app visits to ad campaigns and count return visits ([#1336](https://github.com/bitsocialnet/5chan/issues/1336)) ([ab8a227](https://github.com/bitsocialnet/5chan/commit/ab8a22735029bcb8fc251f80cd5eaa5b473d5558))
+* **multiboards:** custom and saved multiboards, and measure directory data apart from code ([#1340](https://github.com/bitsocialnet/5chan/issues/1340)) ([6ad5633](https://github.com/bitsocialnet/5chan/commit/6ad56333297b39d118eb55b7d6331b7088f68f06)), closes [#1339](https://github.com/bitsocialnet/5chan/issues/1339)
+
 # [0.11.0](https://github.com/bitsocialnet/5chan/compare/v0.10.4...v0.11.0) (2026-11-20)
 
 

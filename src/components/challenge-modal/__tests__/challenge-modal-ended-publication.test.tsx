@@ -33,7 +33,7 @@ vi.mock('@use-gesture/react', () => ({
 // A pkc-js publication: "publishing" during its challenge exchange, "stopped" once it ended.
 const createPublication = (content: string) =>
   Object.assign(new EventEmitter(), {
-    communityAddress: 'music-posting.eth',
+    communityAddress: 'music-posting.bso',
     content,
     publishChallengeAnswers: vi.fn().mockResolvedValue(undefined),
     state: 'publishing',

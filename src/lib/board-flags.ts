@@ -1,3 +1,5 @@
+import type { DirectoryCommunity } from './utils/directory-list-utils';
+
 export type BoardFlagKind = 'pol' | 'pony';
 
 export interface BoardFlagDefinition {
@@ -316,3 +318,7 @@ export const getBoardFlagDefinitions = (kindValue: string | undefined): BoardFla
   const kind = normalizeBoardFlagKind(kindValue);
   return kind ? [...BOARD_FLAGS_BY_KIND[kind].values()] : [];
 };
+
+/** Directory metadata fallback for communities that do not publish their flag policy. */
+export const hasCommentFlagsForDirectory = (directory: Partial<Pick<DirectoryCommunity, 'directoryCode' | 'features' | 'title'>> | undefined): boolean =>
+  directory?.features?.hasFlags === true;

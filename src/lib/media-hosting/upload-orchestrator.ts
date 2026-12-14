@@ -117,6 +117,12 @@ async function uploadViaProvider(
 interface PluginRejectionMeta {
   stage?: UploadAttemptStage;
   matchedSelectors?: string[];
+  reasonKey?: string;
+}
+
+/** A provider said the file itself is broken: every other host would get the same bytes, so the upload stops there. */
+export function isInvalidFileError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && (error as { stage?: unknown }).stage === 'invalid_file';
 }
 
 /**
@@ -139,7 +145,7 @@ export async function orchestrateUpload(
     try {
       return await uploadViaProvider(provider, file, onPhaseChange, authorizeForgeUpload);
     } catch (err) {
-      if (err instanceof SpamBlockerAuthorizationError) throw err;
+      if (err instanceof SpamBlockerAuthorizationError || isInvalidFileError(err)) throw err;
       const msg = err instanceof Error ? err.message : String(err);
       const elapsedMs = Date.now() - start;
       const meta = err && typeof err === 'object' && 'stage' in err ? (err as PluginRejectionMeta) : null;
@@ -151,6 +157,7 @@ export async function orchestrateUpload(
         stage: meta?.stage ?? parsed.stage,
         elapsedMs,
         matchedSelectors: meta?.matchedSelectors ?? parsed.matchedSelectors,
+        ...(meta?.reasonKey ? { reasonKey: meta.reasonKey } : {}),
       });
     }
   }

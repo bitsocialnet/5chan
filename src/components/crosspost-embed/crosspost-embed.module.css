@@ -1,0 +1,45 @@
+/* The reposted comment sits in the crossposting comment's text as a flat bordered box, like an inlined quote. */
+.crosspostEmbed {
+  display: flow-root;
+  border: var(--quote-preview-border);
+  padding: 2px 5px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.crosspostEmbed:not(:first-child) {
+  margin-top: 0.5em;
+}
+
+.label {
+  font-weight: 700;
+}
+
+.subject {
+  color: var(--post-subject-text-color);
+  font-weight: var(--post-subject-font-weight);
+}
+
+.name {
+  color: var(--post-name-text-color);
+  font-weight: var(--post-name-font-weight);
+}
+
+.linkLine a {
+  color: var(--post-link-text-color);
+  text-decoration: var(--post-link-text-decoration);
+}
+
+.linkLine a:hover {
+  color: var(--post-link-text-color-hover);
+  text-decoration: var(--post-link-text-decoration-hover);
+}
+
+.status {
+  color: var(--post-mobile-abbr-text-color);
+}
+
+.message {
+  padding: 0.5em 0 0.25em;
+  word-break: break-word;
+}

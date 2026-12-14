@@ -87,7 +87,7 @@ To have your board appear in a directory on the 5chan homepage:
 
 3. Add your board's entry with:
    - Title: in the format `/directoryCode/ - Title`, e.g. "/biz/ - Business & Finance";
-   - Address: the bitsocial community address, whether IPNS key (`12KooW...`) or readable crypto address (`mydomain.eth`);
+   - Address: the bitsocial community address, whether IPNS key (`12KooW...`) or readable `.bso` name (`mydomain.bso`);
    - NSFW status: `true` or `false`, must match the standard classification for the directory code.
 
 4. The developers will review your PR and merge it if approved

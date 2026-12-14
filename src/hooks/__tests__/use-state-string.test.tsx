@@ -108,7 +108,7 @@ describe('use-state-string', () => {
   it('formats client state strings with friendly names and via IPFS', () => {
     testState.clientsStates = {
       'fetching-ipns': ['https://rpc.example.com/path', 'https://ipfs.io/api'],
-      'resolving-address': ['https://ens.example.com'],
+      'resolving-address': ['https://name-resolver.example.com'],
     };
 
     act(() => {
@@ -121,7 +121,7 @@ describe('use-state-string', () => {
   it('formats browser libp2p client state strings as peer downloads', () => {
     testState.clientsStates = {
       'fetching-ipns': ['libp2pjs'],
-      'resolving-address': ['https://ens.example.com'],
+      'resolving-address': ['https://name-resolver.example.com'],
     };
 
     act(() => {
@@ -167,7 +167,7 @@ describe('use-state-string', () => {
     };
 
     act(() => {
-      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.eth'] }));
+      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.bso'] }));
     });
 
     expect(latestValue).toBe('Downloading board via IPFS');
@@ -181,7 +181,7 @@ describe('use-state-string', () => {
     };
 
     act(() => {
-      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.eth'] }));
+      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.bso'] }));
     });
 
     expect(latestValue).toBe('Downloading board from peers');
@@ -195,7 +195,7 @@ describe('use-state-string', () => {
     };
 
     act(() => {
-      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.eth'] }));
+      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.bso'] }));
     });
 
     expect(latestValue).toBe('Downloading board via IPFS');
@@ -207,7 +207,7 @@ describe('use-state-string', () => {
     };
 
     act(() => {
-      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.eth'] }));
+      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.bso'] }));
     });
 
     expect(latestValue).toBe('Loading board');
@@ -219,41 +219,41 @@ describe('use-state-string', () => {
     };
 
     act(() => {
-      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.eth', 'tech-posting.eth'] }));
+      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.bso', 'tech-posting.bso'] }));
     });
 
-    expect(latestValue).toBe('Downloading 2 boards (music-posting.eth, tech-posting.eth)');
+    expect(latestValue).toBe('Downloading 2 boards (music-posting.bso, tech-posting.bso)');
   });
 
   it('aggregates multi-board feed states across address resolution, threads, and pages', () => {
-    const addresses = ['music-posting.eth', 'tech-posting.eth', 'video-posting.eth', 'finance-posting.eth', 'photo-posting.eth'];
+    const addresses = ['music-posting.bso', 'tech-posting.bso', 'video-posting.bso', 'finance-posting.bso', 'photo-posting.bso'];
     communitiesStore.setState({
       communities: {
-        'music-posting.eth': createLoadingCommunity({
-          address: 'music-posting.eth',
+        'music-posting.bso': createLoadingCommunity({
+          address: 'music-posting.bso',
           state: 'fetching-ipns',
           clientUrls: ['https://gateway.example.com'],
           pageClientUrls: ['https://ipfs.io'],
         }),
-        'tech-posting.eth': createLoadingCommunity({
-          address: 'tech-posting.eth',
+        'tech-posting.bso': createLoadingCommunity({
+          address: 'tech-posting.bso',
           state: 'fetching-ipns',
           clientUrls: ['https://gateway.example.com'],
         }),
-        'video-posting.eth': createLoadingCommunity({
-          address: 'video-posting.eth',
+        'video-posting.bso': createLoadingCommunity({
+          address: 'video-posting.bso',
           state: 'fetching-ipfs',
           clientUrls: ['https://ipfs.io'],
         }),
-        'finance-posting.eth': createLoadingCommunity({
-          address: 'finance-posting.eth',
+        'finance-posting.bso': createLoadingCommunity({
+          address: 'finance-posting.bso',
           state: 'resolving-address',
-          clientUrls: ['https://ens.example.com'],
+          clientUrls: ['https://name-resolver.example.com'],
         }),
-        'photo-posting.eth': createLoadingCommunity({
-          address: 'photo-posting.eth',
+        'photo-posting.bso': createLoadingCommunity({
+          address: 'photo-posting.bso',
           state: 'resolving-address',
-          clientUrls: ['https://ens.example.com'],
+          clientUrls: ['https://name-resolver.example.com'],
         }),
       },
     });
@@ -262,26 +262,26 @@ describe('use-state-string', () => {
       root.render(createElement(FeedStateStringHarness, { addresses }));
     });
 
-    expect(latestValue).toBe('Resolving 2 board addresses, downloading 2 boards (music-posting.eth, tech-posting.eth), 1 thread, 1 page via IPFS');
+    expect(latestValue).toBe('Resolving 2 board addresses, downloading 2 boards (music-posting.bso, tech-posting.bso), 1 thread, 1 page via IPFS');
   });
 
   it('aggregates browser libp2p feed states as peer downloads', () => {
-    const addresses = ['music-posting.eth', 'tech-posting.eth', 'video-posting.eth'];
+    const addresses = ['music-posting.bso', 'tech-posting.bso', 'video-posting.bso'];
     communitiesStore.setState({
       communities: {
-        'music-posting.eth': createLoadingCommunity({
-          address: 'music-posting.eth',
+        'music-posting.bso': createLoadingCommunity({
+          address: 'music-posting.bso',
           state: 'fetching-ipns',
           clientUrls: ['libp2pjs'],
           pageClientUrls: ['libp2pjs'],
         }),
-        'tech-posting.eth': createLoadingCommunity({
-          address: 'tech-posting.eth',
+        'tech-posting.bso': createLoadingCommunity({
+          address: 'tech-posting.bso',
           state: 'fetching-ipns',
           clientUrls: ['libp2pjs'],
         }),
-        'video-posting.eth': createLoadingCommunity({
-          address: 'video-posting.eth',
+        'video-posting.bso': createLoadingCommunity({
+          address: 'video-posting.bso',
           state: 'fetching-ipfs',
           clientUrls: ['libp2pjs'],
         }),
@@ -292,24 +292,24 @@ describe('use-state-string', () => {
       root.render(createElement(FeedStateStringHarness, { addresses }));
     });
 
-    expect(latestValue).toBe('Downloading 2 boards (music-posting.eth, tech-posting.eth), 1 thread, 1 page from peers');
+    expect(latestValue).toBe('Downloading 2 boards (music-posting.bso, tech-posting.bso), 1 thread, 1 page from peers');
   });
 
   it('does not rerender when raw community state changes preserve the loading text', () => {
-    const addresses = ['music-posting.eth', 'tech-posting.eth'];
+    const addresses = ['music-posting.bso', 'tech-posting.bso'];
 
     act(() => {
       root.render(createElement(FeedStateStringHarness, { addresses }));
     });
 
-    expect(latestValue).toBe('Downloading 2 boards (music-posting.eth, tech-posting.eth)');
+    expect(latestValue).toBe('Downloading 2 boards (music-posting.bso, tech-posting.bso)');
     expect(feedHarnessRenderCount).toBe(1);
 
     act(() => {
       communitiesStore.setState({
         communities: {
-          'music-posting.eth': createLoadingCommunity({
-            address: 'music-posting.eth',
+          'music-posting.bso': createLoadingCommunity({
+            address: 'music-posting.bso',
             state: 'initializing',
             clientUrls: [],
           }),
@@ -317,14 +317,14 @@ describe('use-state-string', () => {
       });
     });
 
-    expect(latestValue).toBe('Downloading 2 boards (music-posting.eth, tech-posting.eth)');
+    expect(latestValue).toBe('Downloading 2 boards (music-posting.bso, tech-posting.bso)');
     expect(feedHarnessRenderCount).toBe(1);
 
     act(() => {
       communitiesStore.setState({
         communities: {
-          'music-posting.eth': createLoadingCommunity({
-            address: 'music-posting.eth',
+          'music-posting.bso': createLoadingCommunity({
+            address: 'music-posting.bso',
             state: 'fetching-ipns',
             clientUrls: ['https://gateway.example.com'],
           }),
@@ -332,16 +332,16 @@ describe('use-state-string', () => {
       });
     });
 
-    expect(latestValue).toBe('Downloading 1 board (music-posting.eth) via IPFS');
+    expect(latestValue).toBe('Downloading 1 board (music-posting.bso) via IPFS');
     expect(feedHarnessRenderCount).toBe(2);
   });
 
   it('shows an immediate board-specific loading string before detailed multi-board states arrive', () => {
     act(() => {
-      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.eth', 'tech-posting.eth'] }));
+      root.render(createElement(FeedStateStringHarness, { addresses: ['music-posting.bso', 'tech-posting.bso'] }));
     });
 
-    expect(latestValue).toBe('Downloading 2 boards (music-posting.eth, tech-posting.eth)');
+    expect(latestValue).toBe('Downloading 2 boards (music-posting.bso, tech-posting.bso)');
   });
 
   it('shortens long hash addresses in board list using getShortAddress', () => {

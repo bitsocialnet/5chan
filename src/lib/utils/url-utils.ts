@@ -370,7 +370,7 @@ export const isValidCrossboardPattern = (pattern: string): boolean => {
     return true;
   }
 
-  // Check if it's a full address + thread pattern: >>>/board.eth/fullCid
+  // Check if it's a full address + thread pattern: >>>/board.bso/fullCid
   const addressThreadMatch = pathPart.match(/^([^/]+)\/([a-zA-Z0-9]{46})$/);
   if (addressThreadMatch) {
     const [, address] = addressThreadMatch;
@@ -378,20 +378,20 @@ export const isValidCrossboardPattern = (pattern: string): boolean => {
     return isValidDomain(address) || isValidIPNSKey(address);
   }
 
-  // Check if it's a full address + post number pattern: >>>/board.eth/123
+  // Check if it's a full address + post number pattern: >>>/board.bso/123
   const addressPostNumberMatch = pathPart.match(/^([^/]+)\/(\d+)$/);
   if (addressPostNumberMatch) {
     const [, address] = addressPostNumberMatch;
     return isValidDomain(address) || isValidIPNSKey(address);
   }
 
-  // Check if it's a full address + catalog search pattern: >>>/board.eth/test
+  // Check if it's a full address + catalog search pattern: >>>/board.bso/test
   const addressCatalogSearchMatch = pathPart.match(/^([^/]+)\/([a-zA-Z0-9_-]+)$/);
   if (addressCatalogSearchMatch) {
     const [, address] = addressCatalogSearchMatch;
     return isValidDomain(address) || isValidIPNSKey(address);
   }
 
-  // Check if it's just a full address pattern: >>>/board.eth
+  // Check if it's just a full address pattern: >>>/board.bso
   return isValidDomain(pathPart) || isValidIPNSKey(pathPart);
 };

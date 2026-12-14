@@ -87,6 +87,7 @@ export const BoardLayout = () => {
   const pendingPost = useAccountComment({ commentIndex: normalizeAccountCommentIndex(accountCommentIndex) });
   const pendingPostCommunityAddress = getCommentCommunityAddress(pendingPost) || getCommentCommunityAddress(getPendingPostRoutePost(state));
   const isOnPostRoute = isPostRoute(pathname);
+  const isCidOnlyThread = isOnPostRoute && !boardIdentifier;
   const isOnPendingPostRoute = isPendingPostRoute(pathname);
   const isOnModQueueRoute = isModQueueRoute(pathname);
   const isOnArchiveRoute = isArchiveRoute(pathname);
@@ -138,7 +139,7 @@ export const BoardLayout = () => {
     return <Navigate to='/not-found' replace />;
   }
 
-  // Normalize address URLs to directory codes: /anime-and-manga.eth/thread/xxx -> /a/thread/xxx
+  // Normalize address URLs to directory codes: /anime-and-manga.bso/thread/xxx -> /a/thread/xxx
   if (boardIdentifier && !isDirectoryBoard(boardIdentifier, directories)) {
     const canonicalBoardIdentifier = resolvedDirectoryBoardPath ?? (isDirectoryCandidate ? boardIdentifier : getBoardPath(boardIdentifier, directories));
     if (canonicalBoardIdentifier !== boardIdentifier) {
@@ -168,6 +169,7 @@ export const BoardLayout = () => {
       <BoardHeader />
       {isMobile
         ? (communityAddress || isInAllView || isInModView || isInSubscriptionsView || pendingPostCommunityAddress || isOnModQueueRoute) &&
+          !isCidOnlyThread &&
           !isOnArchiveRoute &&
           !isOnDirectoryRoute &&
           (isInCatalogView ? (
@@ -185,6 +187,7 @@ export const BoardLayout = () => {
             </>
           ))
         : (communityAddress || isInAllView || isInModView || isInSubscriptionsView || pendingPostCommunityAddress || isOnModQueueRoute) &&
+          !isCidOnlyThread &&
           !isOnArchiveRoute &&
           !isOnDirectoryRoute && (
             <>

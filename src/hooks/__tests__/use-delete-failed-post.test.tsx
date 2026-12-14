@@ -55,7 +55,7 @@ const failedPost = {
   },
   cid: 'failed-cid',
   clients: { ipfs: { gateway: { state: 'failed' } } },
-  communityAddress: 'music.eth',
+  communityAddress: 'music.bso',
   content: 'retry me',
   depth: 1,
   error: new Error('boom'),
@@ -120,7 +120,7 @@ describe('useDeleteFailedPost', () => {
         address: '0x123',
         displayName: 'Alice',
       },
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       content: 'retry me',
       link: 'https://example.com/file.png',
       parentCid: 'parent-1',
@@ -148,7 +148,7 @@ describe('useDeleteFailedPost', () => {
         address: '0x123',
         displayName: 'Alice',
       },
-      communityAddress: 'music.eth',
+      communityAddress: 'music.bso',
       content: 'retry me',
       link: 'https://example.com/file.png',
       parentCid: 'parent-1',
@@ -211,7 +211,7 @@ describe('useDeleteFailedPost', () => {
     const callbacks = testState.lastPublishOptions as Record<string, any>;
 
     const getSignedFrom = signRetryAs(getProofName('A', 'D'));
-    const published = { communityAddress: 'music.eth', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
+    const published = { communityAddress: 'music.bso', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
     const republished = await callbacks.onBeforeRepublish(published);
 
     expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
@@ -223,7 +223,7 @@ describe('useDeleteFailedPost', () => {
   it("drops a retried tripcode post's password when its retry fails or is abandoned", async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     signRetryAs(getProofName('A', 'C'));
-    const published = { communityAddress: 'music.eth', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
+    const published = { communityAddress: 'music.bso', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
 
     await retryTripcodePost('#hunter2');
     const failed = testState.lastPublishOptions as Record<string, any>;
@@ -244,7 +244,7 @@ describe('useDeleteFailedPost', () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     signRetryAs(getProofName('A', 'C'));
-    const published = { communityAddress: 'music.eth', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
+    const published = { communityAddress: 'music.bso', content: 'retry me', author: { address: '0x123', displayName: getProofName('A', 'C') }, timestamp: 1_800_000_060 };
     await retryTripcodePost('#hunter2');
     const callbacks = testState.lastPublishOptions as Record<string, any>;
     useFailedPostRetryStore.setState({ retryingAccountCommentIndex: failedPost.index });

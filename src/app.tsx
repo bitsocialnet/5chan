@@ -9,6 +9,7 @@ import type { PostProps } from './lib/utils/post-props';
 import useCreateBoardModalStore from './stores/use-create-board-modal-store';
 import useImageFiltersStore from './stores/use-image-filters-store';
 import usePendingUploadPostStore from './stores/use-pending-upload-post-store';
+import usePostTransferStore from './stores/use-post-transfer-store';
 import useReplyModalStore from './stores/use-reply-modal-store';
 import { useAccountCommunityAddresses } from './hooks/use-account-community-addresses';
 import useTheme from './hooks/use-theme';
@@ -20,6 +21,7 @@ import { QuotePreviewPostContext } from './hooks/use-quote-preview-post';
 import useSuspendOffscreenMediaPlayback from './hooks/use-suspend-offscreen-media-playback';
 import useExternalQuoteClickTracking from './hooks/use-external-quote-click-tracking';
 import { getPageDraftKey } from './lib/utils/location-draft-utils';
+import { isArchiveDirectoryIdentifier, isLegacyEnsBoardAddress } from './lib/utils/directory-list-lookup-utils';
 import { BOARD_ROUTES_ID, loadBoardRoutes, registerRouteTree } from './route-modules';
 import styles from './app.module.css';
 import Home from './views/home';
@@ -35,6 +37,9 @@ const RawDataEditor = lazyImport(() => import('./views/raw-data-editor'));
 const BoardSettings = lazyImport(() => import('./views/board-settings'));
 const ChallengeModal = lazyImport(() => import('./components/challenge-modal'));
 const ImageFilterNotice = lazyImport(() => import('./components/image-filter-notice'));
+// Moving a post to /trash/ opens a draggable modal built on react-spring and use-gesture, which nothing on a
+// board's first render uses, so it downloads when a moderator opens it.
+const PostTransferModalHost = lazyImport(() => import('./components/post-transfer-modal'));
 const loadPendingUploadPostPublisher = () => import('./components/pending-upload-post-publisher');
 const PendingUploadPostPublisher = lazyImport(loadPendingUploadPostPublisher);
 const DirectoryModal = lazyImport(() => import('./components/directory-modal'));
@@ -82,12 +87,39 @@ const Rules = lazyView(secondaryViewLoaders.rules);
 const Search = lazyView(secondaryViewLoaders.search);
 const SearchDirectory = lazyView(secondaryViewLoaders.searchDirectory);
 
+const CidThreadRedirect = () => {
+  const { boardIdentifier, commentCid } = useParams();
+  const { pathname, search, hash, state } = useLocation();
+  if (!commentCid) return <Navigate to='/not-found' replace />;
+
+  const hasSettings = pathname.replace(/\/$/, '').endsWith('/settings');
+  const threadPath = `/thread/${encodeURIComponent(commentCid)}${hasSettings ? '/settings' : ''}`;
+  const redirectState = isArchiveDirectoryIdentifier(boardIdentifier) ? { ...state, archiveBoardAddress: boardIdentifier } : state;
+  return <Navigate to={{ pathname: threadPath, search, hash }} state={redirectState} replace />;
+};
+
 // The board routes load on demand (see route-modules.ts). Their layout has no Suspense boundary of its
 // own: like the eager views, a render that suspends keeps the static frame on the first commit and the
 // previous page on a navigation, where a boundary would commit an empty layout first.
 const BoardLayoutRoute = () => {
+  const { boardIdentifier } = useParams();
+  // The retired name cannot establish which board currently serves the CID.
+  if (isLegacyEnsBoardAddress(boardIdentifier)) return <CidThreadRedirect />;
+
   const { BoardLayout } = use(loadBoardRoutes());
   return <BoardLayout />;
+};
+const BoardSettingsRoute = () => {
+  const { boardIdentifier } = useParams();
+  if (isLegacyEnsBoardAddress(boardIdentifier)) return <Navigate to='/not-found' replace />;
+
+  return (
+    <ImportErrorBoundary>
+      <Suspense fallback={null}>
+        <BoardSettings />
+      </Suspense>
+    </ImportErrorBoundary>
+  );
 };
 const PostRoute = () => {
   const { PostView } = use(loadBoardRoutes());
@@ -170,6 +202,8 @@ const GlobalLayout = () => {
   const hasImageFilterNotice = useImageFiltersStore((state) => state.quickFilterNotice !== null);
   // Loaded only for a new thread whose file is being checked and uploaded; it publishes the thread after the upload.
   const hasPendingUploadPost = usePendingUploadPostStore((state) => state.pendingUploadPosts.length > 0);
+  // The /trash/ transfer modal lives here, not with the Trash button that opened it, so it outlives that post or row.
+  const hasActivePostTransfer = usePostTransferStore((state) => state.activeTransferComment !== null);
 
   return (
     <>
@@ -208,6 +242,13 @@ const GlobalLayout = () => {
         <ImportErrorBoundary floating>
           <Suspense fallback={null}>
             <PendingUploadPostPublisher />
+          </Suspense>
+        </ImportErrorBoundary>
+      )}
+      {hasActivePostTransfer && (
+        <ImportErrorBoundary floating>
+          <Suspense fallback={null}>
+            <PostTransferModalHost />
           </Suspense>
         </ImportErrorBoundary>
       )}
@@ -305,22 +346,16 @@ const appRoutes = (
     />
     {/* The raw data editor's former path; without this, a saved link would fall through to the board routes. */}
     <Route path='/settings/account-data' element={<Navigate to='/settings/raw-data' replace />} />
-    <Route
-      path='/:boardIdentifier/board-settings'
-      element={
-        <ImportErrorBoundary>
-          <Suspense fallback={null}>
-            <BoardSettings />
-          </Suspense>
-        </ImportErrorBoundary>
-      }
-    />
+    <Route path='/:boardIdentifier/board-settings' element={<BoardSettingsRoute />} />
     <Route id={BOARD_ROUTES_ID} element={boardLayoutElement}>
       {/* Canonical multiboard routes (time filter lives in ?t=) */}
       <Route path='/all' element={boardFeedElement} />
       <Route path='/all/settings' element={boardFeedElement} />
       <Route path='/all/catalog' element={catalogFeedElement} />
       <Route path='/all/catalog/settings' element={catalogFeedElement} />
+
+      <Route path='/thread/:commentCid' element={<PostRoute />} />
+      <Route path='/thread/:commentCid/settings' element={<PostRoute />} />
 
       <Route path='/subs' element={boardFeedElement} />
       <Route path='/subs/settings' element={boardFeedElement} />

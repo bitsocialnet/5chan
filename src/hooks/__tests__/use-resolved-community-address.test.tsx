@@ -49,7 +49,6 @@ vi.mock('react-router-dom', async () => {
 vi.mock('../use-directories', () => ({
   useDirectories: () => testState.directories,
   useDirectoryDefaults: () => testState.directoryDefaults,
-  normalizeBoardAddress: (address: string) => address.replace(/\.(bso|eth)$/, ''),
 }));
 
 vi.mock('../use-directory-list', async () => {
@@ -241,7 +240,7 @@ describe('useResolvedCommunityAddress', () => {
     expect(latestValue).toBe('business-and-finance.bso');
   });
 
-  it('uses the freshest timestamp across matching cached aliases and the offline mirror', async () => {
+  it('uses the freshest timestamp across matching cached records and the offline mirror', async () => {
     testState.offlineStates = {
       'business-and-finance.bso': {
         updatedAt: 1_704_067_210 - 31 * 60,
@@ -272,7 +271,7 @@ describe('useResolvedCommunityAddress', () => {
     expect(latestValue).toBe('business-and-finance.bso');
   });
 
-  it('preserves direct public-key sync precedence over address and cached alias statuses', async () => {
+  it('preserves direct public-key sync precedence over address statuses', async () => {
     testState.communities = {
       'business-and-finance.eth': {
         name: 'business-and-finance.eth',
@@ -300,7 +299,7 @@ describe('useResolvedCommunityAddress', () => {
     expect(latestValue).toBe('bizraelis.bso');
   });
 
-  it('matches normalized aliases and preserves their first matching sync status', async () => {
+  it('keeps sync state scoped to the exact board name', async () => {
     testState.list.boards = [
       { address: 'business-and-finance.bso', score: 100 },
       { address: 'bizraelis.bso', score: 10 },
@@ -316,7 +315,7 @@ describe('useResolvedCommunityAddress', () => {
 
     await renderHook();
 
-    expect(latestValue).toBe('business-and-finance.bso');
+    expect(latestValue).toBe('bizraelis.bso');
 
     testState.syncStatuses = {
       'first-key': { syncState: 'failed' },
@@ -326,7 +325,7 @@ describe('useResolvedCommunityAddress', () => {
       testState.communityStoreListeners.forEach((listener) => listener());
     });
 
-    expect(latestValue).toBe('bizraelis.bso');
+    expect(latestValue).toBe('business-and-finance.bso');
   });
 
   it('treats a zero cached timestamp as stale while synchronization retries', async () => {

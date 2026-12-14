@@ -115,6 +115,7 @@ describe('resolveDirectoryBoard', () => {
     const resolvers = [createResolver({ 'board.bso': PUBLIC_KEY })];
 
     await expect(resolveDirectoryBoard(' /Board.bso/ ', resolvers)).resolves.toEqual({ status: 'resolved', target: { name: 'board.bso', publicKey: PUBLIC_KEY } });
+    expect(resolvers[0]?.resolve).toHaveBeenCalledWith({ name: 'board.bso', log: expect.any(Function) });
   });
 
   it('accepts a raw public key without resolving it', async () => {

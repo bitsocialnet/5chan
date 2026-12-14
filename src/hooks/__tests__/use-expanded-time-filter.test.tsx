@@ -14,7 +14,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 const DAY_IN_SECONDS = 24 * 60 * 60;
 const WEEK_IN_SECONDS = 7 * DAY_IN_SECONDS;
 const allFeedOptions = {
-  communities: [{ name: 'music-posting.eth' }, { name: 'tech.eth', publicKey: 'tech-public-key' }],
+  communities: [{ name: 'music-posting.bso' }, { name: 'tech.bso', publicKey: 'tech-public-key' }],
   filter: { filter: () => true, key: 'exclude-archived' },
   newerThan: DAY_IN_SECONDS,
   postsPerPage: 25,

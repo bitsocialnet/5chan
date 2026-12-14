@@ -19,19 +19,13 @@ type TestComment = {
 };
 
 const testState = vi.hoisted(() => ({
-  account: {
-    id: 'account-1',
-    author: {
-      address: '0xme',
-    },
-  } as { id?: string; author?: { address?: string } },
-  accountCalls: 0,
+  // The comments the active account published, as the hooks' useIsAccountComment reports them.
+  account: { id: 'account-1', ownCids: [] as string[] },
   accountListeners: new Set<() => void>(),
   floatingCalls: 0,
   floatingPlacements: [] as Array<string | undefined>,
-  accountCommentByCid: {} as Record<string, { cid?: string }>,
-  accountCommentCalls: [] as Array<{ commentCid?: string } | undefined>,
-  directories: [{ address: 'music-posting.eth', title: '/mu/ - Music' }] as Array<{ address: string; title?: string }>,
+  isAccountCommentCalls: [] as Array<{ comment?: TestComment } | undefined>,
+  directories: [{ address: 'music-posting.bso', title: '/mu/ - Music' }] as Array<{ address: string; title?: string }>,
   isMobile: false,
   locationPath: '/mu/thread/thread-cid',
   navigateMock: vi.fn(),
@@ -56,9 +50,9 @@ vi.mock('react-router-dom', async () => {
 vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
   const { useSyncExternalStore } = await vi.importActual<typeof import('react')>('react');
   return {
-    useAccount: () => {
-      testState.accountCalls++;
-      return useSyncExternalStore(
+    useIsAccountComment: (options?: { comment?: TestComment }) => {
+      testState.isAccountCommentCalls.push(options);
+      const account = useSyncExternalStore(
         (notify) => {
           testState.accountListeners.add(notify);
           return () => {
@@ -67,10 +61,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
         },
         () => testState.account,
       );
-    },
-    useAccountComment: (options?: { commentCid?: string }) => {
-      testState.accountCommentCalls.push(options);
-      return (options?.commentCid && testState.accountCommentByCid[options.commentCid]) || {};
+      return Boolean(options?.comment?.cid && account.ownCids.includes(options.comment.cid));
     },
   };
 });
@@ -99,7 +90,7 @@ vi.mock('../../../hooks/use-directories', () => ({
 }));
 
 vi.mock('../../../lib/utils/route-utils', () => ({
-  getBoardPath: (address: string) => (address === 'music-posting.eth' ? 'mu' : address),
+  getBoardPath: (address: string) => (address === 'music-posting.bso' ? 'mu' : address),
 }));
 
 vi.mock('../../../lib/utils/quote-link-utils', () => ({
@@ -205,19 +196,12 @@ const appendThreadContainer = ({ cid, top = 240, parent = document.body }: { cid
 describe('ReplyQuotePreview', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    testState.account = {
-      id: 'account-1',
-      author: {
-        address: '0xme',
-      },
-    };
-    testState.accountCommentByCid = {};
-    testState.accountCommentCalls = [];
-    testState.accountCalls = 0;
+    testState.account = { id: 'account-1', ownCids: [] };
+    testState.isAccountCommentCalls = [];
     testState.floatingCalls = 0;
     testState.floatingPlacements = [];
     testState.accountListeners.clear();
-    testState.directories = [{ address: 'music-posting.eth', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', title: '/mu/ - Music' }];
     testState.isMobile = false;
     testState.locationPath = '/mu/thread/thread-cid';
     testState.navigateMock.mockReset();
@@ -253,19 +237,19 @@ describe('ReplyQuotePreview', () => {
 
   it.each([false, true])('does not subscribe backlink-only previews to account data (mobile: %s)', async (isMobile) => {
     testState.isMobile = isMobile;
-    await renderPreview({ isBacklinkReply: true, backlinkReply: { cid: 'reply-cid', number: 7, communityAddress: 'music-posting.eth' } });
+    await renderPreview({ isBacklinkReply: true, backlinkReply: { cid: 'reply-cid', number: 7, communityAddress: 'music-posting.bso' } });
     expect(container.textContent).toContain('>>7');
-    expect(testState.accountCalls).toBe(0);
-    expect(testState.accountCommentCalls).toEqual([]);
+    expect(testState.isAccountCommentCalls).toEqual([]);
   });
 
   it.each([false, true])('updates the ownership label without rendering its preview on account changes (mobile: %s)', async (isMobile) => {
     testState.isMobile = isMobile;
-    await renderPreview({ isQuotelinkReply: true, quotelinkReply: { cid: 'reply-cid', number: 7, author: { address: '0xme' }, communityAddress: 'music-posting.eth' } });
+    testState.account = { id: 'account-1', ownCids: ['reply-cid'] };
+    await renderPreview({ isQuotelinkReply: true, quotelinkReply: { cid: 'reply-cid', number: 7, communityAddress: 'music-posting.bso' } });
     expect(container.textContent).toContain('>>7 (You)');
     const initialFloatingCalls = testState.floatingCalls;
     await act(async () => {
-      testState.account = { id: 'account-2', author: { address: '0xother' } };
+      testState.account = { id: 'account-2', ownCids: [] };
       testState.accountListeners.forEach((notify) => notify());
     });
     expect(container.textContent).toContain('>>7');
@@ -284,7 +268,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'reply-cid',
         number: 7,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -311,7 +295,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'thread-cid',
         number: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -340,7 +324,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'thread-cid',
         number: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -368,7 +352,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'thread-cid',
         number: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -397,7 +381,7 @@ describe('ReplyQuotePreview', () => {
       backlinkReply: {
         cid: 'reply-cid',
         number: 7,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
       isBacklinkReply: true,
     });
@@ -421,7 +405,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'reply-cid',
         number: 9,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -467,7 +451,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'reply-cid',
         number: 9,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -510,7 +494,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'reply-cid',
         number: 9,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
     expect(testState.floatingPlacements.at(-1)).toBe('right');
@@ -550,7 +534,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'thread-cid',
         number: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -571,52 +555,25 @@ describe('ReplyQuotePreview', () => {
     outOfView.remove();
   });
 
-  it('marks quotelinks as your own via the direct account comment lookup before author fallback', async () => {
-    testState.account = {
-      id: 'account-1',
-      author: {
-        address: '0xsomeone-else',
-      },
-    };
-    testState.accountCommentByCid = {
-      'reply-cid': {
-        cid: 'reply-cid',
-      },
-    };
+  it('asks the hooks whether the account published the quoted comment', async () => {
+    testState.account = { id: 'account-1', ownCids: ['reply-cid'] };
+    const quotelinkReply = { cid: 'reply-cid', number: 11, communityAddress: 'music-posting.bso' };
 
-    await renderPreview({
-      isQuotelinkReply: true,
-      quotelinkReply: {
-        author: {
-          address: '0xother',
-        },
-        cid: 'reply-cid',
-        number: 11,
-        communityAddress: 'music-posting.eth',
-      },
-    });
+    await renderPreview({ isQuotelinkReply: true, quotelinkReply });
 
     expect(container.textContent).toContain('>>11 (You)');
-    expect(testState.accountCommentCalls).toContainEqual({ commentCid: 'reply-cid' });
+    expect(testState.isAccountCommentCalls).toContainEqual({ comment: quotelinkReply });
   });
 
-  it('does not mark quotelinks as your own when the lookup misses and no author address matches', async () => {
-    testState.account = {
-      id: 'account-1',
-      author: { address: undefined } as { address?: string },
-    };
-    testState.accountCommentByCid = {
-      'reply-cid': {
-        cid: 'different-cid',
-      },
-    };
+  it('does not mark quotelinks the account did not publish as your own', async () => {
+    testState.account = { id: 'account-1', ownCids: ['different-cid'] };
 
     await renderPreview({
       isQuotelinkReply: true,
       quotelinkReply: {
         cid: 'reply-cid',
         number: 12,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -625,17 +582,15 @@ describe('ReplyQuotePreview', () => {
 
   it('renders unavailable desktop quotelinks without navigation and includes OP/You labels', async () => {
     testState.quoteAvailability = 'unavailable';
+    testState.account = { id: 'account-1', ownCids: ['reply-cid'] };
 
     await renderPreview({
       isOP: true,
       isQuotelinkReply: true,
       quotelinkReply: {
-        author: {
-          address: '0xme',
-        },
         cid: 'reply-cid',
         number: 10,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
       showTrailingBreak: false,
     });
@@ -652,7 +607,7 @@ describe('ReplyQuotePreview', () => {
       backlinkReply: {
         cid: 'reply-cid',
         number: 5,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
       isBacklinkReply: true,
     });
@@ -680,7 +635,7 @@ describe('ReplyQuotePreview', () => {
       quotelinkReply: {
         cid: 'thread-cid',
         number: 1,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
     });
 
@@ -707,7 +662,7 @@ describe('ReplyQuotePreview', () => {
       backlinkReply: {
         cid: 'reply-cid',
         number: 5,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
       },
       isBacklinkReply: true,
     });
@@ -765,7 +720,7 @@ describe('ReplyQuotePreview', () => {
     await renderPreview({
       isQuotelinkReply: true,
       quotelinkNumber: 2,
-      quotelinkReply: { cid: 'cross-thread-cid', number: 2, communityAddress: 'music-posting.eth' },
+      quotelinkReply: { cid: 'cross-thread-cid', number: 2, communityAddress: 'music-posting.bso' },
       quotelinkCid: 'cross-thread-cid',
       onResolveQuotelink,
     });

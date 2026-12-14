@@ -62,12 +62,12 @@ const testState = vi.hoisted(() => ({
   commentsByCid: {} as Record<string, TestComment>,
   useCommentsCalls: [] as Array<{ autoUpdate?: boolean; commentCids: string[] }>,
   directoryByAddress: {
-    'music-posting.eth': {
-      address: 'music-posting.eth',
+    'music-posting.bso': {
+      address: 'music-posting.bso',
       features: { postsPerPage: 2 },
     },
   } as Record<string, { address: string; features?: Record<string, unknown> }>,
-  directories: [{ address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' }] as Array<{
+  directories: [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }] as Array<{
     address: string;
     directoryCode?: string;
     features?: Record<string, unknown>;
@@ -79,7 +79,7 @@ const testState = vi.hoisted(() => ({
   updatedFeed: undefined as TestComment[] | undefined,
   feedOptionsCalls: [] as Array<{ communitiesLength?: number; filterKey?: string; newerThan?: number; postsPerPage?: number; sortType?: string }>,
   filterItems: [] as FilterItem[],
-  filteredDirectoryAddresses: ['music-posting.eth'] as string[],
+  filteredDirectoryAddresses: ['music-posting.bso'] as string[],
   hasMore: false,
   feedState: undefined as string | undefined,
   communityKeysWithMore: [] as string[],
@@ -96,7 +96,7 @@ const testState = vi.hoisted(() => ({
   // Like the feeds store, keep the first filter of a feed whose options did not change.
   retainedFeedFilters: undefined as Map<string, FeedFilter> | undefined,
   resetMock: vi.fn(),
-  resolvedCommunityAddress: 'music-posting.eth' as string | undefined,
+  resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   searchText: '',
   setCurrentCommunityAddressMock: vi.fn(),
   setResetFunctionMock: vi.fn(),
@@ -108,7 +108,7 @@ const testState = vi.hoisted(() => ({
   community: {
     error: undefined as Error | undefined,
     firstLoadFailed: undefined as boolean | undefined,
-    shortAddress: 'music-posting.eth',
+    shortAddress: 'music-posting.bso',
     state: 'ready',
     title: '/mu/ - Music',
   },
@@ -475,10 +475,10 @@ describe('Catalog', () => {
     testState.commentsByCid = {};
     testState.useCommentsCalls = [];
     usePinnedCatalogThreadsStore.setState({ pinnedThreads: {} });
-    testState.directories = [{ address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }];
     testState.directoryByAddress = {
-      'music-posting.eth': {
-        address: 'music-posting.eth',
+      'music-posting.bso': {
+        address: 'music-posting.bso',
         features: { postsPerPage: 2 },
       },
     };
@@ -486,7 +486,7 @@ describe('Catalog', () => {
     testState.updatedFeed = undefined;
     testState.feedOptionsCalls = [];
     testState.filterItems = [];
-    testState.filteredDirectoryAddresses = ['music-posting.eth'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso'];
     testState.hasMore = false;
     testState.communityKeysWithMore = [];
     testState.imageSize = 'Small';
@@ -497,7 +497,7 @@ describe('Catalog', () => {
     };
     testState.respectPostsPerPageForNewerThan = new Set();
     testState.retainedFeedFilters = undefined;
-    testState.resolvedCommunityAddress = 'music-posting.eth';
+    testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.searchText = '';
     testState.showOPComment = true;
     testState.sortType = 'active';
@@ -508,7 +508,7 @@ describe('Catalog', () => {
     testState.community = {
       error: undefined,
       firstLoadFailed: undefined,
-      shortAddress: 'music-posting.eth',
+      shortAddress: 'music-posting.bso',
       state: 'ready',
       title: '/mu/ - Music',
     };
@@ -586,7 +586,7 @@ describe('Catalog', () => {
     });
 
   it('refreshes a catalog opened again by a link, keeping its threads until the new list arrives, but not on back', async () => {
-    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.bso' }];
     await renderCachedCatalogWithLinks();
     expect(getRows()).toEqual(['row:old-post']);
 
@@ -606,8 +606,8 @@ describe('Catalog', () => {
       expect(getRows()).toEqual(['row:old-post']);
 
       testState.feed = [
-        { cid: 'new-post', title: 'new', communityAddress: 'music-posting.eth' },
-        { cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' },
+        { cid: 'new-post', title: 'new', communityAddress: 'music-posting.bso' },
+        { cid: 'old-post', title: 'old', communityAddress: 'music-posting.bso' },
       ];
       await runPendingTimers();
       expect(getRows()).toEqual(['row:new-post,old-post']);
@@ -620,8 +620,8 @@ describe('Catalog', () => {
     const getRow = () => container.querySelector('[data-testid="catalog-row"]');
     testState.sortType = 'replyCount';
     testState.feed = [
-      { cid: 'busy-post', title: 'busy', communityAddress: 'music-posting.eth', replyCount: 5, updatedAt: 100 },
-      { cid: 'quiet-post', title: 'quiet', communityAddress: 'music-posting.eth', replyCount: 0, updatedAt: 100 },
+      { cid: 'busy-post', title: 'busy', communityAddress: 'music-posting.bso', replyCount: 5, updatedAt: 100 },
+      { cid: 'quiet-post', title: 'quiet', communityAddress: 'music-posting.bso', replyCount: 0, updatedAt: 100 },
     ];
     testState.updatedFeed = testState.feed;
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
@@ -638,7 +638,7 @@ describe('Catalog', () => {
   });
 
   it('keeps the threads of a link refresh while pages still load and drops them once the refreshed catalog is empty', async () => {
-    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.bso' }];
     await renderCachedCatalogWithLinks();
 
     const settleReset = mockPendingReset();
@@ -663,7 +663,7 @@ describe('Catalog', () => {
   });
 
   it('drops the threads of a link refresh once the refreshed catalog failed to load', async () => {
-    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'old-post', title: 'old', communityAddress: 'music-posting.bso' }];
     await renderCachedCatalogWithLinks();
 
     const settleReset = mockPendingReset();
@@ -689,9 +689,9 @@ describe('Catalog', () => {
 
   it('applies catalog filters and promotes top matches', async () => {
     testState.feed = [
-      { cid: 'boring-post', title: 'plain talk', content: 'nothing special', communityAddress: 'music-posting.eth' },
-      { cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.eth' },
-      { cid: 'top-post', title: 'cats forever', content: 'hello world', communityAddress: 'music-posting.eth' },
+      { cid: 'boring-post', title: 'plain talk', content: 'nothing special', communityAddress: 'music-posting.bso' },
+      { cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.bso' },
+      { cid: 'top-post', title: 'cats forever', content: 'hello world', communityAddress: 'music-posting.bso' },
     ];
     testState.filterItems = [
       { count: 0, enabled: true, filteredCids: new Set(), hide: true, text: 'spoiler', top: false },
@@ -701,14 +701,14 @@ describe('Catalog', () => {
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
     expect(document.title).toBe('/mu/ - catalog - 5chan');
-    expect(testState.setCurrentCommunityAddressMock).toHaveBeenCalledWith('music-posting.eth');
+    expect(testState.setCurrentCommunityAddressMock).toHaveBeenCalledWith('music-posting.bso');
     expect(Array.from(container.querySelectorAll('[data-testid="catalog-row"]')).map((element) => element.textContent)).toEqual(['row:top-post,boring-post']);
     expect(testState.incrementFilterCountMock).toHaveBeenCalledWith(
       expect.objectContaining({ text: 'spoiler', hide: true, top: false }),
       'hidden-post',
-      'music-posting.eth',
+      'music-posting.bso',
     );
-    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith(expect.objectContaining({ text: 'cats', hide: false, top: true }), 'top-post', 'music-posting.eth');
+    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith(expect.objectContaining({ text: 'cats', hide: false, top: true }), 'top-post', 'music-posting.bso');
 
     act(() => root.unmount());
 
@@ -718,7 +718,7 @@ describe('Catalog', () => {
   });
 
   it('reports a match on each of two filters with the same text, hide and top by its position among them', async () => {
-    testState.feed = [{ cid: 'top-post', title: 'cats forever', content: 'hello world', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'top-post', title: 'cats forever', content: 'hello world', communityAddress: 'music-posting.bso' }];
     testState.filterItems = [
       { color: 'red', count: 0, enabled: true, filteredCids: new Set(), hide: false, text: 'cats', top: true },
       { color: 'blue', count: 0, enabled: true, filteredCids: new Set(), hide: false, text: 'cats', top: true },
@@ -726,13 +726,13 @@ describe('Catalog', () => {
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
-    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith({ text: 'cats', hide: false, top: true, occurrence: 0 }, 'top-post', 'music-posting.eth');
-    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith({ text: 'cats', hide: false, top: true, occurrence: 1 }, 'top-post', 'music-posting.eth');
+    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith({ text: 'cats', hide: false, top: true, occurrence: 0 }, 'top-post', 'music-posting.bso');
+    expect(testState.incrementFilterCountMock).toHaveBeenCalledWith({ text: 'cats', hide: false, top: true, occurrence: 1 }, 'top-post', 'music-posting.bso');
   });
 
   it('counts filter matches against the edited filter list when the feed keeps its original filter', async () => {
     testState.retainedFeedFilters = new Map();
-    testState.feed = [{ cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.bso' }];
     testState.filterItems = [
       { count: 0, enabled: false, filteredCids: new Set(), hide: true, text: 'old', top: false },
       { count: 0, enabled: true, filteredCids: new Set(), hide: true, text: 'spoiler', top: false },
@@ -751,13 +751,13 @@ describe('Catalog', () => {
     expect(testState.incrementFilterCountMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: 'spoiler', hide: true, top: false }),
       'hidden-post',
-      'music-posting.eth',
+      'music-posting.bso',
     );
   });
 
   it('shows multiboard filter match counts under the scope they are counted in', async () => {
     testState.resolvedCommunityAddress = undefined;
-    testState.feed = [{ cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'hidden-post', title: 'cats and spoilers', content: 'spoiler content', communityAddress: 'music-posting.bso' }];
     testState.filterItems = [{ count: 0, enabled: true, filteredCids: new Set(), hide: true, text: 'spoiler', top: false }];
 
     await renderCatalog({ catalogProps: { viewType: 'all' }, initialEntry: '/all/catalog', routePath: '/all/*' });
@@ -769,23 +769,23 @@ describe('Catalog', () => {
 
   it('places pinned threads after the sticky threads in pin order, keeping archived and unloaded ones and dropping purged ones', async () => {
     testState.feed = [
-      { cid: 'sticky-post', pinned: true, title: 'rules', communityAddress: 'music-posting.eth' },
-      { cid: 'first-post', title: 'first', communityAddress: 'music-posting.eth' },
-      { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.eth' },
+      { cid: 'sticky-post', pinned: true, title: 'rules', communityAddress: 'music-posting.bso' },
+      { cid: 'first-post', title: 'first', communityAddress: 'music-posting.bso' },
+      { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.bso' },
     ];
     testState.commentsByCid = {
-      'pinned-post': { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.eth', timestamp: 2 },
-      'unloaded-pinned-post': { cid: 'unloaded-pinned-post', title: 'older', communityAddress: 'music-posting.eth', timestamp: 1 },
-      'archived-pinned-post': { cid: 'archived-pinned-post', title: 'archived', communityAddress: 'music-posting.eth', timestamp: 1, archived: true },
-      'purged-pinned-post': { cid: 'purged-pinned-post', title: 'gone', communityAddress: 'music-posting.eth', timestamp: 1, purged: true },
+      'pinned-post': { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.bso', timestamp: 2 },
+      'unloaded-pinned-post': { cid: 'unloaded-pinned-post', title: 'older', communityAddress: 'music-posting.bso', timestamp: 1 },
+      'archived-pinned-post': { cid: 'archived-pinned-post', title: 'archived', communityAddress: 'music-posting.bso', timestamp: 1, archived: true },
+      'purged-pinned-post': { cid: 'purged-pinned-post', title: 'gone', communityAddress: 'music-posting.bso', timestamp: 1, purged: true },
     };
     usePinnedCatalogThreadsStore.setState({
       pinnedThreads: {
-        'archived-pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 3, readReplyCount: 0 },
-        'pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 0 },
-        'unloaded-pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 2, readReplyCount: 0 },
-        'purged-pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 4, readReplyCount: 0 },
-        'other-board-post': { communityAddress: 'other-board.eth', pinnedAt: 5, readReplyCount: 0 },
+        'archived-pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 3, readReplyCount: 0 },
+        'pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 0 },
+        'unloaded-pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 2, readReplyCount: 0 },
+        'purged-pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 4, readReplyCount: 0 },
+        'other-board-post': { communityAddress: 'other-board.bso', pinnedAt: 5, readReplyCount: 0 },
       },
     });
 
@@ -803,9 +803,9 @@ describe('Catalog', () => {
   });
 
   it('keeps showing a pinned thread after it falls past the last board page', async () => {
-    testState.feed = Array.from({ length: 8 }, (_, index) => ({ cid: `post-${index + 1}`, title: `post ${index + 1}`, communityAddress: 'music-posting.eth' }));
-    testState.commentsByCid = { 'post-8': { cid: 'post-8', title: 'post 8', communityAddress: 'music-posting.eth', timestamp: 1 } };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'post-8': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 0 } } });
+    testState.feed = Array.from({ length: 8 }, (_, index) => ({ cid: `post-${index + 1}`, title: `post ${index + 1}`, communityAddress: 'music-posting.bso' }));
+    testState.commentsByCid = { 'post-8': { cid: 'post-8', title: 'post 8', communityAddress: 'music-posting.bso', timestamp: 1 } };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'post-8': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 0 } } });
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
@@ -818,8 +818,8 @@ describe('Catalog', () => {
 
   it('shows a pinned archived thread on a board with no other threads instead of an empty catalog', async () => {
     testState.feed = [];
-    testState.commentsByCid = { 'archived-post': { cid: 'archived-post', title: 'archived', communityAddress: 'music-posting.eth', timestamp: 1, archived: true } };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'archived-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 0 } } });
+    testState.commentsByCid = { 'archived-post': { cid: 'archived-post', title: 'archived', communityAddress: 'music-posting.bso', timestamp: 1, archived: true } };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'archived-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 0 } } });
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
@@ -830,8 +830,8 @@ describe('Catalog', () => {
   it('keeps showing the loading or failed board status instead of cached pinned threads', async () => {
     testState.feed = [];
     testState.hasMore = true;
-    testState.commentsByCid = { 'pinned-post': { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.eth', timestamp: 1 } };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 0 } } });
+    testState.commentsByCid = { 'pinned-post': { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.bso', timestamp: 1 } };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 0 } } });
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
     expect(container.querySelectorAll('[data-testid="catalog-row"]')).toHaveLength(0);
@@ -845,9 +845,9 @@ describe('Catalog', () => {
   });
 
   it('pauses pinned thread updates while the catalog is cached out of view', async () => {
-    testState.feed = [{ cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.eth' }];
-    testState.commentsByCid = { 'pinned-post': { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.eth', timestamp: 1 } };
-    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.eth', pinnedAt: 1, readReplyCount: 0 } } });
+    testState.feed = [{ cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.bso' }];
+    testState.commentsByCid = { 'pinned-post': { cid: 'pinned-post', title: 'pinned', communityAddress: 'music-posting.bso', timestamp: 1 } };
+    usePinnedCatalogThreadsStore.setState({ pinnedThreads: { 'pinned-post': { communityAddress: 'music-posting.bso', pinnedAt: 1, readReplyCount: 0 } } });
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
     expect(testState.useCommentsCalls.at(-1)).toEqual({ autoUpdate: true, commentCids: ['pinned-post'] });
@@ -875,8 +875,8 @@ describe('Catalog', () => {
   it('renders single-board catalogs without Virtuoso virtualization', async () => {
     vi.mocked(getCatalogRowHeightEstimates).mockClear();
     testState.feed = [
-      { cid: 'board-post-1', title: 'one', communityAddress: 'music-posting.eth' },
-      { cid: 'board-post-2', title: 'two', communityAddress: 'music-posting.eth' },
+      { cid: 'board-post-1', title: 'one', communityAddress: 'music-posting.bso' },
+      { cid: 'board-post-2', title: 'two', communityAddress: 'music-posting.bso' },
     ];
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
@@ -890,11 +890,11 @@ describe('Catalog', () => {
   it('removes hidden account-backed threads from the normal board catalog feed', async () => {
     testState.account = { blockedCids: { 'hidden-board-post': true }, subscriptions: [] };
     testState.feed = [
-      { cid: 'visible-board-post', title: 'visible', communityAddress: 'music-posting.eth' },
-      { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-board-post' },
+      { cid: 'visible-board-post', title: 'visible', communityAddress: 'music-posting.bso' },
+      { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-board-post' },
     ];
     testState.commentsByCid = {
-      'hidden-board-post': { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-board-post' },
+      'hidden-board-post': { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-board-post' },
     };
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
@@ -906,13 +906,13 @@ describe('Catalog', () => {
   it('shows only hidden threads for the current board when hidden catalog mode is enabled', async () => {
     testState.account = { blockedCids: { 'hidden-board-post': true }, subscriptions: [] };
     testState.feed = [
-      { cid: 'visible-board-post', title: 'visible', communityAddress: 'music-posting.eth' },
-      { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-board-post' },
+      { cid: 'visible-board-post', title: 'visible', communityAddress: 'music-posting.bso' },
+      { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-board-post' },
     ];
     testState.commentsByCid = {
-      'hidden-board-post': { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-board-post' },
+      'hidden-board-post': { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-board-post' },
     };
-    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.eth']));
+    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.bso']));
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
@@ -925,7 +925,7 @@ describe('Catalog', () => {
     const sportsPublicKey = 'sports-public-key';
     testState.account = { blockedCids: { 'hidden-sp-post': true }, subscriptions: [] };
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
       { address: 'sports-posting.bso', directoryCode: 'sp', publicKey: sportsPublicKey, title: '/sp/ - Sports' },
     ];
     testState.directoryByAddress = {
@@ -950,9 +950,9 @@ describe('Catalog', () => {
   });
 
   it('hides a board thread from its own catalog after the thread is hidden in all catalog', async () => {
-    const musicThread = { cid: 'mu-thread-hidden-from-all', title: 'music thread', communityAddress: 'music-posting.eth', postCid: 'mu-thread-hidden-from-all' };
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.eth'];
-    testState.feed = [musicThread, { cid: 'sports-thread', title: 'sports thread', communityAddress: 'sports-posting.eth', postCid: 'sports-thread' }];
+    const musicThread = { cid: 'mu-thread-hidden-from-all', title: 'music thread', communityAddress: 'music-posting.bso', postCid: 'mu-thread-hidden-from-all' };
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
+    testState.feed = [musicThread, { cid: 'sports-thread', title: 'sports thread', communityAddress: 'sports-posting.bso', postCid: 'sports-thread' }];
     testState.commentsByCid = {
       'mu-thread-hidden-from-all': musicThread,
     };
@@ -971,8 +971,8 @@ describe('Catalog', () => {
 
     expect(testState.account.blockedCids).toEqual({ 'mu-thread-hidden-from-all': true });
 
-    testState.resolvedCommunityAddress = 'music-posting.eth';
-    testState.feed = [musicThread, { cid: 'mu-visible-thread', title: 'other music thread', communityAddress: 'music-posting.eth', postCid: 'mu-visible-thread' }];
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.feed = [musicThread, { cid: 'mu-visible-thread', title: 'other music thread', communityAddress: 'music-posting.bso', postCid: 'mu-visible-thread' }];
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
@@ -983,20 +983,20 @@ describe('Catalog', () => {
   it('counts and shows hidden board threads from the raw feed when blocked cid lookup has not resolved them', async () => {
     const hiddenThread = {
       cid: 'raw-feed-hidden-thread',
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       postCid: 'raw-feed-hidden-thread',
       title: 'raw feed hidden',
     };
     testState.account = { blockedCids: { 'raw-feed-hidden-thread': true }, subscriptions: [] };
     testState.commentsByCid = {};
-    testState.feed = [hiddenThread, { cid: 'raw-feed-visible-thread', communityAddress: 'music-posting.eth', postCid: 'raw-feed-visible-thread', title: 'visible' }];
+    testState.feed = [hiddenThread, { cid: 'raw-feed-visible-thread', communityAddress: 'music-posting.bso', postCid: 'raw-feed-visible-thread', title: 'visible' }];
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
-    expect(useHiddenCatalogThreadsStore.getState().scopeHiddenThreadsCounts[getHiddenCatalogThreadsScopeKey(['music-posting.eth'])]).toBe(1);
+    expect(useHiddenCatalogThreadsStore.getState().scopeHiddenThreadsCounts[getHiddenCatalogThreadsScopeKey(['music-posting.bso'])]).toBe(1);
     expect(Array.from(container.querySelectorAll('[data-testid="catalog-row"]')).map((element) => element.textContent)).toEqual(['row:raw-feed-visible-thread']);
 
-    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.eth']));
+    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.bso']));
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
     const hiddenRow = container.querySelector<HTMLElement>('[data-testid="catalog-row"]');
@@ -1007,15 +1007,15 @@ describe('Catalog', () => {
   it('loads every board before showing a multiboard catalog sorted by reply count', async () => {
     testState.sortType = 'replyCount';
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
       { address: 'sports-posting.bso', directoryCode: 'sp', title: '/sp/ - Sports' },
     ];
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
     testState.hasMore = true;
     testState.communityKeysWithMore = ['sports-posting.bso'];
     testState.feed = [
-      { cid: 'quiet', title: 'quiet', communityAddress: 'music-posting.eth', replyCount: 1 },
-      { cid: 'busy', title: 'busy', communityAddress: 'music-posting.eth', replyCount: 9 },
+      { cid: 'quiet', title: 'quiet', communityAddress: 'music-posting.bso', replyCount: 1 },
+      { cid: 'busy', title: 'busy', communityAddress: 'music-posting.bso', replyCount: 9 },
     ];
 
     await renderCatalog({ catalogProps: { viewType: 'all' }, initialEntry: '/all/catalog', routePath: '/all/*' });
@@ -1045,12 +1045,12 @@ describe('Catalog', () => {
     const spamSha256 = '2aa4fa20701cdd6d8d56046069001186b5267e3ee7d0ef618ad2f4a683723e11';
     testState.sortType = 'replyCount';
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
       { address: 'sports-posting.bso', directoryCode: 'sp', title: '/sp/ - Sports' },
     ];
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
     testState.feed = [
-      { cid: 'quiet', title: 'quiet', communityAddress: 'music-posting.eth', replyCount: 1 },
+      { cid: 'quiet', title: 'quiet', communityAddress: 'music-posting.bso', replyCount: 1 },
       { cid: 'spam', title: 'spam', communityAddress: 'sports-posting.bso', replyCount: 9, link: `${FORGE_IMAGES_MEDIA_ORIGIN}/${spamSha256}.png` },
     ];
     useImageFiltersStore.getState().setImageFilters(spamSha256);
@@ -1079,21 +1079,21 @@ describe('Catalog', () => {
       subscriptions: [],
     };
     testState.directories = [
-      { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+      { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
       { address: 'sports-posting.bso', directoryCode: 'sp', publicKey: sportsPublicKey, title: '/sp/ - Sports' },
     ];
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
     testState.feed = [
-      { cid: 'visible-mu-post', title: 'visible', communityAddress: 'music-posting.eth' },
-      { cid: 'hidden-mu-post', title: 'music hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-mu-post' },
+      { cid: 'visible-mu-post', title: 'visible', communityAddress: 'music-posting.bso' },
+      { cid: 'hidden-mu-post', title: 'music hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-mu-post' },
       { cid: 'hidden-sp-post', title: 'sports hidden', communityAddress: sportsPublicKey, postCid: 'hidden-sp-post' },
     ];
     testState.commentsByCid = {
-      'hidden-mu-post': { cid: 'hidden-mu-post', title: 'music hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-mu-post', timestamp: 100 },
-      'hidden-other-post': { cid: 'hidden-other-post', title: 'other hidden', communityAddress: 'other-board.eth', postCid: 'hidden-other-post', timestamp: 101 },
+      'hidden-mu-post': { cid: 'hidden-mu-post', title: 'music hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-mu-post', timestamp: 100 },
+      'hidden-other-post': { cid: 'hidden-other-post', title: 'other hidden', communityAddress: 'other-board.bso', postCid: 'hidden-other-post', timestamp: 101 },
       'hidden-sp-post': { cid: 'hidden-sp-post', title: 'sports hidden', communityAddress: sportsPublicKey, postCid: 'hidden-sp-post', timestamp: 102 },
     };
-    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.eth', 'sports-posting.bso']));
+    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.bso', 'sports-posting.bso']));
 
     await renderCatalog({
       catalogProps: { viewType: 'all' },
@@ -1106,11 +1106,11 @@ describe('Catalog', () => {
 
   it('leaves hidden mode automatically when the last hidden thread is unhidden', async () => {
     testState.account = { blockedCids: { 'hidden-board-post': true }, subscriptions: [] };
-    testState.feed = [{ cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-board-post' }];
+    testState.feed = [{ cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-board-post' }];
     testState.commentsByCid = {
-      'hidden-board-post': { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.eth', postCid: 'hidden-board-post' },
+      'hidden-board-post': { cid: 'hidden-board-post', title: 'hidden', communityAddress: 'music-posting.bso', postCid: 'hidden-board-post' },
     };
-    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.eth']));
+    useHiddenCatalogThreadsStore.getState().setShownScopeKey(getHiddenCatalogThreadsScopeKey(['music-posting.bso']));
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
     expect(container.querySelector('[data-testid="catalog-row"]')?.textContent).toBe('row:hidden-board-post');
@@ -1126,9 +1126,9 @@ describe('Catalog', () => {
   it('does not prune hidden board threads just because the visible board feed filtered them out', async () => {
     testState.account = { blockedCids: { 'removed-hidden-post': true }, subscriptions: [] };
     testState.commentsByCid = {
-      'removed-hidden-post': { cid: 'removed-hidden-post', title: 'removed', communityAddress: 'music-posting.eth', postCid: 'removed-hidden-post' },
+      'removed-hidden-post': { cid: 'removed-hidden-post', title: 'removed', communityAddress: 'music-posting.bso', postCid: 'removed-hidden-post' },
     };
-    testState.feed = [{ cid: 'visible-board-post', title: 'visible', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'visible-board-post', title: 'visible', communityAddress: 'music-posting.bso' }];
     testState.hasMore = false;
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
@@ -1137,7 +1137,7 @@ describe('Catalog', () => {
   });
 
   it('prefers the immediate feed until deferred catalog rows exist', () => {
-    const immediateFeed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.eth' }];
+    const immediateFeed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.bso' }];
 
     expect(getCatalogRenderFeed(immediateFeed, [])).toBe(immediateFeed);
     expect(getCatalogRenderFeed(immediateFeed, immediateFeed)).toBe(immediateFeed);
@@ -1145,7 +1145,7 @@ describe('Catalog', () => {
 
   it('canonicalizes multiboard catalog paths and keeps load-more wired for infinite scrolling', async () => {
     vi.mocked(getCatalogRowHeightEstimates).mockClear();
-    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.bso' }];
     testState.hasMore = true;
 
     await renderCatalog({
@@ -1167,7 +1167,7 @@ describe('Catalog', () => {
   });
 
   it('passes multiboard time filters to useFeed and keeps query params during canonical redirects', async () => {
-    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.bso' }];
 
     await renderCatalog({
       catalogProps: { viewType: 'all', timeFilterNameFromCache: '48h' },
@@ -1192,8 +1192,8 @@ describe('Catalog', () => {
     const now = Math.floor(Date.now() / 1000);
     localStorage.setItem(LAST_VISIT_STORAGE_KEY, String((now - 3 * 24 * 60 * 60) * 1000));
     testState.feed = [
-      { cid: 'recent-post', title: 'recent', communityAddress: 'music-posting.eth', timestamp: now - 2 * 24 * 60 * 60 },
-      { cid: 'older-post', title: 'older', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 },
+      { cid: 'recent-post', title: 'recent', communityAddress: 'music-posting.bso', timestamp: now - 2 * 24 * 60 * 60 },
+      { cid: 'older-post', title: 'older', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 },
     ];
 
     await renderCatalog({
@@ -1216,8 +1216,8 @@ describe('Catalog', () => {
     const now = Math.floor(Date.now() / 1000);
     localStorage.setItem(LAST_VISIT_STORAGE_KEY, String((now - 3 * 24 * 60 * 60) * 1000));
     testState.feed = [
-      { cid: 'recent-post', title: 'recent', communityAddress: 'music-posting.eth', timestamp: now - 2 * 24 * 60 * 60 },
-      { cid: 'older-post', title: 'older', communityAddress: 'music-posting.eth', timestamp: now - 5 * 24 * 60 * 60 },
+      { cid: 'recent-post', title: 'recent', communityAddress: 'music-posting.bso', timestamp: now - 2 * 24 * 60 * 60 },
+      { cid: 'older-post', title: 'older', communityAddress: 'music-posting.bso', timestamp: now - 5 * 24 * 60 * 60 },
     ];
 
     await renderCatalog({
@@ -1243,10 +1243,10 @@ describe('Catalog', () => {
       ...Array.from({ length: 25 }, (_, index) => ({
         cid: `post-${index + 1}`,
         title: `thread ${index + 1}`,
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: now - (index + 1) * 60 * 60,
       })),
-      { cid: 'older-post', title: 'older thread', communityAddress: 'music-posting.eth', timestamp: now - 20 * 24 * 60 * 60 },
+      { cid: 'older-post', title: 'older thread', communityAddress: 'music-posting.bso', timestamp: now - 20 * 24 * 60 * 60 },
     ];
     testState.pageSizes = {
       guiPostsPerPage: 2,
@@ -1270,7 +1270,7 @@ describe('Catalog', () => {
   });
 
   it('disables broader suggestion probe feeds when the multiboard filter is already all', async () => {
-    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.bso' }];
 
     await renderCatalog({
       catalogProps: { viewType: 'all' },
@@ -1288,7 +1288,7 @@ describe('Catalog', () => {
   });
 
   it('captures Virtuoso state on pagehide instead of wiring a scroll hot-path listener', async () => {
-    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.bso' }];
     const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
     const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
 
@@ -1311,7 +1311,7 @@ describe('Catalog', () => {
   });
 
   it('restores multiboard catalog state after remounting', async () => {
-    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'all-post', title: 'one', communityAddress: 'music-posting.bso' }];
     const catalogProps = { feedCacheKey: 'restore-check', viewType: 'all' as const };
 
     await renderCatalog({
@@ -1335,9 +1335,9 @@ describe('Catalog', () => {
   });
 
   it('shows failed beside the retry status while an unreachable board retries', async () => {
-    testState.directories = [{ address: 'music-posting.eth', directoryCode: 'mu', publicKey: '12D3KooWUnreachableBoard', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', directoryCode: 'mu', publicKey: '12D3KooWUnreachableBoard', title: '/mu/ - Music' }];
     testState.hasMore = true;
-    testState.community = { error: undefined, firstLoadFailed: undefined, shortAddress: 'music-posting.eth', state: 'fetching-ipns', title: '/mu/ - Music' };
+    testState.community = { error: undefined, firstLoadFailed: undefined, shortAddress: 'music-posting.bso', state: 'fetching-ipns', title: '/mu/ - Music' };
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
     expect(container.textContent).not.toContain('failed');
@@ -1352,7 +1352,7 @@ describe('Catalog', () => {
   });
 
   it('shows failed without a loading status when every board of an empty multi-board catalog failed to load', async () => {
-    testState.filteredDirectoryAddresses = ['music-posting.eth', 'sports-posting.bso'];
+    testState.filteredDirectoryAddresses = ['music-posting.bso', 'sports-posting.bso'];
     testState.feedState = 'failed';
     testState.hasMore = true;
 
@@ -1373,7 +1373,7 @@ describe('Catalog', () => {
     });
 
     expect(container.textContent).toContain('not_subscribed_to_any_board');
-    expect(container.querySelector('[data-testid="catalog-first-row"]')?.textContent).toBe('music-posting.eth');
+    expect(container.querySelector('[data-testid="catalog-first-row"]')?.textContent).toBe('music-posting.bso');
   });
 
   it('shows mod empty state with settings link in mod catalog', async () => {
@@ -1393,7 +1393,7 @@ describe('Catalog', () => {
   });
 
   it('shows centered nothing found when catalog search has no matches', async () => {
-    testState.feed = [{ cid: 'network-post', title: 'cats on stage', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'network-post', title: 'cats on stage', communityAddress: 'music-posting.bso' }];
     testState.searchText = 'asddasd';
     testState.hasMore = false;
 
@@ -1410,7 +1410,7 @@ describe('Catalog', () => {
 
   it('queries scoped recent account posts and still applies local search filtering before injecting them', async () => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
-    testState.feed = [{ cid: 'network-post', title: 'cats on stage', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'network-post', title: 'cats on stage', communityAddress: 'music-posting.bso' }];
     testState.searchText = 'cats';
     testState.accountComments = [
       {
@@ -1418,7 +1418,7 @@ describe('Catalog', () => {
         content: 'cats local thread',
         postCid: 'local-cats-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
         title: 'cats local',
       },
@@ -1427,7 +1427,7 @@ describe('Catalog', () => {
         content: 'dogs local thread',
         postCid: 'local-dogs-post',
         state: 'succeeded',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         timestamp: currentTimestamp,
         title: 'dogs local',
       },
@@ -1436,7 +1436,7 @@ describe('Catalog', () => {
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
     expect(testState.accountCommentsCalls).toContainEqual({
-      communityAddress: 'music-posting.eth',
+      communityAddress: 'music-posting.bso',
       newerThan: 3600,
       sortType: 'old',
     });
@@ -1445,7 +1445,7 @@ describe('Catalog', () => {
 
   it('reuses the board feed identity when catalog search and filters are inactive', async () => {
     testState.sortType = 'active';
-    testState.feed = [{ cid: 'network-post', title: 'cats on stage', communityAddress: 'music-posting.eth' }];
+    testState.feed = [{ cid: 'network-post', title: 'cats on stage', communityAddress: 'music-posting.bso' }];
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
 
@@ -1455,8 +1455,8 @@ describe('Catalog', () => {
   it('chunks catalog rows safely even when the viewport is narrower than one card', async () => {
     testState.windowWidth = 0;
     testState.feed = [
-      { cid: 'first-post', title: 'one', communityAddress: 'music-posting.eth' },
-      { cid: 'second-post', title: 'two', communityAddress: 'music-posting.eth' },
+      { cid: 'first-post', title: 'one', communityAddress: 'music-posting.bso' },
+      { cid: 'second-post', title: 'two', communityAddress: 'music-posting.bso' },
     ];
 
     await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });
@@ -1470,8 +1470,8 @@ describe('Catalog', () => {
     testState.windowWidth = 640;
     testState.imageSize = 'Large';
     testState.feed = [
-      { cid: 'first-post', title: 'one', communityAddress: 'music-posting.eth' },
-      { cid: 'second-post', title: 'two', communityAddress: 'music-posting.eth' },
+      { cid: 'first-post', title: 'one', communityAddress: 'music-posting.bso' },
+      { cid: 'second-post', title: 'two', communityAddress: 'music-posting.bso' },
     ];
     try {
       await renderCatalog({ initialEntry: '/mu/catalog', routePath: '/:boardIdentifier/catalog' });

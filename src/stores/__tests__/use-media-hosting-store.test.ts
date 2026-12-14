@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN } from '../../lib/forge-images-config';
+import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN, isForgeImagesHostname } from '../../lib/forge-images-config';
 import useMediaHostingStore, { MEDIA_HOSTING_PROVIDERS } from '../use-media-hosting-store';
 
 const STORAGE_KEY = 'media-hosting-storage';
@@ -32,6 +32,7 @@ describe('useMediaHostingStore', () => {
         `${FORGE_IMAGES_API_ORIGIN}/health.png`,
       ],
       supportedRuntimes: ['web', 'electron', 'android'],
+      supportsWebHostname: isForgeImagesHostname,
     });
     const catbox = MEDIA_HOSTING_PROVIDERS.find((p) => p.id === 'catbox');
     expect(catbox).toEqual({

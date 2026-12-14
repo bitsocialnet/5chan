@@ -45,13 +45,13 @@ vi.mock('../use-directories', async () => {
   const actual = await vi.importActual<typeof import('../use-directories')>('../use-directories');
   return {
     ...actual,
-    useDirectories: () => [{ address: 'music-posting.eth', directoryCode: 'mu', publicKey: 'music-public-key', title: '/mu/ - Music' }],
+    useDirectories: () => [{ address: 'music-posting.bso', directoryCode: 'mu', publicKey: 'music-public-key', title: '/mu/ - Music' }],
   };
 });
 
 const hiddenThread = {
   cid: 'hidden-mu-thread',
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   postCid: 'hidden-mu-thread',
   timestamp: 1,
   title: 'hidden',
@@ -59,14 +59,14 @@ const hiddenThread = {
 
 const visibleThread = {
   cid: 'visible-mu-thread',
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
   postCid: 'visible-mu-thread',
   title: 'visible',
 } as Comment;
 
 const PruneHarness = ({ enabled = true, hiddenThreadCandidates = [hiddenThread] }: { enabled?: boolean; hiddenThreadCandidates?: Comment[] }) => {
   usePruneHiddenCatalogThreads({
-    communityAddress: 'music-posting.eth',
+    communityAddress: 'music-posting.bso',
     enabled,
     hiddenThreadCandidates,
     sortType: 'new',
@@ -78,7 +78,7 @@ const setRawBoardPage = (comments: Comment[], nextCid?: string) => {
   communitiesStore.setState({
     communities: {
       [MUSIC_PUBLIC_KEY]: {
-        address: 'music-posting.eth',
+        address: 'music-posting.bso',
         posts: {
           pageCids: {
             new: 'raw-page-1',
@@ -102,7 +102,7 @@ const setPreloadedBoardPage = (comments: Comment[], updatedAt = BOARD_UPDATED_AT
   communitiesStore.setState({
     communities: {
       [MUSIC_PUBLIC_KEY]: {
-        address: 'music-posting.eth',
+        address: 'music-posting.bso',
         posts: {
           pageCids: {},
           pages: {

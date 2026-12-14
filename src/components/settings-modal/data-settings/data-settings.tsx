@@ -7,7 +7,7 @@ import { Capacitor } from '@capacitor/core';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isElectronRuntime } from '../../../lib/p2p-browser-config';
 import useTripcodeStore from '../../../stores/use-tripcode-store';
-import { getImportedAccountActiveName, processImportedAccount } from '../../../lib/utils/account-import-utils';
+import { processImportedAccount } from '../../../lib/utils/account-import-utils';
 import { copyToClipboard } from '../../../lib/utils/clipboard-utils';
 import { selectFileViaInput } from '../../../lib/utils/file-picker-utils';
 
@@ -77,6 +77,8 @@ const DataSettingsEditor = ({
   };
 
   const handleDownloadBackup = async () => {
+    // Besides posting as the viewer, the key recognizes their posts on any board that tags aliased posts for their author.
+    if (!window.confirm(t('download_backup_confirm'))) return;
     const accountString = await withErrorHandling(() => exportAccount(), reportError);
     if (accountString === undefined) return;
     const accountObject = safeParseJSON<Record<string, unknown>>(accountString);
@@ -110,12 +112,9 @@ const DataSettingsEditor = ({
 
       const result = await withErrorHandling(async () => {
         const modifiedAccountJson = processImportedAccount(fileContent, isElectron);
-        const accountData = JSON.parse(modifiedAccountJson) as { account?: { name?: string } };
-        const importedAccountActiveName = getImportedAccountActiveName(accountData.account?.name, accounts);
-        await importAccount(modifiedAccountJson);
-        if (importedAccountActiveName) {
-          await setActiveAccount(importedAccountActiveName);
-        }
+        // a backup of a key already on this device updates that copy, any other key adds one
+        const importedAccount = await importAccount(modifiedAccountJson);
+        await setActiveAccount(importedAccount.name);
         return true;
       }, reportError);
       if (result === undefined) return;

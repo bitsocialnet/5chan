@@ -8,13 +8,13 @@ import NotFound from '../not-found';
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  directories: [{ address: 'music-posting.eth', title: '/mu/ - Music' }] as Array<{ address: string; title?: string }>,
+  directories: [{ address: 'music-posting.bso', title: '/mu/ - Music' }] as Array<{ address: string; title?: string }>,
   location: {
     pathname: '/mu/thread/missing-post',
   },
-  resolvedAddress: 'music-posting.eth',
+  resolvedAddress: 'music-posting.bso',
   shortAddress: 'mu',
-  communityAddress: 'music-posting.eth',
+  communityAddress: 'music-posting.bso',
 }));
 
 vi.mock('react-router-dom', async () => {
@@ -62,13 +62,13 @@ const renderNotFound = async () => {
 describe('NotFound', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    testState.directories = [{ address: 'music-posting.eth', title: '/mu/ - Music' }];
+    testState.directories = [{ address: 'music-posting.bso', title: '/mu/ - Music' }];
     testState.location = {
       pathname: '/mu/thread/missing-post',
     };
-    testState.resolvedAddress = 'music-posting.eth';
+    testState.resolvedAddress = 'music-posting.bso';
     testState.shortAddress = 'mu';
-    testState.communityAddress = 'music-posting.eth';
+    testState.communityAddress = 'music-posting.bso';
 
     container = document.createElement('div');
     document.body.appendChild(container);

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ReplyModal from '../reply-modal';
-import { OEKAKI_WEB_WARNING_TEXT } from '../../../lib/oekaki/oekaki-copy';
+import { OEKAKI_NO_UPLOAD_WARNING_TEXT } from '../../../lib/oekaki/oekaki-copy';
 import { POST_OPTIONS_VALIDATION_DELAY_MS } from '../../../lib/utils/post-options-utils';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -12,12 +12,12 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 const REPLY_MODAL_POSITION_SESSION_STORAGE_KEY = '5chan:reply-modal-position';
 
 const testState = vi.hoisted(() => ({
-  account: { author: { address: 'alice.eth', displayName: 'Alice' } } as { author?: { address?: string; displayName?: string } },
+  account: { author: { address: 'alice.bso', displayName: 'Alice' } } as { author?: { address?: string; displayName?: string } },
   analyticsMock: vi.fn(),
   closeModalMock: vi.fn(),
   directoryByAddress: {
-    'music-posting.eth': {
-      address: 'music-posting.eth',
+    'music-posting.bso': {
+      address: 'music-posting.bso',
       features: {},
       title: '/mu/ - Music',
     },
@@ -67,8 +67,8 @@ const testState = vi.hoisted(() => ({
   springStartMock: vi.fn(),
   useSpringMock: vi.fn(),
   communities: {
-    'music-posting.eth': {
-      address: 'music-posting.eth',
+    'music-posting.bso': {
+      address: 'music-posting.bso',
     },
   } as Record<string, { address: string; challenges?: unknown[]; features?: Record<string, unknown> }>,
   fetchMock: vi.fn(),
@@ -179,7 +179,6 @@ vi.mock('../../../stores/use-reply-modal-store', () => ({
 vi.mock('../../../lib/media-hosting/show-upload-controls', () => ({
   getMediaHostingRuntime: () => testState.mediaHostingRuntime,
   getShowUploadControls: () => testState.showUploadControls,
-  isWebRuntime: () => testState.mediaHostingRuntime === 'web',
 }));
 
 vi.mock('../../../stores/use-media-hosting-store', () => ({
@@ -375,7 +374,7 @@ const flushEffects = async (count = 4) => {
   }
 };
 
-const renderReplyModal = async (initialEntry = '/mu/thread/post-1', communityAddress = 'music-posting.eth', showReplyModal = true) => {
+const renderReplyModal = async (initialEntry = '/mu/thread/post-1', communityAddress = 'music-posting.bso', showReplyModal = true) => {
   testState.locationDraftKey = initialEntry;
   await act(async () => {
     root.render(
@@ -395,6 +394,9 @@ const renderReplyModal = async (initialEntry = '/mu/thread/post-1', communityAdd
         }),
       ),
     );
+  });
+  await act(async () => {
+    await vi.dynamicImportSettled();
   });
   await flushEffects();
 };
@@ -435,12 +437,12 @@ const clickButtonByText = async (text: string) => {
 describe('ReplyModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    testState.account = { author: { address: 'alice.eth', displayName: 'Alice' } };
+    testState.account = { author: { address: 'alice.bso', displayName: 'Alice' } };
     testState.publishReplyHookOptions = undefined;
     testState.closeModalMock.mockReset();
     testState.directoryByAddress = {
-      'music-posting.eth': {
-        address: 'music-posting.eth',
+      'music-posting.bso': {
+        address: 'music-posting.bso',
         features: {},
         title: '/mu/ - Music',
       },
@@ -532,8 +534,8 @@ describe('ReplyModal', () => {
       },
     ]);
     testState.communities = {
-      'music-posting.eth': {
-        address: 'music-posting.eth',
+      'music-posting.bso': {
+        address: 'music-posting.bso',
       },
       'traditional-games.bso': {
         address: 'traditional-games.bso',
@@ -567,7 +569,7 @@ describe('ReplyModal', () => {
   });
 
   it('sends nothing for opening, composing, or submitting and passes the attempt separately', async () => {
-    await renderReplyModal('/mu/thread/post-1', 'music-posting.eth', false);
+    await renderReplyModal('/mu/thread/post-1', 'music-posting.bso', false);
     await renderReplyModal();
     await dispatchInput(container.querySelector('textarea') as HTMLTextAreaElement, 'private draft');
     await act(async () => {
@@ -649,14 +651,15 @@ describe('ReplyModal', () => {
     expect(container.textContent).toContain('Size');
     expect(container.textContent).toContain('Replay');
     expect(Array.from(container.querySelectorAll('span')).some((span) => span.textContent === '×')).toBe(true);
-    expect(container.textContent).toContain(OEKAKI_WEB_WARNING_TEXT);
+    // Web with an upload provider (Forge Images) uploads the drawing like any attached file.
+    expect(container.textContent).not.toContain(OEKAKI_NO_UPLOAD_WARNING_TEXT);
     expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'Draw')).toBe(true);
     expect((Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'Clear') as HTMLButtonElement | undefined)?.disabled).toBe(true);
 
-    testState.mediaHostingRuntime = 'android';
+    testState.showUploadControls = false;
     await renderReplyModal('/i/thread/post-1', 'oekaki-posting.bso');
 
-    expect(container.textContent).not.toContain(OEKAKI_WEB_WARNING_TEXT);
+    expect(container.textContent).toContain(OEKAKI_NO_UPLOAD_WARNING_TEXT);
   });
 
   it('opens the TeX preview modal from the /sci/ reply modal button', async () => {
@@ -740,6 +743,43 @@ describe('ReplyModal', () => {
       },
       expect.objectContaining({ finish: expect.any(Function) }),
     );
+  });
+
+  it('uses signed families in the quick reply modal without directory flags', async () => {
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
+      challenges: [{ ...FLAG_BOARD_CHALLENGES[1], publicOptions: { allowedFlags: 'pony', requireFlag: 'true' } }],
+    };
+    await renderReplyModal('/mu/thread/post-1', 'music-posting.bso');
+    const flagSelect = container.querySelector<HTMLSelectElement>('select[aria-label="flag"]')!;
+    expect(Array.from(flagSelect.options).every((option) => option.value.startsWith('pony:'))).toBe(true);
+    await act(async () => {
+      flagSelect.value = 'pony:AJ';
+      flagSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await clickButtonByText('post');
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ flairs: [{ type: 'pony', code: 'AJ', text: 'flag:pony:AJ' }], challengeRequest: undefined }),
+      expect.anything(),
+    );
+  });
+
+  it('lets an exempt moderator omit a required country flag in quick reply', async () => {
+    testState.rolesByCommunity['music-posting.bso'] = { 'alice.bso': { role: 'moderator' } };
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
+      challenges: [
+        {
+          ...FLAG_BOARD_CHALLENGES[1],
+          publicOptions: { allowedFlags: 'country', requireFlag: 'true' },
+          exclude: [{ roles: ['moderator'] }, { publicationType: { commentModeration: true, communityEdit: true } }],
+        },
+      ],
+    };
+    await renderReplyModal('/mu/thread/post-1', 'music-posting.bso');
+    expect(container.querySelector<HTMLSelectElement>('select[aria-label="flag"]')?.value).toBe('none');
+    await clickButtonByText('post');
+    expect(testState.publishReplyMock).toHaveBeenCalledWith(expect.objectContaining({ flairs: undefined, challengeRequest: undefined }), expect.anything());
   });
 
   it('shows the /pol/ flag selector for replies on a non-primary directory candidate board', async () => {
@@ -985,8 +1025,8 @@ describe('ReplyModal', () => {
   it('does not require a reply link when only live community features require post links', async () => {
     testState.openEmpty = true;
     testState.selectedText = 'Reply body';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requirePostLink: true },
     };
 
@@ -1001,8 +1041,8 @@ describe('ReplyModal', () => {
   it('requires a link when live community features require reply links', async () => {
     testState.openEmpty = true;
     testState.selectedText = 'Reply body';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLink: true },
     };
 
@@ -1026,8 +1066,8 @@ describe('ReplyModal', () => {
   it('requires a media link when live community features require reply links to be media', async () => {
     testState.openEmpty = true;
     testState.selectedText = 'Reply body';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLink: true, requireReplyLinkIsMedia: true },
     };
 
@@ -1057,8 +1097,8 @@ describe('ReplyModal', () => {
   it('does not require an empty link when only media links are constrained', async () => {
     testState.openEmpty = true;
     testState.selectedText = 'Reply body';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLink: false, requireReplyLinkIsMedia: true },
     };
 
@@ -1081,8 +1121,8 @@ describe('ReplyModal', () => {
   it('rejects reply links when live community features disallow reply links', async () => {
     testState.openEmpty = true;
     testState.selectedText = 'Reply body';
-    testState.communities['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.communities['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { noReplyLinks: true },
     };
 
@@ -1142,8 +1182,8 @@ describe('ReplyModal', () => {
     const thumbnailLink = 'https://img.youtube.com/vi/reply123/maxresdefault.jpg';
     testState.openEmpty = true;
     testState.selectedText = 'reply body';
-    testState.directoryByAddress['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.directoryByAddress['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLinkIsMedia: true },
       title: '/mu/ - Music',
     };
@@ -1195,8 +1235,8 @@ describe('ReplyModal', () => {
     );
     testState.openEmpty = true;
     testState.selectedText = 'reply body';
-    testState.directoryByAddress['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.directoryByAddress['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLinkIsMedia: true },
       title: '/mu/ - Music',
     };
@@ -1286,8 +1326,8 @@ describe('ReplyModal', () => {
     });
     testState.openEmpty = true;
     testState.selectedText = 'reply body';
-    testState.directoryByAddress['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.directoryByAddress['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLinkIsMedia: true },
       title: '/mu/ - Music',
     };
@@ -1316,8 +1356,8 @@ describe('ReplyModal', () => {
     testState.fetchMock.mockReturnValue(fetchPromise);
     testState.openEmpty = true;
     testState.selectedText = 'reply body';
-    testState.directoryByAddress['music-posting.eth'] = {
-      address: 'music-posting.eth',
+    testState.directoryByAddress['music-posting.bso'] = {
+      address: 'music-posting.bso',
       features: { requireReplyLinkIsMedia: true },
       title: '/mu/ - Music',
     };
@@ -1551,7 +1591,7 @@ describe('ReplyModal', () => {
     testState.openEmpty = true;
     testState.selectedText = '';
 
-    await renderReplyModal('/mu/thread/post-1', 'music-posting.eth');
+    await renderReplyModal('/mu/thread/post-1', 'music-posting.bso');
 
     const optionsInput = container.querySelectorAll<HTMLInputElement>('input[type="text"]')[1];
     const textarea = container.querySelector<HTMLTextAreaElement>('textarea');
@@ -1572,10 +1612,10 @@ describe('ReplyModal', () => {
   });
 
   it('shows BBCode controls only for board mods and inserts tags into the reply textarea', async () => {
-    testState.account = { author: { address: 'mod.eth', displayName: 'Alice' } };
+    testState.account = { author: { address: 'mod.bso', displayName: 'Alice' } };
     testState.rolesByCommunity = {
-      'music-posting.eth': {
-        'mod.eth': { role: 'admin' },
+      'music-posting.bso': {
+        'mod.bso': { role: 'admin' },
       },
     };
 
@@ -1613,7 +1653,7 @@ describe('ReplyModal', () => {
   });
 
   it('renders [code] blocks in the BBCode reply preview on /q/', async () => {
-    testState.account = { author: { address: 'mod.eth', displayName: 'Alice' } };
+    testState.account = { author: { address: 'mod.bso', displayName: 'Alice' } };
     testState.directoryByAddress['site-feedback.bso'] = {
       address: 'site-feedback.bso',
       directoryCode: 'q',
@@ -1622,7 +1662,7 @@ describe('ReplyModal', () => {
     };
     testState.rolesByCommunity = {
       'site-feedback.bso': {
-        'mod.eth': { role: 'admin' },
+        'mod.bso': { role: 'admin' },
       },
     };
     testState.openEmpty = true;
@@ -1649,7 +1689,7 @@ describe('ReplyModal', () => {
 
     await dispatchInput(nameInput, 'Alicia');
     expect(testState.setAccountMock).toHaveBeenCalledWith({
-      author: { address: 'alice.eth', displayName: 'Alicia' },
+      author: { address: 'alice.bso', displayName: 'Alicia' },
     });
     expect(testState.setPublishReplyOptionsMock).toHaveBeenCalledWith({ displayName: 'Alicia' });
 
@@ -1764,8 +1804,8 @@ describe('ReplyModal', () => {
 
   it('uses file-link placeholder defaults in all view and hides board-specific warnings or spoiler controls when disabled', async () => {
     testState.directoryByAddress = {
-      'music-posting.eth': {
-        address: 'music-posting.eth',
+      'music-posting.bso': {
+        address: 'music-posting.bso',
         features: { noSpoilerReplies: true },
       },
     };
@@ -1798,7 +1838,7 @@ describe('ReplyModal', () => {
     };
 
     it('offers one file on a directory route even when the board hosting it takes a gallery', async () => {
-      testState.communities['music-posting.eth'] = { ...testState.communities['music-posting.eth'], features: { maxReplyGalleryItems: 3 } };
+      testState.communities['music-posting.bso'] = { ...testState.communities['music-posting.bso'], features: { maxReplyGalleryItems: 3 } };
       testState.chooseFileMock.mockResolvedValue(pngAttachment);
       testState.locationDraftKey = '/mu/thread/post-1';
       // The app renders the modal in its layout route, which reads the board route's params.
@@ -1820,7 +1860,7 @@ describe('ReplyModal', () => {
                   postCid: 'post-cid',
                   scrollY: 120,
                   showReplyModal: true,
-                  communityAddress: 'music-posting.eth',
+                  communityAddress: 'music-posting.bso',
                   threadNumber: 42,
                 }),
               }),
@@ -1849,7 +1889,7 @@ describe('ReplyModal', () => {
       }
       vi.stubGlobal('Image', SizedImage);
       const gifAttachment = { kind: 'file', file: new File(['gif'], 'second.gif', { type: 'image/gif' }), name: 'second.gif', mimeType: 'image/gif' };
-      testState.communities['music-posting.eth'] = { ...testState.communities['music-posting.eth'], features: { maxReplyGalleryItems: 3 } };
+      testState.communities['music-posting.bso'] = { ...testState.communities['music-posting.bso'], features: { maxReplyGalleryItems: 3 } };
       testState.chooseFilesMock.mockResolvedValue([pngAttachment, gifAttachment]);
       testState.uploadAttachmentMock.mockImplementation(async (media: { name: string }) => ({ url: `https://forgeimg.net/abc/${media.name}`, fileName: media.name }));
       await renderReplyModal('/all/thread/post-1');
@@ -2093,7 +2133,7 @@ describe('ReplyModal', () => {
               postCid: 'post-cid',
               scrollY: 120,
               showReplyModal: false,
-              communityAddress: 'music-posting.eth',
+              communityAddress: 'music-posting.bso',
               threadNumber: 42,
             }),
           ),
@@ -2110,7 +2150,7 @@ describe('ReplyModal', () => {
 
     it('ignores an attachment once the board turns out to disallow reply links', async () => {
       testState.replyDraft = { ...emptyDraft, content: 'text only', attachment: pngAttachment };
-      testState.communities['music-posting.eth'] = { address: 'music-posting.eth', features: { noReplyLinks: true } };
+      testState.communities['music-posting.bso'] = { address: 'music-posting.bso', features: { noReplyLinks: true } };
       await renderReplyModal('/all/thread/post-1');
 
       expect(container.textContent).not.toContain('chosen.png');
@@ -2174,7 +2214,7 @@ describe('ReplyModal', () => {
     });
   });
 
-  it('shows the link to file field when the setting is on, no upload provider is enabled, or Tegaki runs on web', async () => {
+  it('shows the link to file field when the setting is on or no upload provider is enabled, and hides it for Tegaki on web while one is', async () => {
     const isLinkFieldHidden = () => (container.querySelector<HTMLInputElement>('input[aria-label="link_to_file"]')?.parentElement as HTMLElement | null)?.hidden;
     testState.uploadMode = 'random';
     testState.showLinkField = true;
@@ -2197,7 +2237,7 @@ describe('ReplyModal', () => {
     };
     testState.communities['oekaki-posting.bso'] = { address: 'oekaki-posting.bso' };
     await renderReplyModal('/i/thread/post-1', 'oekaki-posting.bso');
-    expect(isLinkFieldHidden()).toBe(false);
+    expect(isLinkFieldHidden()).toBe(true);
   });
 
   it('only shows pasted link filenames after media-only links are confirmed as files', async () => {

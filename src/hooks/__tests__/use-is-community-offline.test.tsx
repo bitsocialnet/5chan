@@ -115,11 +115,11 @@ describe('useIsCommunityOffline', () => {
   });
 
   it('initializes unseen boards and reports a loading state during the first sync window', async () => {
-    await renderHook({ address: 'music.eth', state: 'initializing', syncState: 'loading', hasCachedData: false });
+    await renderHook({ address: 'music.bso', state: 'initializing', syncState: 'loading', hasCachedData: false });
 
-    expect(testState.requestedAddresses).toEqual(['music.eth']);
-    expect(testState.initializeMock).toHaveBeenCalledWith('music.eth');
-    expect(testState.setOfflineStateMock).toHaveBeenCalledWith('music.eth', {
+    expect(testState.requestedAddresses).toEqual(['music.bso']);
+    expect(testState.initializeMock).toHaveBeenCalledWith('music.bso');
+    expect(testState.setOfflineStateMock).toHaveBeenCalledWith('music.bso', {
       state: 'initializing',
       updatedAt: undefined,
     });
@@ -134,14 +134,14 @@ describe('useIsCommunityOffline', () => {
   it('reports boards with stale updates as offline and includes the last synced time', async () => {
     const staleUpdatedAt = 1_704_067_210 - 31 * 60;
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
         updatedAt: staleUpdatedAt,
       },
     };
     testState.loadingTimestamps = [1_704_067_000];
 
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'stopped', hasCachedData: true, updatedAt: staleUpdatedAt });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'stopped', hasCachedData: true, updatedAt: staleUpdatedAt });
 
     expect(testState.initializeMock).not.toHaveBeenCalled();
     expect(latestValue).toEqual({
@@ -155,10 +155,10 @@ describe('useIsCommunityOffline', () => {
   it('keeps a board online while its restarted updates fetch, judged by its age at the last fetch', async () => {
     const nowSeconds = 1_704_067_210;
     const updatedAt = nowSeconds - 40 * 60;
-    testState.communityOfflineState = { 'music.eth': { initialLoad: false, updatedAt } };
+    testState.communityOfflineState = { 'music.bso': { initialLoad: false, updatedAt } };
 
     await renderHook({
-      address: 'music.eth',
+      address: 'music.bso',
       state: 'succeeded',
       syncState: 'loading',
       hasCachedData: true,
@@ -172,10 +172,10 @@ describe('useIsCommunityOffline', () => {
   it('judges a restarted board by its age now once its fetch fails', async () => {
     const nowSeconds = 1_704_067_210;
     const updatedAt = nowSeconds - 40 * 60;
-    testState.communityOfflineState = { 'music.eth': { initialLoad: false, updatedAt } };
+    testState.communityOfflineState = { 'music.bso': { initialLoad: false, updatedAt } };
 
     await renderHook({
-      address: 'music.eth',
+      address: 'music.bso',
       state: 'succeeded',
       syncState: 'retrying',
       hasCachedData: true,
@@ -196,13 +196,13 @@ describe('useIsCommunityOffline', () => {
   it('treats boards updated less than 30 minutes ago as online', async () => {
     const freshUpdatedAt = 1_704_067_210 - 29 * 60;
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
         updatedAt: freshUpdatedAt,
       },
     };
 
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'loading', hasCachedData: true, updatedAt: freshUpdatedAt });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'loading', hasCachedData: true, updatedAt: freshUpdatedAt });
 
     expect(latestValue).toEqual({
       isOffline: false,
@@ -215,13 +215,13 @@ describe('useIsCommunityOffline', () => {
   it('updates mounted boards when their last update crosses the offline threshold', async () => {
     const freshUpdatedAt = 1_704_067_210 - 29 * 60;
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
         updatedAt: freshUpdatedAt,
       },
     };
 
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'succeeded', hasCachedData: true, updatedAt: freshUpdatedAt });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'succeeded', hasCachedData: true, updatedAt: freshUpdatedAt });
 
     expect(latestValue.isOffline).toBe(false);
 
@@ -239,13 +239,13 @@ describe('useIsCommunityOffline', () => {
 
   it('marks boards without an update timestamp as offline once the loading timeout has elapsed', async () => {
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
       },
     };
     testState.loadingTimestamps = [1_704_067_100];
 
-    await renderHook({ address: 'music.eth' });
+    await renderHook({ address: 'music.bso' });
 
     expect(latestValue).toEqual({
       isOffline: true,
@@ -257,13 +257,13 @@ describe('useIsCommunityOffline', () => {
 
   it('marks a stopped first synchronization offline without waiting for the legacy timeout', async () => {
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
       },
     };
     testState.loadingTimestamps = [1_704_067_200];
 
-    await renderHook({ address: 'music.eth', syncState: 'stopped', hasCachedData: false });
+    await renderHook({ address: 'music.bso', syncState: 'stopped', hasCachedData: false });
 
     expect(latestValue).toEqual({
       isOffline: true,
@@ -275,13 +275,13 @@ describe('useIsCommunityOffline', () => {
 
   it('keeps boards loading while their first fetch remains active past the legacy timeout', async () => {
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
       },
     };
     testState.loadingTimestamps = [1_704_067_100];
 
-    await renderHook({ address: 'music.eth', syncState: 'loading', hasCachedData: false });
+    await renderHook({ address: 'music.bso', syncState: 'loading', hasCachedData: false });
 
     expect(latestValue).toEqual({
       isOffline: false,
@@ -293,12 +293,12 @@ describe('useIsCommunityOffline', () => {
 
   it('keeps a successful first sync loading until its cached result is available', async () => {
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: true,
       },
     };
 
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'succeeded', hasCachedData: false });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'succeeded', hasCachedData: false });
 
     expect(latestValue).toEqual({
       isOffline: false,
@@ -308,7 +308,7 @@ describe('useIsCommunityOffline', () => {
     });
 
     const freshUpdatedAt = 1_704_067_205;
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'succeeded', hasCachedData: true, updatedAt: freshUpdatedAt });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'succeeded', hasCachedData: true, updatedAt: freshUpdatedAt });
 
     expect(latestValue).toEqual({
       isOffline: false,
@@ -321,13 +321,13 @@ describe('useIsCommunityOffline', () => {
   it('keeps stale cached boards loading while synchronization is retrying', async () => {
     const staleUpdatedAt = 1_704_067_210 - 31 * 60;
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
         updatedAt: staleUpdatedAt,
       },
     };
 
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'retrying', hasCachedData: true, updatedAt: staleUpdatedAt });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'retrying', hasCachedData: true, updatedAt: staleUpdatedAt });
 
     expect(latestValue).toEqual({
       isOffline: false,
@@ -340,13 +340,13 @@ describe('useIsCommunityOffline', () => {
   it('keeps stale cached boards loading through the initial refresh grace period', async () => {
     const staleUpdatedAt = 1_704_067_210 - 31 * 60;
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: true,
         updatedAt: staleUpdatedAt,
       },
     };
 
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'succeeded', hasCachedData: true, updatedAt: staleUpdatedAt });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'succeeded', hasCachedData: true, updatedAt: staleUpdatedAt });
 
     expect(latestValue).toEqual({
       isOffline: false,
@@ -357,7 +357,7 @@ describe('useIsCommunityOffline', () => {
   });
 
   it('reports a definitive initial synchronization failure without waiting for the legacy timeout', async () => {
-    await renderHook({ address: 'music.eth', syncState: 'failed', hasCachedData: false });
+    await renderHook({ address: 'music.bso', syncState: 'failed', hasCachedData: false });
 
     expect(latestValue).toEqual({
       isOffline: true,
@@ -376,22 +376,22 @@ describe('useIsCommunityOffline', () => {
     };
 
     // useCommunity().state stays failed after a non-retriable failure while the board is tried again
-    await renderHook({ address: 'music.eth', state: 'failed', syncState: 'loading', hasCachedData: false, firstLoadFailed: true });
+    await renderHook({ address: 'music.bso', state: 'failed', syncState: 'loading', hasCachedData: false, firstLoadFailed: true });
     expect(latestValue).toEqual(offline);
 
     // pkc-js retries an unreachable board forever, so only firstLoadFailed says its first load failed
-    await renderHook({ address: 'music.eth', state: 'fetching-ipns', syncState: 'retrying', hasCachedData: false, firstLoadFailed: true });
+    await renderHook({ address: 'music.bso', state: 'fetching-ipns', syncState: 'retrying', hasCachedData: false, firstLoadFailed: true });
     expect(latestValue).toEqual(offline);
-    await renderHook({ address: 'music.eth', state: 'fetching-ipns', syncState: 'loading', hasCachedData: false, firstLoadFailed: true });
+    await renderHook({ address: 'music.bso', state: 'fetching-ipns', syncState: 'loading', hasCachedData: false, firstLoadFailed: true });
     expect(latestValue).toEqual(offline);
   });
 
   it('tracks strict-community objects with a canonical address hint instead of the undefined key', async () => {
-    await renderHook({ name: 'music.eth', publicKey: '12D3KooWBoardKey', state: 'initializing', syncState: 'loading', hasCachedData: false }, 'music.eth');
+    await renderHook({ name: 'music.bso', publicKey: '12D3KooWBoardKey', state: 'initializing', syncState: 'loading', hasCachedData: false }, 'music.bso');
 
-    expect(testState.requestedAddresses).toEqual(['music.eth']);
-    expect(testState.initializeMock).toHaveBeenCalledWith('music.eth');
-    expect(testState.setOfflineStateMock).toHaveBeenCalledWith('music.eth', {
+    expect(testState.requestedAddresses).toEqual(['music.bso']);
+    expect(testState.initializeMock).toHaveBeenCalledWith('music.bso');
+    expect(testState.setOfflineStateMock).toHaveBeenCalledWith('music.bso', {
       state: 'initializing',
       updatedAt: undefined,
     });
@@ -406,13 +406,13 @@ describe('useIsCommunityOffline', () => {
   it('treats recently updated boards as online', async () => {
     const freshUpdatedAt = 1_704_067_205;
     testState.communityOfflineState = {
-      'music.eth': {
+      'music.bso': {
         initialLoad: false,
         updatedAt: freshUpdatedAt,
       },
     };
 
-    await renderHook({ address: 'music.eth', state: 'succeeded', syncState: 'failed', hasCachedData: true, updatedAt: freshUpdatedAt });
+    await renderHook({ address: 'music.bso', state: 'succeeded', syncState: 'failed', hasCachedData: true, updatedAt: freshUpdatedAt });
 
     expect(latestValue).toEqual({
       isOffline: false,

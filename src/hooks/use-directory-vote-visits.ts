@@ -21,7 +21,7 @@ export const useDirectoryVoteVisits = (boardIdentifier: string | undefined): voi
   // Joined into a string so a vote refresh, which leaves the codes unchanged, does not record again.
   const visitedCodes = useMemo(() => {
     if (!boardIdentifier) return '';
-    const routeDirectoryCode = isDirectoryRoute(boardIdentifier, directories) ? boardIdentifier : getDirectoryCodeForBoardAddress(boardIdentifier);
+    const routeDirectoryCode = isDirectoryRoute(boardIdentifier, directories) ? boardIdentifier : getDirectoryCodeForBoardAddress(boardIdentifier, directories);
     return getVisitedDirectoryCodes(boardIdentifier, routeDirectoryCode, Object.values(votes), boardPublicKey).join(' ');
   }, [boardIdentifier, boardPublicKey, directories, votes]);
   const arrival = useRef<{ boardIdentifier?: string; codes: string[] }>({ codes: [] });

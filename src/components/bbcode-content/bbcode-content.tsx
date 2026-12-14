@@ -2,13 +2,13 @@ import { useMemo, type ReactNode } from 'react';
 import { parse } from '@bbob/parser';
 import { useLocation } from 'react-router-dom';
 import { parseHttpUrl } from '../../lib/utils/url-utils';
+import { ALLOWED_BBCODE_TAGS } from '../../lib/utils/bbcode-utils';
 import { HAS_CODE_TAG_REGEX, isCodeTagsEnabledForContext, splitCodeTagSegments } from '../../lib/code-tags';
 import { useDirectories } from '../../hooks/use-directories';
 import CodeBlock from '../code-block';
 import Markdown from '../markdown';
 import styles from './bbcode-content.module.css';
 
-const ALLOWED_BBCODE_TAGS = ['b', 'i', 'u', 's', 'color', 'size', 'quote', 'url'];
 const COLOR_CLASS_BY_NAME: Record<string, string> = {
   red: styles.colorRed,
 };

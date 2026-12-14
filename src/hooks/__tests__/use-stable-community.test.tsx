@@ -52,28 +52,29 @@ describe('use-stable-community', () => {
     container.remove();
   });
 
-  it('resolves alias board addresses when the store key uses a different suffix', () => {
+  it('resolves the exact name from a record stored by public key', () => {
     testState.communities = {
-      'international-sfw.bso': {
+      '12D3KooWInternational': {
         address: 'international-sfw.bso',
         roles: {
-          'plebeius.eth': { role: 'owner' },
+          'plebeius.bso': { role: 'owner' },
         },
         title: '/int/ - International',
       },
     };
 
-    expect(renderHookValue(() => useCommunityField('international-sfw.eth', (community) => community?.roles))).toEqual({
-      'plebeius.eth': { role: 'owner' },
+    expect(renderHookValue(() => useCommunityField('international-sfw.bso', (community) => community?.roles))).toEqual({
+      'plebeius.bso': { role: 'owner' },
     });
 
-    expect(renderHookValue(() => useStableCommunity('international-sfw.eth'))).toMatchObject({
+    expect(renderHookValue(() => useStableCommunity('international-sfw.eth'))).toBeUndefined();
+    expect(renderHookValue(() => useStableCommunity('international-sfw.bso'))).toMatchObject({
       address: 'international-sfw.bso',
       title: '/int/ - International',
     });
   });
 
-  it('prefers an exact key match when both exact and alias variants are present', () => {
+  it('prefers an exact key match when the store contains both suffixes', () => {
     testState.communities = {
       'business.eth': {
         address: 'business.eth',

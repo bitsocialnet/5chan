@@ -16,7 +16,7 @@ const testState = vi.hoisted(() => ({
   commentsByCid: {} as Record<string, Comment>,
   commentsState: 'succeeded',
   directories: [
-    { address: 'music-posting.eth', directoryCode: 'mu', title: '/mu/ - Music' },
+    { address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' },
     { address: 'sports-posting.bso', directoryCode: 'sp', publicKey: '12D3KooWGJA6zN3Q63FtSgwNhtfA26Skdzdxz5X7A9PFfE4FBMGE', title: '/sp/ - Sports' },
   ],
 }));
@@ -74,7 +74,7 @@ describe('useHiddenCatalogThreads', () => {
     container.remove();
   });
 
-  it('counts hidden threads for a board reached through a directory alias and public key', async () => {
+  it('counts hidden threads on the same board by public key', async () => {
     testState.account = { blockedCids: { 'hidden-sp-thread': true, 'hidden-sp-reply': true, 'hidden-mu-thread': true } };
     testState.commentsByCid = {
       'hidden-mu-thread': {
@@ -103,6 +103,12 @@ describe('useHiddenCatalogThreads', () => {
     });
 
     expect(container.querySelector('[data-testid="hidden-cids"]')?.textContent).toBe('hidden-sp-thread');
+
+    await act(async () => {
+      root.render(createElement(Result, { communityAddresses: ['music-posting.bso'] }));
+    });
+
+    expect(container.querySelector('[data-testid="hidden-cids"]')?.textContent).toBe('');
   });
 
   it('includes hidden threads from every board in a multiboard scope', async () => {
@@ -110,13 +116,13 @@ describe('useHiddenCatalogThreads', () => {
     testState.commentsByCid = {
       'hidden-mu-thread': {
         cid: 'hidden-mu-thread',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         postCid: 'hidden-mu-thread',
         timestamp: 100,
       } as Comment,
       'hidden-other-thread': {
         cid: 'hidden-other-thread',
-        communityAddress: 'other-board.eth',
+        communityAddress: 'other-board.bso',
         postCid: 'hidden-other-thread',
         timestamp: 101,
       } as Comment,
@@ -129,7 +135,7 @@ describe('useHiddenCatalogThreads', () => {
     };
 
     await act(async () => {
-      root.render(createElement(Result, { communityAddresses: ['music-posting.eth', 'sports-posting.bso'] }));
+      root.render(createElement(Result, { communityAddresses: ['music-posting.bso', 'sports-posting.bso'] }));
     });
 
     expect(container.querySelector('[data-testid="hidden-cids"]')?.textContent).toBe('hidden-sp-thread,hidden-mu-thread');
@@ -145,12 +151,12 @@ describe('useHiddenCatalogThreads', () => {
           candidateComments: [
             {
               cid: 'hidden-mu-thread',
-              communityAddress: 'music-posting.eth',
+              communityAddress: 'music-posting.bso',
               postCid: 'hidden-mu-thread',
               timestamp: 100,
             } as Comment,
           ],
-          communityAddresses: ['music-posting.eth'],
+          communityAddresses: ['music-posting.bso'],
         }),
       );
     });
@@ -161,11 +167,11 @@ describe('useHiddenCatalogThreads', () => {
   it('lists hidden threads in the selected catalog order, by last reply for bump order', async () => {
     testState.account = { blockedCids: { newest: true, 'busiest-oldest': true, 'last-replied': true } };
     testState.commentsByCid = {
-      newest: { cid: 'newest', communityAddress: 'music-posting.eth', postCid: 'newest', timestamp: 300, replyCount: 1, lastReplyTimestamp: 310 } as Comment,
-      'busiest-oldest': { cid: 'busiest-oldest', communityAddress: 'music-posting.eth', postCid: 'busiest-oldest', timestamp: 100, replyCount: 9 } as Comment,
+      newest: { cid: 'newest', communityAddress: 'music-posting.bso', postCid: 'newest', timestamp: 300, replyCount: 1, lastReplyTimestamp: 310 } as Comment,
+      'busiest-oldest': { cid: 'busiest-oldest', communityAddress: 'music-posting.bso', postCid: 'busiest-oldest', timestamp: 100, replyCount: 9 } as Comment,
       'last-replied': {
         cid: 'last-replied',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         postCid: 'last-replied',
         timestamp: 200,
         replyCount: 4,
@@ -174,7 +180,7 @@ describe('useHiddenCatalogThreads', () => {
     };
     const renderOrder = async (sortType: CatalogSortType) => {
       await act(async () => {
-        root.render(createElement(Result, { communityAddresses: ['music-posting.eth'], sortType }));
+        root.render(createElement(Result, { communityAddresses: ['music-posting.bso'], sortType }));
       });
       return container.querySelector('[data-testid="hidden-cids"]')?.textContent;
     };
@@ -188,12 +194,12 @@ describe('useHiddenCatalogThreads', () => {
   it('stops loading once a hidden comment failed to load and nothing else is loading', async () => {
     testState.account = { blockedCids: { 'hidden-mu-thread': true, 'unreachable-thread': true } };
     testState.commentsByCid = {
-      'hidden-mu-thread': { cid: 'hidden-mu-thread', communityAddress: 'music-posting.eth', postCid: 'hidden-mu-thread', timestamp: 100 } as Comment,
+      'hidden-mu-thread': { cid: 'hidden-mu-thread', communityAddress: 'music-posting.bso', postCid: 'hidden-mu-thread', timestamp: 100 } as Comment,
     };
     const renderState = async (commentsState: string) => {
       testState.commentsState = commentsState;
       await act(async () => {
-        root.render(createElement(Result, { communityAddresses: ['music-posting.eth'] }));
+        root.render(createElement(Result, { communityAddresses: ['music-posting.bso'] }));
       });
       return container.querySelector('[data-testid="loading"]')?.textContent;
     };
