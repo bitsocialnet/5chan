@@ -640,7 +640,7 @@
   "create_board_directory_placeholder": "Valitse hakemisto",
   "create_board_spam_protection_field": "Roskapostisuojaus",
   "create_board_spam_protection_on": "Päällä. Uudet kirjoittajat käyvät läpi roskapostitarkistuksen, ja heidän viestinsä odottavat hyväksyntää moderaatiojonossa.",
-  "create_board_submit_to_directory": "Jotta lauta voi kilpailla paikasta /{{boardIdentifier}}/, <1>lähetä se hakemistoon /{{boardIdentifier}}/</1>. Lähettäminen lasketaan ääneksi ja vaatii 5chan Passin.",
+  "create_board_submit_to_directory": "Jotta taulu voi kilpailla paikasta /{{boardIdentifier}}/, <1>lähetä se hakemistoon /{{boardIdentifier}}/</1>. Lähettäminen lasketaan ääneksi ja vaatii 5chan Passin.",
   "create_board_directory_tip": "Taulu kopioi hakemiston säännöt ja asetukset, jotta se voi kilpailla hakemistosta.",
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/:n säännöt tulevat ensin, sanasta sanaan. Lisää omasi niiden jälkeen.",
   "create_board_requirements_field": "Vaatimukset",

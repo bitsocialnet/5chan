@@ -640,7 +640,7 @@
   "create_board_directory_placeholder": "Válasszon könyvtárat",
   "create_board_spam_protection_field": "Spamvédelem",
   "create_board_spam_protection_on": "Bekapcsolva. Az új felhasználók spamellenőrzésen esnek át, a bejegyzéseik pedig jóváhagyásra várnak a moderációs sorban.",
-  "create_board_submit_to_directory": "Ahhoz, hogy a board versenyezhessen a /{{boardIdentifier}}/ címért, <1>küldd be a /{{boardIdentifier}}/ könyvtárba</1>. A beküldés szavazatnak számít, és 5chan Pass kell hozzá.",
+  "create_board_submit_to_directory": "Ahhoz, hogy a tábla versenyezhessen a /{{boardIdentifier}}/ címért, <1>küldd be a /{{boardIdentifier}}/ könyvtárba</1>. A beküldés szavazatnak számít, és 5chan Pass kell hozzá.",
   "create_board_directory_tip": "A tábla átveszi a könyvtár szabályait és beállításait, így versenyezhet a könyvtárért.",
   "create_board_directory_rules_tip": "A /{{boardIdentifier}}/ szabályai állnak elöl, szó szerint. Saját szabályait ezek után adja hozzá.",
   "create_board_requirements_field": "Feltételek",

@@ -640,7 +640,7 @@
   "create_board_directory_placeholder": "Pilih direktori",
   "create_board_spam_protection_field": "Perlindungan spam",
   "create_board_spam_protection_on": "Aktif. Pengguna baru melewati pemeriksaan spam, dan postingan mereka menunggu persetujuan di antrian moderasi.",
-  "create_board_submit_to_directory": "Untuk bersaing memperebutkan /{{boardIdentifier}}/, <1>kirim board ini ke direktori /{{boardIdentifier}}/</1>. Mengirim dihitung sebagai suara dan memerlukan 5chan Pass.",
+  "create_board_submit_to_directory": "Untuk bersaing memperebutkan /{{boardIdentifier}}/, <1>kirim papan ini ke direktori /{{boardIdentifier}}/</1>. Mengirim dihitung sebagai suara dan memerlukan 5chan Pass.",
   "create_board_directory_tip": "Papan menyalin aturan dan pengaturan direktori agar dapat bersaing untuk direktori tersebut.",
   "create_board_directory_rules_tip": "Aturan /{{boardIdentifier}}/ ditempatkan pertama, kata demi kata. Tambahkan aturan Anda sendiri setelahnya.",
   "create_board_requirements_field": "Persyaratan",

@@ -651,7 +651,6 @@
   "crosspost_unverified": "unverified",
   "create_board_backup_notice": "To self-host, save a <backup>5chan backup</backup>, export this board on Forge and <guide>point its key to your node</guide>. The export may omit posts.",
   "create_board_defaults_tip_forge": "No votes, new threads need an image, poster IDs change per thread, and comment edits are disabled.",
-  "create_board_host_failed": "Board creation is unavailable right now: {{error}}",
   "directory_banner_headline": "Don't like /{{boardIdentifier}}/ mods?",
   "directory_banner_cta": "Create your own /{{boardIdentifier}}/.",
   "directory_banner_body": "Every board is run by its owner, with no global admins. The highest-scoring board in the directory gets /{{boardIdentifier}}/.",
