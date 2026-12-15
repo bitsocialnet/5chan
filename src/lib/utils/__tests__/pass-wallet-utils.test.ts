@@ -27,27 +27,35 @@ describe('getPassWalletMessage', () => {
 });
 
 describe('getPassLoginWalletAddress', () => {
-  it('does not count the wallet derived from the device key as a login', () => {
-    const account = { signer: { privateKey: PRIVATE_KEY_ONE_BASE64 }, author: { wallets: { eth: { address: PRIVATE_KEY_ONE_ADDRESS.toLowerCase() } } } };
+  it.each([
+    ['legacy', PRIVATE_KEY_ONE_ADDRESS],
+    ['hkdf-v1', '0xdBfdca8C361C5C77B654feb98faa3F52Ec6732Ac'],
+  ])('does not count the %s wallet as a login', async (ethWalletDerivation, address) => {
+    const account = {
+      signer: { privateKey: PRIVATE_KEY_ONE_BASE64 },
+      ethWalletDerivation,
+      signerSeedExposed: ethWalletDerivation === 'legacy',
+      author: { wallets: { eth: { address: address.toLowerCase() } } },
+    };
 
-    expect(getPassLoginWalletAddress(account)).toBeUndefined();
+    expect(await getPassLoginWalletAddress(account)).toBeUndefined();
   });
 
-  it('returns a wallet the user logged in with', () => {
+  it('returns a wallet the user logged in with', async () => {
     const account = { signer: { privateKey: PRIVATE_KEY_ONE_BASE64 }, author: { wallets: { eth: { address: EXTERNAL_ADDRESS } } } };
 
-    expect(getPassLoginWalletAddress(account)).toBe(EXTERNAL_ADDRESS);
+    expect(await getPassLoginWalletAddress(account)).toBe(EXTERNAL_ADDRESS);
   });
 
-  it('returns undefined without a wallet', () => {
-    expect(getPassLoginWalletAddress(undefined)).toBeUndefined();
-    expect(getPassLoginWalletAddress({ author: {} })).toBeUndefined();
+  it('returns undefined without a wallet', async () => {
+    expect(await getPassLoginWalletAddress(undefined)).toBeUndefined();
+    expect(await getPassLoginWalletAddress({ author: {} })).toBeUndefined();
   });
 
-  it('treats a non-string address from hand-edited data as no login instead of throwing', () => {
+  it('treats a non-string address from hand-edited data as no login instead of throwing', async () => {
     const account = { signer: { privateKey: PRIVATE_KEY_ONE_BASE64 }, author: { wallets: { eth: { address: 42 } } } };
 
-    expect(getPassLoginWalletAddress(account)).toBeUndefined();
+    expect(await getPassLoginWalletAddress(account)).toBeUndefined();
   });
 });
 

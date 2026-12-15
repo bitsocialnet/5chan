@@ -176,7 +176,7 @@ vi.mock('../../../hooks/use-author-privileges', () => ({
 }));
 
 vi.mock('../../../hooks/use-comment-media-info', () => ({
-  useCommentMediaInfo: (link?: string) => (link ? testState.mediaInfoByLink[link] : undefined),
+  useCommentMediaInfo: ({ link }: { link?: string } = {}) => (link ? testState.mediaInfoByLink[link] : undefined),
 }));
 
 vi.mock('../../../hooks/use-count-links-in-replies', () => ({

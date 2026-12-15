@@ -17,7 +17,8 @@ const PASS_TIMESTAMP = 1790000000;
 const PASS_SIGNATURE = '0xfc705f790e2744d8acbec610783ce999e253392b9699cef1c20b338648a5aa132b8e6f5f836d314ad173ec97bb453d8a2df2fd1207ced2263f5701bdad17f0e31c';
 
 const hookMocks = vi.hoisted(() => ({
-  getEthWalletFromPkcPrivateKey: vi.fn(),
+  getAccountEthWallet: vi.fn(),
+  isAccountEthWallet: vi.fn(),
   setAccount: vi.fn(),
   useAccount: vi.fn(),
   validateEthWallet: vi.fn(),
@@ -34,6 +35,8 @@ vi.mock('../../../components/home-logo', () => ({ default: () => null }));
 const builtInWallet = { address: BUILT_IN_ADDRESS, timestamp: 1, signature: { signature: '0xbuiltin', type: 'eip191' } };
 const deviceAccount = {
   id: 'device',
+  ethWalletDerivation: 'legacy',
+  signerSeedExposed: true,
   author: { address: 'name.bso', wallets: { eth: builtInWallet } },
   signer: { privateKey: PRIVATE_KEY_ONE_BASE64, address: KEY_ADDRESS },
 };
@@ -45,7 +48,14 @@ const createLoggedInAccount = (signature: string) => ({
 let root: Root;
 let container: HTMLDivElement;
 
-const render = () => act(() => root.render(<MemoryRouter>{<PassAuth />}</MemoryRouter>));
+const render = () =>
+  act(async () => {
+    root.render(
+      <MemoryRouter>
+        <PassAuth />
+      </MemoryRouter>,
+    );
+  });
 
 const getMessage = () => container.querySelector<HTMLTextAreaElement>('#pass-auth-message')?.value;
 
@@ -74,9 +84,10 @@ describe('PassAuth', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     hookMocks.useAccount.mockReturnValue(deviceAccount);
+    hookMocks.isAccountEthWallet.mockImplementation(async (account) => account.author.wallets.eth.address === BUILT_IN_ADDRESS);
     hookMocks.setAccount.mockResolvedValue(undefined);
     hookMocks.validateEthWallet.mockResolvedValue(undefined);
-    hookMocks.getEthWalletFromPkcPrivateKey.mockResolvedValue(builtInWallet);
+    hookMocks.getAccountEthWallet.mockResolvedValue(builtInWallet);
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -87,9 +98,10 @@ describe('PassAuth', () => {
     container.remove();
   });
 
-  it('shows the BSIP-22 message to sign once a wallet address is entered, while only the device wallet is present', () => {
-    render();
+  it('shows the BSIP-22 message to sign once a wallet address is entered, while only the device wallet is present', async () => {
+    await render();
 
+    expect(hookMocks.isAccountEthWallet).toHaveBeenCalledWith(deviceAccount);
     expect(container.querySelector('form')).not.toBeNull();
     expect(container.textContent).not.toContain('pass_auth_logged_in');
     expect(getMessage()).toBe('');
@@ -104,8 +116,19 @@ describe('PassAuth', () => {
     );
   });
 
+  it('keeps the login field focused when only the account karma changes', async () => {
+    await render();
+    const input = container.querySelector<HTMLInputElement>('#pass-auth-wallet')!;
+    input.focus();
+    hookMocks.useAccount.mockReturnValue({ ...deviceAccount, karmaByCommunity: { 'one.bso': { postScore: 1 } } });
+    await render();
+
+    expect(document.activeElement).toBe(input);
+    expect(hookMocks.isAccountEthWallet).toHaveBeenCalledTimes(1);
+  });
+
   it('rejects something that is not a wallet address before checking the signature', async () => {
-    render();
+    await render();
     act(() => setInputValue('#pass-auth-wallet', 'vitalik.bso'));
     act(() => setInputValue('#pass-auth-signature', '0xsig'));
 
@@ -118,7 +141,7 @@ describe('PassAuth', () => {
 
   it('does not log in with a signature that does not match the wallet', async () => {
     hookMocks.validateEthWallet.mockRejectedValue(new Error('validateEthWallet invalid wallet: signature does not recover the wallet address'));
-    render();
+    await render();
     act(() => setInputValue('#pass-auth-wallet', PASS_WALLET_ADDRESS));
     act(() => setInputValue('#pass-auth-signature', '0xwrong'));
 
@@ -129,7 +152,7 @@ describe('PassAuth', () => {
   });
 
   it('stores the wallet with its proof once the signature checks out against the key address', async () => {
-    render();
+    await render();
     act(() => setInputValue('#pass-auth-wallet', ` ${PASS_WALLET_ADDRESS} `));
     act(() => setInputValue('#pass-auth-signature', '0xsig'));
     const timestamp = (JSON.parse(getMessage()!) as { timestamp: number }).timestamp;
@@ -141,17 +164,42 @@ describe('PassAuth', () => {
     expect(hookMocks.setAccount).toHaveBeenCalledWith({ ...deviceAccount, author: { ...deviceAccount.author, wallets: { eth: wallet } } });
   });
 
+  it('does not offer a login or mutate the account if the wallet check fails', async () => {
+    hookMocks.isAccountEthWallet.mockRejectedValueOnce(new Error('invalid signer'));
+    await render();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('error');
+    expect(container.querySelector('form')).toBeNull();
+    expect(hookMocks.setAccount).not.toHaveBeenCalled();
+  });
+
+  it('ignores a late login check after switching accounts', async () => {
+    let finish!: (builtIn: boolean) => void;
+    hookMocks.useAccount.mockReturnValue(createLoggedInAccount(PASS_SIGNATURE));
+    hookMocks.isAccountEthWallet.mockReturnValueOnce(
+      new Promise<boolean>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await render();
+    expect(container.querySelector('form')).toBeNull();
+    hookMocks.useAccount.mockReturnValue(deviceAccount);
+    await render();
+    await act(async () => finish(false));
+    expect(container.querySelector('form')).not.toBeNull();
+    expect(container.textContent).not.toContain(PASS_WALLET_ADDRESS);
+  });
+
   it('shows the logged in wallet, and logging out puts the device wallet back', async () => {
     const loggedInAccount = createLoggedInAccount(PASS_SIGNATURE);
     hookMocks.useAccount.mockReturnValue(loggedInAccount);
-    render();
+    await render();
 
     expect(container.querySelector('form')).toBeNull();
     expect(container.textContent).toContain(`pass_auth_logged_in:${PASS_WALLET_ADDRESS}`);
 
     await clickButton('log_out');
 
-    expect(hookMocks.getEthWalletFromPkcPrivateKey).toHaveBeenCalledWith(PRIVATE_KEY_ONE_BASE64);
+    expect(hookMocks.getAccountEthWallet).toHaveBeenCalledWith(loggedInAccount);
     expect(hookMocks.setAccount).toHaveBeenCalledWith({ ...loggedInAccount, author: { ...loggedInAccount.author, wallets: { eth: builtInWallet } } });
   });
 });

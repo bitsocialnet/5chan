@@ -7,10 +7,11 @@ import getShortAddress from '../../lib/get-short-address';
 import { getSpoilerThumbnail } from '../../lib/spoiler-thumbnails';
 import styles from '../post-styles';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
-import { CommentMediaInfo, getCommentFileCount, getCommentGalleryMediaInfos, getHasThumbnail } from '../../lib/utils/media-utils';
+import { CommentMediaInfo, getCommentFileCount, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getTextColorForBackground, hashStringToColor } from '../../lib/utils/post-utils';
 import { getFormattedDate, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { isPendingApprovalAwaiting } from '../../lib/utils/pending-approval-moderation';
+import { parseHttpUrl } from '../../lib/utils/url-utils';
 import { isAllView, isModQueueView, isModView, isPendingPostView, isPostPageView, isSearchView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { formatUserIDForDisplay } from '../../lib/utils/string-utils';
 import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
@@ -84,6 +85,10 @@ const RepliesFooter = ({ hasMore, loadingString }: { hasMore: boolean; loadingSt
 // Store scroll position for replies virtuoso across navigations
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
 
+// Media reports the browser-normalized URL. Ignore failures from links the post no longer uses.
+const getMediaLoadFailureInfo = (failedUrl?: string, link?: string) =>
+  failedUrl && link && failedUrl === parseHttpUrl(link)?.href ? <MediaLoadFailureInfo url={failedUrl} /> : undefined;
+
 const PostInfoAndMedia = ({
   onMediaLoadFailureChange,
   post,
@@ -95,8 +100,7 @@ const PostInfoAndMedia = ({
   const { t } = useTranslation();
   const directories = useDirectories();
   const resolvedPost = withResolvedCommentCommunityAddress(post);
-  const { author, cid, deleted, link, linkHeight, linkWidth, locked, parentCid, pinned, postCid, reason, removed, state, communityAddress, timestamp, thumbnailUrl } =
-    resolvedPost || {};
+  const { author, cid, deleted, locked, parentCid, pinned, postCid, reason, removed, state, communityAddress, timestamp } = resolvedPost || {};
   const archived = isCommentArchived(resolvedPost);
   const purged = resolvedPost?.commentModeration?.purged;
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
@@ -146,11 +150,9 @@ const PostInfoAndMedia = ({
     enabled: !!shouldShowPendingApprovalButtons,
   });
 
-  const commentMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
-  const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
+  const commentMediaInfo = useCommentMediaInfo(resolvedPost);
   const galleryMediaInfos = getCommentGalleryMediaInfos(resolvedPost?.gallery);
   const spoilerThumbnail = resolvedPost?.spoiler ? getSpoilerThumbnail(communityAddress, directories) : undefined;
-  const hasLinkFile = Boolean(hasThumbnail || link);
 
   // Check if post is awaiting approval and over threshold (for mod queue view)
   const isAwaitingApproval = isInModQueueView && isPendingApprovalAwaiting(resolvedPost);
@@ -406,10 +408,16 @@ const PostInfoAndMedia = ({
           </span>
         </span>
       </div>
-      {(hasLinkFile || galleryMediaInfos.length > 0) && !(deleted || removed || purged) && (
+      {(commentMediaInfo || galleryMediaInfos.length > 0) && !(deleted || removed || purged) && (
         <PostFiles galleryMediaInfos={galleryMediaInfos} post={resolvedPost} spoilerThumbnail={spoilerThumbnail}>
-          {hasLinkFile && (
-            <PostMediaContent key={cid} onMediaLoadFailureChange={onMediaLoadFailureChange} post={resolvedPost} link={link} spoilerThumbnail={spoilerThumbnail} />
+          {commentMediaInfo && (
+            <PostMediaContent
+              key={cid}
+              commentMediaInfo={commentMediaInfo}
+              onMediaLoadFailureChange={onMediaLoadFailureChange}
+              post={resolvedPost}
+              spoilerThumbnail={spoilerThumbnail}
+            />
           )}
         </PostFiles>
       )}
@@ -421,38 +429,35 @@ const PostInfoAndMedia = ({
 };
 
 const PostMediaContent = ({
+  commentMediaInfo,
   onMediaLoadFailureChange,
   post,
-  link,
   spoilerThumbnail,
 }: {
+  commentMediaInfo: CommentMediaInfo;
   onMediaLoadFailureChange?: (url: string | undefined) => void;
   post: Comment | undefined;
-  link: string;
   spoilerThumbnail?: string;
 }) => {
   const [showThumbnail, setShowThumbnail] = useState(true);
-  const { thumbnailUrl, linkWidth, linkHeight, spoiler, deleted, removed, parentCid } = post || {};
+  const { linkWidth, linkHeight, spoiler, deleted, removed, parentCid } = post || {};
   const purged = post?.commentModeration?.purged;
-  const commentMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
 
   return (
-    commentMediaInfo && (
-      <CommentMedia
-        commentMediaInfo={commentMediaInfo}
-        deleted={deleted}
-        purged={purged}
-        removed={removed}
-        linkHeight={linkHeight}
-        linkWidth={linkWidth}
-        showThumbnail={showThumbnail}
-        setShowThumbnail={setShowThumbnail}
-        parentCid={parentCid}
-        spoiler={spoiler}
-        spoilerThumbnail={spoilerThumbnail}
-        onMediaLoadFailureChange={onMediaLoadFailureChange}
-      />
-    )
+    <CommentMedia
+      commentMediaInfo={commentMediaInfo}
+      deleted={deleted}
+      purged={purged}
+      removed={removed}
+      linkHeight={linkHeight}
+      linkWidth={linkWidth}
+      showThumbnail={showThumbnail}
+      setShowThumbnail={setShowThumbnail}
+      parentCid={parentCid}
+      spoiler={spoiler}
+      spoilerThumbnail={spoilerThumbnail}
+      onMediaLoadFailureChange={onMediaLoadFailureChange}
+    />
   );
 };
 
@@ -568,7 +573,7 @@ const Reply = ({
     />
   ) : undefined;
   const [failedMediaUrl, setFailedMediaUrl] = useState<string | undefined>();
-  const mediaLoadFailureInfo = failedMediaUrl && failedMediaUrl === post?.link ? <MediaLoadFailureInfo url={failedMediaUrl} /> : undefined;
+  const mediaLoadFailureInfo = getMediaLoadFailureInfo(failedMediaUrl, post?.link);
 
   return (
     <div className={`${styles.replyMobile} ${disableDeferredLayout ? styles.pretextVirtualizedReply : ''}`}>
@@ -727,7 +732,7 @@ const PostMobile = ({
     />
   ) : undefined;
   const [failedMediaUrl, setFailedMediaUrl] = useState<string | undefined>();
-  const mediaLoadFailureInfo = failedMediaUrl && failedMediaUrl === resolvedPost?.link ? <MediaLoadFailureInfo url={failedMediaUrl} /> : undefined;
+  const mediaLoadFailureInfo = getMediaLoadFailureInfo(failedMediaUrl, resolvedPost?.link);
 
   // Author-deleted replies are hidden from thread replies, and moderator removals from everyone but their author.
   const filteredReplies = useMemo(() => filterRepliesForDisplay(freshRepliesForRender, isOwnReply), [freshRepliesForRender, isOwnReply]);

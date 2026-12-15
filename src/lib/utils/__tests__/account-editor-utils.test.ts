@@ -1,6 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { buildEditableAccountJson, safeParseAccountJson, buildSavePayload } from '../account-editor-utils';
 
+it('omits calculated karma for both boards even if pasted back into the editor', () => {
+  const account = {
+    id: 'device',
+    karma: { postScore: 3, replyScore: -1 },
+    karmaByCommunity: {
+      'one.bso': { postUpvoteCount: 3, postScore: 3 },
+      'two.bso': { replyDownvoteCount: 1, replyScore: -1 },
+    },
+    ethWalletDerivation: 'hkdf-v1',
+  };
+  const expected = { id: 'device', ethWalletDerivation: 'hkdf-v1' };
+  expect(JSON.parse(buildEditableAccountJson(account)).account).toEqual({ ...expected, author: {} });
+  expect(buildSavePayload({ account }, account.id)).toEqual(expected);
+});
+
 describe('buildEditableAccountJson', () => {
   it('strips runtime-only fields from account', () => {
     const account = {

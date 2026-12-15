@@ -6,10 +6,6 @@ import useDirectoryVotesStore from '../stores/use-directory-votes-store';
 
 const REFRESH_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
-interface SigningAccount {
-  signer?: { privateKey?: string };
-}
-
 const loadDirectoryVote = markImportFailures(() => import('./use-directory-vote'));
 
 /**
@@ -22,7 +18,8 @@ const loadDirectoryVote = markImportFailures(() => import('./use-directory-vote'
 export const useDirectoryVoteRefresh = (): boolean => {
   const account = useAccount();
   const [downloadFailed, setDownloadFailed] = useState(false);
-  const privateKey = (account as SigningAccount | undefined)?.signer?.privateKey;
+  const privateKey: string | undefined = account?.signer?.privateKey;
+  const { ethWalletDerivation, signerSeedExposed } = account ?? {};
   const helia = getBrowserHeliaNode(account);
   const nameResolvers = getBrowserNameResolvers(account);
 
@@ -34,7 +31,9 @@ export const useDirectoryVoteRefresh = (): boolean => {
       if (running || Object.keys(useDirectoryVotesStore.getState().votes).length === 0) return;
       running = true;
       loadDirectoryVote()
-        .then(({ refreshAccountDirectoryVotes }) => refreshAccountDirectoryVotes({ privateKey, helia, nameResolvers }))
+        .then(({ refreshAccountDirectoryVotes }) =>
+          refreshAccountDirectoryVotes({ account: { signer: { privateKey }, ethWalletDerivation, signerSeedExposed }, helia, nameResolvers }),
+        )
         .catch((error) => {
           console.warn('Failed to refresh directory votes', error);
           if (isImportFailure(error)) {
@@ -56,7 +55,7 @@ export const useDirectoryVoteRefresh = (): boolean => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.clearInterval(intervalId);
     };
-  }, [privateKey, helia, nameResolvers]);
+  }, [privateKey, ethWalletDerivation, signerSeedExposed, helia, nameResolvers]);
 
   return downloadFailed;
 };

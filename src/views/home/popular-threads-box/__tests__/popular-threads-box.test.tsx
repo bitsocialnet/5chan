@@ -70,7 +70,8 @@ vi.mock('../../../../hooks/use-active-account-field', () => ({
   useActiveAccountField: (select: (account: unknown) => unknown) => select(testState.account),
 }));
 
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+vi.mock('@bitsocial/bitsocial-react-hooks', async (importOriginal) => ({
+  getCommentMedia: (await importOriginal<typeof import('@bitsocial/bitsocial-react-hooks')>()).getCommentMedia,
   useCommunities: ({ communities }: { communities: unknown[] }) => {
     testState.requestedCommunities.push(communities);
     return { communities: testState.communities };

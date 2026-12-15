@@ -7,6 +7,7 @@ type AccountLike = {
   pkc?: unknown;
   pkcReactOptions?: unknown;
   karma?: unknown;
+  karmaByCommunity?: unknown;
   unreadNotificationCount?: unknown;
   [key: string]: unknown;
 };
@@ -22,6 +23,7 @@ export const buildEditableAccountJson = (account: AccountLike | undefined): stri
       pkc: undefined,
       pkcReactOptions: undefined,
       karma: undefined,
+      karmaByCommunity: undefined,
       unreadNotificationCount: undefined,
     },
   });
@@ -41,7 +43,7 @@ export const safeParseAccountJson = (text: string): { account: Record<string, un
 /**
  * Build a save-ready account payload, preserving the original account id.
  */
-export const buildSavePayload = (parsed: { account: Record<string, unknown> }, originalId: string | undefined): Record<string, unknown> => ({
-  ...parsed.account,
-  id: originalId,
-});
+export const buildSavePayload = (parsed: { account: Record<string, unknown> }, originalId: string | undefined): Record<string, unknown> => {
+  const { karma: _karma, karmaByCommunity: _karmaByCommunity, ...editable } = parsed.account;
+  return { ...editable, id: originalId };
+};

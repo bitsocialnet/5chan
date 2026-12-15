@@ -362,7 +362,7 @@ const DESKTOP_FILE_MIN_WIDTH = 210;
 const MOBILE_FILE_MARGIN_WIDTH = 15;
 
 const getMediaBoxDimensions = (comment: Comment | undefined, maxThumbnailSize: number, availableWidth: number, isMobile: boolean): MediaBox | null => {
-  const linkMediaInfo = comment?.link ? getCommentMediaInfo(comment.link, comment.thumbnailUrl, comment.linkWidth, comment.linkHeight) : undefined;
+  const linkMediaInfo = getCommentMediaInfo(comment);
   const galleryMediaInfos = getCommentGalleryMediaInfos(comment?.gallery);
   if (galleryMediaInfos.length === 0) {
     return linkMediaInfo ? { ...getMediaInfoBox(linkMediaInfo, comment?.spoiler, maxThumbnailSize), rows: 1, stacked: false } : null;

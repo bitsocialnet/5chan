@@ -11,7 +11,7 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const testState = vi.hoisted(() => ({
   fetchWebpageThumbnailIfNeededMock: vi.fn<(mediaInfo: CommentMediaInfo) => Promise<CommentMediaInfo>>(),
-  getCommentMediaInfoMock: vi.fn<(link: string, thumbnailUrl: string, linkWidth: number, linkHeight: number) => CommentMediaInfo | undefined>(),
+  getCommentMediaInfoMock: vi.fn<typeof import('../../lib/utils/media-utils').getCommentMediaInfo>(),
   imageHeight: 360,
   imageWidth: 640,
   mediaInfo: undefined as CommentMediaInfo | undefined,
@@ -34,8 +34,7 @@ vi.mock('react-router-dom', async () => {
 
 vi.mock('../../lib/utils/media-utils', () => ({
   fetchWebpageThumbnailIfNeeded: (mediaInfo: CommentMediaInfo) => testState.fetchWebpageThumbnailIfNeededMock(mediaInfo),
-  getCommentMediaInfo: (link: string, thumbnailUrl: string, linkWidth: number, linkHeight: number) =>
-    testState.getCommentMediaInfoMock(link, thumbnailUrl, linkWidth, linkHeight),
+  getCommentMediaInfo: testState.getCommentMediaInfoMock,
   getVimeoThumbnailLookupUrl: (mediaInfo?: CommentMediaInfo) =>
     mediaInfo?.type === 'iframe' && !mediaInfo.thumbnail && mediaInfo.url.startsWith('https://vimeo.com/') ? mediaInfo.url : undefined,
   getVimeoThumbnailUrlSnapshot: (vimeoUrl?: string) => (vimeoUrl ? testState.vimeoThumbnailUrls.get(vimeoUrl) : undefined),
@@ -64,8 +63,10 @@ class MockImage {
   }
 }
 
-const HookHarness = ({ link, linkHeight, linkWidth, thumbnailUrl }: { link: string; linkHeight: number; linkWidth: number; thumbnailUrl: string }) => {
-  latestValue = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
+type MediaProps = { link: string; linkHtmlTagName?: string; linkHeight: number; linkWidth: number; thumbnailUrl: string };
+
+const HookHarness = (props: MediaProps) => {
+  latestValue = useCommentMediaInfo(props);
   return null;
 };
 
@@ -78,7 +79,7 @@ const flushEffects = async (count = 5) => {
   }
 };
 
-const renderHook = async (props = { link: 'https://example.com', linkHeight: 360, linkWidth: 640, thumbnailUrl: '' }) => {
+const renderHook = async (props: MediaProps = { link: 'https://example.com', linkHeight: 360, linkWidth: 640, thumbnailUrl: '' }) => {
   await act(async () => {
     root.render(createElement(HookHarness, props));
   });
@@ -129,6 +130,16 @@ describe('useCommentMediaInfo', () => {
     });
 
     expect(latestValue).toEqual(testState.mediaInfo);
+    expect(testState.fetchWebpageThumbnailIfNeededMock).not.toHaveBeenCalled();
+  });
+
+  it('reclassifies the same URL when its media hint arrives without fetching a webpage in the feed', async () => {
+    const props = { link: 'https://example.com/clip', linkHeight: 360, linkWidth: 640, thumbnailUrl: '' };
+    testState.getCommentMediaInfoMock.mockImplementation((comment) => ({ type: comment?.linkHtmlTagName ?? 'webpage', url: props.link }));
+    await renderHook(props);
+    expect(latestValue?.type).toBe('webpage');
+    await renderHook({ ...props, linkHtmlTagName: 'video' });
+    expect(latestValue?.type).toBe('video');
     expect(testState.fetchWebpageThumbnailIfNeededMock).not.toHaveBeenCalled();
   });
 

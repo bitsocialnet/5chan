@@ -20,7 +20,7 @@ import {
 import { hashStringToColor, getTextColorForBackground } from '../../lib/utils/post-utils';
 import { getFormattedDate, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { isPendingApprovalAwaiting } from '../../lib/utils/pending-approval-moderation';
-import { isValidURL, parseHttpUrl } from '../../lib/utils/url-utils';
+import { parseHttpUrl } from '../../lib/utils/url-utils';
 import { isAllView, isModQueueView, isModView, isPendingPostView, isPostPageView, isSearchView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { formatUserIDForDisplay, truncateFileName, truncateWithEllipsisInMiddle } from '../../lib/utils/string-utils';
 import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
@@ -819,7 +819,7 @@ const Reply = ({
   }
   post = withResolvedCommentCommunityAddress(post);
 
-  const { cid, deleted, link, linkHeight, linkWidth, postCid, reason, removed, spoiler, communityAddress, thumbnailUrl, parentCid } = post || {};
+  const { cid, deleted, link, linkHeight, linkWidth, postCid, reason, removed, spoiler, communityAddress, parentCid } = post || {};
   const userID = getCommentUserID(post);
   const purged = post?.commentModeration?.purged;
   const directories = useDirectories();
@@ -830,11 +830,11 @@ const Reply = ({
   const isRouteLinkToReply = cid ? location.pathname.startsWith(route) : false;
   const { hidden } = useHide({ cid, comment: post });
 
-  const commentMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
+  const commentMediaInfo = useCommentMediaInfo(post);
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
   const galleryMediaInfos = getCommentGalleryMediaInfos(post?.gallery);
   const canRenderMedia = !hidden && !(deleted || removed || purged);
-  const hasLinkFile = canRenderMedia && !!link && isValidURL(link);
+  const hasLinkFile = canRenderMedia && !!commentMediaInfo;
   const { canDeleteFailedPost, canRetryFailedPost, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(post);
   const failedPublishNotice = canDeleteFailedPost ? (
     <FailedPublishNotice
@@ -909,7 +909,7 @@ const PostDesktop = ({
 }: PostProps) => {
   const { t } = useTranslation();
   const resolvedPost = withResolvedCommentCommunityAddress(post);
-  const { cid, content, deleted, link, linkHeight, linkWidth, postCid, removed, spoiler, state, communityAddress, thumbnailUrl, parentCid } = resolvedPost || {};
+  const { cid, content, deleted, link, linkHeight, linkWidth, postCid, removed, spoiler, state, communityAddress, parentCid } = resolvedPost || {};
   const userID = getCommentUserID(resolvedPost);
   const purged = resolvedPost?.commentModeration?.purged;
   const params = useParams();
@@ -931,9 +931,10 @@ const PostDesktop = ({
 
   const { hidden, unhide, hide } = useHide({ cid, comment: resolvedPost });
   const isHidden = hidden && !isInPostPageView;
+  const commentMediaInfo = useCommentMediaInfo(resolvedPost);
   const galleryMediaInfos = getCommentGalleryMediaInfos(resolvedPost?.gallery);
   const canRenderMedia = !isHidden && !(deleted || removed || purged);
-  const hasLinkFile = canRenderMedia && !!link && isValidURL(link);
+  const hasLinkFile = canRenderMedia && !!commentMediaInfo;
   // The board label lives in the first file line when media is rendered, and in a line of its own otherwise.
   const hasRenderedMedia = hasLinkFile || (canRenderMedia && galleryMediaInfos.length > 0);
 
@@ -1048,7 +1049,6 @@ const PostDesktop = ({
     />
   ) : undefined;
 
-  const commentMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
   const hasFileThumbnail = hasThumbnail || galleryMediaInfos.length > 0;
 
