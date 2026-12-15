@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { selectPostMenuProps } from '../post-menu-props';
 
 const testState = vi.hoisted(() => ({
   cachedThumbnails: new Map<string, string>(),
@@ -307,29 +308,29 @@ describe('media-utils', () => {
   it('builds comment media info and strips thumbnails for blacklisted domains', () => {
     testState.canEmbedHosts = new Set(['www.youtube.com']);
 
-    expect(getCommentMediaInfo('', '', 0, 0)).toBeUndefined();
-    expect(getCommentMediaInfo('https://example.com/file.png', 'https://example.com/thumb.png', 320, 240)).toEqual({
+    expect(getCommentMediaInfo({ link: '', thumbnailUrl: '', linkWidth: 0, linkHeight: 0 })).toBeUndefined();
+    expect(getCommentMediaInfo({ link: 'https://example.com/file.png', thumbnailUrl: 'https://example.com/thumb.png', linkWidth: 320, linkHeight: 240 })).toEqual({
       linkHeight: 240,
       linkWidth: 320,
       thumbnail: 'https://example.com/thumb.png',
       type: 'image',
       url: 'https://example.com/file.png',
     });
-    expect(getCommentMediaInfo('https://example.com/file.png', 'http://127.0.0.1/thumb.png', 320, 240)).toEqual({
+    expect(getCommentMediaInfo({ link: 'https://example.com/file.png', thumbnailUrl: 'http://127.0.0.1/thumb.png', linkWidth: 320, linkHeight: 240 })).toEqual({
       linkHeight: 240,
       linkWidth: 320,
       thumbnail: undefined,
       type: 'image',
       url: 'https://example.com/file.png',
     });
-    expect(getCommentMediaInfo('https://example.com/post', '//192.168.1.1/thumb.png', 320, 240)).toEqual({
+    expect(getCommentMediaInfo({ link: 'https://example.com/post', thumbnailUrl: '//192.168.1.1/thumb.png', linkWidth: 320, linkHeight: 240 })).toEqual({
       linkHeight: 240,
       linkWidth: 320,
       thumbnail: undefined,
       type: 'webpage',
       url: 'https://example.com/post',
     });
-    expect(getCommentMediaInfo('https://x.com/post/123', 'https://example.com/thumb.png', 100, 50)).toEqual({
+    expect(getCommentMediaInfo({ link: 'https://x.com/post/123', thumbnailUrl: 'https://example.com/thumb.png', linkWidth: 100, linkHeight: 50 })).toEqual({
       linkHeight: 50,
       linkWidth: 100,
       patternThumbnailUrl: undefined,
@@ -337,7 +338,7 @@ describe('media-utils', () => {
       type: 'webpage',
       url: 'https://x.com/post/123',
     });
-    expect(getCommentMediaInfo('https://www.youtube.com/watch?v=abc123', '', 800, 450)).toEqual({
+    expect(getCommentMediaInfo({ link: 'https://www.youtube.com/watch?v=abc123', thumbnailUrl: '', linkWidth: 800, linkHeight: 450 })).toEqual({
       linkHeight: 450,
       linkWidth: 800,
       patternThumbnailUrl: 'https://img.youtube.com/vi/abc123/maxresdefault.jpg',
@@ -393,6 +394,38 @@ describe('media-utils', () => {
     expect(getGalleryFileLineWidth({ width: undefined, height: undefined, maxThumbnailSize: 250, spoiler: false, type: 'video' })).toBe(290);
     expect(getGalleryFileLineWidth({ width: 474, height: 264, maxThumbnailSize: 250, spoiler: true, type: 'image' })).toBe(180);
     expect(getGalleryFileLineWidth({ width: undefined, height: undefined, maxThumbnailSize: 250, spoiler: false, type: 'audio' })).toBeUndefined();
+  });
+
+  it('uses the post hint for extensionless media, even with a gallery, without probing the link', () => {
+    const link = 'https://CDN.example.com/file';
+    const gallery = [{ htmlTagName: 'img', url: 'https://example.com/other.png' }];
+    expect(getCommentCoverMediaInfo({ link, gallery, linkHtmlTagName: 'video', linkWidth: 640, linkHeight: 360 })).toMatchObject({
+      type: 'video',
+      url: 'https://cdn.example.com/file',
+      linkWidth: 640,
+      linkHeight: 360,
+    });
+    const image = { link, linkHtmlTagName: 'img' };
+    expect(getCommentCoverMediaInfo(image)?.type).toBe('image');
+    expect(getCommentMediaInfo(selectPostMenuProps(image))).toEqual(getCommentCoverMediaInfo(image));
+    expect(getCommentCoverMediaInfo({ link, linkHtmlTagName: 'audio' })?.type).toBe('audio');
+    expect(getCommentCoverMediaInfo({ link })?.type).toBe('webpage');
+    expect(testState.fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps GIFs, embeds and query formats and rejects invalid media and unsafe thumbnails', () => {
+    testState.canEmbedHosts = new Set(['www.youtube.com']);
+    expect(getCommentCoverMediaInfo({ link: 'https://cdn.example.com/drawing.svg', linkHtmlTagName: 'img' })?.type).toBe('webpage');
+    expect(getCommentCoverMediaInfo({ link: 'https://cdn.example.com/flash.swf' })?.type).toBe('swf');
+    expect(getCommentCoverMediaInfo({ link: 'https://cdn.example.com/loop.GIF', linkHtmlTagName: 'img' })?.type).toBe('gif');
+    expect(getCommentCoverMediaInfo({ link: 'https://cdn.example.com/loop.gif?format=mp4' })?.type).toBe('video');
+    expect(getCommentCoverMediaInfo({ link: 'https://www.youtube.com/watch?v=abc123', linkHtmlTagName: 'video' })?.type).toBe('iframe');
+    for (const link of ['not a URL', 'javascript:alert(1)', 'https://user:pass@example.com/clip', 'https://example.com/%xx']) {
+      expect(getCommentCoverMediaInfo({ link, linkHtmlTagName: 'video', thumbnailUrl: 'https://example.com/thumb.jpg' })).toBeUndefined();
+    }
+    for (const thumbnailUrl of ['https://example.com/file.svg', 'https://127.0.0.1/file.jpg', 'http://example.com/file.jpg']) {
+      expect(getCommentCoverMediaInfo({ link: 'https://example.com/clip', linkHtmlTagName: 'video', thumbnailUrl })?.thumbnail).toBeUndefined();
+    }
   });
 
   it('picks the link as the cover file and counts link and gallery files', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useAccount } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, type Account } from '@bitsocial/bitsocial-react-hooks';
 import { topicFor, type Criteria, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
 import { loadDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
 import { getAccountVoteSigner, type AccountVoteSigner } from '../lib/directory-vote-signer';
@@ -276,7 +276,7 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
 };
 
 /** Refreshes the votes of the account's built-in wallet, which is derived from its private key here, not in the caller. */
-export const refreshAccountDirectoryVotes = async ({ privateKey, ...options }: Omit<RefreshOptions, 'voteSigner'> & { privateKey: string }): Promise<void> => {
-  const voteSigner = getAccountVoteSigner({ signer: { privateKey } });
+export const refreshAccountDirectoryVotes = async ({ account, ...options }: Omit<RefreshOptions, 'voteSigner'> & { account: Account }): Promise<void> => {
+  const voteSigner = getAccountVoteSigner(account);
   if (voteSigner) await refreshDueDirectoryVotes({ voteSigner, ...options });
 };

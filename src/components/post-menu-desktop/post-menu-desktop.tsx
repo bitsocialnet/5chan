@@ -198,8 +198,8 @@ type PostMenuDesktopProps = {
 
 const PostMenuDesktop = ({ postMenu }: PostMenuDesktopProps) => {
   const { t } = useTranslation();
-  const { authorAddress, cid, communityAddress, link, thumbnailUrl, linkWidth, linkHeight, postCid } = postMenu || {};
-  const commentMediaInfo = getCommentMediaInfo(link || '', thumbnailUrl || '', linkWidth ?? 0, linkHeight ?? 0);
+  const { authorAddress, cid, communityAddress, link, postCid } = postMenu || {};
+  const commentMediaInfo = getCommentMediaInfo(postMenu);
   const { thumbnail, type, url } = commentMediaInfo || {};
   const [menuBtnRotated, setMenuBtnRotated] = useState(false);
 

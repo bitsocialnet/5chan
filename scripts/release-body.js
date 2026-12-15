@@ -108,7 +108,7 @@ const oneLinerDescription =
 
 const releaseBody = `${oneLinerDescription}
 
-**Local boards** Back up your local board data before upgrading a database older than version 50. The [database upgrade](https://github.com/pkcprotocol/pkc-js/pull/640) removes posts, edits, and moderation records signed for a different .eth board name, along with replies under the removed posts.
+**Local board hosts** should stop all apps using the shared node and [back up the entire pkc data directory](https://github.com/bitsocialnet/5chan/blob/master/README.md#downloads) **before the first launch**. The migration to database version 53 permanently removes invalid posts and edits and records with duplicate signatures. From [before version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177), it also removes old-format records and their replies. From [before version 50](https://github.com/pkcprotocol/pkc-js/pull/640), it removes records signed for a different .eth board name. The automatic backup is deleted on success. For versions below 37, keep the backup untouched and upgrade the working directory with pkc-js 0.0.171 before opening that same directory with 0.0.187.
 
 - Web app: https://5chan.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [5chan.eth.limo](https://5chan.eth.limo), [5chan.eth.link](https://5chan.eth.link), [5chan-eth.ipns.dweb.link](https://5chan-eth.ipns.dweb.link)

@@ -282,7 +282,7 @@ vi.mock('../../hooks/use-author-address-click', () => ({
 }));
 
 vi.mock('../../hooks/use-comment-media-info', () => ({
-  useCommentMediaInfo: (link?: string) =>
+  useCommentMediaInfo: ({ link }: { link?: string } = {}) =>
     link
       ? {
           patternThumbnailUrl: link.includes('youtube.com') ? 'https://img.youtube.com/vi/abc123/maxresdefault.jpg' : undefined,

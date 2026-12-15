@@ -302,14 +302,14 @@ type PostMenuMobileProps = {
 };
 
 const PostMenuMobile = ({ postMenu, editMenuPost }: PostMenuMobileProps) => {
-  const { authorAddress, cid, communityAddress, deleted, link, linkHeight, linkWidth, parentCid, postCid, removed, thumbnailUrl } = postMenu || {};
+  const { authorAddress, cid, communityAddress, deleted, link, parentCid, postCid, removed } = postMenu || {};
   const { isAccountMod, isAccountCommentAuthor } = useEditCommentPrivileges({
     commentAuthorAddress: authorAddress || '',
     communityAddress: communityAddress || '',
   });
   const pseudonymityMode = useBoardPseudonymityMode(communityAddress);
   const canAttemptAuthorDelete = pseudonymityMode !== undefined && pseudonymityMode !== 'none';
-  const commentMediaInfo = getCommentMediaInfo(link || '', thumbnailUrl || '', linkWidth || 0, linkHeight || 0);
+  const commentMediaInfo = getCommentMediaInfo(postMenu);
   const { thumbnail, type, url } = commentMediaInfo || {};
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { refs, floatingStyles, context } = useFloating({

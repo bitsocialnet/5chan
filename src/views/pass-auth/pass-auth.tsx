@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { getEthWalletFromPkcPrivateKey, setAccount, useAccount, validateEthWallet } from '@bitsocial/bitsocial-react-hooks';
+import { getAccountEthWallet, setAccount, useAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
 import HomeLogo from '../../components/home-logo';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
 import { getPassLoginWalletAddress, getPassWalletMessage, isEthWalletAddress, type PassWallet } from '../../lib/utils/pass-wallet-utils';
@@ -15,6 +15,14 @@ const ERROR_KEYS: Record<LoginError, string> = {
   failed: 'error',
 };
 
+// Karma and notifications can replace the account object while someone is typing.
+const hasSameLoginWallet = (previous: Account, current: Account) =>
+  previous.id === current.id &&
+  previous.signer?.privateKey === current.signer?.privateKey &&
+  previous.ethWalletDerivation === current.ethWalletDerivation &&
+  previous.signerSeedExposed === current.signerSeedExposed &&
+  previous.author?.wallets?.eth?.address === current.author?.wallets?.eth?.address;
+
 // 5chan's counterpart of sys.4chan.org/auth. A 5chan Pass is an NFT, so the login is the wallet that
 // holds it plus a signature proving the wallet agreed to be used by this device; there is no server
 // session, the proof is stored on the device and sent to a board with each post.
@@ -25,7 +33,24 @@ const PassAuth = () => {
   const authorPublicKey: string | undefined = account?.signer?.address;
   // A login signed before BSIP-22 never shows here: bitsocial-react-hooks replaces a wallet whose proof is not
   // valid with the device's own wallet when the account loads, which logs the device out.
-  const loggedInWalletAddress = getPassLoginWalletAddress(account);
+  const [login, setLogin] = useState<{ account: Account; address?: string; failed?: boolean }>();
+  const currentLogin = login && account && hasSameLoginWallet(login.account, account) ? login : undefined;
+
+  useEffect(() => {
+    if (!account || currentLogin) return;
+    let cancelled = false;
+    getPassLoginWalletAddress(account).then(
+      (address) => {
+        if (!cancelled) setLogin({ account, address });
+      },
+      () => {
+        if (!cancelled) setLogin({ account, failed: true });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [account, currentLogin]);
 
   const [walletAddress, setWalletAddress] = useState('');
   const [signature, setSignature] = useState('');
@@ -92,7 +117,7 @@ const PassAuth = () => {
     try {
       // Logging out puts back the wallet derived from the device's own key, which is what a device that
       // never logged in has.
-      const builtInWallet = account.signer?.privateKey ? await getEthWalletFromPkcPrivateKey(account.signer.privateKey) : undefined;
+      const builtInWallet = account.signer?.privateKey ? await getAccountEthWallet(account) : undefined;
       const { eth: _loggedInWallet, ...otherWallets } = account.author?.wallets ?? {};
       await setAccount({ ...account, author: { ...account.author, wallets: builtInWallet ? { ...otherWallets, eth: builtInWallet } : otherWallets } });
     } catch (saveError) {
@@ -106,9 +131,9 @@ const PassAuth = () => {
     <div className={styles.content}>
       <HomeLogo />
       <h1 className={styles.title}>5chan Pass</h1>
-      {loggedInWalletAddress ? (
+      {!currentLogin || currentLogin.failed ? null : currentLogin.address ? (
         <div className={styles.loggedIn}>
-          <p>{t('pass_auth_logged_in', { address: loggedInWalletAddress, interpolation: { escapeValue: false } })}</p>
+          <p>{t('pass_auth_logged_in', { address: currentLogin.address, interpolation: { escapeValue: false } })}</p>
           <button type='button' disabled={isSaving} onClick={handleLogout}>
             {t('log_out')}
           </button>
@@ -185,9 +210,9 @@ const PassAuth = () => {
           </table>
         </form>
       )}
-      {error && (
+      {(error || currentLogin?.failed) && (
         <p className={styles.error} role='alert'>
-          {t(ERROR_KEYS[error])}
+          {t(ERROR_KEYS[error ?? 'failed'])}
         </p>
       )}
       <hr className={styles.separator} />

@@ -94,7 +94,8 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+vi.mock('@bitsocial/bitsocial-react-hooks', async (importOriginal) => ({
+  getCommentMedia: (await importOriginal<typeof import('@bitsocial/bitsocial-react-hooks')>()).getCommentMedia,
   useAccount: () => testState.account,
   useAccounts: () => ({ accounts: testState.accounts }),
   useCommunity: () => ({

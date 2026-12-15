@@ -12,7 +12,6 @@ import { getBoardPath } from '../../lib/utils/route-utils';
 import { formatUserIDForDisplay, truncateWithEllipsisInMiddle } from '../../lib/utils/string-utils';
 import { getFormattedDate } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
-import { isValidURL } from '../../lib/utils/url-utils';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import { useDirectories } from '../../hooks/use-directories';
 import CommentMedia from '../comment-media';
@@ -54,21 +53,26 @@ const EmbedFiles = ({ communityAddress, source, spoiler }: { communityAddress: s
   const { t } = useTranslation();
   const directories = useDirectories();
   const { cid, isCommunityVerified, link, linkHeight, linkWidth, parentCid } = source;
-  const hasLink = Boolean(link) && isValidURL(link);
   // The board sets thumbnailUrl, so it is not shown before the board's own update confirms the record.
-  const linkMediaInfo = useCommentMediaInfo(link, isCommunityVerified ? source.thumbnailUrl : undefined, linkWidth, linkHeight);
+  const linkMediaInfo = useCommentMediaInfo({
+    link,
+    linkHtmlTagName: source.linkHtmlTagName,
+    linkWidth,
+    linkHeight,
+    thumbnailUrl: isCommunityVerified ? source.thumbnailUrl : undefined,
+  });
   // A link with nothing to preview is a line of text, as in a post's file line, instead of an empty thumbnail.
-  const hasLinkFile = hasLink && Boolean(spoiler || getHasThumbnail(linkMediaInfo, link));
+  const hasLinkFile = linkMediaInfo && (spoiler || getHasThumbnail(linkMediaInfo, linkMediaInfo.url));
   const galleryMediaInfos = getCommentGalleryMediaInfos(source.gallery);
   const spoilerThumbnail = spoiler ? getSpoilerThumbnail(communityAddress, directories) : undefined;
 
   return (
     <>
-      {hasLink && !hasLinkFile && (
+      {linkMediaInfo && !hasLinkFile && (
         <div className={styles.linkLine}>
           {t('link')}:{' '}
-          <a href={link} target='_blank' rel='noopener noreferrer'>
-            {truncateWithEllipsisInMiddle(link)}
+          <a href={linkMediaInfo.url} target='_blank' rel='noopener noreferrer'>
+            {truncateWithEllipsisInMiddle(linkMediaInfo.url)}
           </a>
         </div>
       )}

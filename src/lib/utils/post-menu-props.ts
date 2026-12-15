@@ -8,6 +8,7 @@ export type PostMenuProps = {
   communityAddress?: string;
   authorAddress?: string;
   link?: string;
+  linkHtmlTagName?: string;
   linkWidth?: number;
   linkHeight?: number;
   thumbnailUrl?: string;
@@ -26,6 +27,7 @@ export const selectPostMenuProps = (post?: Comment): PostMenuProps => {
     communityAddress,
     authorAddress: post?.author?.address,
     link: post?.link,
+    linkHtmlTagName: post?.linkHtmlTagName,
     linkWidth: post?.linkWidth,
     linkHeight: post?.linkHeight,
     thumbnailUrl: post?.thumbnailUrl,

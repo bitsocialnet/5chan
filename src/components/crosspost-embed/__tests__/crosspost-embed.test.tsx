@@ -42,7 +42,7 @@ vi.mock('../../../hooks/use-directories', () => ({
 }));
 
 vi.mock('../../../hooks/use-comment-media-info', () => ({
-  useCommentMediaInfo: (link?: string, thumbnailUrl?: string) => {
+  useCommentMediaInfo: ({ link, thumbnailUrl }: { link?: string; thumbnailUrl?: string }) => {
     testState.mediaInfoCalls.push({ link, thumbnailUrl });
     return link ? { type: /\.(jpg|png)$/.test(link) ? 'image' : 'webpage', url: link } : undefined;
   },

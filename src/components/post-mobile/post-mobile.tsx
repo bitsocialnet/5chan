@@ -7,7 +7,7 @@ import getShortAddress from '../../lib/get-short-address';
 import { getSpoilerThumbnail } from '../../lib/spoiler-thumbnails';
 import styles from '../post-styles';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
-import { CommentMediaInfo, getCommentFileCount, getCommentGalleryMediaInfos, getHasThumbnail } from '../../lib/utils/media-utils';
+import { CommentMediaInfo, getCommentFileCount, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getTextColorForBackground, hashStringToColor } from '../../lib/utils/post-utils';
 import { getFormattedDate, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { isPendingApprovalAwaiting } from '../../lib/utils/pending-approval-moderation';
@@ -95,8 +95,7 @@ const PostInfoAndMedia = ({
   const { t } = useTranslation();
   const directories = useDirectories();
   const resolvedPost = withResolvedCommentCommunityAddress(post);
-  const { author, cid, deleted, link, linkHeight, linkWidth, locked, parentCid, pinned, postCid, reason, removed, state, communityAddress, timestamp, thumbnailUrl } =
-    resolvedPost || {};
+  const { author, cid, deleted, locked, parentCid, pinned, postCid, reason, removed, state, communityAddress, timestamp } = resolvedPost || {};
   const archived = isCommentArchived(resolvedPost);
   const purged = resolvedPost?.commentModeration?.purged;
   const boardPath = communityAddress ? getBoardPath(communityAddress, directories) : undefined;
@@ -146,11 +145,9 @@ const PostInfoAndMedia = ({
     enabled: !!shouldShowPendingApprovalButtons,
   });
 
-  const commentMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
-  const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
+  const commentMediaInfo = useCommentMediaInfo(resolvedPost);
   const galleryMediaInfos = getCommentGalleryMediaInfos(resolvedPost?.gallery);
   const spoilerThumbnail = resolvedPost?.spoiler ? getSpoilerThumbnail(communityAddress, directories) : undefined;
-  const hasLinkFile = Boolean(hasThumbnail || link);
 
   // Check if post is awaiting approval and over threshold (for mod queue view)
   const isAwaitingApproval = isInModQueueView && isPendingApprovalAwaiting(resolvedPost);
@@ -406,10 +403,16 @@ const PostInfoAndMedia = ({
           </span>
         </span>
       </div>
-      {(hasLinkFile || galleryMediaInfos.length > 0) && !(deleted || removed || purged) && (
+      {(commentMediaInfo || galleryMediaInfos.length > 0) && !(deleted || removed || purged) && (
         <PostFiles galleryMediaInfos={galleryMediaInfos} post={resolvedPost} spoilerThumbnail={spoilerThumbnail}>
-          {hasLinkFile && (
-            <PostMediaContent key={cid} onMediaLoadFailureChange={onMediaLoadFailureChange} post={resolvedPost} link={link} spoilerThumbnail={spoilerThumbnail} />
+          {commentMediaInfo && (
+            <PostMediaContent
+              key={cid}
+              commentMediaInfo={commentMediaInfo}
+              onMediaLoadFailureChange={onMediaLoadFailureChange}
+              post={resolvedPost}
+              spoilerThumbnail={spoilerThumbnail}
+            />
           )}
         </PostFiles>
       )}
@@ -421,38 +424,35 @@ const PostInfoAndMedia = ({
 };
 
 const PostMediaContent = ({
+  commentMediaInfo,
   onMediaLoadFailureChange,
   post,
-  link,
   spoilerThumbnail,
 }: {
+  commentMediaInfo: CommentMediaInfo;
   onMediaLoadFailureChange?: (url: string | undefined) => void;
   post: Comment | undefined;
-  link: string;
   spoilerThumbnail?: string;
 }) => {
   const [showThumbnail, setShowThumbnail] = useState(true);
-  const { thumbnailUrl, linkWidth, linkHeight, spoiler, deleted, removed, parentCid } = post || {};
+  const { linkWidth, linkHeight, spoiler, deleted, removed, parentCid } = post || {};
   const purged = post?.commentModeration?.purged;
-  const commentMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
 
   return (
-    commentMediaInfo && (
-      <CommentMedia
-        commentMediaInfo={commentMediaInfo}
-        deleted={deleted}
-        purged={purged}
-        removed={removed}
-        linkHeight={linkHeight}
-        linkWidth={linkWidth}
-        showThumbnail={showThumbnail}
-        setShowThumbnail={setShowThumbnail}
-        parentCid={parentCid}
-        spoiler={spoiler}
-        spoilerThumbnail={spoilerThumbnail}
-        onMediaLoadFailureChange={onMediaLoadFailureChange}
-      />
-    )
+    <CommentMedia
+      commentMediaInfo={commentMediaInfo}
+      deleted={deleted}
+      purged={purged}
+      removed={removed}
+      linkHeight={linkHeight}
+      linkWidth={linkWidth}
+      showThumbnail={showThumbnail}
+      setShowThumbnail={setShowThumbnail}
+      parentCid={parentCid}
+      spoiler={spoiler}
+      spoilerThumbnail={spoilerThumbnail}
+      onMediaLoadFailureChange={onMediaLoadFailureChange}
+    />
   );
 };
 

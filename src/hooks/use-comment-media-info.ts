@@ -1,3 +1,4 @@
+import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import { useMemo, useState, useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { getCommentMediaInfo, fetchWebpageThumbnailIfNeeded, CommentMediaInfo } from '../lib/utils/media-utils';
@@ -9,7 +10,7 @@ import { useVimeoThumbnail } from './use-vimeo-thumbnail';
  * Hook to fetch and cache media info with thumbnail dimensions for comments.
  * Properly tracks thumbnail dimensions using state so they're available after the image loads.
  */
-export const useCommentMediaInfo = (link: string, thumbnailUrl: string, linkWidth: number, linkHeight: number): CommentMediaInfo | undefined => {
+export const useCommentMediaInfo = (comment?: Comment): CommentMediaInfo | undefined => {
   const location = useLocation();
   const params = useParams();
   const isCachedFeed = useFeedCacheContext();
@@ -17,9 +18,13 @@ export const useCommentMediaInfo = (link: string, thumbnailUrl: string, linkWidt
   const isInPendingPostView = isPendingPostView(location.pathname, params);
 
   // Measured dimensions belong to the media inputs they were loaded for, so changed inputs never show stale ones.
-  const thumbnailKey = JSON.stringify([link, thumbnailUrl, linkWidth, linkHeight]);
-  const [measuredThumbnail, setMeasuredThumbnail] = useState<{ key: string; width: number; height: number } | null>(null);
-  const thumbnailDimensions = measuredThumbnail?.key === thumbnailKey ? measuredThumbnail : null;
+  const { link, linkHtmlTagName, thumbnailUrl, linkWidth, linkHeight } = comment ?? {};
+  const mediaInfo = useMemo(
+    () => getCommentMediaInfo({ link, linkHtmlTagName, thumbnailUrl, linkWidth, linkHeight }),
+    [link, linkHtmlTagName, thumbnailUrl, linkWidth, linkHeight],
+  );
+  const [measuredThumbnail, setMeasuredThumbnail] = useState<{ media: CommentMediaInfo; width: number; height: number } | null>(null);
+  const thumbnailDimensions = measuredThumbnail?.media === mediaInfo ? measuredThumbnail : null;
 
   // Fetch and cache thumbnail dimensions for webpage media
   useEffect(() => {
@@ -30,8 +35,6 @@ export const useCommentMediaInfo = (link: string, thumbnailUrl: string, linkWidt
     let img: HTMLImageElement | null = null;
 
     const fetchAndCacheThumbnail = async () => {
-      const mediaInfo = getCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
-
       if (mediaInfo?.type === 'webpage' && !mediaInfo.thumbnail) {
         const newMediaInfo = await fetchWebpageThumbnailIfNeeded(mediaInfo);
 
@@ -41,7 +44,7 @@ export const useCommentMediaInfo = (link: string, thumbnailUrl: string, linkWidt
           const handleLoad = () => {
             // Only update state if component is still mounted and this is the latest request
             if (isMounted && img) {
-              setMeasuredThumbnail({ key: thumbnailKey, width: img.width, height: img.height });
+              setMeasuredThumbnail({ media: mediaInfo, width: img.width, height: img.height });
             }
           };
 
@@ -67,10 +70,9 @@ export const useCommentMediaInfo = (link: string, thumbnailUrl: string, linkWidt
         img.onerror = null;
       }
     };
-  }, [link, thumbnailUrl, linkWidth, linkHeight, thumbnailKey, isCachedFeed, isInPostPageView, isInPendingPostView]);
+  }, [mediaInfo, isCachedFeed, isInPostPageView, isInPendingPostView]);
 
-  const mediaInfo = useMemo(() => {
-    const mediaInfo = getCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
+  const measuredMediaInfo = useMemo(() => {
     if (thumbnailDimensions && mediaInfo) {
       return {
         ...mediaInfo,
@@ -79,7 +81,7 @@ export const useCommentMediaInfo = (link: string, thumbnailUrl: string, linkWidt
       };
     }
     return mediaInfo;
-  }, [link, thumbnailUrl, linkWidth, linkHeight, thumbnailDimensions]);
+  }, [mediaInfo, thumbnailDimensions]);
 
-  return useVimeoThumbnail(mediaInfo);
+  return useVimeoThumbnail(measuredMediaInfo);
 };

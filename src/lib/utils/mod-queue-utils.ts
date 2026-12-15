@@ -22,6 +22,7 @@ type ModQueueCommentLike = {
   deleted?: Comment['deleted'];
   gallery?: Comment['gallery'];
   link?: Comment['link'];
+  linkHtmlTagName?: Comment['linkHtmlTagName'];
   linkHeight?: Comment['linkHeight'];
   linkWidth?: Comment['linkWidth'];
   number?: Comment['number'];
@@ -54,6 +55,7 @@ export type QueuedCommentSnapshot = {
   deleted?: Comment['deleted'];
   gallery?: Comment['gallery'];
   link?: Comment['link'];
+  linkHtmlTagName?: Comment['linkHtmlTagName'];
   linkHeight?: Comment['linkHeight'];
   linkWidth?: Comment['linkWidth'];
   number?: Comment['number'];
@@ -208,6 +210,7 @@ export const getQueuedCommentSnapshot = (comment: ModQueueCommentLike | undefine
     deleted: comment.deleted,
     gallery: comment.gallery,
     link: comment.link,
+    linkHtmlTagName: comment.linkHtmlTagName,
     linkHeight: comment.linkHeight,
     linkWidth: comment.linkWidth,
     number: comment.number,

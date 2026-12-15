@@ -126,7 +126,7 @@ const CatalogPostCell = ({ matchedFilterColor, post, repostedComment, repostedSp
   const { cid, locked, pinned, replyCount, communityAddress, timestamp } = resolvedPost || {};
   // A crosspost that adds nothing would be an empty cell, so its cell shows the reposted comment's own text and
   // files, labeled as a crosspost. That record is signed by its author only, so its board-set thumbnail stays out.
-  const { content, link, linkHeight, linkWidth, title } = repostedComment || resolvedPost || {};
+  const { content, link, linkHeight, linkHtmlTagName, linkWidth, title } = repostedComment || resolvedPost || {};
   // A spoiler mark on the crosspost, or on any crosspost it reposts through, covers the reposted file too.
   const spoiler = Boolean(resolvedPost?.spoiler || (repostedComment && repostedSpoiler));
   const thumbnailUrl = repostedComment ? undefined : resolvedPost?.thumbnailUrl;
@@ -134,7 +134,7 @@ const CatalogPostCell = ({ matchedFilterColor, post, repostedComment, repostedSp
   const archived = isCommentArchived(resolvedPost);
   const linkCount = useCountLinksInReplies(resolvedPost);
 
-  const linkMediaInfo = useCommentMediaInfo(link, thumbnailUrl, linkWidth, linkHeight);
+  const linkMediaInfo = useCommentMediaInfo({ link, linkHtmlTagName, linkHeight, linkWidth, thumbnailUrl });
   const commentMediaInfo = getCoverMediaInfo(linkMediaInfo, gallery);
   const isLinkCover = commentMediaInfo === linkMediaInfo;
   const hasThumbnail = getHasThumbnail(commentMediaInfo, commentMediaInfo?.url);
@@ -402,6 +402,7 @@ const CatalogPost = memo(
       prev?.author?.displayName === next?.author?.displayName &&
       prev?.author?.address === next?.author?.address &&
       prev?.link === next?.link &&
+      prev?.linkHtmlTagName === next?.linkHtmlTagName &&
       getCommentGalleryMediaInfos(prev?.gallery) === getCommentGalleryMediaInfos(next?.gallery) &&
       prev?.thumbnailUrl === next?.thumbnailUrl &&
       prev?.linkWidth === next?.linkWidth &&

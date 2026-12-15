@@ -1,8 +1,8 @@
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import { getCommentMedia, type Comment, type CommentMedia } from '@bitsocial/bitsocial-react-hooks';
 import { localForageLru } from '../bitsocial-internals/utils';
 import { canEmbed, getVimeoVideo, getYouTubeVideoId, youtubeHosts } from './embed-utils';
 import { memoize } from './memoize';
-import { isPrivateNetworkHostname, isValidURL, parseHttpUrl } from './url-utils';
+import { isPrivateNetworkHostname, parseHttpUrl } from './url-utils';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
 export interface CommentMediaInfo {
@@ -278,12 +278,13 @@ const getAllowedThumbnailUrl = (value: string, baseUrl: string): string | undefi
   }
 };
 
-const getDirectMediaExtension = (url: URL): string => {
+const getMediaFormat = (url: URL): string => {
   const format = url.searchParams.get('format')?.toLowerCase() ?? '';
-  if (KNOWN_MEDIA_EXTENSIONS.has(format)) {
-    return format;
-  }
+  return KNOWN_MEDIA_EXTENSIONS.has(format) ? format : '';
+};
 
+const getDirectMediaExtension = (url: URL, format = getMediaFormat(url)): string => {
+  if (format) return format;
   const pathParts = url.pathname.toLowerCase().split('.');
   return pathParts.length > 1 ? pathParts[pathParts.length - 1] : '';
 };
@@ -310,11 +311,9 @@ export const getTwimgMediaFilePublishUrl = (link: string): string | undefined =>
 };
 
 export const getLinkMediaInfo = memoize(
-  (link: string): CommentMediaInfo | undefined => {
-    if (!isValidURL(link)) {
-      return;
-    }
-    const url = new URL(link);
+  (link: string, mediaType?: CommentMedia['mediaType']): CommentMediaInfo | undefined => {
+    const url = parseHttpUrl(link);
+    if (!url) return;
     let patternThumbnailUrl: string | undefined;
     let type: string = 'webpage';
 
@@ -329,19 +328,21 @@ export const getLinkMediaInfo = memoize(
     }
 
     try {
-      const extension = getDirectMediaExtension(url);
-
-      // Only classify as media if we explicitly know the extension
-      if (KNOWN_IMAGE_EXTENSIONS.includes(extension)) {
+      // A format query describes the served file (e.g. a .gif served as mp4).
+      const format = getMediaFormat(url);
+      const extension = getDirectMediaExtension(url, format);
+      if (KNOWN_SWF_EXTENSIONS.includes(extension)) {
+        type = 'swf';
+      } else if (!format && mediaType && (mediaType !== 'webpage' || extension === 'svg')) {
+        // Fall back to 5chan's extra extensions for unknown types, but keep SVG as a page.
+        type = mediaType;
+      } else if (KNOWN_IMAGE_EXTENSIONS.includes(extension)) {
         type = extension === 'gif' ? 'gif' : 'image';
       } else if (KNOWN_VIDEO_EXTENSIONS.includes(extension)) {
         type = 'video';
       } else if (KNOWN_AUDIO_EXTENSIONS.includes(extension)) {
         type = 'audio';
-      } else if (KNOWN_SWF_EXTENSIONS.includes(extension)) {
-        type = 'swf';
       }
-      // Unknown extensions remain as 'webpage'
 
       if (canEmbed(url) || url.host.startsWith('yt.')) {
         type = 'iframe';
@@ -427,31 +428,18 @@ const fetchWebpageThumbnail = async (url: string): Promise<string | undefined> =
   }
 };
 
-export const getCommentMediaInfo = (link: string, thumbnailUrl: string, linkWidth: number, linkHeight: number): CommentMediaInfo | undefined => {
-  if (!thumbnailUrl && !link) {
-    return;
+export const getCommentMediaInfo = (comment?: Comment): CommentMediaInfo | undefined => {
+  if (!comment?.link) return;
+  const { mediaType, mediaUrl, thumbnailUrl } = getCommentMedia(comment);
+  const linkInfo = mediaUrl && getLinkMediaInfo(mediaUrl, mediaType);
+  if (!linkInfo) return;
+
+  const { linkWidth, linkHeight } = comment;
+  if (isThumbnailDomainBlacklisted(linkInfo.url)) {
+    return { ...linkInfo, thumbnail: undefined, patternThumbnailUrl: undefined, linkWidth, linkHeight };
   }
-  const linkInfo = link ? getLinkMediaInfo(link) : undefined;
-  if (linkInfo) {
-    const safeThumbnailUrl = thumbnailUrl ? getAllowedThumbnailUrl(thumbnailUrl, linkInfo.url) : undefined;
-    // Don't show thumbnails for blacklisted domains (e.g., Twitter/X) as they return non-thumbnail images like emojis
-    if (isThumbnailDomainBlacklisted(link)) {
-      return {
-        ...linkInfo,
-        thumbnail: undefined,
-        patternThumbnailUrl: undefined,
-        linkWidth,
-        linkHeight,
-      };
-    }
-    return {
-      ...linkInfo,
-      thumbnail: safeThumbnailUrl || linkInfo.thumbnail,
-      linkWidth,
-      linkHeight,
-    };
-  }
-  return;
+  const thumbnail = thumbnailUrl && getAllowedThumbnailUrl(thumbnailUrl, linkInfo.url);
+  return { ...linkInfo, thumbnail: thumbnail || linkInfo.thumbnail, linkWidth, linkHeight };
 };
 
 const GALLERY_MEDIA_TYPES = new Map([
@@ -507,8 +495,7 @@ export const getCommentGalleryMediaInfos = (gallery: unknown): CommentMediaInfo[
 export const getCoverMediaInfo = (linkMediaInfo: CommentMediaInfo | undefined, gallery: unknown): CommentMediaInfo | undefined =>
   linkMediaInfo && getHasThumbnail(linkMediaInfo, linkMediaInfo.url) ? linkMediaInfo : (getCommentGalleryMediaInfos(gallery)[0] ?? linkMediaInfo);
 
-export const getCommentCoverMediaInfo = (comment: Comment | undefined): CommentMediaInfo | undefined =>
-  getCoverMediaInfo(comment?.link ? getCommentMediaInfo(comment.link, comment.thumbnailUrl, comment.linkWidth, comment.linkHeight) : undefined, comment?.gallery);
+export const getCommentCoverMediaInfo = (comment: Comment | undefined): CommentMediaInfo | undefined => getCoverMediaInfo(getCommentMediaInfo(comment), comment?.gallery);
 
 // The side margins of a desktop thumbnail (comment-media's thumbnailBig).
 const THUMBNAIL_MARGIN_WIDTH = 40;

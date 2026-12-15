@@ -267,20 +267,24 @@ describe('refreshAccountDirectoryVotes', () => {
   // The hook tests below replace this export, so load the module's own implementation.
   const loadActual = () => vi.importActual<typeof import('../use-directory-vote')>('../use-directory-vote');
 
-  it("re-signs the votes of the wallet derived from the account's private key", async () => {
-    useDirectoryVotesStore.getState().setVote({ ...storedVote, address: PRIVATE_KEY_ONE_ADDRESS });
+  it.each([
+    ['legacy', PRIVATE_KEY_ONE_ADDRESS],
+    ['hkdf-v1', '0xdBfdca8C361C5C77B654feb98faa3F52Ec6732Ac'],
+  ])('re-signs the votes of the %s wallet', async (ethWalletDerivation, address) => {
+    const account = { signer: { privateKey: PRIVATE_KEY_ONE_BASE64 }, ethWalletDerivation, signerSeedExposed: true };
+    useDirectoryVotesStore.getState().setVote({ ...storedVote, address });
     const { refreshAccountDirectoryVotes } = await loadActual();
 
-    await refreshAccountDirectoryVotes({ privateKey: PRIVATE_KEY_ONE_BASE64, helia, nameResolvers: undefined });
+    await refreshAccountDirectoryVotes({ account, helia, nameResolvers: undefined });
 
-    expect(mocks.publishDirectoryVote).toHaveBeenCalledWith(expect.objectContaining({ address: PRIVATE_KEY_ONE_ADDRESS }));
+    expect(mocks.publishDirectoryVote).toHaveBeenCalledWith(expect.objectContaining({ address }));
   });
 
   it('does nothing for a malformed private key', async () => {
     useDirectoryVotesStore.getState().setVote({ ...storedVote, address: PRIVATE_KEY_ONE_ADDRESS });
     const { refreshAccountDirectoryVotes } = await loadActual();
 
-    await refreshAccountDirectoryVotes({ privateKey: 'AAAA', helia, nameResolvers: undefined });
+    await refreshAccountDirectoryVotes({ account: { signer: { privateKey: 'AAAA' } }, helia, nameResolvers: undefined });
 
     expect(mocks.publishDirectoryVote).not.toHaveBeenCalled();
   });
@@ -301,7 +305,12 @@ describe('useDirectoryVoteRefresh', () => {
   let root: Root;
 
   beforeEach(() => {
-    mocks.account = { signer: { privateKey: 'account-key' }, pkc: { clients: { libp2pJsClients: { libp2pjs: { heliaNode: helia } } } } };
+    mocks.account = {
+      signer: { privateKey: 'account-key' },
+      ethWalletDerivation: 'legacy',
+      signerSeedExposed: true,
+      pkc: { clients: { libp2pJsClients: { libp2pjs: { heliaNode: helia } } } },
+    };
     mocks.refreshAccountDirectoryVotes.mockReset();
     mocks.refreshAccountDirectoryVotes.mockResolvedValue(undefined);
     useDirectoryVotesStore.setState({ votes: {} });
@@ -327,7 +336,13 @@ describe('useDirectoryVoteRefresh', () => {
 
     mount();
 
-    await vi.waitFor(() => expect(mocks.refreshAccountDirectoryVotes).toHaveBeenCalledWith({ privateKey: 'account-key', helia, nameResolvers: undefined }));
+    await vi.waitFor(() =>
+      expect(mocks.refreshAccountDirectoryVotes).toHaveBeenCalledWith({
+        account: { signer: { privateKey: 'account-key' }, ethWalletDerivation: 'legacy', signerSeedExposed: true },
+        helia,
+        nameResolvers: undefined,
+      }),
+    );
   });
 
   it('does not report a refresh that failed after its code loaded', async () => {
