@@ -79,7 +79,7 @@ vi.mock('electron', async () => {
       whenReady: () => h.state.ready,
       isReady: () => h.state.isReady,
       on: (event, listener) => h.state.app.on(event, listener),
-      quit: vi.fn(),
+      quit: () => h.state.quit(),
       getPath: vi.fn(),
       setName: vi.fn(),
     },
@@ -94,7 +94,7 @@ vi.mock('electron', async () => {
     MenuItem,
     Tray,
     shell: { openExternal: vi.fn() },
-    dialog: { showErrorBox: (...args) => h.state.showErrorBox(...args) },
+    dialog: { showErrorBox: (...args) => h.state.showErrorBox(...args), showMessageBoxSync: (options) => h.state.backupPrompt(options) },
     nativeTheme: { shouldUseDarkColors: false },
     nativeImage: { createFromPath: () => ({ isEmpty: () => true }) },
     ipcMain: { on: vi.fn(), handle: vi.fn() },
@@ -108,8 +108,8 @@ vi.mock('./strip-media-metadata.js', () => ({ prepareStrippedUploadFile: vi.fn()
 vi.mock('./app-updater.js', () => ({ downloadAndInstallUpdate: vi.fn() }));
 vi.mock('./node-reachability.js', () => ({ getNodeReachability: vi.fn() }));
 vi.mock('electron-is-dev', () => ({ default: false }));
-vi.mock('./start-ipfs.js', () => ({ default: h.startIpfs }));
-vi.mock('./start-pkc-rpc.js', () => ({}));
+vi.mock('./start-ipfs.js', () => ({ default: h.startIpfs, startIpfsAutoRestart: () => h.state.startKubo() }));
+vi.mock('./start-pkc-rpc.js', () => ({ startPkcRpcAutoRestart: () => h.state.startRpc() }));
 vi.mock('./user-agent.js', () => ({ createFakeUserAgent: () => 'test-agent' }));
 vi.mock('electron-context-menu', () => ({ default: vi.fn() }));
 vi.mock('./pkc-paths.js', () => ({ getPkcDataPath: () => h.pkcDataPath }));
@@ -130,6 +130,10 @@ const loadMain = async (platform) => {
     }),
     applicationMenu: h.buildMenu([{ role: 'appMenu' }, { role: 'fileMenu' }, { role: 'help' }]),
     showErrorBox: vi.fn(),
+    backupPrompt: vi.fn(() => 0),
+    quit: vi.fn(),
+    startRpc: vi.fn(),
+    startKubo: vi.fn(),
   };
   Object.defineProperty(process, 'platform', { ...originalPlatform, value: platform });
   await import('./main.js');
@@ -159,6 +163,58 @@ afterEach(() => {
 
 afterAll(() => {
   fs.rmSync(h.pkcDataPath, { recursive: true, force: true });
+});
+
+describe('local board upgrade at launch', () => {
+  const withBoard = (version) => {
+    const dir = path.join(h.pkcDataPath, 'communities');
+    fs.mkdirSync(dir, { recursive: true });
+    const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+    const db = new DatabaseSync(path.join(dir, 'board.bso'));
+    try {
+      db.exec(`PRAGMA user_version = ${version}`);
+    } finally {
+      db.close();
+    }
+  };
+
+  afterEach(() => fs.rmSync(path.join(h.pkcDataPath, 'communities'), { recursive: true, force: true }));
+
+  it('defaults to quitting before the RPC can migrate an older board on automatic relaunch', async () => {
+    withBoard(52);
+    const { becomeReady, currentWindow } = await loadMain('linux');
+    expect(h.state.startRpc).not.toHaveBeenCalled();
+    await becomeReady();
+    expect(h.state.backupPrompt).toHaveBeenCalledWith(expect.objectContaining({ defaultId: 0, cancelId: 0, detail: expect.stringContaining(h.pkcDataPath) }));
+    expect(h.state.quit).toHaveBeenCalledOnce();
+    expect(h.state.startKubo).not.toHaveBeenCalled();
+    expect(h.state.startRpc).not.toHaveBeenCalled();
+    expect(currentWindow()).toBeUndefined();
+  });
+
+  it('starts the server only after a host confirms the backup', async () => {
+    withBoard(49);
+    const { becomeReady } = await loadMain('win32');
+    h.state.backupPrompt.mockReturnValue(1);
+    await becomeReady();
+    expect(h.state.backupPrompt).toHaveBeenCalledBefore(h.state.startKubo);
+    expect(h.state.backupPrompt).toHaveBeenCalledBefore(h.state.startRpc);
+    expect(h.state.startRpc).toHaveBeenCalledOnce();
+  });
+
+  it.each([undefined, 53])('skips the prompt when no upgrade is needed (version %s)', async (version) => {
+    if (version) {
+      withBoard(version);
+      const dir = path.join(h.pkcDataPath, 'communities');
+      fs.mkdirSync(path.join(dir, 'deleted'));
+      fs.writeFileSync(path.join(dir, 'board.bso.lock.db'), 'lock');
+      fs.writeFileSync(path.join(dir, '.DS_Store'), 'Finder metadata');
+    }
+    const { becomeReady } = await loadMain('linux');
+    await becomeReady();
+    expect(h.state.backupPrompt).not.toHaveBeenCalled();
+    expect(h.state.startRpc).toHaveBeenCalledOnce();
+  });
 });
 
 describe('main window lifecycle', () => {

@@ -8,8 +8,9 @@ import { getNodeReachability } from './node-reachability.js';
 import isDev from 'electron-is-dev';
 import fs from 'fs';
 import path from 'path';
-import startIpfs from './start-ipfs.js';
-import './start-pkc-rpc.js';
+import startIpfs, { startIpfsAutoRestart } from './start-ipfs.js';
+import { startPkcRpcAutoRestart } from './start-pkc-rpc.js';
+import { needsBoardBackup } from './board-upgrade.js';
 import { createFakeUserAgent } from './user-agent.js';
 import { URL, fileURLToPath } from 'node:url';
 import contextMenu from 'electron-context-menu';
@@ -383,6 +384,21 @@ const setDevDockIcon = () => {
 };
 
 app.whenReady().then(() => {
+  if (needsBoardBackup(pkcDataPath)) {
+    const choice = dialog.showMessageBoxSync({
+      type: 'warning',
+      message: 'Back up your local boards before upgrading',
+      detail: `The database upgrade can permanently delete posts, their replies, edits and moderation records. Quit all apps sharing this node and copy the entire folder below to a safe location. Account exports do not include board data.\n\n${pkcDataPath}`,
+      buttons: ['Quit to back up', 'I have a backup, continue'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+    if (choice !== 1) return app.quit();
+  }
+  startIpfsAutoRestart();
+  startPkcRpcAutoRestart();
+
   // Set app name and dock icon for development mode on macOS
   if (process.platform === 'darwin' && isDev) {
     app.setName('5chan');

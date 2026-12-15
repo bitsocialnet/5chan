@@ -29,7 +29,7 @@ try {
   fs.writeFileSync(pkcRpcAuthKeyPath, pkcRpcAuthKey);
 }
 
-const startPkcRpcAutoRestart = async () => {
+export const startPkcRpcAutoRestart = () => {
   let pendingStart = false;
   const start = async () => {
     if (pendingStart) {
@@ -53,4 +53,3 @@ const startPkcRpcAutoRestart = async () => {
     start();
   }, 1000);
 };
-startPkcRpcAutoRestart();

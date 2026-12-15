@@ -59,7 +59,8 @@ const loadStartIpfs = async ({ isDev = false, behavior }) => {
   vi.doMock('./pkc-paths.js', () => ({ getPkcDataPath: () => '/fake/data' }));
 
   exitListenersBefore = process.listeners('exit');
-  const { default: startIpfs } = await import('./start-ipfs.js');
+  const { default: startIpfs, startIpfsAutoRestart } = await import('./start-ipfs.js');
+  startIpfsAutoRestart();
   await flush();
   startIpfs.onError = vi.fn();
   check.mockImplementation(async () => false);

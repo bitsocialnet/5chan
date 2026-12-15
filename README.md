@@ -43,11 +43,11 @@ Directory voting pages are planned for each slot on 5chan. These pages will list
 ## Downloads
 
 > [!WARNING]
-> **Hosting a board on desktop?** Stop all apps sharing the node and back up the entire PKC data directory **before installing or launching the update**. On Windows, running `Setup.exe` can launch the app automatically. Database version 53 permanently removes invalid posts and edits and records with duplicate signatures. [Databases older than version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177) also lose old-format posts, their replies and affected edits and moderation records. The automatic backup is deleted on success. Databases older than version 37 need the extra step below.
+> **Hosting a board on desktop?** Stop all apps sharing the node and back up the entire PKC data directory **before installing or launching the update**. On Windows, running `Setup.exe` can launch the app automatically. Database version 53 permanently removes invalid posts and edits and records with duplicate signatures. When a post or reply is removed, even valid replies beneath it are lost. [Databases older than version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177) also lose old-format posts, their replies and affected edits and moderation records. The automatic backup is deleted on success. Databases older than version 37 need the extra step below.
 >
 > [Databases older than version 50](https://github.com/pkcprotocol/pkc-js/pull/640) also lose posts, replies, edits and moderation records signed for a different `.eth` name, along with their entire reply chains. Any bans imposed by those deleted moderation records end.
 >
-> The default directory is `~/Library/Application Support/pkc` on macOS, `%LOCALAPPDATA%\pkc\Data` on Windows, and `~/.local/share/pkc` on Linux (`$XDG_DATA_HOME/pkc` if configured). Account exports omit local board data.
+> The default directory is `~/Library/Application Support/pkc` on macOS, `%LOCALAPPDATA%\pkc\Data` on Windows, and `~/.local/share/pkc` on Linux (`$XDG_DATA_HOME/pkc` if configured). Account exports omit local board data. If 5chan restarts after an update and prompts you to back up, choose **Quit to back up** before copying the folder. Reopen 5chan once you have a backup.
 
 <details>
 <summary>Extra step for databases older than version 37</summary>

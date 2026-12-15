@@ -200,7 +200,7 @@ const startIpfs = async () => {
 const DefaultExport = {};
 export default DefaultExport;
 
-const startIpfsAutoRestart = async () => {
+export const startIpfsAutoRestart = () => {
   let pendingStart = false;
   const start = async () => {
     if (pendingStart) {
@@ -229,4 +229,3 @@ const startIpfsAutoRestart = async () => {
     start();
   }, 1000);
 };
-startIpfsAutoRestart();
