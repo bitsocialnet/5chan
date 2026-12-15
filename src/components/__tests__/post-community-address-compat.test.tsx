@@ -287,7 +287,7 @@ vi.mock('../../hooks/use-comment-media-info', () => ({
       ? {
           patternThumbnailUrl: link.includes('youtube.com') ? 'https://img.youtube.com/vi/abc123/maxresdefault.jpg' : undefined,
           type: link.includes('youtube.com') ? 'iframe' : 'image',
-          url: link,
+          url: new URL(link).href,
         }
       : undefined,
 }));
@@ -327,12 +327,30 @@ vi.mock('../../hooks/use-board-pseudonymity-mode', () => ({
 }));
 
 vi.mock('../comment-content/comment-content', () => ({
-  default: ({ comment }: { comment?: TestComment }) => createElement('div', { 'data-testid': 'comment-content' }, comment?.cid ?? 'missing'),
+  default: ({ appendContent, comment }: { appendContent?: React.ReactNode; comment?: TestComment }) =>
+    createElement('div', { 'data-testid': 'comment-content' }, comment?.cid ?? 'missing', appendContent),
 }));
 
 vi.mock('../comment-media/comment-media', () => ({
-  default: ({ spoilerThumbnail }: { spoilerThumbnail?: string }) =>
-    createElement('div', { 'data-testid': 'comment-media', 'data-spoiler-thumbnail': spoilerThumbnail }, 'media'),
+  default: ({
+    commentMediaInfo,
+    onMediaLoadFailureChange,
+    spoilerThumbnail,
+  }: {
+    commentMediaInfo: { url: string };
+    onMediaLoadFailureChange?: (url: string) => void;
+    spoilerThumbnail?: string;
+  }) =>
+    createElement(
+      'div',
+      {
+        'data-testid': 'comment-media',
+        'data-spoiler-thumbnail': spoilerThumbnail,
+        onClick: () => onMediaLoadFailureChange?.(commentMediaInfo.url),
+      },
+      'media',
+    ),
+  MediaLoadFailureInfo: ({ url }: { url: string }) => createElement('a', { 'data-testid': 'media-failure', href: url }),
 }));
 
 vi.mock('../edit-menu/edit-menu', () => ({
@@ -590,6 +608,23 @@ describe('post community address compatibility', () => {
     expect(document.body.querySelector('a[href="/mu"]')?.textContent).toContain('Board: mu');
     expect(container.querySelector('[data-testid="comment-media"]')).toBeTruthy();
     expect(container.textContent).toContain('reply-1');
+  });
+
+  it('shows mobile load failures for normalized post and reply URLs, then hides stale failures', async () => {
+    const post = makeLegacyThread();
+    const reply = post.replies?.pages?.new.comments?.[0];
+    if (!reply) throw new Error('missing fixture reply');
+    post.link = 'https://example.com/my photo.jpg';
+    reply.link = 'https://EXAMPLE.COM/café.jpg';
+    await renderWithRoute(createElement(PostMobile, { post }));
+    const files = container.querySelectorAll<HTMLElement>('[data-testid="comment-media"]');
+    expect(files).toHaveLength(2);
+    await act(async () => files.forEach((file) => file.click()));
+    const failedLinks = () => Array.from(container.querySelectorAll('[data-testid="media-failure"]'), (link) => link.getAttribute('href'));
+    expect(failedLinks()).toEqual(['https://example.com/my%20photo.jpg', 'https://example.com/caf%C3%A9.jpg']);
+
+    await renderWithRoute(createElement(PostMobile, { post: { ...post, link: 'https://example.com/replacement.jpg' } }));
+    expect(failedLinks()).toEqual(['https://example.com/caf%C3%A9.jpg']);
   });
 
   it.each([

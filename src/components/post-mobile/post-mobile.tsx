@@ -11,6 +11,7 @@ import { CommentMediaInfo, getCommentFileCount, getCommentGalleryMediaInfos } fr
 import { getTextColorForBackground, hashStringToColor } from '../../lib/utils/post-utils';
 import { getFormattedDate, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { isPendingApprovalAwaiting } from '../../lib/utils/pending-approval-moderation';
+import { parseHttpUrl } from '../../lib/utils/url-utils';
 import { isAllView, isModQueueView, isModView, isPendingPostView, isPostPageView, isSearchView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { formatUserIDForDisplay } from '../../lib/utils/string-utils';
 import { hasTripcodeProof, stripTripcodeProof } from '../../lib/utils/tripcode-utils';
@@ -83,6 +84,10 @@ const RepliesFooter = ({ hasMore, loadingString }: { hasMore: boolean; loadingSt
 
 // Store scroll position for replies virtuoso across navigations
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
+
+// Media reports the browser-normalized URL. Ignore failures from links the post no longer uses.
+const getMediaLoadFailureInfo = (failedUrl?: string, link?: string) =>
+  failedUrl && link && failedUrl === parseHttpUrl(link)?.href ? <MediaLoadFailureInfo url={failedUrl} /> : undefined;
 
 const PostInfoAndMedia = ({
   onMediaLoadFailureChange,
@@ -568,7 +573,7 @@ const Reply = ({
     />
   ) : undefined;
   const [failedMediaUrl, setFailedMediaUrl] = useState<string | undefined>();
-  const mediaLoadFailureInfo = failedMediaUrl && failedMediaUrl === post?.link ? <MediaLoadFailureInfo url={failedMediaUrl} /> : undefined;
+  const mediaLoadFailureInfo = getMediaLoadFailureInfo(failedMediaUrl, post?.link);
 
   return (
     <div className={`${styles.replyMobile} ${disableDeferredLayout ? styles.pretextVirtualizedReply : ''}`}>
@@ -727,7 +732,7 @@ const PostMobile = ({
     />
   ) : undefined;
   const [failedMediaUrl, setFailedMediaUrl] = useState<string | undefined>();
-  const mediaLoadFailureInfo = failedMediaUrl && failedMediaUrl === resolvedPost?.link ? <MediaLoadFailureInfo url={failedMediaUrl} /> : undefined;
+  const mediaLoadFailureInfo = getMediaLoadFailureInfo(failedMediaUrl, resolvedPost?.link);
 
   // Author-deleted replies are hidden from thread replies, and moderator removals from everyone but their author.
   const filteredReplies = useMemo(() => filterRepliesForDisplay(freshRepliesForRender, isOwnReply), [freshRepliesForRender, isOwnReply]);
