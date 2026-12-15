@@ -413,6 +413,19 @@ describe('media-utils', () => {
     expect(testState.fetchMock).not.toHaveBeenCalled();
   });
 
+  it('keeps pasted HTTP paths the post form accepts, without accepting credentials', () => {
+    expect(getCommentMediaInfo({ link: 'https://example.com/my photo.jpg' })).toMatchObject({
+      url: 'https://example.com/my%20photo.jpg',
+      type: 'image',
+    });
+    expect(getCommentMediaInfo({ link: 'https://example.com/path\\clip', linkHtmlTagName: 'video' })).toMatchObject({
+      url: 'https://example.com/path/clip',
+      type: 'video',
+    });
+    expect(getCommentMediaInfo({ link: 'https://user:pass@example.com/my photo.jpg' })).toBeUndefined();
+    expect(testState.fetchMock).not.toHaveBeenCalled();
+  });
+
   it('resolves relative board thumbnails without bypassing the thumbnail restrictions', () => {
     const link = 'https://example.com/articles/post';
     const thumbnail = (thumbnailUrl: string) => getCommentMediaInfo({ link, thumbnailUrl })?.thumbnail;

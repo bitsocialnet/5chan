@@ -429,8 +429,15 @@ const fetchWebpageThumbnail = async (url: string): Promise<string | undefined> =
 };
 
 export const getCommentMediaInfo = (comment?: Comment): CommentMediaInfo | undefined => {
-  if (!comment?.link) return;
-  const { mediaType, mediaUrl, thumbnailUrl } = getCommentMedia(comment);
+  if (typeof comment?.link !== 'string' || !comment.link) return;
+  // The post form accepts browser-style paths such as "my photo.jpg". Canonicalize
+  // these before classification so the shared URL and credential checks still apply.
+  const { link, linkHtmlTagName } = comment;
+  const { mediaType, mediaUrl, thumbnailUrl } = getCommentMedia({
+    link: /[ \\]/.test(link) ? parseHttpUrl(link)?.href : link,
+    linkHtmlTagName,
+    thumbnailUrl: comment.thumbnailUrl,
+  });
   const linkInfo = mediaUrl && getLinkMediaInfo(mediaUrl, mediaType);
   if (!linkInfo) return;
 
