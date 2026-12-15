@@ -89,8 +89,6 @@ jobs:
           done
       - name: Download IPFS and set permissions
         run: BUILD_ARCH=${{ matrix.arch }} node electron/download-ipfs && sudo chmod +x bin/linux/ipfs
-      - name: Build React app
-        run: CI='' NODE_ENV=production yarn build
       - name: Build Electron app for Linux (arm64)
         if: matrix.arch == 'arm64'
         run: yarn electron:build:linux:arm64
@@ -104,6 +102,13 @@ jobs:
           APPIMAGE_PATH=$(find out/make/AppImage -name '*.AppImage' | head -n 1)
           [ -n "$APPIMAGE_PATH" ] || exit 1
           cp "$APPIMAGE_PATH" "release-assets/5chan-${VERSION}-${{ matrix.arch }}.AppImage"
+      # Electron rebuilds build/. Apply the web settings after packaging and before signing the HTML archive.
+      - name: Build web release
+        if: matrix.arch == 'x64'
+        env:
+          VITE_FORGE_RPC_URL: ${{ vars.VITE_FORGE_RPC_URL }}
+          VITE_FORGE_RPC_TURNSTILE_SITEKEY: ${{ vars.VITE_FORGE_RPC_TURNSTILE_SITEKEY }}
+        run: CI='' NODE_ENV=production yarn build
       - name: Create static HTML release archive
         if: matrix.arch == 'x64'
         env:
