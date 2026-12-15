@@ -438,7 +438,13 @@ export const getCommentMediaInfo = (comment?: Comment): CommentMediaInfo | undef
   if (isThumbnailDomainBlacklisted(linkInfo.url)) {
     return { ...linkInfo, thumbnail: undefined, patternThumbnailUrl: undefined, linkWidth, linkHeight };
   }
-  const thumbnail = thumbnailUrl && getAllowedThumbnailUrl(thumbnailUrl, linkInfo.url);
+  // Communities can supply relative thumbnails. Resolve them before applying
+  // the same media validation as absolute URLs, including the SVG exclusion.
+  const raw = comment.thumbnailUrl;
+  const relative = !thumbnailUrl && typeof raw === 'string' && raw && !/^[a-z][a-z\d+.-]*:|[\s\\]/i.test(raw);
+  const thumbnail = relative
+    ? getCommentMedia({ thumbnailUrl: getAllowedThumbnailUrl(raw, linkInfo.url) }).thumbnailUrl
+    : thumbnailUrl && getAllowedThumbnailUrl(thumbnailUrl, linkInfo.url);
   return { ...linkInfo, thumbnail: thumbnail || linkInfo.thumbnail, linkWidth, linkHeight };
 };
 

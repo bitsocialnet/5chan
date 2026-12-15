@@ -43,9 +43,29 @@ Directory voting pages are planned for each slot on 5chan. These pages will list
 ## Downloads
 
 > [!WARNING]
-> **Hosting a board on desktop?** Stop all apps sharing the node and back up the entire `pkc` data directory before the first launch. Database version 53 permanently removes invalid posts and edits and records with duplicate signatures. [Databases older than version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177) also lose old-format posts, their replies and affected edits and moderation records. The automatic backup is deleted on success. For databases older than version 37, keep the backup untouched and upgrade the working directory with pkc-js 0.0.171 before opening that same directory with 0.0.187.
+> **Hosting a board on desktop?** Stop all apps sharing the node and back up the entire PKC data directory **before installing or launching the update**. On Windows, running `Setup.exe` can launch the app automatically. Database version 53 permanently removes invalid posts and edits and records with duplicate signatures. [Databases older than version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177) also lose old-format posts, their replies and affected edits and moderation records. The automatic backup is deleted on success. Databases older than version 37 need the extra step below.
 >
 > The default directory is `~/Library/Application Support/pkc` on macOS, `%LOCALAPPDATA%\pkc\Data` on Windows, and `~/.local/share/pkc` on Linux (`$XDG_DATA_HOME/pkc` if configured). Account exports omit local board data.
+
+<details>
+<summary>Extra step for databases older than version 37</summary>
+
+Keep your backup untouched. Use [Bitsocial CLI 0.22.0](https://github.com/bitsocialnet/bitsocial-cli/tree/v0.22.0#bitsocial-community-start-addresses), which includes pkc-js 0.0.171, to start each affected community once. This puts the community online. With Node 22.24.0, run the following in a terminal, replacing the quoted path with the absolute path of your **working** PKC directory.
+
+```sh
+npx --package=@bitsocial/bitsocial-cli@0.22.0 bitsocial daemon --pkcOptions.dataPath "/path/to/pkc"
+```
+
+In a second terminal, list the communities. Replace ADDRESS with a listed address and repeat the start command for each affected community that is stopped.
+
+```sh
+npx --package=@bitsocial/bitsocial-cli@0.22.0 bitsocial community list -q
+npx --package=@bitsocial/bitsocial-cli@0.22.0 bitsocial community start ADDRESS
+```
+
+If any start fails or a community is missing, stop here and keep the backup. After all affected communities start successfully, press Ctrl+C in the daemon terminal and wait for shutdown. Use that same working directory with the updated desktop app.
+
+</details>
 
 - **Web version**: https://5chan.app (also available on https://5chan.eth using [Freedom Browser](https://freedom.baby/) or Brave/IPFS Companion)
 - **Desktop version** (full P2P bitsocial node, seeds automatically): Available for Mac/Windows/Linux, [download from the release page](https://github.com/bitsocialnet/5chan/releases/latest)

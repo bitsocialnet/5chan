@@ -413,6 +413,18 @@ describe('media-utils', () => {
     expect(testState.fetchMock).not.toHaveBeenCalled();
   });
 
+  it('resolves relative board thumbnails without bypassing the thumbnail restrictions', () => {
+    const link = 'https://example.com/articles/post';
+    const thumbnail = (thumbnailUrl: string) => getCommentMediaInfo({ link, thumbnailUrl })?.thumbnail;
+    expect(thumbnail('/thumb.jpg')).toBe('https://example.com/thumb.jpg');
+    expect(thumbnail('thumb.jpg')).toBe('https://example.com/articles/thumb.jpg');
+    expect(thumbnail('//cdn.example.com/thumb.jpg')).toBe('https://cdn.example.com/thumb.jpg');
+    for (const url of ['//127.0.0.1/t.png', '/t.%73vg', '/t.svgz', '//user:pass@cdn.example.com/t.png', 'http://example.com/t.png', '/%xx', '/bad name']) {
+      expect(thumbnail(url)).toBeUndefined();
+    }
+    expect(testState.fetchMock).not.toHaveBeenCalled();
+  });
+
   it('keeps GIFs, embeds and query formats and rejects invalid media and unsafe thumbnails', () => {
     testState.canEmbedHosts = new Set(['www.youtube.com']);
     expect(getCommentCoverMediaInfo({ link: 'https://cdn.example.com/drawing.svg', linkHtmlTagName: 'img' })?.type).toBe('webpage');
