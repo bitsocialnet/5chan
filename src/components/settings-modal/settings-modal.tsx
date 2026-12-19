@@ -1,12 +1,10 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useAccount, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import styles from './settings-modal.module.css';
 import LazySection, { createSectionLoader } from './lazy-section';
 import { P2P_STATS_SECTION_ID, shouldShowP2PSettingsSection } from '../../lib/p2p-runtime';
-import { getReviewableSettingsUpgrades, getSettingsUpgradeKey, type SettingsUpgradeAccount } from '../../lib/settings-upgrades';
-import useSettingsUpgradeReviewStore from '../../stores/use-settings-upgrade-review-store';
 import { getSettingsSectionPath } from '../../lib/utils/route-utils';
 import { MD5_FILTER_SECTION_ID } from '../../lib/utils/image-filter-utils';
 
@@ -52,24 +50,12 @@ const hashToSection = (hash: string, sectionIds = allSectionIds): string | null 
 const SettingsModal = () => {
   const { t } = useTranslation();
   const account = useAccount();
-  const pkcRpc = usePkcRpcSettings();
   const { hash: locationHash, pathname, search, state } = useLocation();
   const navigate = useNavigate();
-  const hiddenReviewUpgradeKeys = useSettingsUpgradeReviewStore((state) => state.hiddenReviewUpgradeKeys);
-  const reviewUpgradeKeys = useSettingsUpgradeReviewStore((state) => state.reviewUpgradeKeys);
   const legacyHashSection = locationHash.slice(1);
   const querySection = new URLSearchParams(search).get('section') ?? '';
   const sectionIds = useMemo(() => (shouldShowP2PSettingsSection(account) ? [...allSectionIds, P2P_STATS_SECTION_ID] : allSectionIds), [account]);
   const routeSection = hashToSection(querySection || legacyHashSection, sectionIds);
-  const settingsUpgradeKeys = useMemo(() => {
-    if (!account || pkcRpc?.state === 'connected') return [];
-
-    const settingsUpgradeAccount = account as SettingsUpgradeAccount;
-    return getReviewableSettingsUpgrades(settingsUpgradeAccount).map((upgrade) => getSettingsUpgradeKey(settingsUpgradeAccount, upgrade));
-  }, [account, pkcRpc?.state]);
-  const visibleSettingsUpgradeKeys = settingsUpgradeKeys.filter((upgradeKey) => !hiddenReviewUpgradeKeys.includes(upgradeKey));
-  const showSettingsUpgradeReview = visibleSettingsUpgradeKeys.length > 0;
-
   const closeModal = useCallback(() => {
     const newPath = pathname.replace(/\/settings$/, '');
     navigate(getSettingsSectionPath(newPath, null, search), { state });
@@ -149,10 +135,6 @@ const SettingsModal = () => {
       setExpandedSections(new Set(sectionIds));
       navigate(getSettingsSectionPath(pathname, null, search), { replace: true, state });
     }
-  };
-
-  const handleReviewSettingsUpgrades = () => {
-    reviewUpgradeKeys(visibleSettingsUpgradeKeys);
   };
 
   const handleKeyDown = (handler: () => void) => (e: React.KeyboardEvent) => {
@@ -284,16 +266,6 @@ const SettingsModal = () => {
               </Suspense>
             )}
           </>
-        )}
-        {showSettingsUpgradeReview && (
-          <output className={styles.settingsUpgradeNotice} aria-live='polite' data-testid='settings-upgrade-review-banner'>
-            <span>{t('settings_upgrade_review_notice')}</span>
-            {' ['}
-            <button type='button' tabIndex={0} onClick={handleReviewSettingsUpgrades} onKeyDown={handleKeyDown(handleReviewSettingsUpgrades)}>
-              {t('settings_upgrade_review_button')}
-            </button>
-            {']'}
-          </output>
         )}
       </dialog>
     </>

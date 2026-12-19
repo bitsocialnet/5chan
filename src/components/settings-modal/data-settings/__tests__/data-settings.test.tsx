@@ -8,7 +8,7 @@ import DataSettings from '../data-settings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
-const LEGACY_DEFAULT_HTTP_ROUTERS = ['https://routing.lol', 'https://peers.pleb.bot', 'https://peers.plebpubsub.xyz', 'https://peers.forumindex.com'];
+const DEFAULT_HTTP_ROUTERS = ['https://peers.pleb.bot', 'https://routing.lol', 'https://routerofbitsocial.xyz', 'https://bsotracker.online'];
 
 const hookMocks = vi.hoisted(() => ({
   deleteAccount: vi.fn(),
@@ -511,14 +511,14 @@ describe('DataSettings', () => {
     expect(hookMocks.importAccount).toHaveBeenCalledOnce();
     const importedPayload = JSON.parse(hookMocks.importAccount.mock.calls[0][0]);
     expect(importedPayload.account.subscriptions).toEqual(['business.bso', 'music-posting.bso']);
-    expect(importedPayload.account.pkcOptions.httpRoutersOptions).toEqual(LEGACY_DEFAULT_HTTP_ROUTERS);
+    expect(importedPayload.account.pkcOptions.httpRoutersOptions).toEqual(DEFAULT_HTTP_ROUTERS);
     expect(hookMocks.setActiveAccount).toHaveBeenCalledWith('Imported');
     expect(alertSpy).toHaveBeenCalledWith('backup_imported');
     expect(getLocationText()).toBe('/subs/settings?section=advanced-settings');
     expect(reloadMock).not.toHaveBeenCalled();
     expect(importedPayload.account.pkcOptions).toEqual(
       expect.objectContaining({
-        httpRoutersOptions: LEGACY_DEFAULT_HTTP_ROUTERS,
+        httpRoutersOptions: DEFAULT_HTTP_ROUTERS,
         libp2pJsClientsOptions: [{ key: 'libp2pjs' }],
       }),
     );
