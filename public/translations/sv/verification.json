@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Varje forum väljer sina egna kontroller. Vissa körs automatiskt eller kan hoppas över.",
+  "verification_approval": "Kan kräva godkännande av en moderator",
+  "verification_attempt_limit": "Gräns för misslyckade CAPTCHA-försök",
+  "verification_no_edits": "Redigering inaktiverad",
+  "verification_thread_spam": "Skräppostkontroll av nya trådar",
+  "verification_reply_spam": "Skräppostkontroll av svar",
+  "verification_ai": "AI-moderering",
+  "verification_flags": "Verifiering av flagga",
+  "verification_question": "Fråga",
+  "verification_math": "Räkneuppgift",
+  "verification_allowlist": "Lista över godkända skribenter",
+  "verification_blocklist": "Lista över blockerade skribenter",
+  "verification_word_filter": "Ordfilter",
+  "verification_skipped": "Gäller inte här",
+  "verification_pattern": "Mönstermatchning",
+  "verification_board_challenges": "Det här forumet använder {{count}} utmaningar",
+  "verification_board_challenges_one": "Det här forumet använder {{count}} utmaning",
+  "verification_post_hint": "Vissa körs automatiskt eller kan hoppas över."
+}

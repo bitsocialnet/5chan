@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC מפעיל את 5chan Board Manager באופן אוטומטי וללא תשלום. לוחות נוספים וניהול תוכן באמצעות בינה מלאכותית דורשים תוכנית בתשלום.",
   "forge_board_limit": "הגעת למגבלת הלוחות.",
   "manage_on_forge": "קישור הלוחות שלי ל־Forge RPC",
-  "create_board_defaults_tip_forge": "ללא הצבעות, שרשורים חדשים דורשים תמונה, מזהי המפרסמים משתנים בכל שרשור, עריכת תגובות מושבתת."
+  "create_board_defaults_tip_forge": "ללא הצבעות, שרשורים חדשים דורשים תמונה, מזהי המפרסמים משתנים בכל שרשור, עריכת תגובות מושבתת.",
+  "verification": "אימות",
+  "verification_unknown": "לא זמין"
 }

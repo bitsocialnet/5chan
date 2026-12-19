@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Κάθε πίνακας επιλέγει τους δικούς του ελέγχους. Ορισμένοι γίνονται αυτόματα ή ενδέχεται να παραλειφθούν.",
+  "verification_approval": "Ίσως χρειαστεί έγκριση συντονιστή",
+  "verification_attempt_limit": "Όριο αποτυχημένων προσπαθειών CAPTCHA",
+  "verification_no_edits": "Η επεξεργασία είναι απενεργοποιημένη",
+  "verification_thread_spam": "Έλεγχος για spam σε νέα νήματα",
+  "verification_reply_spam": "Έλεγχος για spam στις απαντήσεις",
+  "verification_ai": "Συντονισμός με τεχνητή νοημοσύνη",
+  "verification_flags": "Επαλήθευση σημαίας",
+  "verification_question": "Ερώτηση",
+  "verification_math": "Μαθηματική ερώτηση",
+  "verification_allowlist": "Λίστα εγκεκριμένων συντακτών",
+  "verification_blocklist": "Λίστα αποκλεισμένων συντακτών",
+  "verification_word_filter": "Φίλτρο λέξεων",
+  "verification_skipped": "Δεν ισχύει εδώ",
+  "verification_pattern": "Αντιστοίχιση μοτίβων",
+  "verification_board_challenges": "Αυτός ο πίνακας χρησιμοποιεί {{count}} δοκιμασίες",
+  "verification_board_challenges_one": "Αυτός ο πίνακας χρησιμοποιεί {{count}} δοκιμασία",
+  "verification_post_hint": "Ορισμένες εκτελούνται αυτόματα ή ενδέχεται να παραλειφθούν."
+}

@@ -1,0 +1,20 @@
+{
+  "verification_hint": "تختار كل لوحة فحوصاتها الخاصة. تُجرى بعض الفحوصات تلقائيًا أو قد يتم تخطيها.",
+  "verification_approval": "قد يتطلب موافقة المشرف",
+  "verification_attempt_limit": "حدّ محاولات CAPTCHA الفاشلة",
+  "verification_no_edits": "التعديل معطّل",
+  "verification_thread_spam": "فحص المواضيع الجديدة بحثًا عن رسائل مزعجة",
+  "verification_reply_spam": "فحص الردود بحثًا عن رسائل مزعجة",
+  "verification_ai": "الإشراف بالذكاء الاصطناعي",
+  "verification_flags": "التحقق من العَلَم",
+  "verification_question": "سؤال",
+  "verification_math": "مسألة حسابية",
+  "verification_allowlist": "قائمة الكتّاب المسموح لهم بالنشر",
+  "verification_blocklist": "قائمة الكتّاب المحظورين",
+  "verification_word_filter": "فلتر الكلمات",
+  "verification_skipped": "لا ينطبق هنا",
+  "verification_pattern": "مطابقة الأنماط",
+  "verification_board_challenges": "عدد تحديات هذه اللوحة هو {{count}}",
+  "verification_board_challenges_one": "عدد تحديات هذه اللوحة هو {{count}}",
+  "verification_post_hint": "تُجرى بعض الفحوصات تلقائيًا أو قد يتم تخطيها."
+}

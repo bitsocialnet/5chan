@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC 会自动免费运行 5chan Board Manager。创建更多板块和使用 AI 审核需要付费套餐。",
   "forge_board_limit": "已达到板块数量上限。",
   "manage_on_forge": "将我的板块关联到 Forge RPC",
-  "create_board_defaults_tip_forge": "无投票，新主题必须附带图片，发帖者 ID 在每个主题中各不相同，评论编辑已禁用。"
+  "create_board_defaults_tip_forge": "无投票，新主题必须附带图片，发帖者 ID 在每个主题中各不相同，评论编辑已禁用。",
+  "verification": "验证",
+  "verification_unknown": "暂无信息"
 }

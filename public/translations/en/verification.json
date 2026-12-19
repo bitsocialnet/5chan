@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Each board chooses its own checks. Some run automatically or may be skipped.",
+  "verification_approval": "May require mod approval",
+  "verification_attempt_limit": "Failed CAPTCHA limit",
+  "verification_no_edits": "Edits disabled",
+  "verification_thread_spam": "Spam check for new threads",
+  "verification_reply_spam": "Spam check for replies",
+  "verification_ai": "AI moderation",
+  "verification_flags": "Flag verification",
+  "verification_question": "Question",
+  "verification_math": "Math question",
+  "verification_allowlist": "Author allowlist",
+  "verification_blocklist": "Author blocklist",
+  "verification_word_filter": "Word filter",
+  "verification_skipped": "Doesn’t apply here",
+  "verification_pattern": "Pattern match",
+  "verification_board_challenges": "This board uses {{count}} challenges",
+  "verification_board_challenges_one": "This board uses {{count}} challenge",
+  "verification_post_hint": "Some run automatically or may be skipped."
+}

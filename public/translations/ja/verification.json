@@ -1,0 +1,20 @@
+{
+  "verification_hint": "掲示板ごとに確認項目を設定しています。一部の確認は自動で行われたり、省略されたりします。",
+  "verification_approval": "モデレーターの承認が必要な場合があります",
+  "verification_attempt_limit": "CAPTCHAの失敗回数制限",
+  "verification_no_edits": "編集不可",
+  "verification_thread_spam": "新規スレッドのスパムチェック",
+  "verification_reply_spam": "返信のスパムチェック",
+  "verification_ai": "AIモデレーション",
+  "verification_flags": "旗の認証",
+  "verification_question": "質問",
+  "verification_math": "計算問題",
+  "verification_allowlist": "投稿許可リスト",
+  "verification_blocklist": "投稿者のブロックリスト",
+  "verification_word_filter": "単語フィルター",
+  "verification_skipped": "今回は対象外",
+  "verification_pattern": "パターン照合",
+  "verification_board_challenges": "この掲示板には{{count}}件のチャレンジがあります",
+  "verification_board_challenges_one": "この掲示板には{{count}}件のチャレンジがあります",
+  "verification_post_hint": "一部の確認は自動で行われたり、省略されたりします。"
+}

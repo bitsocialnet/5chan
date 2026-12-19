@@ -549,6 +549,14 @@ const renderNavigablePostForm = async (initialEntry: string) => {
   await flushEffects();
 };
 
+const toggleVerification = async (open: boolean) => {
+  const details = container.querySelector<HTMLDetailsElement>('table details')!;
+  await act(async () => {
+    details.open = open;
+    details.dispatchEvent(new Event('toggle'));
+  });
+};
+
 const clickByText = async (scope: ParentNode, text: string, index = 0) => {
   const button = Array.from(scope.querySelectorAll('button')).filter((candidate) => candidate.textContent === text)[index] as HTMLButtonElement | undefined;
   await act(async () => {
@@ -737,6 +745,103 @@ describe('PostForm', () => {
 
     expect(container.textContent).toContain('thread_archived');
     expect(container.textContent).toContain('may_not_reply');
+  });
+
+  it('previews the selected board’s ordered checks without starting a publication or opening challenge content', async () => {
+    testState.communities['music-posting.bso'] = {
+      challenges: [
+        { type: 'url/iframe', description: 'Custom <script>check</script>', challenge: 'https://example.org/private', pendingApproval: true },
+        { type: 'text/plain', description: 'Moderate Bitsocial publications with AI.', exclude: [{ publicationType: { post: true } }] },
+        { type: 'text/plain', description: 'Custom <script>check</script>', exclude: [{ publicationType: { post: true }, postCount: 5 }] },
+      ],
+    };
+    testState.communities['mod.bso'] = { challenges: [] };
+    await renderPostForm('/all');
+    await clickByText(container, 'start_new_thread');
+    expect(container.textContent).not.toContain('verification');
+    const select = container.querySelector<HTMLSelectElement>('select[aria-label="board"]')!;
+    await dispatchChange(select, 'music-posting.bso');
+    const summary = container.querySelector('table summary')!;
+    expect(summary.closest('tr')?.cells[0].textContent).toBe('verification');
+    expect(summary.textContent).toBe('verification_board_challenges:3 [show]');
+    expect(container.querySelector('ol')).toBeNull();
+    await toggleVerification(true);
+    expect(summary.textContent).toBe('verification_board_challenges:3 [hide]');
+    expect(Array.from(container.querySelectorAll('ol li'), (item) => item.textContent)).toEqual([
+      'Custom <script>check</script> (verification_approval)',
+      'verification_ai (verification_skipped)',
+      'Custom <script>check</script>',
+    ]);
+    expect(container.querySelector('ol script, iframe')).toBeNull();
+    expect(container.innerHTML).not.toContain('example.org/private');
+    expect(container.querySelector('details a')).toBeNull();
+    expect(container.querySelector('details')?.textContent).toContain('verification_post_hint');
+
+    await dispatchChange(select, 'mod.bso');
+    expect(container.querySelector('ol')).toBeNull();
+    expect(container.textContent).toContain('verification_board_challenges:0');
+    expect(container.querySelector('details')).toBeNull();
+    await dispatchChange(select, 'music-posting.bso');
+    expect(container.querySelector('details')?.open).toBe(false);
+    expect(container.querySelector('ol')).toBeNull();
+    expect(testState.publishPostMock).not.toHaveBeenCalled();
+    expect(testState.precheckMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the same editor usable while the verification preview suspends', async () => {
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    testState.communities['music-posting.bso'] = { challenges: [{ type: 'text/plain', description: 'Question' }] };
+    const verification = await import('../../board-verification');
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const preview = vi.spyOn(verification, 'PostingVerification').mockImplementation(() => {
+      throw pending;
+    });
+    await renderPostForm('/mu/thread/thread-cid');
+    await clickByText(container, 'post_a_reply');
+    const editor = container.querySelector('textarea')!;
+    try {
+      expect(container.querySelector('table [data-testid="loading-ellipsis"]')?.closest('tr')?.textContent).toBe('verificationloading');
+      await dispatchInput(editor, 'Still typing');
+    } finally {
+      preview.mockRestore();
+      await act(async () => finish());
+    }
+    expect(container.querySelector('textarea')).toBe(editor);
+    expect(editor.value).toBe('Still typing');
+    expect(container.querySelector('summary')?.textContent).toBe('verification_board_challenges:1 [show]');
+    expect(container.querySelector('details')?.open).toBe(false);
+  });
+
+  it('distinguishes loading and unavailable challenge data from an empty list', async () => {
+    testState.resolvedCommunityAddress = 'other.bso';
+    testState.communities['other.bso'] = { syncState: 'loading' };
+    await renderPostForm('/other.bso');
+    await clickByText(container, 'start_new_thread');
+    expect(container.textContent).toContain('verificationloading');
+    testState.communities['other.bso'] = { syncState: 'failed' };
+    await renderPostForm('/other.bso');
+    expect(container.textContent).toContain('verification_unknown');
+    expect(container.textContent).not.toContain('verification (0)');
+  });
+
+  it('marks only known exemptions for an inline reply on an unlisted board', async () => {
+    testState.resolvedCommunityAddress = 'independent.bso';
+    testState.communities['independent.bso'] = {
+      challenges: [
+        { type: 'text/plain', description: 'Thread only', exclude: [{ publicationType: { reply: true } }] },
+        { type: 'text/plain', description: 'Replies', exclude: [{ publicationType: { post: true } }] },
+      ],
+    };
+    await renderPostForm('/independent.bso/thread/post-1');
+    await clickByText(container, 'post_a_reply');
+    expect(container.querySelector('details')?.open).toBe(false);
+    await toggleVerification(true);
+    expect(Array.from(container.querySelectorAll('ol li'), (item) => item.textContent)).toEqual(['Thread only (verification_skipped)', 'Replies']);
+    await toggleVerification(false);
+    expect(container.querySelector('ol')).toBeNull();
   });
 
   it('opens the new-thread form, validates all-view requirements, and publishes a board post', async () => {

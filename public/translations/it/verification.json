@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Ogni board sceglie i propri controlli. Alcuni sono automatici o possono essere saltati.",
+  "verification_approval": "Potrebbe servire l’approvazione di un moderatore",
+  "verification_attempt_limit": "Limite di tentativi CAPTCHA falliti",
+  "verification_no_edits": "Modifiche disattivate",
+  "verification_thread_spam": "Controllo antispam sui nuovi thread",
+  "verification_reply_spam": "Controllo antispam sulle risposte",
+  "verification_ai": "Moderazione con IA",
+  "verification_flags": "Verifica della bandiera",
+  "verification_question": "Domanda",
+  "verification_math": "Domanda di matematica",
+  "verification_allowlist": "Elenco degli autori autorizzati",
+  "verification_blocklist": "Elenco degli autori bloccati",
+  "verification_word_filter": "Filtro parole",
+  "verification_skipped": "Qui non si applica",
+  "verification_pattern": "Corrispondenza con un modello",
+  "verification_board_challenges": "Questa board usa {{count}} sfide",
+  "verification_board_challenges_one": "Questa board usa {{count}} sfida",
+  "verification_post_hint": "Alcune sono automatiche o possono essere saltate."
+}

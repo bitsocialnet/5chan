@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Každá deska si volí vlastní kontroly. Některé probíhají automaticky nebo se mohou přeskočit.",
+  "verification_approval": "Může vyžadovat schválení moderátorem",
+  "verification_attempt_limit": "Limit neúspěšných pokusů o CAPTCHA",
+  "verification_no_edits": "Úpravy zakázány",
+  "verification_thread_spam": "Kontrola spamu v nových vláknech",
+  "verification_reply_spam": "Kontrola spamu v odpovědích",
+  "verification_ai": "Moderování pomocí AI",
+  "verification_flags": "Ověření vlajky",
+  "verification_question": "Otázka",
+  "verification_math": "Matematická úloha",
+  "verification_allowlist": "Seznam povolených autorů",
+  "verification_blocklist": "Seznam blokovaných autorů",
+  "verification_word_filter": "Filtr slov",
+  "verification_skipped": "Zde se neuplatňuje",
+  "verification_pattern": "Shoda se vzorem",
+  "verification_board_challenges": "Počet výzev na této desce je {{count}}",
+  "verification_board_challenges_one": "Počet výzev na této desce je {{count}}",
+  "verification_post_hint": "Některé probíhají automaticky nebo se mohou přeskočit."
+}

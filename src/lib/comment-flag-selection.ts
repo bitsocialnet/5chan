@@ -1,7 +1,8 @@
+import { type ChallengeContext, getPublicationExclusion } from './challenge-exclusion';
 import { getBoardFlagDefinition, getBoardFlagDefinitions, hasCommentFlagsForDirectory, type BoardFlagKind } from './board-flags';
 import type { ChallengeAnswersByIndex } from '@bitsocial/bitsocial-react-hooks';
 import type { DirectoryCommunity } from './utils/directory-list-utils';
-import { FLAG_FAMILIES, getPublicFlagPolicy, isFlagsChallenge, isRecord, type PublicFlagPolicy } from './flag-challenge-policy';
+import { FLAG_FAMILIES, getPublicFlagPolicy, isFlagsChallenge, type PublicFlagPolicy } from './flag-challenge-policy';
 export { hasCommentFlagsForDirectory } from './board-flags';
 
 const GEOGRAPHIC_LOCATION_FLAG_VALUE = 'country:auto';
@@ -28,11 +29,7 @@ export interface CommentFlagPublishOptions {
   flairs: CommentFlagRequest[] | undefined;
 }
 
-export interface CommentFlagContext {
-  publicationType?: 'post' | 'reply';
-  /** null means the author has no board role; undefined means it has not been determined. */
-  authorRole?: string | null;
-}
+export type CommentFlagContext = ChallengeContext;
 
 const getPublicFlagPolicies = (challenges: unknown): PublicFlagPolicy[] =>
   Array.isArray(challenges)
@@ -41,24 +38,6 @@ const getPublicFlagPolicies = (challenges: unknown): PublicFlagPolicy[] =>
         return policy ? [policy] : [];
       })
     : [];
-
-/** The node resolves identities, scores and challenge results; only role/type exclusions can be certain here. */
-const getPublicationExclusion = (challenge: Record<string, unknown>, context: CommentFlagContext): 'excluded' | 'possible' | 'none' => {
-  let result: 'possible' | 'none' = 'none';
-  if (!Array.isArray(challenge.exclude)) return result;
-  for (const exclude of challenge.exclude) {
-    if (!isRecord(exclude) || Object.keys(exclude).length === 0) continue;
-    if (isRecord(exclude.publicationType) && context.publicationType && exclude.publicationType[context.publicationType] !== true) continue;
-    if (Array.isArray(exclude.roles) && context.authorRole !== undefined && !exclude.roles.includes(context.authorRole)) continue;
-    const uncertain =
-      (exclude.publicationType !== undefined && context.publicationType === undefined) ||
-      (exclude.roles !== undefined && context.authorRole === undefined) ||
-      Object.keys(exclude).some((key) => key !== 'roles' && key !== 'publicationType');
-    if (!uncertain) return 'excluded';
-    result = 'possible';
-  }
-  return result;
-};
 
 const getPublicFlagOptions = (policies: PublicFlagPolicy[], context: CommentFlagContext): CommentFlagSelectOption[] => {
   const applicablePolicies = policies.filter((policy) => getPublicationExclusion(policy.challenge, context) !== 'excluded');

@@ -1,0 +1,20 @@
+{
+  "verification_hint": "প্রতিটি বোর্ড নিজেই ঠিক করে কী কী যাচাই করা হবে। কিছু যাচাই স্বয়ংক্রিয়ভাবে হয় বা বাদ যেতে পারে।",
+  "verification_approval": "মডারেটরের অনুমোদন লাগতে পারে",
+  "verification_attempt_limit": "ব্যর্থ CAPTCHA প্রচেষ্টার সীমা",
+  "verification_no_edits": "সম্পাদনা বন্ধ",
+  "verification_thread_spam": "নতুন থ্রেডে স্প্যাম যাচাই",
+  "verification_reply_spam": "উত্তরে স্প্যাম যাচাই",
+  "verification_ai": "AI মডারেশন",
+  "verification_flags": "পতাকা যাচাই",
+  "verification_question": "প্রশ্ন",
+  "verification_math": "গণিতের প্রশ্ন",
+  "verification_allowlist": "অনুমোদিত লেখকদের তালিকা",
+  "verification_blocklist": "ব্লক করা লেখকদের তালিকা",
+  "verification_word_filter": "শব্দ ফিল্টার",
+  "verification_skipped": "এখানে প্রযোজ্য নয়",
+  "verification_pattern": "প্যাটার্ন মিলিয়ে দেখা",
+  "verification_board_challenges": "এই বোর্ডে {{count}}টি চ্যালেঞ্জ আছে",
+  "verification_board_challenges_one": "এই বোর্ডে {{count}}টি চ্যালেঞ্জ আছে",
+  "verification_post_hint": "কিছু যাচাই স্বয়ংক্রিয়ভাবে হয় বা বাদ যেতে পারে।"
+}

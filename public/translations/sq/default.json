@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC e ekzekuton automatikisht 5chan Board Manager falas. Bordet shtesë dhe moderimi me inteligjencë artificiale kërkojnë një plan me pagesë.",
   "forge_board_limit": "Ke arritur kufirin e bordeve.",
   "manage_on_forge": "Lidhi bordet e mia me Forge RPC",
-  "create_board_defaults_tip_forge": "Pa vota, temat e reja kërkojnë një imazh, ID-të e postuesve ndryshojnë për çdo temë, redaktimi i komenteve është çaktivizuar."
+  "create_board_defaults_tip_forge": "Pa vota, temat e reja kërkojnë një imazh, ID-të e postuesve ndryshojnë për çdo temë, redaktimi i komenteve është çaktivizuar.",
+  "verification": "Verifikimi",
+  "verification_unknown": "Nuk ka të dhëna"
 }

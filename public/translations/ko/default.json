@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC는 5chan Board Manager를 자동으로 무료 실행합니다. 보드 추가와 AI 중재에는 유료 요금제가 필요합니다.",
   "forge_board_limit": "보드 개수 한도에 도달했습니다.",
   "manage_on_forge": "내 보드를 Forge RPC에 연결",
-  "create_board_defaults_tip_forge": "투표 없음, 새 스레드에는 이미지가 필요하고, 작성자 ID는 스레드마다 바뀌며, 댓글 수정이 비활성화됩니다."
+  "create_board_defaults_tip_forge": "투표 없음, 새 스레드에는 이미지가 필요하고, 작성자 ID는 스레드마다 바뀌며, 댓글 수정이 비활성화됩니다.",
+  "verification": "인증",
+  "verification_unknown": "정보 없음"
 }

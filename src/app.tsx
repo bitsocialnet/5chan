@@ -56,7 +56,6 @@ const SettingsModal = lazyImport(loadSettingsModal);
 const secondaryViewLoaders = {
   archive: () => import('./views/archive'),
   blotter: () => import('./views/blotter'),
-  directory: () => import('./views/directory'),
   faq: () => import('./views/faq'),
   modQueue: () => import('./views/mod-queue'),
   pass: () => import('./views/pass'),
@@ -79,7 +78,8 @@ const lazyView = (load: () => Promise<{ default: ComponentType }>) => {
 };
 const Archive = lazyView(secondaryViewLoaders.archive);
 const Blotter = lazyView(secondaryViewLoaders.blotter);
-const Directory = lazyView(secondaryViewLoaders.directory);
+// The directory shares the post form's verification preview. Both load only when opened.
+const Directory = lazyView(() => import('./views/directory'));
 const Faq = lazyView(secondaryViewLoaders.faq);
 const ModQueueView = lazyView(secondaryViewLoaders.modQueue);
 const Pass = lazyView(secondaryViewLoaders.pass);

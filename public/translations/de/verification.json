@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Jedes Board legt seine eigenen Prüfungen fest. Manche laufen automatisch oder können entfallen.",
+  "verification_approval": "Eventuell ist eine Mod-Freigabe nötig",
+  "verification_attempt_limit": "Limit für CAPTCHA-Fehlversuche",
+  "verification_no_edits": "Bearbeitung deaktiviert",
+  "verification_thread_spam": "Spamprüfung für neue Threads",
+  "verification_reply_spam": "Spamprüfung für Antworten",
+  "verification_ai": "KI-Moderation",
+  "verification_flags": "Flaggenprüfung",
+  "verification_question": "Frage",
+  "verification_math": "Rechenaufgabe",
+  "verification_allowlist": "Liste zugelassener Autoren",
+  "verification_blocklist": "Liste gesperrter Autoren",
+  "verification_word_filter": "Wortfilter",
+  "verification_skipped": "Gilt hier nicht",
+  "verification_pattern": "Musterabgleich",
+  "verification_board_challenges": "Dieses Board verwendet {{count}} Prüfungen",
+  "verification_board_challenges_one": "Dieses Board verwendet {{count}} Prüfung",
+  "verification_post_hint": "Manche laufen automatisch oder können entfallen."
+}

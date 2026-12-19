@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC suorittaa 5chan Board Manageria automaattisesti ja maksutta. Lisätaulut ja tekoälymoderointi edellyttävät maksullista tilausta.",
   "forge_board_limit": "Taulujen enimmäismäärä on saavutettu.",
   "manage_on_forge": "Yhdistä tauluni Forge RPC:hen",
-  "create_board_defaults_tip_forge": "Ei ääniä, uudet ketjut vaativat kuvan, kirjoittajien tunnukset vaihtuvat ketjukohtaisesti, kommenttien muokkaus on poistettu käytöstä."
+  "create_board_defaults_tip_forge": "Ei ääniä, uudet ketjut vaativat kuvan, kirjoittajien tunnukset vaihtuvat ketjukohtaisesti, kommenttien muokkaus on poistettu käytöstä.",
+  "verification": "Vahvistus",
+  "verification_unknown": "Ei saatavilla"
 }

@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC kjører 5chan Board Manager automatisk og gratis. Flere tavler og KI-moderering krever et betalt abonnement.",
   "forge_board_limit": "Du har nådd grensen for antall tavler.",
   "manage_on_forge": "Knytt tavlene mine til Forge RPC",
-  "create_board_defaults_tip_forge": "Ingen stemmer, nye tråder krever et bilde, bruker-ID-er endres for hver tråd, redigering av kommentarer er deaktivert."
+  "create_board_defaults_tip_forge": "Ingen stemmer, nye tråder krever et bilde, bruker-ID-er endres for hver tråd, redigering av kommentarer er deaktivert.",
+  "verification": "Verifisering",
+  "verification_unknown": "Ikke tilgjengelig"
 }

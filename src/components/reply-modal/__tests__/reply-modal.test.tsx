@@ -584,6 +584,14 @@ describe('ReplyModal', () => {
     expect(attempt).toEqual(expect.objectContaining({ finish: expect.any(Function) }));
   });
 
+  it('keeps the board verification preview out of quick reply', async () => {
+    testState.communities['music-posting.bso'].challenges = [{ type: 'text/plain', description: 'Board check' }];
+    await renderReplyModal('/all');
+    expect(container.querySelector('textarea')).not.toBeNull();
+    expect(container.textContent).not.toContain('verification');
+    expect(container.textContent).not.toContain('Board check');
+  });
+
   it('records validation failure without draft contents', async () => {
     await renderReplyModal();
     await dispatchInput(container.querySelector('textarea') as HTMLTextAreaElement, '');

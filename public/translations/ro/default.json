@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC rulează automat și gratuit 5chan Board Manager. Tablourile suplimentare și moderarea cu IA necesită un abonament plătit.",
   "forge_board_limit": "Ai atins limita de tablouri.",
   "manage_on_forge": "Conectează tablourile mele la Forge RPC",
-  "create_board_defaults_tip_forge": "Fără voturi, firele noi necesită o imagine, ID-urile utilizatorilor se schimbă pentru fiecare fir, editarea comentariilor este dezactivată."
+  "create_board_defaults_tip_forge": "Fără voturi, firele noi necesită o imagine, ID-urile utilizatorilor se schimbă pentru fiecare fir, editarea comentariilor este dezactivată.",
+  "verification": "Verificare",
+  "verification_unknown": "Indisponibil"
 }

@@ -1,0 +1,20 @@
+{
+  "verification_hint": "각 게시판에서 검사 항목을 직접 정합니다. 일부 검사는 자동으로 실행되거나 생략될 수 있습니다.",
+  "verification_approval": "관리자 승인이 필요할 수 있음",
+  "verification_attempt_limit": "CAPTCHA 실패 횟수 제한",
+  "verification_no_edits": "수정 불가",
+  "verification_thread_spam": "새 스레드 스팸 검사",
+  "verification_reply_spam": "답글 스팸 검사",
+  "verification_ai": "AI 모더레이션",
+  "verification_flags": "깃발 인증",
+  "verification_question": "질문",
+  "verification_math": "수학 문제",
+  "verification_allowlist": "허용된 작성자 목록",
+  "verification_blocklist": "차단된 작성자 목록",
+  "verification_word_filter": "단어 필터",
+  "verification_skipped": "여기에는 적용되지 않음",
+  "verification_pattern": "패턴 일치 검사",
+  "verification_board_challenges": "이 게시판은 챌린지 {{count}}개를 사용합니다",
+  "verification_board_challenges_one": "이 게시판은 챌린지 {{count}}개를 사용합니다",
+  "verification_post_hint": "일부 검사는 자동으로 실행되거나 생략될 수 있습니다."
+}

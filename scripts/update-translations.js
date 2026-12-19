@@ -29,6 +29,7 @@
     node scripts/update-translations.js --audit --write --force
 
   Flags:
+    --namespace <name>           Translation file to edit (default: default).
     --key <name>                 Required (except for --audit). The translation key to update/delete.
     --audit                      Scan codebase for unused translation keys and report/remove them.
     --delete                     Delete the key from all languages instead of updating.
@@ -161,7 +162,7 @@ async function acquireWriteLock(translationsRoot) {
   }
 }
 
-async function handleDelete(key, translationsRoot, only, exclude, dryRun, write) {
+async function handleDelete(key, translationsRoot, translationFile, only, exclude, dryRun, write) {
   const dirents = await fs.readdir(translationsRoot, { withFileTypes: true })
   const langs = dirents.filter((d) => d.isDirectory()).map((d) => d.name)
 
@@ -171,7 +172,7 @@ async function handleDelete(key, translationsRoot, only, exclude, dryRun, write)
     if (only.size && !only.has(lang)) continue
     if (exclude.size && exclude.has(lang)) continue
 
-    const filePath = path.join(translationsRoot, lang, 'default.json')
+    const filePath = path.join(translationsRoot, lang, translationFile)
     if (!(await fileExists(filePath))) continue
 
     const json = await loadJson(filePath)
@@ -310,7 +311,7 @@ async function extractUsedKeys(srcDir) {
   return { usedKeys, dynamicUsages }
 }
 
-async function handleAudit(translationsRoot, srcDir, dryRun, write, force) {
+async function handleAudit(translationsRoot, translationFile, srcDir, dryRun, write, force) {
   console.log('Scanning codebase for translation key usage...\n')
 
   // Get all keys used in the codebase (and dynamic usage warnings)
@@ -343,7 +344,7 @@ async function handleAudit(translationsRoot, srcDir, dryRun, write, force) {
   }
 
   // Load the English translation file as the reference
-  const enPath = path.join(translationsRoot, 'en', 'default.json')
+  const enPath = path.join(translationsRoot, 'en', translationFile)
   if (!(await fileExists(enPath))) {
     throw new Error(`English translation file not found: ${enPath}`)
   }
@@ -351,7 +352,8 @@ async function handleAudit(translationsRoot, srcDir, dryRun, write, force) {
   const definedKeys = Object.keys(enJson)
 
   // Find unused keys (defined but not used statically)
-  const unusedKeys = definedKeys.filter((key) => !usedKeys.has(key))
+  // i18next selects plural forms from the base key when the caller passes a count.
+  const unusedKeys = definedKeys.filter((key) => !usedKeys.has(key) && !usedKeys.has(key.replace(/_(zero|one|two|few|many|other)$/, '')))
 
   if (unusedKeys.length === 0) {
     console.log('No unused translation keys found. All keys are in use.')
@@ -400,7 +402,7 @@ async function handleAudit(translationsRoot, srcDir, dryRun, write, force) {
 
   let filesChanged = 0
   for (const lang of langs) {
-    const filePath = path.join(translationsRoot, lang, 'default.json')
+    const filePath = path.join(translationsRoot, lang, translationFile)
     if (!(await fileExists(filePath))) continue
 
     const json = await loadJson(filePath)
@@ -423,11 +425,11 @@ async function handleAudit(translationsRoot, srcDir, dryRun, write, force) {
   console.log(`\nRemoved unused keys from ${filesChanged} language file(s).`)
 }
 
-async function handleUpdate(key, translationsRoot, fromLang, includeEn, only, exclude, literalValue, mapFile, map, dryRun, write) {
+async function handleUpdate(key, translationsRoot, translationFile, fromLang, includeEn, only, exclude, literalValue, mapFile, map, dryRun, write) {
   let sourceValue = undefined
   if (!literalValue && !map) {
     // default to --from
-    const srcPath = path.join(translationsRoot, fromLang, 'default.json')
+    const srcPath = path.join(translationsRoot, fromLang, translationFile)
     if (!(await fileExists(srcPath))) usage(`Source file not found for --from ${fromLang}: ${srcPath}`)
     const srcJson = await loadJson(srcPath)
     sourceValue = srcJson[key]
@@ -444,10 +446,10 @@ async function handleUpdate(key, translationsRoot, fromLang, includeEn, only, ex
     if (only.size && !only.has(lang)) continue
     if (exclude.size && exclude.has(lang)) continue
 
-    const filePath = path.join(translationsRoot, lang, 'default.json')
-    if (!(await fileExists(filePath))) continue
-
-    const json = await loadJson(filePath)
+    const filePath = path.join(translationsRoot, lang, translationFile)
+    const exists = await fileExists(filePath)
+    if (!exists && translationFile === 'default.json') continue
+    const json = exists ? await loadJson(filePath) : {}
 
     let nextVal
     if (map && Object.prototype.hasOwnProperty.call(map, lang)) {
@@ -503,6 +505,9 @@ async function main() {
     usage(`Translations directory not found: ${translationsRoot}`)
   }
 
+  const namespace = args['--namespace'] ?? 'default'
+  if (!/^[a-z0-9_-]+$/.test(namespace)) usage('Invalid --namespace')
+  const translationFile = namespace + '.json'
   const isAudit = args.flags.has('--audit')
   const isDelete = args.flags.has('--delete')
   const dryRun = args.flags.has('--dry') || args.flags.has('--dry-run') || !args.flags.has('--write')
@@ -515,7 +520,7 @@ async function main() {
     if (isAudit) {
       // Audit mode: scan codebase and remove unused keys
       const srcDir = path.join(process.cwd(), 'src')
-      await handleAudit(translationsRoot, srcDir, dryRun, write, force)
+      await handleAudit(translationsRoot, translationFile, srcDir, dryRun, write, force)
       return
     }
 
@@ -529,7 +534,7 @@ async function main() {
 
     if (isDelete) {
       // Delete mode
-      await handleDelete(key, translationsRoot, only, exclude, dryRun, write)
+      await handleDelete(key, translationsRoot, translationFile, only, exclude, dryRun, write)
     } else {
       // Update mode
       let literalValue = args['--value']
@@ -543,7 +548,7 @@ async function main() {
         if (typeof map !== 'object' || map === null) usage('--map must be a JSON object of { lang: value }')
       }
 
-      await handleUpdate(key, translationsRoot, fromLang, includeEn, only, exclude, literalValue, mapFile, map, dryRun, write)
+      await handleUpdate(key, translationsRoot, translationFile, fromLang, includeEn, only, exclude, literalValue, mapFile, map, dryRun, write)
     }
   } finally {
     await releaseLock?.()

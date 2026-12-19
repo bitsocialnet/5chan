@@ -1,0 +1,20 @@
+{
+  "verification_hint": "ఏ తనిఖీలు చేయాలో ప్రతి బోర్డు స్వయంగా నిర్ణయిస్తుంది. కొన్ని తనిఖీలు ఆటోమేటిక్‌గా జరుగుతాయి లేదా వాటిని దాటవేయవచ్చు.",
+  "verification_approval": "మాడరేటర్ ఆమోదం అవసరం కావచ్చు",
+  "verification_attempt_limit": "విఫలమైన CAPTCHA ప్రయత్నాల పరిమితి",
+  "verification_no_edits": "ఎడిటింగ్ నిలిపివేయబడింది",
+  "verification_thread_spam": "కొత్త థ్రెడ్‌లలో స్పామ్ తనిఖీ",
+  "verification_reply_spam": "సమాధానాల్లో స్పామ్ తనిఖీ",
+  "verification_ai": "AI మోడరేషన్",
+  "verification_flags": "జెండా ధృవీకరణ",
+  "verification_question": "ప్రశ్న",
+  "verification_math": "గణిత ప్రశ్న",
+  "verification_allowlist": "అనుమతి ఉన్న రచయితల జాబితా",
+  "verification_blocklist": "బ్లాక్ చేసిన రచయితల జాబితా",
+  "verification_word_filter": "పదాల ఫిల్టర్",
+  "verification_skipped": "ఇక్కడ వర్తించదు",
+  "verification_pattern": "నమూనా సరిపోలిక",
+  "verification_board_challenges": "ఈ బోర్డులో {{count}} సవాళ్లు ఉన్నాయి",
+  "verification_board_challenges_one": "ఈ బోర్డులో {{count}} సవాలు ఉంది",
+  "verification_post_hint": "కొన్ని తనిఖీలు ఆటోమేటిక్‌గా జరుగుతాయి లేదా వాటిని దాటవేయవచ్చు."
+}

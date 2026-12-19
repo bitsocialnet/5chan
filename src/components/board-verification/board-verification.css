@@ -1,0 +1,81 @@
+.verificationContent {
+  contain: inline-size;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.directoryVerification .verificationContent {
+  font-weight: normal;
+  line-height: 1.35;
+  padding: 2px 4px;
+}
+
+.verificationList {
+  list-style: decimal inside;
+  padding: 0;
+  margin: 4px 0;
+  max-height: 20em;
+  overflow: auto;
+}
+
+.directoryVerification .verificationList {
+  list-style-position: outside;
+  padding-inline-start: 2em;
+  margin: 0 0 2px;
+}
+
+.postingVerification em {
+  font-style: normal;
+}
+
+.directoryVerification .verificationHint {
+  font-size: 11px;
+}
+
+.directoryVerification {
+  font-size: 12px;
+  margin: 2px 0;
+}
+
+.postingVerification summary {
+  list-style: none;
+}
+
+.postingVerification summary::-webkit-details-marker {
+  display: none;
+}
+
+.postingVerification summary span {
+  text-transform: capitalize;
+}
+
+.postingVerification summary,
+.directoryVerification summary {
+  cursor: pointer;
+}
+
+.directoryVerification summary {
+  text-decoration: var(--post-link-text-decoration);
+}
+
+.directoryVerification summary,
+.postingVerification summary span {
+  color: var(--post-link-text-color);
+}
+
+.postingVerification summary:hover span,
+.directoryVerification summary:hover {
+  color: var(--post-link-text-color-hover);
+}
+
+@media (min-width: 641px) {
+  td:has(> .directoryVerification) {
+    width: 40%;
+  }
+}
+
+@media (max-width: 640px) {
+  .directoryVerification summary {
+    padding: 5px 0;
+  }
+}

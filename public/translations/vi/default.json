@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC tự động chạy 5chan Board Manager miễn phí. Bạn cần gói trả phí để có thêm bảng hoặc kiểm duyệt bằng AI.",
   "forge_board_limit": "Đã đạt giới hạn số bảng.",
   "manage_on_forge": "Liên kết các bảng của tôi với Forge RPC",
-  "create_board_defaults_tip_forge": "Không bỏ phiếu, chủ đề mới cần có hình ảnh, ID người đăng thay đổi theo từng chủ đề, chỉnh sửa bình luận bị tắt."
+  "create_board_defaults_tip_forge": "Không bỏ phiếu, chủ đề mới cần có hình ảnh, ID người đăng thay đổi theo từng chủ đề, chỉnh sửa bình luận bị tắt.",
+  "verification": "Xác minh",
+  "verification_unknown": "Không có thông tin"
 }

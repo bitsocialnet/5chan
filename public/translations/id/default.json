@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC menjalankan 5chan Board Manager secara otomatis dan gratis. Papan tambahan dan moderasi AI memerlukan paket berbayar.",
   "forge_board_limit": "Batas jumlah papan tercapai.",
   "manage_on_forge": "Tautkan papan saya ke Forge RPC",
-  "create_board_defaults_tip_forge": "Tanpa voting, thread baru memerlukan gambar, ID poster berubah di setiap thread, pengeditan komentar dinonaktifkan."
+  "create_board_defaults_tip_forge": "Tanpa voting, thread baru memerlukan gambar, ID poster berubah di setiap thread, pengeditan komentar dinonaktifkan.",
+  "verification": "Verifikasi",
+  "verification_unknown": "Tidak tersedia"
 }

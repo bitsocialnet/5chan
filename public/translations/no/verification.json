@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Hvert board velger sine egne kontroller. Noen kjøres automatisk eller kan bli hoppet over.",
+  "verification_approval": "Kan kreve godkjenning fra en moderator",
+  "verification_attempt_limit": "Grense for mislykkede CAPTCHA-forsøk",
+  "verification_no_edits": "Redigering deaktivert",
+  "verification_thread_spam": "Spamkontroll av nye tråder",
+  "verification_reply_spam": "Spamkontroll av svar",
+  "verification_ai": "KI-moderering",
+  "verification_flags": "Bekreftelse av flagg",
+  "verification_question": "Spørsmål",
+  "verification_math": "Regneoppgave",
+  "verification_allowlist": "Liste over godkjente forfattere",
+  "verification_blocklist": "Liste over blokkerte forfattere",
+  "verification_word_filter": "Ordfilter",
+  "verification_skipped": "Gjelder ikke her",
+  "verification_pattern": "Mønstersjekk",
+  "verification_board_challenges": "Dette boardet bruker {{count}} utfordringer",
+  "verification_board_challenges_one": "Dette boardet bruker {{count}} utfordring",
+  "verification_post_hint": "Noen kjøres automatisk eller kan bli hoppet over."
+}

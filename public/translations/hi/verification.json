@@ -1,0 +1,20 @@
+{
+  "verification_hint": "हर बोर्ड खुद तय करता है कि कौन सी जाँचें होंगी। कुछ जाँचें अपने आप होती हैं या छोड़ी जा सकती हैं।",
+  "verification_approval": "मॉडरेटर की मंज़ूरी ज़रूरी हो सकती है",
+  "verification_attempt_limit": "असफल CAPTCHA प्रयासों की सीमा",
+  "verification_no_edits": "संपादन बंद है",
+  "verification_thread_spam": "नए थ्रेड में स्पैम की जाँच",
+  "verification_reply_spam": "जवाबों में स्पैम की जाँच",
+  "verification_ai": "AI मॉडरेशन",
+  "verification_flags": "ध्वज का सत्यापन",
+  "verification_question": "सवाल",
+  "verification_math": "गणित का सवाल",
+  "verification_allowlist": "अनुमति प्राप्त लेखकों की सूची",
+  "verification_blocklist": "ब्लॉक किए गए लेखकों की सूची",
+  "verification_word_filter": "शब्द फ़िल्टर",
+  "verification_skipped": "यहाँ लागू नहीं होता",
+  "verification_pattern": "पैटर्न मिलान",
+  "verification_board_challenges": "इस बोर्ड पर {{count}} चुनौतियाँ हैं",
+  "verification_board_challenges_one": "इस बोर्ड पर {{count}} चुनौती है",
+  "verification_post_hint": "कुछ चुनौतियाँ अपने आप पूरी होती हैं या छोड़ी जा सकती हैं।"
+}

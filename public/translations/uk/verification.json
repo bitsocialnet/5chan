@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Кожна дошка сама вибирає перевірки. Деякі проходять автоматично або можуть бути пропущені.",
+  "verification_approval": "Може знадобитися схвалення модератора",
+  "verification_attempt_limit": "Ліміт невдалих спроб введення CAPTCHA",
+  "verification_no_edits": "Редагування вимкнено",
+  "verification_thread_spam": "Перевірка нових тем на спам",
+  "verification_reply_spam": "Перевірка відповідей на спам",
+  "verification_ai": "Модерація за допомогою ШІ",
+  "verification_flags": "Перевірка прапора",
+  "verification_question": "Запитання",
+  "verification_math": "Задача з математики",
+  "verification_allowlist": "Список допущених авторів",
+  "verification_blocklist": "Список заблокованих авторів",
+  "verification_word_filter": "Фільтр слів",
+  "verification_skipped": "Тут не застосовується",
+  "verification_pattern": "Перевірка за шаблоном",
+  "verification_board_challenges": "Кількість перевірок на цій дошці — {{count}}",
+  "verification_board_challenges_one": "Кількість перевірок на цій дошці — {{count}}",
+  "verification_post_hint": "Деякі проходять автоматично або можуть бути пропущені."
+}

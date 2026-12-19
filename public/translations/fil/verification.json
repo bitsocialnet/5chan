@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Bawat board ang pumipili ng sarili nitong mga pagsusuri. Awtomatiko ang ilan o puwedeng malaktawan.",
+  "verification_approval": "Maaaring kailanganin ang pag-apruba ng moderator",
+  "verification_attempt_limit": "Limitasyon sa mga bigong pagtatangka sa CAPTCHA",
+  "verification_no_edits": "Naka-disable ang pag-edit",
+  "verification_thread_spam": "Spam check sa mga bagong thread",
+  "verification_reply_spam": "Spam check sa mga tugon",
+  "verification_ai": "Pagmomoderate gamit ang AI",
+  "verification_flags": "Pagpapatunay ng bandila",
+  "verification_question": "Tanong",
+  "verification_math": "Tanong sa matematika",
+  "verification_allowlist": "Listahan ng mga pinapayagang mag-post",
+  "verification_blocklist": "Listahan ng mga naka-block na may-akda",
+  "verification_word_filter": "Filter ng mga salita",
+  "verification_skipped": "Hindi ito naaangkop dito",
+  "verification_pattern": "Pagtutugma ng pattern",
+  "verification_board_challenges": "May {{count}} hamon ang board na ito",
+  "verification_board_challenges_one": "May {{count}} hamon ang board na ito",
+  "verification_post_hint": "Awtomatiko ang ilan o puwedeng malaktawan."
+}

@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC ejecuta 5chan Board Manager automáticamente y gratis. Los tableros adicionales y la moderación con IA requieren un plan de pago.",
   "forge_board_limit": "Has alcanzado el límite de tableros.",
   "manage_on_forge": "Vincular mis tableros a Forge RPC",
-  "create_board_defaults_tip_forge": "Sin votos, los hilos nuevos necesitan una imagen, los ID de los usuarios cambian en cada hilo, la edición de comentarios está desactivada."
+  "create_board_defaults_tip_forge": "Sin votos, los hilos nuevos necesitan una imagen, los ID de los usuarios cambian en cada hilo, la edición de comentarios está desactivada.",
+  "verification": "Verificación",
+  "verification_unknown": "No disponible"
 }

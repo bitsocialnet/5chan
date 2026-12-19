@@ -651,5 +651,7 @@
   "forge_board_hosting": "Forge RPC, 5chan Board Manager'ı otomatik olarak ücretsiz çalıştırır. Ek tahtalar ve yapay zekâ ile moderasyon için ücretli plan gerekir.",
   "forge_board_limit": "Tahta sınırına ulaştınız.",
   "manage_on_forge": "Tahtalarımı Forge RPC'ye bağla",
-  "create_board_defaults_tip_forge": "Oy yok, yeni konular bir görsel gerektirir, gönderen ID'leri her konuda değişir, yorum düzenleme devre dışıdır."
+  "create_board_defaults_tip_forge": "Oy yok, yeni konular bir görsel gerektirir, gönderen ID'leri her konuda değişir, yorum düzenleme devre dışıdır.",
+  "verification": "Doğrulama",
+  "verification_unknown": "Bilgi yok"
 }

@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Setiap board memilih pemeriksaannya sendiri. Beberapa pemeriksaan berjalan otomatis atau bisa dilewati.",
+  "verification_approval": "Mungkin perlu persetujuan moderator",
+  "verification_attempt_limit": "Batas percobaan CAPTCHA yang gagal",
+  "verification_no_edits": "Penyuntingan dinonaktifkan",
+  "verification_thread_spam": "Pemeriksaan spam pada thread baru",
+  "verification_reply_spam": "Pemeriksaan spam pada balasan",
+  "verification_ai": "Moderasi AI",
+  "verification_flags": "Verifikasi bendera",
+  "verification_question": "Pertanyaan",
+  "verification_math": "Soal matematika",
+  "verification_allowlist": "Daftar penulis yang diizinkan",
+  "verification_blocklist": "Daftar penulis yang diblokir",
+  "verification_word_filter": "Filter kata",
+  "verification_skipped": "Tidak berlaku di sini",
+  "verification_pattern": "Pencocokan pola",
+  "verification_board_challenges": "Board ini menggunakan {{count}} tantangan",
+  "verification_board_challenges_one": "Board ini menggunakan {{count}} tantangan",
+  "verification_post_hint": "Beberapa pemeriksaan berjalan otomatis atau bisa dilewati."
+}

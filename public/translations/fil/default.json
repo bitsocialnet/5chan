@@ -651,5 +651,7 @@
   "forge_board_hosting": "Awtomatikong pinapatakbo ng Forge RPC ang 5chan Board Manager nang libre. Kailangan ng bayad na plano para sa mga dagdag na board at pagmo-moderate gamit ang AI.",
   "forge_board_limit": "Naabot mo na ang limitasyon sa mga board.",
   "manage_on_forge": "Iugnay ang mga board ko sa Forge RPC",
-  "create_board_defaults_tip_forge": "Walang boto, kailangan ng larawan ang mga bagong thread, nagbabago ang mga ID ng poster sa bawat thread, naka-disable ang pag-edit ng komento."
+  "create_board_defaults_tip_forge": "Walang boto, kailangan ng larawan ang mga bagong thread, nagbabago ang mga ID ng poster sa bawat thread, naka-disable ang pag-edit ng komento.",
+  "verification": "Beripikasyon",
+  "verification_unknown": "Hindi available"
 }

@@ -5,6 +5,7 @@ import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import { BottomButton, BracketedCatalogButton, CatalogButton, ReturnButton, TopButton } from '../../components/board-buttons';
 import { PageFooterDesktop, PageFooterMobile, ThreadFooterStyleRow } from '../../components/footer';
+import { BoardVerification } from '../../components/board-verification';
 import LoadingEllipsis from '../../components/loading-ellipsis';
 import Tooltip from '../../components/tooltip';
 import { useDirectories } from '../../hooks/use-directories';
@@ -271,9 +272,11 @@ const DirectoryRow = ({ rankedBoard, requirements, nowSeconds, rank, isMobile, i
   const ownerDisplay = ownerAddress ? getShortAddress(ownerAddress) || ownerAddress : undefined;
   const developerBadge = get5chanDeveloperBadge(ownerAddress);
   const shouldCheckStatus = rank <= DIRECTORY_STATUS_CHECK_LIMIT;
-  const communityIdentifier = useCommunityIdentifier(shouldCheckStatus ? board.address : undefined);
-  const community = useCommunity(shouldCheckStatus && communityIdentifier ? { community: communityIdentifier } : undefined);
-  const { isOffline, isOnlineStatusLoading } = useIsCommunityOffline(community, shouldCheckStatus ? board.address : undefined);
+  // Beyond the status limit, only watch boards whose verification list the reader opens.
+  const [showVerification, setShowVerification] = useState(false);
+  const communityIdentifier = useCommunityIdentifier(shouldCheckStatus || showVerification ? board.address : undefined);
+  const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
+  const { isOffline, isOnlineStatusLoading } = useIsCommunityOffline(shouldCheckStatus ? community : undefined, shouldCheckStatus ? board.address : undefined);
   const offlineState = useCommunityOfflineStore((state) => (shouldCheckStatus ? state.communityOfflineState[board.address] : undefined));
   const onlineStatus = shouldCheckStatus ? computeBoardStatus(community, offlineState, nowSeconds, isOffline, isOnlineStatusLoading) : 'unavailable';
   // An online board whose loaded record misses a requirement can't host the directory.
@@ -302,6 +305,7 @@ const DirectoryRow = ({ rankedBoard, requirements, nowSeconds, rank, isMobile, i
         ) : (
           board.address
         )}
+        <BoardVerification community={communityIdentifier ? community : undefined} disclosure={{ open: showVerification, onToggle: setShowVerification }} />
       </td>
       {!isMobile && (
         <td className={styles.ownerCell}>

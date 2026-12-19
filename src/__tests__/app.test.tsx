@@ -28,6 +28,8 @@ const testState = vi.hoisted(() => ({
     { address: 'music-posting.bso', title: '/mu/ - Music', nsfw: false },
     { address: 'tech-posting.bso', title: '/g/ - Technology', nsfw: false },
   ] as Array<{ address: string; title?: string; nsfw?: boolean; directoryCode?: string }>,
+  directoryLoaded: false,
+  idlePreloads: [] as Array<() => void>,
   initSnowMock: vi.fn(),
   isMobile: false,
   isSpecialEnabled: false,
@@ -132,7 +134,7 @@ vi.mock('../lib/utils/preload-utils', () => ({
   preloadThemeAssets: vi.fn(),
   preloadUiIcons: vi.fn(),
   resolveAssetUrl: (path: string) => path,
-  scheduleIdlePreload: vi.fn(),
+  scheduleIdlePreload: (load: () => void) => testState.idlePreloads.push(load),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -222,6 +224,11 @@ vi.mock('../views/blotter/blotter', () => ({
 vi.mock('../views/catalog', () => ({
   default: makeNamedComponent('catalog-view'),
 }));
+
+vi.mock('../views/directory', () => {
+  testState.directoryLoaded = true;
+  return { default: makeNamedComponent('directory-view') };
+});
 
 vi.mock('../views/faq/faq', () => ({
   default: makeNamedComponent('faq-view'),
@@ -454,6 +461,22 @@ describe('App', () => {
     act(() => root.unmount());
     container.remove();
     usePendingPostNavigationStore.getState().clearPendingPostNavigation();
+  });
+
+  it('leaves the directory and its verification preview out of idle downloads until navigation', async () => {
+    await renderApp('/mu');
+    expect(testState.idlePreloads.length).toBeGreaterThan(0);
+    for (const load of testState.idlePreloads) load();
+    await vi.dynamicImportSettled();
+    expect(testState.directoryLoaded).toBe(false);
+
+    await act(async () => {
+      navigateFromTest!('/mu/directory');
+    });
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+    expect(container.querySelector('[data-testid="directory-view"]')).toBeTruthy();
   });
 
   it('renders board layout chrome on multiboard routes', async () => {
