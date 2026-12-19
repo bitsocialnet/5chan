@@ -27,6 +27,7 @@ const testState = vi.hoisted(() => ({
   >,
   communityIdentifierRequests: [] as Array<string | undefined>,
   directoryListLoading: false,
+  pendingVerification: undefined as Promise<void> | undefined,
   directoryFeatures: undefined as Record<string, unknown> | undefined,
   isMobile: false,
   directoryBoards: [
@@ -63,16 +64,19 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => createElement(React.Fragment, null, i18nKey),
-  useTranslation: () => ({
-    t: (key: string, values?: Record<string, unknown>) => {
-      if (key === 'directory_status_online') return 'online';
-      if (key === 'directory_status_offline') return 'offline';
-      if (key === 'directory_heading') return `${values?.boardIdentifier} directory`;
-      if (key === 'directory_submit_board') return 'Submit Your Board';
-      if (key === 'view') return 'View';
-      return key;
-    },
-  }),
+  useTranslation: (namespace?: string) => {
+    if (namespace === 'verification' && testState.pendingVerification) throw testState.pendingVerification;
+    return {
+      t: (key: string, values?: Record<string, unknown>) => {
+        if (key === 'directory_status_online') return 'online';
+        if (key === 'directory_status_offline') return 'offline';
+        if (key === 'directory_heading') return `${values?.boardIdentifier} directory`;
+        if (key === 'directory_submit_board') return 'Submit Your Board';
+        if (key === 'view') return 'View';
+        return key;
+      },
+    };
+  },
 }));
 
 vi.mock('react-router-dom', async () => {
@@ -592,6 +596,25 @@ describe('Directory', () => {
 
     expect(getDirectoryRow()?.textContent).toContain('offline');
     expect(getDirectoryRow()?.textContent).not.toContain('loading');
+  });
+
+  it('keeps scores and counts visible while a board’s challenge labels load', async () => {
+    let finish!: () => void;
+    testState.pendingVerification = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    try {
+      await renderDirectory();
+      const row = getDirectoryRow();
+      expect(row?.querySelector('summary')?.textContent).toBe('verification (1)');
+      const details = await openVerification(row!);
+      expect(details.textContent).toContain('loading');
+      expect(getDirectoryRow()?.querySelectorAll('td')[4].textContent).toBe('12');
+    } finally {
+      testState.pendingVerification = undefined;
+      await act(async () => finish());
+    }
+    expect(getDirectoryRow()?.querySelector('details[open] ol li')).toBeTruthy();
   });
 
   it('keeps each board’s count and verification list separate, including boards without challenges', async () => {

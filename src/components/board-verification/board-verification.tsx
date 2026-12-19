@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next, { type TFunction } from 'i18next';
 import en from '../../../public/translations/en/verification.json';
@@ -51,21 +51,30 @@ const getLabel = (t: TFunction, challenge: Record<string, unknown>) => {
   return description || type || t('create_board_challenge_field', { ns: 'default' });
 };
 
-const ChallengeList = ({ checks, context }: { checks: unknown[]; context?: ChallengeContext }) => {
+const VerificationContent = ({ checks, context, status }: { checks?: unknown[]; context?: ChallengeContext; status: ReactNode }) => {
   const { t } = useTranslation('verification');
   return (
-    <ol className='verificationList'>
-      {checks.map((value, index) => {
-        const check = isRecord(value) ? value : {};
-        const skipped = context && getPublicationExclusion(check, context) === 'excluded';
-        return (
-          <li key={index}>
-            <bdi>{getLabel(t, check)}</bdi>
-            {skipped ? <em> ({t('verification_skipped')})</em> : check.pendingApproval === true && <em> ({t('verification_approval')})</em>}
-          </li>
-        );
-      })}
-    </ol>
+    <div className='verificationContent'>
+      {checks?.length ? (
+        <ol className='verificationList'>
+          {checks.map((value, index) => {
+            const check = isRecord(value) ? value : {};
+            const skipped = context && getPublicationExclusion(check, context) === 'excluded';
+            return (
+              <li key={index}>
+                <bdi>{getLabel(t, check)}</bdi>
+                {skipped ? <em> ({t('verification_skipped')})</em> : check.pendingApproval === true && <em> ({t('verification_approval')})</em>}
+              </li>
+            );
+          })}
+        </ol>
+      ) : checks ? (
+        t('none', { ns: 'default' })
+      ) : (
+        status
+      )}
+      <div className='verificationHint'>{context ? t('verification_post_hint') : t('verification_hint')}</div>
+    </div>
   );
 };
 
@@ -76,10 +85,12 @@ interface VerificationProps {
 }
 
 export const BoardVerification = ({ community, context, disclosure }: VerificationProps) => {
-  const { t } = useTranslation('verification');
+  // A directory row only needs the default label and a number until the reader opens it.
+  const { t } = useTranslation(context ? 'verification' : 'default');
   const checks: unknown[] | undefined = Array.isArray(community?.challenges) ? community.challenges : undefined;
   const loading = !community?.firstLoadFailed && isCommunitySyncLoading(community?.syncState);
-  const status = loading ? <LoadingEllipsis string={t('loading', { ns: 'default' })} /> : t('verification_unknown', { ns: 'default' });
+  const pending = <LoadingEllipsis string={t('loading', { ns: 'default' })} />;
+  const status = loading ? pending : t('verification_unknown', { ns: 'default' });
   const countLabel = context && checks && t('verification_board_challenges', { count: checks.length });
 
   if (context && !checks?.length) return countLabel ?? status;
@@ -106,10 +117,9 @@ export const BoardVerification = ({ community, context, disclosure }: Verificati
         {css}
       </style>
       {disclosure.open && (
-        <div className='verificationContent'>
-          {checks?.length ? <ChallengeList checks={checks} context={context} /> : checks ? t('none', { ns: 'default' }) : status}
-          <div className='verificationHint'>{context ? t('verification_post_hint') : t('verification_hint')}</div>
-        </div>
+        <Suspense fallback={pending}>
+          <VerificationContent checks={checks} context={context} status={status} />
+        </Suspense>
       )}
     </details>
   );
