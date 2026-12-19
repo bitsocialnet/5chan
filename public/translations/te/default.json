@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "ఈ వాలెట్‌కు {{date}} వరకు చెల్లుబాటు అయ్యే 5chan Pass ఉంది.",
   "pass_auth_pass_expired": "ఈ వాలెట్ 5chan Pass {{date}}న గడువు ముగిసింది.",
   "pass_auth_pass_none": "ఈ వాలెట్‌కు 5chan Pass లేదు.",
-  "pass_notice_using": "మీరు 5chan Pass ఉపయోగిస్తున్నారు."
+  "pass_notice_using": "మీరు 5chan Pass ఉపయోగిస్తున్నారు.",
+  "pass_auth_device_pass": "ఈ పరికరానికి {{date}} వరకు చెల్లుబాటు అయ్యే 5chan Pass ఉంది.",
+  "pass_auth_device_pass_no_login": "మీరు పోస్ట్ చేసినప్పుడు ఇది స్వయంచాలకంగా ఉపయోగించబడుతుంది. లాగిన్ అవసరం లేదు.",
+  "pass_auth_device_pass_unused": "ఈ పరికరానికి {{date}} వరకు చెల్లుబాటు అయ్యే సొంత 5chan Pass ఉంది. ఈ వాలెట్ లాగిన్ అయి ఉన్నంత వరకు అది ఉపయోగించబడదు: దాన్ని ఉపయోగించడానికి లాగ్ అవుట్ చేయండి."
 }

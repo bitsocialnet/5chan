@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Denne wallet har et 5chan Pass, der er gyldigt til {{date}}.",
   "pass_auth_pass_expired": "Denne wallets 5chan Pass udløb den {{date}}.",
   "pass_auth_pass_none": "Denne wallet har ikke et 5chan Pass.",
-  "pass_notice_using": "Du bruger et 5chan Pass."
+  "pass_notice_using": "Du bruger et 5chan Pass.",
+  "pass_auth_device_pass": "Denne enhed har et 5chan Pass, der gælder til {{date}}.",
+  "pass_auth_device_pass_no_login": "Det bruges automatisk, når du poster. Der er intet at logge ind på.",
+  "pass_auth_device_pass_unused": "Denne enhed har sit eget 5chan Pass, der gælder til {{date}}. Det bruges ikke, mens denne wallet er logget ind: log ud for at bruge det."
 }

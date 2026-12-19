@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "このウォレットには {{date}} まで有効な 5chan Pass があります。",
   "pass_auth_pass_expired": "このウォレットの 5chan Pass は {{date}} に期限切れになりました。",
   "pass_auth_pass_none": "このウォレットには 5chan Pass がありません。",
-  "pass_notice_using": "5chan Pass を使用中です。"
+  "pass_notice_using": "5chan Pass を使用中です。",
+  "pass_auth_device_pass": "このデバイスには {{date}} まで有効な 5chan Pass があります。",
+  "pass_auth_device_pass_no_login": "投稿時に自動的に使用されます。ログインは不要です。",
+  "pass_auth_device_pass_unused": "このデバイスには {{date}} まで有効な独自の 5chan Pass があります。このウォレットでログインしている間は使用されません。使用するにはログアウトしてください。"
 }

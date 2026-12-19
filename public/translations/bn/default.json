@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "এই ওয়ালেটে {{date}} পর্যন্ত বৈধ একটি 5chan Pass আছে।",
   "pass_auth_pass_expired": "এই ওয়ালেটের 5chan Pass-এর মেয়াদ {{date}} তারিখে শেষ হয়েছে।",
   "pass_auth_pass_none": "এই ওয়ালেটে কোনো 5chan Pass নেই।",
-  "pass_notice_using": "আপনি একটি 5chan Pass ব্যবহার করছেন।"
+  "pass_notice_using": "আপনি একটি 5chan Pass ব্যবহার করছেন।",
+  "pass_auth_device_pass": "এই ডিভাইসে {{date}} পর্যন্ত বৈধ একটি 5chan Pass আছে।",
+  "pass_auth_device_pass_no_login": "পোস্ট করার সময় এটি স্বয়ংক্রিয়ভাবে ব্যবহৃত হয়। লগ ইন করার কিছু নেই।",
+  "pass_auth_device_pass_unused": "এই ডিভাইসের নিজস্ব 5chan Pass আছে, যা {{date}} পর্যন্ত বৈধ। এই ওয়ালেট লগ ইন থাকা অবস্থায় এটি ব্যবহৃত হয় না: ব্যবহার করতে লগ আউট করুন।"
 }

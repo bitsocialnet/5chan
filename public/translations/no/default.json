@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Denne lommeboken har et 5chan Pass som er gyldig til {{date}}.",
   "pass_auth_pass_expired": "Denne lommebokens 5chan Pass utløp {{date}}.",
   "pass_auth_pass_none": "Denne lommeboken har ikke et 5chan Pass.",
-  "pass_notice_using": "Du bruker et 5chan Pass."
+  "pass_notice_using": "Du bruker et 5chan Pass.",
+  "pass_auth_device_pass": "Denne enheten har et 5chan Pass som er gyldig til {{date}}.",
+  "pass_auth_device_pass_no_login": "Det brukes automatisk når du poster. Du trenger ikke å logge inn.",
+  "pass_auth_device_pass_unused": "Denne enheten har sitt eget 5chan Pass, gyldig til {{date}}. Det brukes ikke mens denne lommeboken er logget inn: logg ut for å bruke det."
 }

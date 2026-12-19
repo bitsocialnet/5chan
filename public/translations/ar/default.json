@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "هذه المحفظة لديها 5chan Pass صالح حتى {{date}}.",
   "pass_auth_pass_expired": "انتهت صلاحية 5chan Pass لهذه المحفظة في {{date}}.",
   "pass_auth_pass_none": "هذه المحفظة لا تملك 5chan Pass.",
-  "pass_notice_using": "أنت تستخدم 5chan Pass."
+  "pass_notice_using": "أنت تستخدم 5chan Pass.",
+  "pass_auth_device_pass": "هذا الجهاز لديه 5chan Pass صالح حتى {{date}}.",
+  "pass_auth_device_pass_no_login": "يُستخدم تلقائيًا عند النشر. لا حاجة لتسجيل الدخول.",
+  "pass_auth_device_pass_unused": "هذا الجهاز لديه 5chan Pass خاص به صالح حتى {{date}}. لا يُستخدم ما دامت هذه المحفظة مسجَّلة الدخول: سجّل الخروج لاستخدامه."
 }

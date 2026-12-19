@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Цей гаманець має 5chan Pass, дійсний до {{date}}.",
   "pass_auth_pass_expired": "5chan Pass цього гаманця закінчився {{date}}.",
   "pass_auth_pass_none": "Цей гаманець не має 5chan Pass.",
-  "pass_notice_using": "Ви використовуєте 5chan Pass."
+  "pass_notice_using": "Ви використовуєте 5chan Pass.",
+  "pass_auth_device_pass": "Цей пристрій має 5chan Pass, дійсний до {{date}}.",
+  "pass_auth_device_pass_no_login": "Він використовується автоматично, коли ви публікуєте пости. Входити не потрібно.",
+  "pass_auth_device_pass_unused": "Цей пристрій має власний 5chan Pass, дійсний до {{date}}. Він не використовується, поки виконано вхід із цим гаманцем: вийдіть, щоб користуватися ним."
 }

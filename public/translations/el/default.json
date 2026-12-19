@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Αυτό το πορτοφόλι έχει 5chan Pass που ισχύει έως {{date}}.",
   "pass_auth_pass_expired": "Το 5chan Pass αυτού του πορτοφολιού έληξε στις {{date}}.",
   "pass_auth_pass_none": "Αυτό το πορτοφόλι δεν έχει 5chan Pass.",
-  "pass_notice_using": "Χρησιμοποιείτε 5chan Pass."
+  "pass_notice_using": "Χρησιμοποιείτε 5chan Pass.",
+  "pass_auth_device_pass": "Αυτή η συσκευή έχει 5chan Pass που ισχύει έως {{date}}.",
+  "pass_auth_device_pass_no_login": "Χρησιμοποιείται αυτόματα όταν δημοσιεύετε. Δεν χρειάζεται σύνδεση.",
+  "pass_auth_device_pass_unused": "Αυτή η συσκευή έχει δικό της 5chan Pass που ισχύει έως {{date}}. Δεν χρησιμοποιείται όσο είναι συνδεδεμένο αυτό το πορτοφόλι: αποσυνδεθείτε για να το χρησιμοποιήσετε."
 }

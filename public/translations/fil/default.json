@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "May 5chan Pass ang wallet na ito na may bisa hanggang {{date}}.",
   "pass_auth_pass_expired": "Nag-expire ang 5chan Pass ng wallet na ito noong {{date}}.",
   "pass_auth_pass_none": "Walang 5chan Pass ang wallet na ito.",
-  "pass_notice_using": "Gumagamit ka ng 5chan Pass."
+  "pass_notice_using": "Gumagamit ka ng 5chan Pass.",
+  "pass_auth_device_pass": "May 5chan Pass ang device na ito na may bisa hanggang {{date}}.",
+  "pass_auth_device_pass_no_login": "Awtomatiko itong ginagamit kapag nag-post ka. Hindi na kailangang mag-log in.",
+  "pass_auth_device_pass_unused": "May sariling 5chan Pass ang device na ito na may bisa hanggang {{date}}. Hindi ito ginagamit habang naka-log in ang wallet na ito: mag-log out para magamit ito."
 }

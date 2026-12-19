@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Deze wallet heeft een 5chan Pass die geldig is tot {{date}}.",
   "pass_auth_pass_expired": "De 5chan Pass van deze wallet is verlopen op {{date}}.",
   "pass_auth_pass_none": "Deze wallet heeft geen 5chan Pass.",
-  "pass_notice_using": "Je gebruikt een 5chan Pass."
+  "pass_notice_using": "Je gebruikt een 5chan Pass.",
+  "pass_auth_device_pass": "Dit apparaat heeft een 5chan Pass die geldig is tot {{date}}.",
+  "pass_auth_device_pass_no_login": "Hij wordt automatisch gebruikt wanneer je post. Inloggen is niet nodig.",
+  "pass_auth_device_pass_unused": "Dit apparaat heeft een eigen 5chan Pass, geldig tot {{date}}. Die wordt niet gebruikt zolang deze wallet is ingelogd: log uit om hem te gebruiken."
 }

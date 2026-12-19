@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Tällä lompakolla on 5chan Pass, joka on voimassa {{date}} asti.",
   "pass_auth_pass_expired": "Tämän lompakon 5chan Pass vanheni {{date}}.",
   "pass_auth_pass_none": "Tällä lompakolla ei ole 5chan Passia.",
-  "pass_notice_using": "Käytät 5chan Passia."
+  "pass_notice_using": "Käytät 5chan Passia.",
+  "pass_auth_device_pass": "Tällä laitteella on 5chan Pass, joka on voimassa {{date}} asti.",
+  "pass_auth_device_pass_no_login": "Sitä käytetään automaattisesti, kun postaat. Kirjautumista ei tarvita.",
+  "pass_auth_device_pass_unused": "Tällä laitteella on oma 5chan Pass, joka on voimassa {{date}} asti. Sitä ei käytetä, kun tämä lompakko on kirjautuneena: kirjaudu ulos käyttääksesi sitä."
 }

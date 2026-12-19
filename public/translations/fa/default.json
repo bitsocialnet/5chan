@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "این کیف پول یک 5chan Pass معتبر تا {{date}} دارد.",
   "pass_auth_pass_expired": "5chan Pass این کیف پول در {{date}} منقضی شد.",
   "pass_auth_pass_none": "این کیف پول 5chan Pass ندارد.",
-  "pass_notice_using": "شما از 5chan Pass استفاده می‌کنید."
+  "pass_notice_using": "شما از 5chan Pass استفاده می‌کنید.",
+  "pass_auth_device_pass": "این دستگاه یک 5chan Pass دارد که تا {{date}} معتبر است.",
+  "pass_auth_device_pass_no_login": "هنگام ارسال پست به‌طور خودکار استفاده می‌شود. نیازی به ورود نیست.",
+  "pass_auth_device_pass_unused": "این دستگاه 5chan Pass خودش را دارد که تا {{date}} معتبر است. تا وقتی این کیف پول وارد شده است از آن استفاده نمی‌شود: برای استفاده از آن خارج شوید."
 }

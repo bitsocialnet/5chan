@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Tato peněženka má 5chan Pass platný do {{date}}.",
   "pass_auth_pass_expired": "5chan Pass této peněženky vypršel {{date}}.",
   "pass_auth_pass_none": "Tato peněženka nemá 5chan Pass.",
-  "pass_notice_using": "Používáte 5chan Pass."
+  "pass_notice_using": "Používáte 5chan Pass.",
+  "pass_auth_device_pass": "Toto zařízení má 5chan Pass platný do {{date}}.",
+  "pass_auth_device_pass_no_login": "Používá se automaticky při odesílání příspěvků. Není třeba se přihlašovat.",
+  "pass_auth_device_pass_unused": "Toto zařízení má vlastní 5chan Pass platný do {{date}}. Dokud je přihlášena tato peněženka, nepoužívá se: odhlaste se, chcete-li ho použít."
 }

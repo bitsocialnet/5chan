@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Ví này có 5chan Pass có hiệu lực đến {{date}}.",
   "pass_auth_pass_expired": "5chan Pass của ví này đã hết hạn vào {{date}}.",
   "pass_auth_pass_none": "Ví này không có 5chan Pass.",
-  "pass_notice_using": "Bạn đang dùng 5chan Pass."
+  "pass_notice_using": "Bạn đang dùng 5chan Pass.",
+  "pass_auth_device_pass": "Thiết bị này có 5chan Pass có hiệu lực đến {{date}}.",
+  "pass_auth_device_pass_no_login": "Pass được dùng tự động khi bạn đăng bài. Không cần đăng nhập.",
+  "pass_auth_device_pass_unused": "Thiết bị này có 5chan Pass riêng, có hiệu lực đến {{date}}. Pass đó không được dùng khi ví này đang đăng nhập: hãy đăng xuất để dùng."
 }

@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Dieses Wallet hat einen 5chan Pass, gültig bis {{date}}.",
   "pass_auth_pass_expired": "Der 5chan Pass dieses Wallets ist am {{date}} abgelaufen.",
   "pass_auth_pass_none": "Dieses Wallet hat keinen 5chan Pass.",
-  "pass_notice_using": "Du verwendest einen 5chan Pass."
+  "pass_notice_using": "Du verwendest einen 5chan Pass.",
+  "pass_auth_device_pass": "Dieses Gerät hat einen 5chan Pass, gültig bis {{date}}.",
+  "pass_auth_device_pass_no_login": "Er wird beim Posten automatisch verwendet. Eine Anmeldung ist nicht nötig.",
+  "pass_auth_device_pass_unused": "Dieses Gerät hat einen eigenen 5chan Pass, gültig bis {{date}}. Er wird nicht verwendet, solange diese Wallet angemeldet ist: Melde dich ab, um ihn zu nutzen."
 }

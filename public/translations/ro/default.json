@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Acest portofel are un 5chan Pass valabil până la {{date}}.",
   "pass_auth_pass_expired": "5chan Pass-ul acestui portofel a expirat la {{date}}.",
   "pass_auth_pass_none": "Acest portofel nu are un 5chan Pass.",
-  "pass_notice_using": "Folosești un 5chan Pass."
+  "pass_notice_using": "Folosești un 5chan Pass.",
+  "pass_auth_device_pass": "Acest dispozitiv are un 5chan Pass valabil până la {{date}}.",
+  "pass_auth_device_pass_no_login": "Este folosit automat când postezi. Nu este nevoie de autentificare.",
+  "pass_auth_device_pass_unused": "Acest dispozitiv are propriul 5chan Pass, valabil până la {{date}}. Nu este folosit cât timp acest portofel este autentificat: deconectează-te pentru a-l folosi."
 }

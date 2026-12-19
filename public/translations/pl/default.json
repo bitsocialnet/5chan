@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Ten portfel ma 5chan Pass ważny do {{date}}.",
   "pass_auth_pass_expired": "5chan Pass tego portfela wygasł {{date}}.",
   "pass_auth_pass_none": "Ten portfel nie ma 5chan Pass.",
-  "pass_notice_using": "Używasz 5chan Pass."
+  "pass_notice_using": "Używasz 5chan Pass.",
+  "pass_auth_device_pass": "To urządzenie ma 5chan Pass ważny do {{date}}.",
+  "pass_auth_device_pass_no_login": "Jest używany automatycznie, gdy piszesz posty. Logowanie nie jest potrzebne.",
+  "pass_auth_device_pass_unused": "To urządzenie ma własny 5chan Pass, ważny do {{date}}. Nie jest używany, dopóki ten portfel jest zalogowany: wyloguj się, aby z niego korzystać."
 }

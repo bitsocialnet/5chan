@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Dompet ini memiliki 5chan Pass yang berlaku hingga {{date}}.",
   "pass_auth_pass_expired": "5chan Pass dompet ini kedaluwarsa pada {{date}}.",
   "pass_auth_pass_none": "Dompet ini tidak memiliki 5chan Pass.",
-  "pass_notice_using": "Anda menggunakan 5chan Pass."
+  "pass_notice_using": "Anda menggunakan 5chan Pass.",
+  "pass_auth_device_pass": "Perangkat ini memiliki 5chan Pass yang berlaku hingga {{date}}.",
+  "pass_auth_device_pass_no_login": "Pass ini digunakan otomatis saat Anda memposting. Tidak perlu login.",
+  "pass_auth_device_pass_unused": "Perangkat ini memiliki 5chan Pass sendiri yang berlaku hingga {{date}}. Pass itu tidak dipakai selama dompet ini login: logout untuk menggunakannya."
 }

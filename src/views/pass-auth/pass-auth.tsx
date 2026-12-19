@@ -5,6 +5,7 @@ import { setAccount, useAccount, validateEthWallet, type Account } from '@bitsoc
 import HomeLogo from '../../components/home-logo';
 import LoadingEllipsis from '../../components/loading-ellipsis';
 import { usePassExpiry } from '../../hooks/use-pass-expiry';
+import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
 import { PASS_DEPLOYMENT } from '../../lib/pass-contract';
 import { logOutOfPass } from '../../lib/posting-pass';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
@@ -66,6 +67,13 @@ const PassAuth = () => {
     };
   }, [account, currentLogin]);
 
+  // A pass bought on this device is issued to the device's own address. That pass needs no login, and a login
+  // would put another wallet on the device's posts in its place, so the page says so instead of offering one.
+  const devicePassExpiry = usePassExpiry(PASS_DEPLOYMENT, getAccountVoteSigner(account)?.address);
+  const devicePassDate =
+    devicePassExpiry.status === 'valid'
+      ? new Date(devicePassExpiry.expiresAt * 1000).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })
+      : undefined;
   // Only a deployed pass can be checked; until then the login says which wallet it is and nothing about a pass.
   const passExpiry = usePassExpiry(PASS_DEPLOYMENT, currentLogin?.address);
 
@@ -184,9 +192,15 @@ const PassAuth = () => {
               })}
             </p>
           ) : null}
+          {devicePassDate && passExpiry.status !== 'valid' && <p className={styles.passValid}>{t('pass_auth_device_pass_unused', { date: devicePassDate })}</p>}
           <button type='button' disabled={isSaving} onClick={handleLogout}>
             {t('log_out')}
           </button>
+        </div>
+      ) : devicePassDate ? (
+        <div className={styles.loggedIn}>
+          <h2 className={styles.success}>{t('pass_auth_device_pass', { date: devicePassDate })}</h2>
+          <p>{t('pass_auth_device_pass_no_login')}</p>
         </div>
       ) : (
         <>

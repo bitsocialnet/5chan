@@ -258,6 +258,28 @@ describe('PassAuth', () => {
     expect(container.textContent).not.toContain('pass_auth_success');
   });
 
+  it('offers no login on a device whose own address holds a pass', () => {
+    passExpiryMock.usePassExpiry.mockImplementation((_deployment: unknown, address?: string) =>
+      address === BUILT_IN_ADDRESS ? { status: 'valid', expiresAt: 1_900_000_000 } : { status: 'unknown' },
+    );
+    render();
+    expect(container.textContent).toContain('pass_auth_device_pass');
+    expect(container.textContent).toContain('pass_auth_device_pass_no_login');
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('form')).toBeNull();
+  });
+
+  it('tells a wallet login without a pass that the device has its own, unused until logout', () => {
+    hookMocks.useAccount.mockReturnValue(createLoggedInAccount(PASS_SIGNATURE));
+    passExpiryMock.usePassExpiry.mockImplementation((_deployment: unknown, address?: string) =>
+      address === BUILT_IN_ADDRESS ? { status: 'valid', expiresAt: 1_900_000_000 } : { status: 'none' },
+    );
+    render();
+    expect(container.textContent).toContain('pass_auth_pass_none');
+    expect(container.textContent).toContain('pass_auth_device_pass_unused');
+    expect(container.textContent).toContain('log_out');
+  });
+
   it('shows the logged in wallet, and logging out puts the device wallet back', async () => {
     const loggedInAccount = createLoggedInAccount(PASS_SIGNATURE);
     hookMocks.useAccount.mockReturnValue(loggedInAccount);

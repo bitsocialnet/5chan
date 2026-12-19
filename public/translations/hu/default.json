@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Ennek a tárcának {{date}}-ig érvényes 5chan Passa van.",
   "pass_auth_pass_expired": "Ennek a tárcának a 5chan Passa {{date}}-án lejárt.",
   "pass_auth_pass_none": "Ennek a tárcának nincs 5chan Passa.",
-  "pass_notice_using": "5chan Passt használsz."
+  "pass_notice_using": "5chan Passt használsz.",
+  "pass_auth_device_pass": "Ezen az eszközön {{date}}-ig érvényes 5chan Pass van.",
+  "pass_auth_device_pass_no_login": "Posztoláskor automatikusan használatba kerül. Nincs szükség bejelentkezésre.",
+  "pass_auth_device_pass_unused": "Ennek az eszköznek saját 5chan Passa van, amely {{date}}-ig érvényes. Amíg ez a tárca be van jelentkezve, nem kerül használatba: jelentkezz ki a használatához."
 }

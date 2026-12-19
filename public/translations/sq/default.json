@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Ky portofol ka një 5chan Pass të vlefshëm deri më {{date}}.",
   "pass_auth_pass_expired": "5chan Pass-i i këtij portofoli skadoi më {{date}}.",
   "pass_auth_pass_none": "Ky portofol nuk ka një 5chan Pass.",
-  "pass_notice_using": "Po përdorni një 5chan Pass."
+  "pass_notice_using": "Po përdorni një 5chan Pass.",
+  "pass_auth_device_pass": "Kjo pajisje ka një 5chan Pass të vlefshëm deri më {{date}}.",
+  "pass_auth_device_pass_no_login": "Përdoret automatikisht kur postoni. Nuk nevojitet hyrje.",
+  "pass_auth_device_pass_unused": "Kjo pajisje ka 5chan Pass-in e vet, të vlefshëm deri më {{date}}. Ai nuk përdoret ndërsa ky portofol është i kyçur: dilni për ta përdorur."
 }

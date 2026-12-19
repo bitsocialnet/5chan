@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Esta billetera tiene un 5chan Pass válido hasta el {{date}}.",
   "pass_auth_pass_expired": "El 5chan Pass de esta billetera caducó el {{date}}.",
   "pass_auth_pass_none": "Esta billetera no tiene un 5chan Pass.",
-  "pass_notice_using": "Estás usando un 5chan Pass."
+  "pass_notice_using": "Estás usando un 5chan Pass.",
+  "pass_auth_device_pass": "Este dispositivo tiene un 5chan Pass válido hasta el {{date}}.",
+  "pass_auth_device_pass_no_login": "Se usa automáticamente cuando publicas. No hace falta iniciar sesión.",
+  "pass_auth_device_pass_unused": "Este dispositivo tiene su propio 5chan Pass, válido hasta el {{date}}. No se usa mientras esta cartera tenga la sesión iniciada: cierra sesión para usarlo."
 }

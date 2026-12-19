@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Esta carteira tem um 5chan Pass válido até {{date}}.",
   "pass_auth_pass_expired": "O 5chan Pass desta carteira expirou em {{date}}.",
   "pass_auth_pass_none": "Esta carteira não tem um 5chan Pass.",
-  "pass_notice_using": "Você está usando um 5chan Pass."
+  "pass_notice_using": "Você está usando um 5chan Pass.",
+  "pass_auth_device_pass": "Este dispositivo tem um 5chan Pass válido até {{date}}.",
+  "pass_auth_device_pass_no_login": "Ele é usado automaticamente quando você posta. Não é preciso fazer login.",
+  "pass_auth_device_pass_unused": "Este dispositivo tem seu próprio 5chan Pass, válido até {{date}}. Ele não é usado enquanto esta carteira estiver conectada: saia para usá-lo."
 }

@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "اس والیٹ کے پاس {{date}} تک کارآمد 5chan Pass ہے۔",
   "pass_auth_pass_expired": "اس والیٹ کا 5chan Pass {{date}} کو ختم ہو گیا۔",
   "pass_auth_pass_none": "اس والیٹ کے پاس 5chan Pass نہیں ہے۔",
-  "pass_notice_using": "آپ 5chan Pass استعمال کر رہے ہیں۔"
+  "pass_notice_using": "آپ 5chan Pass استعمال کر رہے ہیں۔",
+  "pass_auth_device_pass": "اس ڈیوائس کے پاس {{date}} تک کارآمد 5chan Pass ہے۔",
+  "pass_auth_device_pass_no_login": "پوسٹ کرتے وقت یہ خود بخود استعمال ہوتا ہے۔ لاگ اِن کی ضرورت نہیں۔",
+  "pass_auth_device_pass_unused": "اس ڈیوائس کا اپنا 5chan Pass ہے جو {{date}} تک کارآمد ہے۔ جب تک یہ والٹ لاگ اِن ہے وہ استعمال نہیں ہوتا: اسے استعمال کرنے کے لیے لاگ آؤٹ کریں۔"
 }

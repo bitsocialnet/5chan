@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "Den här plånboken har ett 5chan Pass som gäller till {{date}}.",
   "pass_auth_pass_expired": "Den här plånbokens 5chan Pass gick ut den {{date}}.",
   "pass_auth_pass_none": "Den här plånboken har inget 5chan Pass.",
-  "pass_notice_using": "Du använder ett 5chan Pass."
+  "pass_notice_using": "Du använder ett 5chan Pass.",
+  "pass_auth_device_pass": "Den här enheten har ett 5chan Pass som gäller till {{date}}.",
+  "pass_auth_device_pass_no_login": "Det används automatiskt när du postar. Du behöver inte logga in.",
+  "pass_auth_device_pass_unused": "Den här enheten har ett eget 5chan Pass som gäller till {{date}}. Det används inte medan den här plånboken är inloggad: logga ut för att använda det."
 }

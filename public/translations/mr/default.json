@@ -665,5 +665,8 @@
   "pass_auth_pass_valid": "या वॉलेटकडे {{date}} पर्यंत वैध 5chan Pass आहे.",
   "pass_auth_pass_expired": "या वॉलेटचा 5chan Pass {{date}} रोजी कालबाह्य झाला.",
   "pass_auth_pass_none": "या वॉलेटकडे 5chan Pass नाही.",
-  "pass_notice_using": "तुम्ही 5chan Pass वापरत आहात."
+  "pass_notice_using": "तुम्ही 5chan Pass वापरत आहात.",
+  "pass_auth_device_pass": "या डिव्हाइसकडे {{date}} पर्यंत वैध 5chan Pass आहे.",
+  "pass_auth_device_pass_no_login": "पोस्ट करताना तो आपोआप वापरला जातो. लॉग इन करण्याची गरज नाही.",
+  "pass_auth_device_pass_unused": "या डिव्हाइसचा स्वतःचा 5chan Pass आहे, जो {{date}} पर्यंत वैध आहे. हे वॉलेट लॉग इन असताना तो वापरला जात नाही: तो वापरण्यासाठी लॉग आउट करा."
 }
