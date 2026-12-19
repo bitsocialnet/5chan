@@ -252,7 +252,7 @@ const runScenario = async (browser, scenario) => {
     await updateButton.click();
     await page.clock.runFor(UPDATE_SETTLE_MS);
     await expectStatus(page, scenario, 'Connection Error');
-    const errorColor = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="thread-update-status"] span')).color);
+    const errorColor = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="thread-update-status"] button')).color);
     expectEqual(scenario, 'connection error color', errorColor, 'rgb(255, 0, 0)');
 
     if (pageErrors.length > 0) {

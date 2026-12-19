@@ -555,6 +555,9 @@ export default defineConfig({
             { name: 'floating-ui', test: /[\\/]node_modules[\\/](@floating-ui)[\\/]/ },
             // The directory data synced from bitsocialnet/lists, so perf:startup-bytes measures it apart from the code.
             { name: DIRECTORY_DATA_CHUNK_NAME, test: DIRECTORY_DATA_MODULE_PATTERN },
+            // Popular Threads shares the hooks and catalog media with board routes. Keep those startup
+            // imports together even when the hooks package changes its signer modules.
+            { name: 'popular-threads', test: /[\\/]src[\\/]views[\\/]home[\\/]popular-threads-box[\\/]popular-threads-box\.tsx$/ },
           ],
         },
       },

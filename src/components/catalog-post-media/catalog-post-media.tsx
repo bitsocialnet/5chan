@@ -1,5 +1,6 @@
 import { type SyntheticEvent, useState } from 'react';
 import type { CommentMediaInfo } from '../../lib/utils/media-utils';
+import { isMp4Media, mp4PreviewSrc } from '../../lib/utils/mp4';
 import useCatalogStyleStore from '../../stores/use-catalog-style-store';
 import useImageFiltersStore from '../../stores/use-image-filters-store';
 import useFetchGifFirstFrame from '../../hooks/use-fetch-gif-first-frame';
@@ -20,6 +21,9 @@ interface CatalogPostMediaProps {
 export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, linkWidth, linkHeight, matchedFilterColor, pinned = false }: CatalogPostMediaProps) => {
   void cid;
   const { patternThumbnailUrl, thumbnail, type, url } = commentMediaInfo || {};
+  const [audioOnly, setAudioOnly] = useState<string>();
+  const mp4 = isMp4Media(commentMediaInfo) && !(type === 'video' && thumbnail);
+  const audio = mp4 ? audioOnly === url : type === 'audio';
   const iframeThumbnail = patternThumbnailUrl || thumbnail;
   const {
     handleThumbnailError: handleIframeThumbnailError,
@@ -27,7 +31,22 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
     isUnavailable: isIframeThumbnailUnavailable,
     thumbnailUrl: resolvedIframeThumbnail,
   } = useYouTubeThumbnailFallback(iframeThumbnail);
-  const { frameUrl: gifFrameUrl, status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' ? url : undefined);
+
+  // GIFs fetch their bytes before there is an <img> to lazy-load. Observe once so scrolling back keeps the decoded frame.
+  const [gifInRange, setGifInRange] = useState(false);
+  const deferGif = type === 'gif' && !isOutOfFeed && !gifInRange && typeof IntersectionObserver !== 'undefined';
+  const observeGif = (wrapper: HTMLDivElement | null) => {
+    if (!wrapper) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setGifInRange(true);
+      },
+      { rootMargin: '800px 0px' },
+    );
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  };
+  const { frameUrl: gifFrameUrl, status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' && !deferGif ? url : undefined);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const handleLoad = () => setIsLoaded(true);
@@ -51,6 +70,7 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
 
     handleError();
   };
+  const loading = isOutOfFeed ? undefined : 'lazy';
   const loadingStyle = { opacity: isLoaded ? 1 : 0 };
 
   const catalogImageSize = useCatalogStyleStore((state) => state.imageSize);
@@ -69,7 +89,7 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
     displayHeight = `${maxThumbnailSize}px`;
   }
 
-  if (type === 'audio') {
+  if (audio) {
     displayWidth = `${maxThumbnailSize}px`;
     displayHeight = '54px';
   }
@@ -95,19 +115,39 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
   } else if (type === 'gif' && gifFrameStatus === 'failed' && !hasError) {
     thumbnailComponent = url && <GifFirstFrameCanvas src={url} onLoad={handleLoad} onError={handleError} style={loadingStyle} />;
   } else if (type === 'image' && !hasError) {
-    thumbnailComponent = <img src={url} alt='' onLoad={handleImageLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />;
-  } else if (type === 'video' && !hasError) {
-    thumbnailComponent = thumbnail ? (
-      <img src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
-    ) : (
-      // show first frame of the video, as a workaround for Safari not loading thumbnails
-      <video src={`${url}#t=0.001`} aria-label='Video thumbnail' onError={handleError} />
+    thumbnailComponent = (
+      <img loading={loading} src={url} alt='' onLoad={handleImageLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
     );
-  } else if (type === 'webpage' && !hasError) {
-    thumbnailComponent = <img src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />;
+  } else if ((mp4 || (type === 'video' && !thumbnail)) && !hasError) {
+    thumbnailComponent = (
+      <video
+        key={url}
+        src={mp4 ? mp4PreviewSrc(commentMediaInfo.url) : `${url}#t=0.001`}
+        aria-label={audio ? 'Audio preview' : 'Video thumbnail'}
+        controls={audio}
+        width={audio ? 300 : undefined}
+        height={audio ? 54 : undefined}
+        playsInline
+        onLoadedMetadata={mp4 ? ({ currentTarget }) => setAudioOnly(currentTarget.videoWidth && currentTarget.videoHeight ? undefined : url) : undefined}
+        onError={handleError}
+      />
+    );
+  } else if ((type === 'video' || type === 'webpage') && !hasError) {
+    thumbnailComponent = (
+      <img loading={loading} src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
+    );
   } else if (type === 'iframe' && resolvedIframeThumbnail && !hasError) {
     thumbnailComponent = (
-      <img src={resolvedIframeThumbnail} alt='' onLoad={handleIframeLoad} onError={handleIframeError} style={loadingStyle} width={numericWidth} height={numericHeight} />
+      <img
+        loading={loading}
+        src={resolvedIframeThumbnail}
+        alt=''
+        onLoad={handleIframeLoad}
+        onError={handleIframeError}
+        style={loadingStyle}
+        width={numericWidth}
+        height={numericHeight}
+      />
     );
   } else if (type === 'audio') {
     thumbnailComponent = <audio src={url} aria-label='Audio preview' controls />;
@@ -115,6 +155,7 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
 
   return (
     <div
+      ref={deferGif ? observeGif : undefined}
       className={`${hasError || isIframeThumbnailUnavailable ? '' : styles.mediaWrapper} ${pinned && !matchedFilterColor ? styles.pinned : ''}`}
       style={{
         ...CSSProperties,

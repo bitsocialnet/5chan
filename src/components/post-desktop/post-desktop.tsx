@@ -619,7 +619,7 @@ const getUrlFileName = (url: string): string | undefined => {
 };
 
 const PostMedia = ({
-  commentMediaInfo,
+  commentMediaInfo: sourceMedia,
   hasThumbnail,
   spoiler,
   deleted,
@@ -632,10 +632,12 @@ const PostMedia = ({
   showBoardLabel,
   inGallery = false,
 }: PostMediaProps) => {
+  const [measured, setMeasured] = useState<CommentMediaInfo>();
+  const commentMediaInfo = measured && measured.url === sourceMedia?.url ? measured : sourceMedia;
   const { t } = useTranslation();
   const { url } = commentMediaInfo || {};
   let type = commentMediaInfo?.type;
-  const { status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' ? url : undefined);
+  const { status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' && !spoiler && !deleted && !removed && !purged ? url : undefined);
   const directories = useDirectories();
   const fileSize = useMediaFileSize(url);
 
@@ -740,7 +742,8 @@ const PostMedia = ({
       {(hasThumbnail || (!hasThumbnail && !showThumbnail) || spoiler || Boolean(commentMediaInfo?.url)) && (
         <div className={styles.fileThumbnail}>
           <CommentMedia
-            commentMediaInfo={commentMediaInfo}
+            commentMediaInfo={sourceMedia}
+            onMp4Metadata={setMeasured}
             deleted={deleted}
             purged={purged}
             removed={removed}

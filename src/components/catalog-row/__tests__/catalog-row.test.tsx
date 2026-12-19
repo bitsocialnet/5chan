@@ -184,9 +184,9 @@ vi.mock('../../../hooks/use-count-links-in-replies', () => ({
 }));
 
 vi.mock('../../../hooks/use-fetch-gif-first-frame', () => ({
-  default: () => ({
+  default: (url?: string) => ({
     frameUrl: testState.gifFrameUrl,
-    status: testState.gifFrameStatus,
+    status: url ? testState.gifFrameStatus : 'idle',
   }),
 }));
 
@@ -247,6 +247,46 @@ describe('CatalogRow', () => {
     vi.useRealTimers();
     act(() => root.unmount());
     container.remove();
+  });
+
+  it('starts fetching a catalog GIF frame only when its wrapper approaches the viewport and keeps it loaded', async () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    let intersect: (visible: boolean) => void;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          intersect = (isIntersecting) => callback([{ isIntersecting }]);
+        }
+        observe = observe;
+        disconnect = disconnect;
+      },
+    );
+
+    try {
+      testState.gifFrameStatus = 'ready';
+      testState.gifFrameUrl = 'blob:first-frame';
+      const props = { cid: 'gif', commentMediaInfo: { type: 'gif' as const, url: 'https://example.com/file.gif' } };
+      await act(async () => root.render(createElement(CatalogPostMedia, props)));
+      expect(container.querySelector('img')).toBeNull();
+      expect(observe).toHaveBeenCalledWith(container.firstElementChild);
+      await act(async () => intersect(false));
+      expect(container.querySelector('img')).toBeNull();
+      await act(async () => intersect(true));
+      const frame = container.querySelector('img');
+      expect(frame?.getAttribute('src')).toBe('blob:first-frame');
+      expect(disconnect).toHaveBeenCalledOnce();
+      await act(async () => root.render(createElement(CatalogPostMedia, { ...props, pinned: true })));
+      expect(container.querySelector('img')).toBe(frame);
+      expect(observe).toHaveBeenCalledOnce();
+
+      await act(async () => root.render(createElement(CatalogPostMedia, { ...props, key: 'home', isOutOfFeed: true })));
+      expect(container.querySelector('img')?.getAttribute('src')).toBe('blob:first-frame');
+      expect(observe).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('renders gif frames with matched filter borders and falls back to deleted media on load errors', async () => {
@@ -419,6 +459,24 @@ describe('CatalogRow', () => {
     expect(container.querySelector<HTMLVideoElement>('video[src="https://example.com/file.mp4#t=0.001"]')).toBeTruthy();
   });
 
+  it('uses one catalog player for MP4 tracks and keeps an audio-only recording paused and unmuted', async () => {
+    const url = 'https://example.com/track.mp4';
+    await act(async () => root.render(createElement(CatalogPostMedia, { cid: 'mp4-post', commentMediaInfo: { type: 'video', url } })));
+    const player = container.querySelector('video')!;
+    expect(player.controls).toBe(false);
+    await act(async () => {
+      player.dispatchEvent(new Event('loadedmetadata'));
+    });
+    expect(container.querySelector('[aria-label="Audio preview"]')).toBe(player);
+    expect(player.controls).toBe(true);
+    expect(player.muted || player.autoplay || player.loop).toBe(false);
+    await act(async () =>
+      root.render(createElement(CatalogPostMedia, { cid: 'mp4-post', commentMediaInfo: { type: 'audio', url: 'https://example.com/live?name=clip.mp4' } })),
+    );
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('audio')?.controls).toBe(true);
+  });
+
   it('does not force square dimensions on images when media metadata is missing', async () => {
     await act(async () => {
       root.render(
@@ -436,7 +494,7 @@ describe('CatalogRow', () => {
     expect(image?.getAttribute('height')).toBeNull();
   });
 
-  it('keeps out-of-feed thumbnails at the small size when the catalog uses large images', async () => {
+  it('lazy-loads catalog images while keeping popular thread images eager and small', async () => {
     testState.imageSize = 'Large';
     const renderImage = async (isOutOfFeed: boolean) => {
       await act(async () => {
@@ -455,10 +513,12 @@ describe('CatalogRow', () => {
     };
 
     const catalogMedia = await renderImage(false);
+    expect(catalogMedia.image?.getAttribute('loading')).toBe('lazy');
     expect(catalogMedia.wrapper?.style.getPropertyValue('--width')).toBe('250px');
     expect(catalogMedia.image?.getAttribute('width')).toBe('250');
 
     const popularThreadMedia = await renderImage(true);
+    expect(popularThreadMedia.image?.hasAttribute('loading')).toBe(false);
     expect(popularThreadMedia.wrapper?.style.getPropertyValue('--width')).toBe('150px');
     expect(popularThreadMedia.wrapper?.style.getPropertyValue('--height')).toBe('75px');
     expect(popularThreadMedia.wrapper?.style.getPropertyValue('--maxWidth')).toBe('150px');
