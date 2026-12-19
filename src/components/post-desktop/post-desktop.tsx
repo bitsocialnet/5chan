@@ -635,7 +635,7 @@ const PostMedia = ({
   const { t } = useTranslation();
   const { url } = commentMediaInfo || {};
   let type = commentMediaInfo?.type;
-  const { status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' ? url : undefined);
+  const { status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' && !spoiler && !deleted && !removed && !purged ? url : undefined);
   const directories = useDirectories();
   const fileSize = useMediaFileSize(url);
 

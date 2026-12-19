@@ -58,6 +58,7 @@ const testState = vi.hoisted(() => ({
   flagPolicySubscriptions: [] as Array<string | undefined>,
   directoryEntryByAddress: {} as Record<string, { address: string; directoryCode?: string; features?: Record<string, unknown>; title?: string } | undefined>,
   hasMoreReplies: false,
+  gifFrameRequests: vi.fn(),
   freshReplyInputs: [] as TestComment[][],
   moderationOptions: {} as Record<'approve' | 'reject', Record<string, any> | undefined>,
   publishCommentModerationMock: vi.fn(),
@@ -286,7 +287,7 @@ vi.mock('../../hooks/use-comment-media-info', () => ({
     link
       ? {
           patternThumbnailUrl: link.includes('youtube.com') ? 'https://img.youtube.com/vi/abc123/maxresdefault.jpg' : undefined,
-          type: link.includes('youtube.com') ? 'iframe' : 'image',
+          type: link.includes('youtube.com') ? 'iframe' : link.endsWith('.gif') ? 'gif' : 'image',
           url: new URL(link).href,
         }
       : undefined,
@@ -297,9 +298,10 @@ vi.mock('../../hooks/use-count-links-in-replies', () => ({
 }));
 
 vi.mock('../../hooks/use-fetch-gif-first-frame', () => ({
-  default: () => ({
-    status: 'idle',
-  }),
+  default: (url?: string) => {
+    testState.gifFrameRequests(url);
+    return { status: 'idle' };
+  },
 }));
 
 vi.mock('../../hooks/use-hide', () => ({
@@ -608,6 +610,15 @@ describe('post community address compatibility', () => {
     expect(document.body.querySelector('a[href="/mu"]')?.textContent).toContain('Board: mu');
     expect(container.querySelector('[data-testid="comment-media"]')).toBeTruthy();
     expect(container.textContent).toContain('reply-1');
+  });
+
+  it('does not fetch a hidden GIF to label the desktop file row', async () => {
+    const link = 'https://example.com/private.gif';
+    const post = { ...makeLegacyThreadWithoutReplies(), link, spoiler: true };
+    await renderWithRoute(createElement(PostDesktop, { post }));
+    expect(testState.gifFrameRequests).not.toHaveBeenCalledWith(link);
+    await renderWithRoute(createElement(PostDesktop, { post: { ...post, spoiler: false } }));
+    expect(testState.gifFrameRequests).toHaveBeenCalledWith(link);
   });
 
   it('shows mobile load failures for normalized post and reply URLs, then hides stale failures', async () => {

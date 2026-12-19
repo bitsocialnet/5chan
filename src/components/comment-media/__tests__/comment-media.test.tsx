@@ -510,6 +510,15 @@ describe('CommentMedia', () => {
     expect(container.querySelector('img[src="https://cdn.example.com/animated.gif"]')).toBeNull();
   });
 
+  it.each(['spoiler', 'deleted', 'purged', 'removed'])('does not request a GIF frame behind a %s thumbnail', async (flag) => {
+    const url = 'https://cdn.example.com/private.gif';
+    await renderMedia({ commentMediaInfo: { type: 'gif', url }, setShowThumbnail: setShowThumbnailMock, showThumbnail: true, [flag]: true });
+
+    expect(testState.gifFrameRequests).not.toHaveBeenCalledWith(url);
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(flag === 'spoiler' ? 'assets/spoiler.png' : 'assets/filedeleted-res.gif');
+  });
+
   it('opens an inline GIF without fetching or mounting an unused still thumbnail', async () => {
     const url = 'https://cdn.example.com/inline.gif';
     await renderMedia({

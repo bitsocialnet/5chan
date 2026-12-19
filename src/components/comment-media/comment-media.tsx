@@ -445,7 +445,8 @@ const CommentMedia = ({
   const fileSize = useMediaFileSize(url);
   // Inline embeds cannot collapse to a thumbnail; audio's player still lives in Thumbnail.
   const needsThumbnail = !disableToggle || showThumbnail !== false || commentMediaInfo?.type === 'audio';
-  const gifFrameState = useFetchGifFirstFrame(needsThumbnail && commentMediaInfo?.type === 'gif' ? url : undefined);
+  const hiddenThumbnail = spoiler || deleted || removed || purged;
+  const gifFrameState = useFetchGifFirstFrame(needsThumbnail && !hiddenThumbnail && commentMediaInfo?.type === 'gif' ? url : undefined);
   let type = commentMediaInfo?.type;
   const { status: gifFrameStatus } = gifFrameState;
 
