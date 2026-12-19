@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
+  cacheCreated: vi.fn(),
   cacheGetItemMock: vi.fn(),
   cacheSetItemMock: vi.fn(),
   fetchMock: vi.fn(),
@@ -21,10 +22,10 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js', () => ({
   default: {
-    createInstance: () => ({
-      getItem: testState.cacheGetItemMock,
-      setItem: testState.cacheSetItemMock,
-    }),
+    createInstance: () => {
+      testState.cacheCreated();
+      return { getItem: testState.cacheGetItemMock, setItem: testState.cacheSetItemMock };
+    },
   },
 }));
 
@@ -105,6 +106,9 @@ const flushEffects = async (count = 6) => {
 const dispatchRender = async (rootToRender: Root, element: React.ReactElement) => {
   await act(async () => {
     rootToRender.render(element);
+  });
+  await act(async () => {
+    await vi.dynamicImportSettled();
   });
   await flushEffects();
 };
@@ -191,6 +195,46 @@ describe('useFetchGifFirstFrame', () => {
       frameUrl: null,
       status: 'idle',
     });
+  });
+
+  it('defers the cache until a GIF is needed and skips work if the consumer unmounts during import', async () => {
+    const { HookHarness } = await renderHook(undefined);
+    expect(testState.cacheCreated).not.toHaveBeenCalled();
+    act(() => root.render(createElement(HookHarness, { value: 'https://cdn.example/unmounted.gif' })));
+    act(() => root.render(null));
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+    expect(testState.cacheCreated).toHaveBeenCalledOnce();
+    expect(testState.cacheGetItemMock).not.toHaveBeenCalled();
+    expect(testState.xhrCalls).toEqual([]);
+    expect(createObjectUrlSpy).not.toHaveBeenCalled();
+  });
+
+  it('uses the still-image fallback if the shared decoder chunk fails to download', async () => {
+    const load = vi.fn(() => {
+      throw new TypeError('Failed to fetch dynamically imported module: https://5chan.app/assets/gif-first-frame.js');
+    });
+    vi.doMock('../../lib/gif-first-frame', load);
+    try {
+      const { HookHarness, getState } = await renderHook('https://cdn.example/a.gif');
+      expect(getState().status).toBe('failed');
+      await dispatchRender(root, createElement(HookHarness, { value: 'https://cdn.example/b.gif' }));
+      expect(getState().status).toBe('failed');
+      expect(load).toHaveBeenCalledOnce();
+      expect(testState.xhrCalls).toEqual([]);
+    } finally {
+      vi.doUnmock('../../lib/gif-first-frame');
+    }
+  });
+
+  it('releases the temporary decode URL when an image cannot be parsed', async () => {
+    const url = 'https://cdn.example/invalid.gif';
+    testState.imageShouldFail = true;
+    testState.xhrResponses.set(url, { response: testState.fileBuffer, status: 200, statusText: 'OK' });
+    const { getState } = await renderHook(url);
+    expect(getState().status).toBe('failed');
+    expect(revokeObjectUrlSpy).toHaveBeenCalledExactlyOnceWith('blob:generated-1');
   });
 
   it('migrates a still-valid legacy object URL to durable frame bytes', async () => {
