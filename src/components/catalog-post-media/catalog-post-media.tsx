@@ -27,7 +27,22 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
     isUnavailable: isIframeThumbnailUnavailable,
     thumbnailUrl: resolvedIframeThumbnail,
   } = useYouTubeThumbnailFallback(iframeThumbnail);
-  const { frameUrl: gifFrameUrl, status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' ? url : undefined);
+
+  // GIFs fetch their bytes before there is an <img> to lazy-load. Observe once so scrolling back keeps the decoded frame.
+  const [gifInRange, setGifInRange] = useState(false);
+  const deferGif = type === 'gif' && !isOutOfFeed && !gifInRange && typeof IntersectionObserver !== 'undefined';
+  const observeGif = (wrapper: HTMLDivElement | null) => {
+    if (!wrapper) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setGifInRange(true);
+      },
+      { rootMargin: '800px 0px' },
+    );
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  };
+  const { frameUrl: gifFrameUrl, status: gifFrameStatus } = useFetchGifFirstFrame(type === 'gif' && !deferGif ? url : undefined);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const handleLoad = () => setIsLoaded(true);
@@ -51,6 +66,7 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
 
     handleError();
   };
+  const loading = isOutOfFeed ? undefined : 'lazy';
   const loadingStyle = { opacity: isLoaded ? 1 : 0 };
 
   const catalogImageSize = useCatalogStyleStore((state) => state.imageSize);
@@ -95,19 +111,32 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
   } else if (type === 'gif' && gifFrameStatus === 'failed' && !hasError) {
     thumbnailComponent = url && <GifFirstFrameCanvas src={url} onLoad={handleLoad} onError={handleError} style={loadingStyle} />;
   } else if (type === 'image' && !hasError) {
-    thumbnailComponent = <img src={url} alt='' onLoad={handleImageLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />;
+    thumbnailComponent = (
+      <img loading={loading} src={url} alt='' onLoad={handleImageLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
+    );
   } else if (type === 'video' && !hasError) {
     thumbnailComponent = thumbnail ? (
-      <img src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
+      <img loading={loading} src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
     ) : (
       // show first frame of the video, as a workaround for Safari not loading thumbnails
       <video src={`${url}#t=0.001`} aria-label='Video thumbnail' onError={handleError} />
     );
   } else if (type === 'webpage' && !hasError) {
-    thumbnailComponent = <img src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />;
+    thumbnailComponent = (
+      <img loading={loading} src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
+    );
   } else if (type === 'iframe' && resolvedIframeThumbnail && !hasError) {
     thumbnailComponent = (
-      <img src={resolvedIframeThumbnail} alt='' onLoad={handleIframeLoad} onError={handleIframeError} style={loadingStyle} width={numericWidth} height={numericHeight} />
+      <img
+        loading={loading}
+        src={resolvedIframeThumbnail}
+        alt=''
+        onLoad={handleIframeLoad}
+        onError={handleIframeError}
+        style={loadingStyle}
+        width={numericWidth}
+        height={numericHeight}
+      />
     );
   } else if (type === 'audio') {
     thumbnailComponent = <audio src={url} aria-label='Audio preview' controls />;
@@ -115,6 +144,7 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
 
   return (
     <div
+      ref={deferGif ? observeGif : undefined}
       className={`${hasError || isIframeThumbnailUnavailable ? '' : styles.mediaWrapper} ${pinned && !matchedFilterColor ? styles.pinned : ''}`}
       style={{
         ...CSSProperties,
