@@ -1,3 +1,4 @@
+import './lib/bitsocial-internals/provider-client';
 import { ComponentType, Suspense, use, useCallback, useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
@@ -48,7 +49,6 @@ const CreateBoardModal = lazyImport(() => import('./components/create-board-moda
 const DisclaimerModal = lazyImport(() => import('./components/disclaimer-modal'));
 const loadReplyModal = () => import('./components/reply-modal');
 const ReplyModal = lazyImport(loadReplyModal);
-const SettingsUpgradeModal = lazyImport(() => import('./components/settings-upgrade-modal'));
 const loadSettingsModal = () => import('./components/settings-modal');
 const SettingsModal = lazyImport(loadSettingsModal);
 // Views that visitors rarely land on load after the first render instead of before it (see the idle
@@ -250,11 +250,6 @@ const GlobalLayout = () => {
           </Suspense>
         </ImportErrorBoundary>
       )}
-      <ImportErrorBoundary floating>
-        <Suspense fallback={null}>
-          <SettingsUpgradeModal />
-        </Suspense>
-      </ImportErrorBoundary>
       {activeCid && threadCid && activeCommunityAddress && (
         <ImportErrorBoundary floating>
           <Suspense fallback={null}>

@@ -86,6 +86,33 @@ describe('useBrowserPureP2PAccountUpgrade', () => {
     window.isElectron = false;
   });
 
+  it('updates active and inactive router defaults without changing custom lists or reloading', async () => {
+    const old = ['https://routing.lol', 'https://peers.pleb.bot', 'https://peers.plebpubsub.xyz', 'https://peers.forumindex.com'];
+    const current = ['https://peers.pleb.bot', 'https://routing.lol', 'https://routerofbitsocial.xyz', 'https://bsotracker.online'];
+    const active = { id: 'active', name: 'Active', pkcOptions: { httpRoutersOptions: old, libp2pJsClientsOptions: [{ key: 'libp2pjs' }] } };
+    const inactive = {
+      id: 'inactive',
+      name: 'Inactive',
+      pkcOptions: {
+        httpRoutersOptions: ['https://peers.plebpubsub.xyz', 'https://routing.lol', 'https://peers.pleb.bot'],
+        ipfsGatewayUrls: ['https://mine.example'],
+        pubsubKuboRpcClientsOptions: [],
+      },
+    };
+    const custom = { ...active, id: 'custom', pkcOptions: { ...active.pkcOptions, httpRoutersOptions: [...old, 'https://mine.example'] } };
+    const accounts = [active, inactive, custom];
+    testState.account = active;
+    testState.accounts = accounts;
+    await renderHook();
+    expect(testState.setAccountMock).toHaveBeenCalledTimes(2);
+    expect(testState.setAccountMock).toHaveBeenCalledWith({ ...active, pkcOptions: { ...active.pkcOptions, httpRoutersOptions: current } });
+    expect(testState.setAccountMock).toHaveBeenCalledWith({ ...inactive, pkcOptions: { ...inactive.pkcOptions, httpRoutersOptions: current } });
+    expect(reloadMock).not.toHaveBeenCalled();
+    testState.accounts = [...testState.setAccountMock.mock.calls.map(([saved]) => saved), custom];
+    await renderHook();
+    expect(testState.setAccountMock).toHaveBeenCalledTimes(2);
+  });
+
   it('does not upgrade stale gateway browser accounts when pure p2p is explicitly disabled', async () => {
     localStorage.setItem('5chan:pure-p2p-browser-enabled', 'false');
     testState.account = {
@@ -133,7 +160,7 @@ describe('useBrowserPureP2PAccountUpgrade', () => {
     expect(reloadMock).toHaveBeenCalledOnce();
   });
 
-  it('upgrades imported accounts without protocol options to a reviewable router baseline', async () => {
+  it('upgrades imported accounts without protocol options to current routers', async () => {
     testState.account = {
       id: 'account-1',
       name: 'Imported',
@@ -146,7 +173,7 @@ describe('useBrowserPureP2PAccountUpgrade', () => {
       expect.objectContaining({
         id: 'account-1',
         pkcOptions: expect.objectContaining({
-          httpRoutersOptions: ['https://routing.lol', 'https://peers.pleb.bot', 'https://peers.plebpubsub.xyz', 'https://peers.forumindex.com'],
+          httpRoutersOptions: ['https://peers.pleb.bot', 'https://routing.lol', 'https://routerofbitsocial.xyz', 'https://bsotracker.online'],
           libp2pJsClientsOptions: [{ key: 'libp2pjs' }],
           pkcRpcClientsOptions: undefined,
         }),
