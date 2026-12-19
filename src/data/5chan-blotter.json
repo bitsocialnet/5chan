@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": "release-0.13.2",
+      "kind": "release",
+      "timestamp": 1797681600,
+      "message": "v0.13.2: Board challenge previews, faster catalog browsing",
+      "version": "0.13.2"
+    },
+    {
       "id": "release-0.13.1",
       "kind": "release",
       "timestamp": 1796644800,

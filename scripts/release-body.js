@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This release merges newer backups into existing accounts, explains image upload failures more clearly, and updates board labels and help for .bso names.';
+  'This release previews board challenges before you post, speeds up the catalog, and keeps private connection keys out of desktop logs.';
 
 const releaseBody = `${oneLinerDescription}
 

@@ -1,3 +1,33 @@
+## [0.13.2](https://github.com/bitsocialnet/5chan/compare/v0.13.1...v0.13.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** patch Vite to 8.3.7 ([#1367](https://github.com/bitsocialnet/5chan/issues/1367)) ([445f12e](https://github.com/bitsocialnet/5chan/commit/445f12eb31fd87266882335cf80671c9acd7f8d2))
+* **deps:** upgrade client runtime and redact Electron RPC logs ([#1371](https://github.com/bitsocialnet/5chan/issues/1371)) ([6a716d7](https://github.com/bitsocialnet/5chan/commit/6a716d7853daa515b41c5bc49a607799cc3552bf))
+* **dev:** bind Portless to loopback by default ([#1369](https://github.com/bitsocialnet/5chan/issues/1369)) ([e1f5cab](https://github.com/bitsocialnet/5chan/commit/e1f5cabe23a163c8ab9c2a7dfb9d2a8582d1c239))
+* **directories:** refresh published boards hourly and remove retired directories ([#1359](https://github.com/bitsocialnet/5chan/issues/1359)) ([05d938e](https://github.com/bitsocialnet/5chan/commit/05d938e13d8f3fb2431b4ff1faeaf0a227ce5313))
+* **flags:** use signed community flag policies ([#1360](https://github.com/bitsocialnet/5chan/issues/1360)) ([b17d9f9](https://github.com/bitsocialnet/5chan/commit/b17d9f902e00db4eb89dca557e11cef16c991661))
+* **posts:** recognize extensionless media and preserve Pass wallets with hooks 0.8.0 ([#1366](https://github.com/bitsocialnet/5chan/issues/1366)) ([9cbf970](https://github.com/bitsocialnet/5chan/commit/9cbf9708d8766e0aff2ab34908fc5346413cd74f))
+* **release:** build the signed web archive with Forge settings ([#1365](https://github.com/bitsocialnet/5chan/issues/1365)) ([666bbfd](https://github.com/bitsocialnet/5chan/commit/666bbfd0ba4f2fba0073ffd52973169d176d2020))
+* **settings:** migrate old provider defaults on startup and import ([#1372](https://github.com/bitsocialnet/5chan/issues/1372)) ([7076bfc](https://github.com/bitsocialnet/5chan/commit/7076bfcdd571ea3df72f6e47bba0057203f845ca))
+
+
+### Features
+
+* **banners:** add 50 imageboard banners ([6ee960c](https://github.com/bitsocialnet/5chan/commit/6ee960c64a8a19cea4bd5c6e5d354f51c77bc75a))
+* **banners:** expand 5chan to 499 banners ([786b3d1](https://github.com/bitsocialnet/5chan/commit/786b3d100bbfbc957b75e74080d36ab58e6bea1f))
+* **boards:** host custom boards and directory candidates on Forge ([#1364](https://github.com/bitsocialnet/5chan/issues/1364)) ([eccef03](https://github.com/bitsocialnet/5chan/commit/eccef039fd027c8a1d0daca52fc0fae90ac33968))
+* **crosspost:** show the reposted comment of a crosspost ([#1358](https://github.com/bitsocialnet/5chan/issues/1358)) ([a0b6d41](https://github.com/bitsocialnet/5chan/commit/a0b6d419825e1f22cbfdc27bed16b868d8414e3c))
+* **posting:** preview board challenges in the post form and directories ([#1368](https://github.com/bitsocialnet/5chan/issues/1368)) ([ca36552](https://github.com/bitsocialnet/5chan/commit/ca365522adbd9aaf6fe7adcaf19dea7d66177b43))
+
+
+### Performance Improvements
+
+* **catalog:** defer offscreen media and fix MP4 playback and reply detection ([#1373](https://github.com/bitsocialnet/5chan/issues/1373)) ([d371ffa](https://github.com/bitsocialnet/5chan/commit/d371ffa8be9a1c166471867f6265ff2ac15430da))
+* **home:** verify popular threads while the account starts ([135a168](https://github.com/bitsocialnet/5chan/commit/135a1680d379ca18cf745405a682b7c0d0f7ce75))
+* **startup:** let home threads load before warming optional views ([748e3a8](https://github.com/bitsocialnet/5chan/commit/748e3a84bd1e4ca8f3f91cf07fa633c2224d0cff))
+
 ## [0.13.1](https://github.com/bitsocialnet/5chan/compare/v0.13.0...v0.13.1) (2026-12-07)
 
 
