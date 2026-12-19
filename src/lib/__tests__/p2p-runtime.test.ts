@@ -1,4 +1,4 @@
-import { DEFAULT_HTTP_ROUTER_URLS } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/account-generator.js';
+import { DEFAULT_HTTP_ROUTER_URLS } from '../provider-defaults';
 import { describe, expect, it } from 'vitest';
 import {
   getBrowserGatewayAccountOptions,
@@ -8,7 +8,6 @@ import {
   shouldShowP2PSettingsSection,
   shouldUpgradeBrowserPureP2PAccount,
 } from '../p2p-runtime';
-import { getLegacyDefaultBrowserHttpRoutersOptions } from '../p2p-browser-config';
 
 const browserWindow = {
   electronApi: undefined,
@@ -144,13 +143,13 @@ describe('p2p-runtime', () => {
       ipfsGatewayUrls: ['https://gateway.example'],
       libp2pJsClientsOptions: undefined,
       pkcRpcClientsOptions: undefined,
-      pubsubKuboRpcClientsOptions: ['https://pubsubprovider.xyz/api/v0', 'https://plebpubsub.xyz/api/v0', 'https://rannithepleb.com/api/v0'],
+      pubsubKuboRpcClientsOptions: ['https://pubsubprovider.xyz/api/v0', 'https://pubsub.routing.lol/api/v0'],
     });
   });
 
-  it('uses the legacy router baseline when upgrading imported accounts without saved protocol options', () => {
+  it('uses current router defaults when upgrading imported accounts without saved protocol options', () => {
     expect(getBrowserPureP2PAccountOptions({ id: 'imported-account' })).toMatchObject({
-      httpRoutersOptions: getLegacyDefaultBrowserHttpRoutersOptions(),
+      httpRoutersOptions: DEFAULT_HTTP_ROUTER_URLS,
       libp2pJsClientsOptions: [{ key: 'libp2pjs' }],
       ipfsGatewayUrls: undefined,
       pkcRpcClientsOptions: undefined,

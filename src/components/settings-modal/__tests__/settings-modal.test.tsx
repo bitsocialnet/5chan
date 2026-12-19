@@ -4,7 +4,6 @@ import { createRoot, Root } from 'react-dom/client';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SettingsModal from '../settings-modal';
-import useSettingsUpgradeReviewStore from '../../../stores/use-settings-upgrade-review-store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -16,14 +15,10 @@ const testState = vi.hoisted(() => ({
       libp2pJsClientsOptions: [{ key: 'libp2pjs' }],
     },
   } as Record<string, any>,
-  rpcSettings: {
-    state: 'disconnected',
-  } as Record<string, any>,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
-  usePkcRpcSettings: () => testState.rpcSettings,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -106,15 +101,6 @@ describe('SettingsModal', () => {
         libp2pJsClientsOptions: [{ key: 'libp2pjs' }],
       },
     };
-    testState.rpcSettings = {
-      state: 'disconnected',
-    };
-    useSettingsUpgradeReviewStore.setState({
-      hiddenReviewUpgradeKeys: [],
-      persistentDismissedUpgradeKeys: [],
-      reviewedUpgradeKeys: [],
-      reviewRequestId: 0,
-    });
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -249,8 +235,7 @@ describe('SettingsModal', () => {
     expect(container.querySelector('[data-testid="p2p-stats-settings-panel"]')).toBeNull();
   });
 
-  it('shows a review button for dismissed settings upgrades', async () => {
-    const upgradeKey = 'account-1:http-routers:https://routerofbitsocial.xyz|https://bsotracker.online';
+  it('does not offer a router upgrade for old settings', async () => {
     testState.account = {
       id: 'account-1',
       pkcOptions: {
@@ -258,31 +243,10 @@ describe('SettingsModal', () => {
         libp2pJsClientsOptions: [{ key: 'libp2pjs' }],
       },
     };
-    useSettingsUpgradeReviewStore.getState().dismissUpgradeKeys([upgradeKey]);
 
     await render('/all/settings');
 
-    expect(container.textContent).toContain('settings_upgrade_review_notice');
-    const reviewButton = Array.from(container.querySelectorAll('button')).find((candidate) => candidate.textContent === 'settings_upgrade_review_button');
-    if (!reviewButton) {
-      throw new Error('settings upgrade review button not found');
-    }
-    const reviewBanner = container.querySelector('[data-testid="settings-upgrade-review-banner"]');
-    const settingsDialog = container.querySelector('dialog[aria-labelledby="settings-modal-title"]');
-
-    expect(reviewBanner).not.toBeNull();
-    expect(reviewBanner?.textContent).toBe('settings_upgrade_review_notice [settings_upgrade_review_button]');
-    expect(reviewBanner?.querySelector('br')).toBeNull();
-    expect(reviewBanner?.textContent).not.toContain('settings_upgrade_never_show_again');
-    expect(settingsDialog?.lastElementChild).toBe(reviewBanner);
-
-    await act(async () => {
-      reviewButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-
-    expect(localStorage.getItem('5chan:dismissed-settings-upgrades')).not.toContain(upgradeKey);
-    expect(localStorage.getItem('5chan:hidden-settings-upgrade-reviews')).not.toContain(upgradeKey);
-    expect(useSettingsUpgradeReviewStore.getState().reviewRequestId).toBe(1);
+    expect(container.querySelector('[data-testid="settings-upgrade-review-banner"]')).toBeNull();
   });
 
   it.each(['/all/settings?section=p2p-stats-settings', '/all/settings#p2p-stats-settings'])('opens the p2p stats section from route %s', async (route) => {
