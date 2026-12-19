@@ -1,5 +1,6 @@
 import { type SyntheticEvent, useState } from 'react';
 import type { CommentMediaInfo } from '../../lib/utils/media-utils';
+import { isMp4Media, mp4PreviewSrc } from '../../lib/utils/mp4';
 import useCatalogStyleStore from '../../stores/use-catalog-style-store';
 import useImageFiltersStore from '../../stores/use-image-filters-store';
 import useFetchGifFirstFrame from '../../hooks/use-fetch-gif-first-frame';
@@ -20,6 +21,9 @@ interface CatalogPostMediaProps {
 export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, linkWidth, linkHeight, matchedFilterColor, pinned = false }: CatalogPostMediaProps) => {
   void cid;
   const { patternThumbnailUrl, thumbnail, type, url } = commentMediaInfo || {};
+  const [audioOnly, setAudioOnly] = useState<string>();
+  const mp4 = isMp4Media(commentMediaInfo) && !(type === 'video' && thumbnail);
+  const audio = mp4 ? audioOnly === url : type === 'audio';
   const iframeThumbnail = patternThumbnailUrl || thumbnail;
   const {
     handleThumbnailError: handleIframeThumbnailError,
@@ -85,7 +89,7 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
     displayHeight = `${maxThumbnailSize}px`;
   }
 
-  if (type === 'audio') {
+  if (audio) {
     displayWidth = `${maxThumbnailSize}px`;
     displayHeight = '54px';
   }
@@ -114,14 +118,21 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
     thumbnailComponent = (
       <img loading={loading} src={url} alt='' onLoad={handleImageLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
     );
-  } else if (type === 'video' && !hasError) {
-    thumbnailComponent = thumbnail ? (
-      <img loading={loading} src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
-    ) : (
-      // show first frame of the video, as a workaround for Safari not loading thumbnails
-      <video src={`${url}#t=0.001`} aria-label='Video thumbnail' onError={handleError} />
+  } else if ((mp4 || (type === 'video' && !thumbnail)) && !hasError) {
+    thumbnailComponent = (
+      <video
+        key={url}
+        src={mp4 ? mp4PreviewSrc(commentMediaInfo.url) : `${url}#t=0.001`}
+        aria-label={audio ? 'Audio preview' : 'Video thumbnail'}
+        controls={audio}
+        width={audio ? 300 : undefined}
+        height={audio ? 54 : undefined}
+        playsInline
+        onLoadedMetadata={mp4 ? ({ currentTarget }) => setAudioOnly(currentTarget.videoWidth && currentTarget.videoHeight ? undefined : url) : undefined}
+        onError={handleError}
+      />
     );
-  } else if (type === 'webpage' && !hasError) {
+  } else if ((type === 'video' || type === 'webpage') && !hasError) {
     thumbnailComponent = (
       <img loading={loading} src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
     );

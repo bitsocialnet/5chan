@@ -459,6 +459,24 @@ describe('CatalogRow', () => {
     expect(container.querySelector<HTMLVideoElement>('video[src="https://example.com/file.mp4#t=0.001"]')).toBeTruthy();
   });
 
+  it('uses one catalog player for MP4 tracks and keeps an audio-only recording paused and unmuted', async () => {
+    const url = 'https://example.com/track.mp4';
+    await act(async () => root.render(createElement(CatalogPostMedia, { cid: 'mp4-post', commentMediaInfo: { type: 'video', url } })));
+    const player = container.querySelector('video')!;
+    expect(player.controls).toBe(false);
+    await act(async () => {
+      player.dispatchEvent(new Event('loadedmetadata'));
+    });
+    expect(container.querySelector('[aria-label="Audio preview"]')).toBe(player);
+    expect(player.controls).toBe(true);
+    expect(player.muted || player.autoplay || player.loop).toBe(false);
+    await act(async () =>
+      root.render(createElement(CatalogPostMedia, { cid: 'mp4-post', commentMediaInfo: { type: 'audio', url: 'https://example.com/live?name=clip.mp4' } })),
+    );
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('audio')?.controls).toBe(true);
+  });
+
   it('does not force square dimensions on images when media metadata is missing', async () => {
     await act(async () => {
       root.render(
