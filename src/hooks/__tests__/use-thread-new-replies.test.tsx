@@ -1,28 +1,25 @@
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import { isAccountComment, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useThreadNewReplies from '../use-thread-new-replies';
 import useThreadLiveUpdatesStore from '../../stores/use-thread-live-updates-store';
-import { authorTagCheckStore } from '../../lib/bitsocial-internals/stores';
+import { accountsStore, signerKeyStore } from '../../lib/bitsocial-internals/stores';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
-// Like the hooks, a post recognized only by its author tag reads as someone else's until the tag check loads.
-const isAccountCommentMock = vi.hoisted(() =>
-  vi.fn((comment: { cid?: string } | undefined) => comment?.cid === 'mine' || (comment?.cid === 'mine-tagged' && authorTagCheckStore.getState().loaded)),
-);
-
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  isAccountComment: isAccountCommentMock,
-}));
-
-vi.mock('../../lib/bitsocial-internals/stores', async () => {
-  const { create } = await vi.importActual<typeof import('zustand')>('zustand');
-  return { authorTagCheckStore: create(() => ({ loaded: true })) };
+vi.mock('@bitsocial/bitsocial-react-hooks', async (importOriginal) => {
+  const { isAccountComment } = await importOriginal<typeof import('@bitsocial/bitsocial-react-hooks')>();
+  return { isAccountComment: vi.fn(isAccountComment) };
 });
+
+// Synthetic signer from the hooks' cross-device account tests. Only the hooks handle key recovery.
+const publicKey = 'C7w0aldmfDgBIL2cf9flHSxf3+o3zS9b9AWyxr9vLXg';
+const oldBackup = { privateKey: 'ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoM' };
+const setSigner = (signer: { publicKey?: string; privateKey?: string }) =>
+  accountsStore.setState({ accounts: { local: { id: 'local', signer } }, activeAccountId: 'local' });
 
 type HarnessProps = { enabled?: boolean; hasMore?: boolean; post: Comment; replies: Comment[] };
 
@@ -48,12 +45,21 @@ const startUpdate = () => useThreadLiveUpdatesStore.setState({ updatesStarted: 1
 const tagged = (cid: string, fields: Partial<Comment> = {}) => reply(cid, { raw: { commentUpdate: { cid, pseudonymityAuthorTag: 'tag' } }, ...fields });
 
 describe('useThreadNewReplies', () => {
+  let previousAccounts: ReturnType<typeof accountsStore.getState>;
+  let previousSignerKey: ReturnType<typeof signerKeyStore.getState>;
+
   beforeEach(() => {
     recordNewRepliesMock.mockReset();
     useThreadLiveUpdatesStore.getState().resetState();
     useThreadLiveUpdatesStore.setState({ recordNewReplies: recordNewRepliesMock });
     markerCid = undefined;
-    authorTagCheckStore.setState({ loaded: true });
+    previousAccounts = accountsStore.getState();
+    previousSignerKey = signerKeyStore.getState();
+    setSigner({ publicKey });
+    accountsStore.setState({
+      accountsComments: { local: [{ accountId: 'local', index: 0 }] },
+      commentCidsToAccountsComments: { mine: { accountId: 'local', accountCommentIndex: 0 } },
+    });
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -63,6 +69,9 @@ describe('useThreadNewReplies', () => {
     vi.useRealTimers();
     act(() => root.unmount());
     container.remove();
+    vi.mocked(isAccountComment).mockReset();
+    accountsStore.setState(previousAccounts, true);
+    signerKeyStore.setState(previousSignerKey, true);
     useThreadLiveUpdatesStore.getState().resetState();
   });
 
@@ -73,65 +82,66 @@ describe('useThreadNewReplies', () => {
     expect(recordNewRepliesMock).not.toHaveBeenCalled();
   });
 
-  it("waits for the hooks' author tag check before reading tagged replies", async () => {
-    authorTagCheckStore.setState({ loaded: false });
-    await render({ post, replies: [reply('a'), reply('b')] });
+  it('ignores community tags and immediately recognizes a reply signed on another device', async () => {
+    await render({ post, replies: [reply('a')] });
     startUpdate();
-    const replies = [reply('a'), reply('b'), tagged('mine-tagged', { number: 5 }), tagged('c', { content: '>>5' })];
-    isAccountCommentMock.mockClear();
-    await render({ post, replies });
+    const own = reply('another-device', { number: 5, signature: { publicKey } });
+    const other = tagged('c', { content: '>>5', signature: { publicKey: 'other' } });
+    await render({ post, replies: [reply('a'), own, other] });
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'a', quotesOwnPost: true });
+  });
 
-    // the tagged reply starts the load instead of being read as someone else's
-    expect(recordNewRepliesMock).not.toHaveBeenCalled();
-    expect(isAccountCommentMock).toHaveBeenCalledWith(replies[2]);
-
+  it('waits for an older backup to recognize an own reply and its quote, even without a tag', async () => {
+    setSigner(oldBackup);
+    await render({ post, replies: [reply('a')] });
+    startUpdate();
+    const own = reply('another-device', { number: 5, signature: { publicKey } });
+    await render({ post, replies: [reply('a'), own, reply('c', { content: '>>5' })] });
     await act(async () => {
-      authorTagCheckStore.setState({ loaded: true });
+      await vi.waitFor(() => expect(signerKeyStore.getState().derivePublicKey).toBeDefined());
     });
-    expect(recordNewRepliesMock).toHaveBeenCalledTimes(1);
-    expect(recordNewRepliesMock).toHaveBeenCalledWith({ count: 1, lastReadReplyCid: 'b', quotesOwnPost: true });
+    expect(isAccountComment(own)).toBe(true);
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'a', quotesOwnPost: true });
   });
 
-  it("does not wait for the hooks' author tag check when every tagged post is already recognized", async () => {
-    authorTagCheckStore.setState({ loaded: false });
-    await render({ post, replies: [reply('a'), reply('b')] });
+  it('uses history immediately for an aliased post and a pending comment without trusting a tag', async () => {
+    setSigner(oldBackup);
+    const pending = { accountId: 'local', index: 0, number: 7 } as Comment;
+    const own = tagged('mine', { number: 5, signature: { publicKey: 'alias' } });
+    await render({ post, replies: [reply('a'), pending, own] });
     startUpdate();
-    // the viewer's tagged reply from this device's history, quoted by an untagged one
-    await render({ post, replies: [reply('a'), reply('b'), tagged('mine', { number: 5 }), reply('c', { content: '>>5' })] });
-
-    expect(recordNewRepliesMock).toHaveBeenCalledWith({ count: 1, lastReadReplyCid: 'b', quotesOwnPost: true });
-  });
-
-  it("checks a tagged post it does not recognize yet even after one from this device's history", async () => {
-    authorTagCheckStore.setState({ loaded: false });
-    await render({ post, replies: [reply('a'), reply('b')] });
-    startUpdate();
-    const replies = [reply('a'), reply('b'), tagged('mine', { number: 5 }), tagged('c', { content: '>>5' })];
-    isAccountCommentMock.mockClear();
+    const replies = [reply('a'), pending, own, tagged('quote', { content: '>>7' })];
     await render({ post, replies });
-
-    expect(isAccountCommentMock).toHaveBeenCalledWith(replies[3]);
-    expect(recordNewRepliesMock).not.toHaveBeenCalled();
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'mine', quotesOwnPost: true });
+    await render({ post, replies: [...replies, reply('answer', { parentCid: 'mine' })] });
+    expect(recordNewRepliesMock).toHaveBeenLastCalledWith({ count: 1, lastReadReplyCid: 'quote', quotesOwnPost: true });
   });
 
-  it("stops waiting for the hooks' author tag check after 10 seconds", async () => {
-    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
-    authorTagCheckStore.setState({ loaded: false });
-    await render({ post, replies: [reply('a'), reply('b')] });
+  it('does not treat an index from a different account as pending history', async () => {
+    const pending = { accountId: 'other', index: 0, number: 7 } as Comment;
+    await render({ post, replies: [reply('a'), pending] });
     startUpdate();
-    await render({ post, replies: [reply('a'), reply('b'), tagged('mine-tagged', { number: 5 }), tagged('c', { content: '>>5' })] });
+    await render({ post, replies: [reply('a'), pending, reply('quote', { content: '>>7' })] });
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'a', quotesOwnPost: false });
+  });
+
+  it('falls back once after 10 seconds if the signer lookup never loads', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    setSigner(oldBackup);
+    vi.mocked(isAccountComment).mockReturnValue(false);
+    await render({ post, replies: [reply('a')] });
+    startUpdate();
+    const replies = [reply('a'), reply('unknown', { signature: { publicKey } })];
+    await render({ post, replies });
     await act(async () => {
       vi.advanceTimersByTime(9_999);
     });
     expect(recordNewRepliesMock).not.toHaveBeenCalled();
-
-    // a check that never loads delays the updater, with no new render needed; it then reads tagged
-    // replies as before
+    await render({ post, replies: [...replies] });
     await act(async () => {
       vi.advanceTimersByTime(1);
     });
-    expect(recordNewRepliesMock).toHaveBeenCalledTimes(1);
-    expect(recordNewRepliesMock).toHaveBeenCalledWith({ count: 2, lastReadReplyCid: 'b', quotesOwnPost: false });
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'a', quotesOwnPost: false });
   });
 
   it('reports replies that appear after an update, below the last reply read', async () => {
