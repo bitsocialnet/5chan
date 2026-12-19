@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { isAccountComment, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import useThreadLiveUpdatesStore from '../stores/use-thread-live-updates-store';
 // The `use` name makes the React Compiler treat the store as a hook instead of memoizing the call away.
-import { authorTagCheckStore as useAuthorTagCheckStore } from '../lib/bitsocial-internals/stores';
+import { signerKeyStore as useSignerKeyStore } from '../lib/bitsocial-internals/stores';
+import { useActiveAccountField } from './use-active-account-field';
 import { findNewThreadReplies } from '../lib/utils/thread-updater-utils';
 
 interface SeenReplies {
@@ -10,14 +11,8 @@ interface SeenReplies {
   cids: Set<string>;
   lastCid: string | undefined;
   hadMore: boolean;
-  authorTagCheckWaitStartedAt?: number;
+  waitUntil?: number;
 }
-
-// How long an update waits for the hooks' author tag check, so a check that fails to load (e.g. its
-// chunk is gone after a deploy) delays the updater instead of stopping it.
-const AUTHOR_TAG_CHECK_WAIT_MS = 10_000;
-
-const hasAuthorTag = (comment: Comment | undefined) => typeof comment?.raw?.commentUpdate?.pseudonymityAuthorTag === 'string';
 
 interface UseThreadNewRepliesOptions {
   enabled: boolean;
@@ -34,9 +29,9 @@ interface UseThreadNewRepliesOptions {
 const useThreadNewReplies = ({ enabled, hasMore, post, replies }: UseThreadNewRepliesOptions) => {
   const unreadMarkerCid = useThreadLiveUpdatesStore((state) => (enabled ? state.unreadMarkerCid : undefined));
   const seenRepliesRef = useRef<SeenReplies>(undefined);
-  const authorTagCheckLoaded = useAuthorTagCheckStore((state) => state.loaded);
-  // Counts expired waits for the tag check, to run the effect again when one expires.
-  const [expiredAuthorTagCheckWaits, setExpiredAuthorTagCheckWaits] = useState(0);
+  const needsSignerKey = useActiveAccountField((account) => enabled && typeof account?.signer?.privateKey === 'string' && typeof account.signer.publicKey !== 'string');
+  const waitingForKey = useSignerKeyStore((state) => needsSignerKey && !state.derivePublicKey);
+  const [expiredWaits, setExpiredWaits] = useState(0);
 
   useEffect(() => {
     const postCid = post?.cid;
@@ -52,32 +47,28 @@ const useThreadNewReplies = ({ enabled, hasMore, post, replies }: UseThreadNewRe
       return;
     }
 
-    // Until the hooks' author tag check loads, isAccountComment reads the viewer's posts from other
-    // devices on a board that tags aliased posts as someone else's. A tagged post it does not recognize
-    // yet, e.g. not from this device's history, starts that load when checked, and the update waits
-    // until this effect runs again with the check loaded.
-    const waitsForAuthorTagCheck = !authorTagCheckLoaded && [post, ...replies].some((comment) => hasAuthorTag(comment) && !isAccountComment(comment));
-    if (waitsForAuthorTagCheck) {
-      seen.authorTagCheckWaitStartedAt ??= Date.now();
-      const remainingWaitMs = seen.authorTagCheckWaitStartedAt + AUTHOR_TAG_CHECK_WAIT_MS - Date.now();
-      if (remainingWaitMs > 0) {
-        const timeout = setTimeout(() => setExpiredAuthorTagCheckWaits((count) => count + 1), remainingWaitMs);
+    const { isUpdating, recordNewReplies, updatesStarted } = useThreadLiveUpdatesStore.getState();
+    const update = !hasMore && !seen.hadMore && updatesStarted > 0 ? findNewThreadReplies({ post, replies, seenReplyCids: seen.cids }) : undefined;
+
+    // Only a backup without a stored public key needs the hooks' lazy signer lookup.
+    // History matches are immediate. Give a failed download at most ten seconds to unblock the updater.
+    if (update?.count && waitingForKey && [post, ...replies].some((comment) => comment?.signature?.publicKey && !isAccountComment(comment))) {
+      seen.waitUntil ??= Date.now() + 10_000;
+      const remaining = seen.waitUntil - Date.now();
+      if (remaining > 0) {
+        const timeout = setTimeout(() => setExpiredWaits((count) => count + 1), remaining);
         return () => clearTimeout(timeout);
       }
     }
 
-    const { isUpdating, recordNewReplies, updatesStarted } = useThreadLiveUpdatesStore.getState();
-    const { count, quotesOwnPost } = findNewThreadReplies({ post, replies, seenReplyCids: seen.cids });
     const lastReadReplyCid = seen.lastCid;
-    const isPaginating = hasMore || seen.hadMore;
     for (const cid of replyCids) seen.cids.add(cid);
     seen.lastCid = lastCid ?? seen.lastCid;
     // An update can briefly report more pages while it reloads them; only a quiet thread paginates.
     seen.hadMore = hasMore && !isUpdating;
 
-    if (count === 0 || isPaginating || updatesStarted === 0) return;
-    recordNewReplies({ count, lastReadReplyCid, quotesOwnPost });
-  }, [authorTagCheckLoaded, enabled, expiredAuthorTagCheckWaits, hasMore, post, replies]);
+    if (update?.count) recordNewReplies({ ...update, lastReadReplyCid });
+  }, [enabled, expiredWaits, hasMore, post, replies, waitingForKey]);
 
   return unreadMarkerCid;
 };

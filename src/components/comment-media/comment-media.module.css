@@ -103,6 +103,15 @@
   line-height: 0;
 }
 
+.mp4Preview {
+  position: relative;
+}
+
+.openMp4 {
+  position: absolute;
+  inset: 0;
+}
+
 .mediaToggleButton:focus-visible {
   outline: 1px dotted var(--post-link-text-color);
   outline-offset: 1px;

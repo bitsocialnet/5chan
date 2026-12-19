@@ -1,6 +1,9 @@
-import React, { memo, useState } from 'react';
+import React, { memo, Suspense, useState } from 'react';
+import { isDownloadFailure } from '../../lib/download-failures';
+import { reloadAfterImportFailure } from '../../lib/import-failures';
+import { isMp4Media } from '../../lib/utils/mp4';
 import { useTranslation } from 'react-i18next';
-import { CommentMediaInfo, formatFileSize, getDisplayMediaInfoType, getHasThumbnail, getMediaDimensions, getMobileFileSizeLabel } from '../../lib/utils/media-utils';
+import { CommentMediaInfo, getDisplayMediaInfoType, getHasThumbnail, getMobileFileSizeLabel } from '../../lib/utils/media-utils';
 import { getHostname, parseHttpUrl } from '../../lib/utils/url-utils';
 import { DEFAULT_SPOILER_THUMBNAIL } from '../../lib/spoiler-thumbnails';
 import useExpandedMediaStore from '../../stores/use-expanded-media-store';
@@ -13,9 +16,11 @@ import styles from './comment-media.module.css';
 import Embed from '../embed';
 import GifFirstFrameCanvas from '../gif-first-frame-canvas';
 import { canEmbed } from '../../lib/utils/embed-utils';
+import MobileMediaInfo from './mobile-media-info';
 import RufflePlayer from './ruffle-player';
 
 interface MediaProps {
+  onMp4Metadata?: (media: CommentMediaInfo) => void;
   commentMediaInfo?: CommentMediaInfo;
   deleted?: boolean;
   disableToggle?: boolean;
@@ -231,7 +236,6 @@ const Media = ({ commentMediaInfo, disableToggle, fileSize, isReply, setShowThum
   const mediaClass = `${isMobile ? styles.mediaMobile : isReply ? styles.mediaDesktopReply : styles.mediaDesktopOp} ${
     fitExpandedImagesToScreen ? styles.fitToScreen : ''
   }`;
-  const mediaDimensions = getMediaDimensions(commentMediaInfo);
   // Opened media can skip its thumbnail (spoilers, inline embeds), so it requests its own size.
   const handleMediaLoad = () => requestMediaFileSize(url);
 
@@ -260,33 +264,7 @@ const Media = ({ commentMediaInfo, disableToggle, fileSize, isReply, setShowThum
           </button>
         )
       ) : null}
-      {isMobile && type && (
-        <div className={styles.fileInfo}>
-          <a href={url} target='_blank' rel='noopener noreferrer'>
-            {url && url.length > 30 ? url.slice(0, 30) + '...' : url}
-          </a>{' '}
-          ({fileSize !== undefined ? formatFileSize(fileSize) : getDisplayMediaInfoType(type, t)}
-          {mediaDimensions && `, ${mediaDimensions}`})
-        </div>
-      )}
-      {isMobile && (type === 'iframe' || type === 'video' || type === 'audio' || type === 'swf') && (
-        <div className={styles.closeButton}>
-          <button
-            type='button'
-            className='button'
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setShowThumbnail(true);
-              }
-            }}
-            onClick={() => setShowThumbnail(true)}
-          >
-            {t('close')}
-          </button>
-        </div>
-      )}
+      {isMobile && <MobileMediaInfo commentMediaInfo={commentMediaInfo} fileSize={fileSize} setShowThumbnail={setShowThumbnail} />}
     </span>
   );
 };
@@ -325,7 +303,6 @@ const Image = ({
   const [isImageExpanded, setIsImageExpanded] = useState(initialExpanded);
   const fitExpandedImagesToScreen = useExpandedMediaStore((s) => s.fitExpandedImagesToScreen);
   const hashLoadedImage = useImageFiltersStore((s) => s.hashLoadedImage);
-  const mediaDimensions = getMediaDimensions(commentMediaInfo);
   const mediaClass = `${isMobile ? styles.mediaMobile : isReply ? styles.mediaDesktopReply : styles.mediaDesktopOp} ${
     fitExpandedImagesToScreen ? styles.fitToScreen : ''
   }`;
@@ -383,15 +360,7 @@ const Image = ({
           </button>
         )}
       </span>
-      {isImageExpanded && type && (
-        <div className={styles.fileInfo}>
-          <a href={url} target='_blank' rel='noopener noreferrer'>
-            {url && url.length > 30 ? url.slice(0, 30) + '...' : url}
-          </a>{' '}
-          ({fileSize !== undefined ? formatFileSize(fileSize) : getDisplayMediaInfoType(type, t)}
-          {mediaDimensions && `, ${mediaDimensions}`})
-        </div>
-      )}
+      {isImageExpanded && <MobileMediaInfo commentMediaInfo={commentMediaInfo} fileSize={fileSize} />}
       {type && !isImageExpanded && (
         <div
           className={styles.fileInfo}
@@ -422,22 +391,42 @@ const Image = ({
   );
 };
 
-const CommentMedia = ({
-  commentMediaInfo,
-  deleted,
-  disableToggle,
-  isFloatingEmbed,
-  linkHeight,
-  linkWidth,
-  parentCid,
-  purged,
-  removed,
-  showThumbnail,
-  setShowThumbnail,
-  spoiler,
-  spoilerThumbnail,
-  onMediaLoadFailureChange,
-}: MediaProps) => {
+// A failed player download must leave the surrounding thread and file link available.
+const Mp4Player = React.lazy(() =>
+  import('./mp4-player').catch((error: unknown) => {
+    if (!isDownloadFailure(error)) throw error;
+    return { default: Mp4LoadFailure };
+  }),
+);
+
+const Mp4LoadFailure = () => {
+  const { t } = useTranslation();
+  return (
+    <span role='alert'>
+      <button type='button' onClick={reloadAfterImportFailure}>
+        {`${t('thread_update_connection_error')} [${t('refresh')}]`}
+      </button>
+    </span>
+  );
+};
+
+const CommentMedia = (props: MediaProps) => {
+  const {
+    commentMediaInfo,
+    deleted,
+    disableToggle,
+    isFloatingEmbed,
+    linkHeight,
+    linkWidth,
+    parentCid,
+    purged,
+    removed,
+    showThumbnail,
+    setShowThumbnail,
+    spoiler,
+    spoilerThumbnail,
+    onMediaLoadFailureChange,
+  } = props;
   const isReply = parentCid;
   const { t } = useTranslation();
   const isMobile = useIsMobile();
@@ -445,7 +434,8 @@ const CommentMedia = ({
   const fileSize = useMediaFileSize(url);
   // Inline embeds cannot collapse to a thumbnail; audio's player still lives in Thumbnail.
   const needsThumbnail = !disableToggle || showThumbnail !== false || commentMediaInfo?.type === 'audio';
-  const gifFrameState = useFetchGifFirstFrame(needsThumbnail && commentMediaInfo?.type === 'gif' ? url : undefined);
+  const hiddenThumbnail = spoiler || deleted || removed || purged;
+  const gifFrameState = useFetchGifFirstFrame(needsThumbnail && !hiddenThumbnail && commentMediaInfo?.type === 'gif' ? url : undefined);
   let type = commentMediaInfo?.type;
   const { status: gifFrameStatus } = gifFrameState;
 
@@ -474,6 +464,27 @@ const CommentMedia = ({
     displayHeight = `${maxThumbnailSize}px`;
   }
 
+  // A spoiler unmounts the player on collapse. Remember its track until the URL changes.
+  const [measured, setMeasured] = useState<CommentMediaInfo>();
+  if (isMp4Media(commentMediaInfo) && !(showThumbnail && hiddenThumbnail)) {
+    return (
+      <Suspense fallback={null}>
+        <Mp4Player
+          key={url}
+          {...props}
+          commentMediaInfo={commentMediaInfo}
+          displayWidth={displayWidth}
+          displayHeight={displayHeight}
+          fileSize={fileSize}
+          measured={measured?.url === url ? measured : undefined}
+          onMp4Metadata={(info) => {
+            setMeasured(info);
+            props.onMp4Metadata?.(info);
+          }}
+        />
+      </Suspense>
+    );
+  }
   if (type === 'audio') {
     displayWidth = '100%';
     displayHeight = '100%';
@@ -545,6 +556,7 @@ export default memo(CommentMedia, (prev, next) => {
     prev.linkHeight === next.linkHeight &&
     prev.linkWidth === next.linkWidth &&
     prev.onMediaLoadFailureChange === next.onMediaLoadFailureChange &&
+    prev.onMp4Metadata === next.onMp4Metadata &&
     prev.parentCid === next.parentCid &&
     prev.purged === next.purged &&
     prev.removed === next.removed &&
