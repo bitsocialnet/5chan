@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": "release-0.13.2",
+      "kind": "release",
+      "timestamp": 1797681600,
+      "message": "v0.13.2: Preview board challenges before posting. Replies update more reliably and desktop logs no longer show RPC keys.",
+      "version": "0.13.2"
+    },
+    {
       "id": "release-0.13.1",
       "kind": "release",
       "timestamp": 1796644800,
