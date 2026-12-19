@@ -19,25 +19,27 @@ describe('createDefaultPkcOptions', () => {
 });
 
 describe('startPkcRpcServer', () => {
-  it('passes the Electron data path through pkcOptions', async () => {
+  it('keeps localhost keyless without logging the remote key or RPC messages', async () => {
     const pkcOptions = {
       dataPath: '/tmp/5chan-pkc',
       kuboRpcClientsOptions: [{ url: 'http://localhost:50019/api/v0' }],
     };
+    const handlers = new Map();
     const server = {
-      on: vi.fn(),
+      on: vi.fn((event, handler) => handlers.set(event, handler)),
       ws: { on: vi.fn() },
     };
     const PKCRpcModule = {
       PKCWsServer: vi.fn(async () => server),
     };
 
+    const logger = { log: vi.fn() };
     await startPkcRpcServer({
       PKCRpcModule,
       port: 9138,
       pkcOptions,
       authKey: 'test-auth-key',
-      logger: { log: vi.fn() },
+      logger,
     });
 
     expect(PKCRpcModule.PKCWsServer).toHaveBeenCalledWith({
@@ -46,5 +48,12 @@ describe('startPkcRpcServer', () => {
       authKey: 'test-auth-key',
     });
     expect(PKCRpcModule.PKCWsServer.mock.calls[0][0]).not.toHaveProperty('pkc');
+    expect(logger.log.mock.calls.flat().join(' ')).not.toContain('test-auth-key');
+    expect(logger.log).toHaveBeenCalledWith('pkc rpc: listening on ws://localhost:9138 (local connections only)');
+    expect(logger.log).toHaveBeenCalledWith('pkc rpc: remote access disabled');
+    handlers.get('error')(new Error('test-auth-key'));
+    expect(logger.log).toHaveBeenCalledWith('pkc rpc error');
+    expect(logger.log.mock.calls.flat().join(' ')).not.toContain('test-auth-key');
+    expect(server.ws.on).not.toHaveBeenCalled();
   });
 });
