@@ -31,47 +31,35 @@ Use this as compiled context only. Source files, tests, manifests, and live/runt
 Source: https://github.com/bitsocialnet/5chan/blob/master/README.md
 
 ```markdown
-[![Build Status](https://img.shields.io/github/actions/workflow/status/bitsocialnet/5chan/ci.yml?branch=master)](https://github.com/bitsocialnet/5chan/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https://bitsocialnet.github.io/5chan/badges/coverage.json)](https://github.com/bitsocialnet/5chan/blob/master/scripts/write-coverage-badge.mjs)
-[![Release](https://img.shields.io/github/v/release/bitsocialnet/5chan)](https://github.com/bitsocialnet/5chan/releases/latest)
-[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-red.svg)](https://github.com/bitsocialnet/5chan/blob/master/LICENSE)
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
+<p align="center">
+  <img src="public/assets/banners/after-school-handheld.383d59f4046d.jpg" alt="" width="31%">
+  <img src="docs/assets/readme-logo.png" width="31%" alt="5chan">
+  <img src="public/assets/banners/train-window-fish.2b524f96b185.jpg" alt="" width="31%">
+</p>
 
-<img src="docs/assets/readme-logo.png" width="378" height="126" alt="5chan">
+<p align="center">[&nbsp;<a href="https://5chan.app/">Home</a> / <a href="https://5chan.app/#/an/catalog">Catalog</a> / <a href="#downloads">Downloads</a> / <a href="#creating-a-board">New board</a>&nbsp;]</p>
 
-_Telegram group for this repo https://t.me/fivechandev_
+5chan is an open-source, peer-to-peer imageboard built on [Bitsocial](https://bitsocial.net). Anyone can run a board, set its rules and choose its moderators. Several boards can compete for the same spot on the front page.
 
-# 5chan
+## Browse 5chan
 
-5chan is meant to replace 4chan for people who already use it. It's a decentralized, open-source imageboard built on the [Bitsocial protocol](https://bitsocial.net). It features the classic imageboard directory structure, but with a crucial difference: **anyone can create and own boards, and multiple boards can compete for each directory slot**.
+[**Catalog**](https://5chan.app/#/an/catalog) · Scan a board by thumbnail. Each image opens a thread.
 
-## Key Features
+[![The Animals & Nature catalog on 5chan](docs/assets/catalog.png)](https://5chan.app/#/an/catalog)
 
-### Decentralized Board Ownership
-Unlike traditional imageboards, 5chan has no global admins or central authority. Anyone can create unlimited boards using [5chan Board Manager](https://github.com/bitsocialnet/5chan-board-manager). Each board owner runs their own P2P node that users connect to peer-to-peer, giving them complete control over their board's content, moderation, and rules.
+[**Thread**](https://5chan.app/#/photography-posting.bso/thread/QmeBdPYLT8hgB4tXMWwcQicoGRtj7cbfZgLx6KhzWba84t) · Open an image, follow a quoted reply or post one of your own.
 
-### Competitive Directory System
-5chan maintains the familiar imageboard directory structure (Japanese Culture, Video Games, Interests, Creative, etc.), but introduces competition: **multiple boards can compete for each directory slot**. For example, there can be unlimited "Business & Finance" boards, but only the highest-voted one appears in the directory on the homepage.
+[![Random Slices of Night, a photography thread on 5chan](docs/assets/thread.png)](https://5chan.app/#/photography-posting.bso/thread/QmeBdPYLT8hgB4tXMWwcQicoGRtj7cbfZgLx6KhzWba84t)
 
-Currently, directory assignments are temporarily handpicked by developers through GitHub pull requests. In the future, each directory will have its own voting page. 5chan Pass holders are expected to participate in directory voting, while final governance mechanics are still being designed to include BSO-holder alignment instead of pass-only final control.
+### How directories work
 
-### How It Works
+Take [`/biz/`](https://5chan.app/#/biz/). Only one board gets the Business & Finance slot on the front page, but you can [see the other candidates](https://5chan.app/#/biz/directory). Open any board by its address or subscribe to pin it to your top bar, even if it never wins a slot.
 
-- **Current System**: Developers manually curate directory assignments by reviewing pull requests to the [5chan directory files](https://github.com/bitsocialnet/lists/tree/master/5chan-directories).
+Today, developers review [directory submissions](#submitting-your-board-to-a-directory) through pull requests to [bitsocialnet/lists](https://github.com/bitsocialnet/lists/tree/master/5chan-directories). Directory voting is planned. The design for 5chan Pass and BSO holder participation is still open.
 
-- **Future System**: Each directory will have its own voting page listing the boards competing for that slot. 5chan Pass holders are expected to participate in directory voting, while final governance mechanics are still being designed to include BSO-holder alignment instead of pass-only final control.
+### Hosting a board
 
-- **Accessing Boards**: Users can access any board at any time using its address, regardless of directory assignment. Boards can be accessed via the search bar, by subscribing to them (which adds them to the top bar), or by directly navigating to their address.
-
-### Future Roadmap
-
-#### Board Creation Without Running a Node
-
-Board creation already works in the desktop app and in any 5chan client connected via RPC to a bitsocial node, but the web app (5chan.app) has no default RPC connection configured. A default connection would require a public RPC service (similar to what Infura provides for crypto wallets, but for bitsocial nodes). This would allow all users to be connected to a P2P node by default using a free tier subscription in the background, potentially monetized via ads injected in the RPC service-owned boards.
-
-#### Directory Voting
-
-Directory voting pages are planned for each slot on 5chan. These pages will list the competing boards for that directory, and 5chan Pass holders are expected to participate in voting. Final governance mechanics are still being designed to include BSO-holder alignment instead of pass-only final control.
+If Forge hosting is configured, you can create a board without running a node. Forge runs [5chan Board Manager](https://github.com/bitsocialnet/5chan-board-manager) for you. To [host your own board](#creating-a-board), use the desktop app or connect the web client to your node over RPC. Keep the node online and run the board manager for bump limits, archiving and retention.
 
 ## Downloads
 
@@ -155,6 +143,14 @@ To have your board appear in a directory on the 5chan homepage:
 **Note**: Even if your board isn't assigned to a directory, users can still access it at any time using its bitsocial community address. Directory assignment only affects visibility on the homepage.
 
 ## Development
+
+[![Build Status](https://img.shields.io/github/actions/workflow/status/bitsocialnet/5chan/ci.yml?branch=master)](https://github.com/bitsocialnet/5chan/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://bitsocialnet.github.io/5chan/badges/coverage.json)](https://github.com/bitsocialnet/5chan/blob/master/scripts/write-coverage-badge.mjs)
+[![Release](https://img.shields.io/github/v/release/bitsocialnet/5chan)](https://github.com/bitsocialnet/5chan/releases/latest)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-red.svg)](https://github.com/bitsocialnet/5chan/blob/master/LICENSE)
+[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
+
+[Join the 5chan developer group on Telegram](https://t.me/fivechandev)
 
 ### Prerequisites
 
