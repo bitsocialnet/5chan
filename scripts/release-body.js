@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This release previews board challenges before you post, fixes stalled replies and keeps desktop RPC keys out of logs.';
+  'This release previews board challenges before you post, speeds up the catalog, and keeps private connection keys out of desktop logs.';
 
 const releaseBody = `${oneLinerDescription}
 

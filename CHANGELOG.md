@@ -23,6 +23,7 @@
 
 ### Performance Improvements
 
+* **catalog:** defer offscreen media and fix MP4 playback and reply detection ([#1373](https://github.com/bitsocialnet/5chan/issues/1373)) ([d371ffa](https://github.com/bitsocialnet/5chan/commit/d371ffa8be9a1c166471867f6265ff2ac15430da))
 * **home:** verify popular threads while the account starts ([135a168](https://github.com/bitsocialnet/5chan/commit/135a1680d379ca18cf745405a682b7c0d0f7ce75))
 * **startup:** let home threads load before warming optional views ([748e3a8](https://github.com/bitsocialnet/5chan/commit/748e3a84bd1e4ca8f3f91cf07fa633c2224d0cff))
 
