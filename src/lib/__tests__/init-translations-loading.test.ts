@@ -45,6 +45,25 @@ describe('init-translations loading', () => {
     expect(i18next.t('thread_update_connection_error')).toBe('Connection Error');
   });
 
+  it('keeps the bundled English fallback when verification loads during language initialization', async () => {
+    let finish!: (response: Response) => void;
+    window.__FIVECHAN_TRANSLATION_PREFETCH__ = {
+      url: './translations/de/default.json',
+      response: new Promise((resolve) => {
+        finish = resolve;
+      }),
+    };
+    const pending = initTranslations('de');
+    await vi.waitFor(() => expect(window.__FIVECHAN_TRANSLATION_PREFETCH__).toBeUndefined());
+    await import('../../components/board-verification');
+    finish(new Response('{}'));
+    const { i18next, requested } = await pending;
+    await i18next.loadNamespaces('verification');
+
+    expect(requested).toEqual(['./translations/de/verification.json']);
+    expect(i18next.t('verification_ai', { ns: 'verification' })).toBe('AI moderation');
+  });
+
   it("takes over the request index.html started for the chosen language's strings", async () => {
     window.__FIVECHAN_TRANSLATION_PREFETCH__ = {
       url: './translations/de/default.json',

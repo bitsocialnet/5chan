@@ -788,6 +788,25 @@ describe('PostForm', () => {
     expect(testState.precheckMock).not.toHaveBeenCalled();
   });
 
+  it('keeps the verification panel and its label in sync when the same board restores its challenges', async () => {
+    testState.resolvedCommunityAddress = 'music-posting.bso';
+    const challenges = [{ type: 'text/plain', description: 'Question' }];
+    testState.communities['music-posting.bso'] = { challenges };
+    await renderPostForm('/mu');
+    await clickByText(container, 'start_new_thread');
+    await toggleVerification(true);
+
+    testState.communities['music-posting.bso'] = { challenges: [] };
+    await renderPostForm('/mu');
+    expect(container.querySelector('details')).toBeNull();
+
+    testState.communities['music-posting.bso'] = { challenges };
+    await renderPostForm('/mu');
+    expect(container.querySelector('details')?.open).toBe(true);
+    expect(container.querySelector('summary')?.textContent).toBe('verification_board_challenges:1 [hide]');
+    expect(container.querySelector('ol li')?.textContent).toBe('Question');
+  });
+
   it('keeps the same editor usable while the verification preview suspends', async () => {
     testState.resolvedCommunityAddress = 'music-posting.bso';
     testState.communities['music-posting.bso'] = { challenges: [{ type: 'text/plain', description: 'Question' }] };

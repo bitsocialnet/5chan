@@ -16,5 +16,6 @@
   "verification_pattern": "Correspondência de padrões",
   "verification_board_challenges": "Este board usa {{count}} desafios",
   "verification_board_challenges_one": "Este board usa {{count}} desafio",
-  "verification_post_hint": "Alguns são automáticos ou podem ser ignorados."
+  "verification_post_hint": "Alguns são automáticos ou podem ser ignorados.",
+  "verification_board_challenges_zero": "Este board usa {{count}} desafios"
 }

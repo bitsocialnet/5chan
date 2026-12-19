@@ -10,7 +10,8 @@ import LoadingEllipsis from '../loading-ellipsis';
 import css from './board-verification.css?inline';
 
 // Keep both the English fallback and the styles in this chunk, out of the startup shell.
-if (i18next.isInitialized) i18next.addResourceBundle('en', 'verification', en);
+// init() creates the resource store before it waits for a saved language to download.
+if (i18next.isInitializing || i18next.isInitialized) i18next.addResourceBundle('en', 'verification', en);
 
 // Public descriptors have no package name. Match known descriptions exactly and keep custom
 // descriptions as plain text. Never open a challenge URL or render the challenge payload here.
@@ -84,7 +85,11 @@ export const BoardVerification = ({ community, context, disclosure }: Verificati
   if (context && !checks?.length) return countLabel ?? status;
 
   return (
-    <details className={context ? 'postingVerification' : 'directoryVerification'} onToggle={(event) => disclosure.onToggle(event.currentTarget.open)}>
+    <details
+      open={disclosure.open}
+      className={context ? 'postingVerification' : 'directoryVerification'}
+      onToggle={(event) => disclosure.onToggle(event.currentTarget.open)}
+    >
       <summary>
         {context ? (
           <>

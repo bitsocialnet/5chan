@@ -16,5 +16,6 @@
   "verification_pattern": "पैटर्न मिलान",
   "verification_board_challenges": "इस बोर्ड पर {{count}} चुनौतियाँ हैं",
   "verification_board_challenges_one": "इस बोर्ड पर {{count}} चुनौती है",
-  "verification_post_hint": "कुछ चुनौतियाँ अपने आप पूरी होती हैं या छोड़ी जा सकती हैं।"
+  "verification_post_hint": "कुछ चुनौतियाँ अपने आप पूरी होती हैं या छोड़ी जा सकती हैं।",
+  "verification_board_challenges_zero": "इस बोर्ड पर {{count}} चुनौतियाँ हैं"
 }
