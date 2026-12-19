@@ -158,12 +158,12 @@ To have your board appear in a directory on the 5chan homepage:
 
 ### Prerequisites
 
-- Node.js 22.24.0, pinned in [`.nvmrc`](./.nvmrc)
+- Node.js 24.24.0 for local HTTPS development. Portless requires Node.js 24 or newer. With Node.js 22.24.0 from [`.nvmrc`](./.nvmrc), use `PORTLESS=0 yarn start` to run Vite directly.
 - Corepack enabled once per machine: `corepack enable`
 
 ### Contributor Setup
 
-1. Run `nvm install && nvm use`
+1. Run `nvm install 24.24.0 && nvm use 24.24.0`
 2. Run `corepack enable` once
 3. Use plain `yarn install`, `yarn build`, and `yarn test`
 
