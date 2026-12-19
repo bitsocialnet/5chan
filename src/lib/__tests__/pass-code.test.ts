@@ -1,0 +1,59 @@
+import { privateKeyToAccount } from 'viem/accounts';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { getAccountVoteSigner, getBuiltInVoteSigner } from '../directory-vote-signer';
+import { generatePassCode, getPassCodePrivateKey, getStoredPassCode, parsePassCode, removeStoredPassCode, storePassCode } from '../pass-code';
+
+const PASS_CODE = { token: '0123456789ABCDEFGHJK', pin: '482913' };
+// 31 zero bytes then 0x01: the secp256k1 private key `1`.
+const account = { id: 'device', signer: { privateKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=' } };
+
+describe('pass code', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('generates a 20-character Token without look-alike letters and a 6-digit PIN, different each time', () => {
+    const first = generatePassCode();
+    expect(first.token).toMatch(/^[0-9A-HJKMNP-TV-Z]{20}$/);
+    expect(first.pin).toMatch(/^[0-9]{6}$/);
+    expect(parsePassCode(first.token, first.pin)).toEqual(first);
+    expect(generatePassCode().token).not.toBe(first.token);
+  });
+
+  it('reads a Token typed in lower case with spaces or dashes, and refuses anything else', () => {
+    expect(parsePassCode(' 0123-4567 89ab-cdef-ghjk ', '482 913')).toEqual(PASS_CODE);
+    expect(parsePassCode('0123456789ABCDEFGHJ', '482913')).toBeUndefined();
+    // I, L, O and U are not in the alphabet.
+    expect(parsePassCode('0123456789ABCDEFGHIL', '482913')).toBeUndefined();
+    expect(parsePassCode(PASS_CODE.token, '48291')).toBeUndefined();
+    expect(parsePassCode(PASS_CODE.token, '48291a')).toBeUndefined();
+  });
+
+  // Every pass sold is held by the wallet of this derivation: a change here orphans them all.
+  it('derives the same wallet from the same Token and PIN, forever', () => {
+    expect(getPassCodePrivateKey(PASS_CODE)).toBe(getPassCodePrivateKey({ ...PASS_CODE }));
+    expect(privateKeyToAccount(getPassCodePrivateKey(PASS_CODE)).address).toBe('0xB352221b330316c35618eD390d9EaA76c31FCc21');
+    expect(getPassCodePrivateKey({ ...PASS_CODE, pin: '482914' })).not.toBe(getPassCodePrivateKey(PASS_CODE));
+  });
+
+  it('keeps a Token and PIN per account', () => {
+    expect(getStoredPassCode('device')).toBeUndefined();
+    storePassCode('device', PASS_CODE);
+    expect(getStoredPassCode('device')).toEqual(PASS_CODE);
+    expect(getStoredPassCode('other')).toBeUndefined();
+    expect(getStoredPassCode(undefined)).toBeUndefined();
+    removeStoredPassCode('device');
+    expect(getStoredPassCode('device')).toBeUndefined();
+  });
+
+  it('votes with the wallet of the stored Token and PIN, and with the built-in wallet without one', () => {
+    const builtIn = getBuiltInVoteSigner(account)!;
+    expect(builtIn.address).toBe('0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf');
+    expect(getAccountVoteSigner(account)).toBe(builtIn);
+
+    storePassCode('device', PASS_CODE);
+    const passSigner = getAccountVoteSigner(account)!;
+    expect(passSigner.address).toBe(privateKeyToAccount(getPassCodePrivateKey(PASS_CODE)).address);
+    // Stable across renders, and the built-in wallet is still what a logout goes back to.
+    expect(getAccountVoteSigner(account)).toBe(passSigner);
+    expect(getBuiltInVoteSigner(account)).toBe(builtIn);
+  });
+});

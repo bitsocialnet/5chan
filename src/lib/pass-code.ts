@@ -1,0 +1,57 @@
+// A 5chan Pass is held by a key made only for it, and that key is derived from a Token and PIN the buyer is shown
+// once: 5chan's counterpart of the Token and PIN a 4chan Pass comes with. Whoever has them has the pass, so they
+// authorize any device, and nothing else (no wallet, no account backup) is needed to move a pass.
+import { keccak256, toHex, type Hex } from 'viem';
+
+export interface PassCode {
+  token: string;
+  pin: string;
+}
+
+// Crockford base32: no I, L, O or U, so a code read aloud or copied by hand has no look-alike characters.
+const TOKEN_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const TOKEN_LENGTH = 20;
+const PIN_LENGTH = 6;
+const TOKEN_PATTERN = new RegExp(`^[${TOKEN_ALPHABET}]{${TOKEN_LENGTH}}$`);
+const PIN_PATTERN = new RegExp(`^[0-9]{${PIN_LENGTH}}$`);
+const STORAGE_KEY_PREFIX = '5chan-pass-code:';
+
+/** A new random Token (100 bits) and PIN (6 digits). */
+export const generatePassCode = (): PassCode => {
+  // 256 is a multiple of 32, so the low five bits of a random byte pick a character without bias.
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(TOKEN_LENGTH)), (byte) => TOKEN_ALPHABET[byte & 31]).join('');
+  let pin = '';
+  while (pin.length < PIN_LENGTH) {
+    // Bytes of 250 and up would favor the low digits, so they are drawn again.
+    for (const byte of crypto.getRandomValues(new Uint8Array(PIN_LENGTH))) {
+      if (byte < 250 && pin.length < PIN_LENGTH) pin += byte % 10;
+    }
+  }
+  return { token, pin };
+};
+
+/** What a person typed or pasted as a Token and PIN, or undefined when it cannot be one. */
+export const parsePassCode = (tokenInput: string, pinInput: string): PassCode | undefined => {
+  const token = tokenInput.replace(/[\s-]/g, '').toUpperCase();
+  const pin = pinInput.replace(/[\s-]/g, '');
+  return TOKEN_PATTERN.test(token) && PIN_PATTERN.test(pin) ? { token, pin } : undefined;
+};
+
+/** The private key of the wallet that holds the pass of this Token and PIN. Changing this derivation orphans every pass sold. */
+export const getPassCodePrivateKey = ({ token, pin }: PassCode): Hex => keccak256(toHex(`5chan-pass-code-v1:${token}:${pin}`));
+
+/** The Token and PIN this device is authorized with, kept per account next to the account's own data. */
+export const getStoredPassCode = (accountId: string | undefined): PassCode | undefined => {
+  if (!accountId) return undefined;
+  try {
+    const [token, pin] = (localStorage.getItem(STORAGE_KEY_PREFIX + accountId) ?? '').split(':');
+    return parsePassCode(token ?? '', pin ?? '');
+  } catch {
+    // Storage can be blocked; the device is then simply not authorized.
+    return undefined;
+  }
+};
+
+export const storePassCode = (accountId: string, { token, pin }: PassCode): void => localStorage.setItem(STORAGE_KEY_PREFIX + accountId, `${token}:${pin}`);
+
+export const removeStoredPassCode = (accountId: string): void => localStorage.removeItem(STORAGE_KEY_PREFIX + accountId);

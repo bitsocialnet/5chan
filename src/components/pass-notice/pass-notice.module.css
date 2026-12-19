@@ -3,14 +3,3 @@
   font-size: 11px;
   text-align: center;
 }
-
-/* A text link in brackets, as 4chan writes it: no button chrome. */
-.logOut {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}

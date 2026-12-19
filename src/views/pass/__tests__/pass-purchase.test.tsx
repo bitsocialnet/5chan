@@ -67,11 +67,12 @@ describe('PassPurchase', () => {
     container.remove();
   });
 
-  it('shows the holder, the backup warning and the plans, and buys the chosen plan', async () => {
+  it('says a Token and PIN come with the pass, shows the plans, and buys the chosen plan', async () => {
     await render(loadedState());
 
-    expect(container.textContent).toContain(HOLDER);
-    expect(container.textContent).toContain(strings.pass_buy_backup);
+    expect(container.textContent).toContain(strings.pass_buy_code_notice);
+    // A Token and PIN that hold no pass yet are not shown: there is nothing to save.
+    expect(container.textContent).not.toContain(strings.pass_code_keep_secret);
     expect(container.textContent).toContain('Sepolia');
     expect(container.textContent).toContain('365 days for $30 (about 0.0100 ETH)');
     expect(container.textContent).toContain('1095 days for $60 (about 0.0200 ETH)');
@@ -127,5 +128,16 @@ describe('PassPurchase', () => {
     expect(container.querySelector('form')).toBeNull();
     await act(async () => container.querySelector<HTMLButtonElement>('[role="alert"] button')!.click());
     expect(reload).toHaveBeenCalled();
+  });
+
+  it('shows the Token and PIN to save once they hold a pass', async () => {
+    const passCode = { token: '0123456789ABCDEFGHJK', pin: '482913' };
+    await render(loadedState({ passCode }));
+    expect(container.textContent).not.toContain(passCode.token);
+
+    await render(loadedState({ passCode, pass: { ...loadedState().pass!, expiresAt: Math.floor(Date.now() / 1000) + YEAR } }));
+    expect(container.textContent).toContain(passCode.token);
+    expect(container.textContent).toContain(passCode.pin);
+    expect(container.textContent).toContain(strings.pass_code_keep_secret);
   });
 });

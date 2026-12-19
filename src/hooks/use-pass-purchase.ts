@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
+import { getStoredPassCode, type PassCode } from '../lib/pass-code';
+import { ensurePassCode } from '../lib/posting-pass';
 import { isUserRejection, PassWalletMissingError, purchasePass, readPassState, type PassDeployment, type PassPurchaseStep, type PassState } from '../lib/pass-contract';
 
 export type PassPurchaseStatus =
@@ -13,8 +15,10 @@ export type PassPurchaseStatus =
   | { status: 'failed'; error: Error };
 
 export interface PassPurchaseState {
-  /** The address that receives the pass: the account's built-in wallet, which votes and posts sign with. */
+  /** The address that holds this device's pass: the wallet of its Token and PIN, or the built-in wallet while it has none. */
   holder?: Address;
+  /** The Token and PIN this device is authorized with; made when the first payment starts. */
+  passCode?: PassCode;
   /** Undefined while the first read is in flight. */
   pass?: PassState;
   loadError?: Error;
@@ -55,7 +59,8 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   const buy = async (planId: number) => {
     if (!deployment || !holder || purchase.status === 'pending') return;
     try {
-      const hash = await purchasePass({ deployment, holder, planId, onStep: (step) => setPurchase({ status: 'pending', step }) });
+      // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
+      const hash = await purchasePass({ deployment, holder: await ensurePassCode(account), planId, onStep: (step) => setPurchase({ status: 'pending', step }) });
       setPurchase({ status: 'purchased', hash });
       reload();
     } catch (error) {
@@ -68,5 +73,5 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
     }
   };
 
-  return { holder, pass: current?.pass, loadError: current?.error, reload, purchase, buy };
+  return { holder, passCode: getStoredPassCode(account?.id), pass: current?.pass, loadError: current?.error, reload, purchase, buy };
 };

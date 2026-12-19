@@ -8,6 +8,7 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const hookMock = vi.hoisted(() => ({ usePostingPass: vi.fn() }));
 vi.mock('../../../hooks/use-posting-pass', () => hookMock);
+vi.mock('react-router-dom', () => ({ Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a> }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 let root: Root;
@@ -26,29 +27,27 @@ describe('PassNotice', () => {
   });
 
   it('shows nothing until the posting wallet is known to hold a valid pass', () => {
-    hookMock.usePostingPass.mockReturnValue({ isUsingPass: false });
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: false, canLogOut: false });
     act(() => root.render(<PassNotice />));
     expect(container.textContent).toBe('');
   });
 
-  it('says a pass is in use, without a logout for a pass held by the device address', () => {
-    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true });
+  it('says a pass is in use, without a logout when there is no login to undo', () => {
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true, canLogOut: false });
     act(() => root.render(<PassNotice />));
     expect(container.textContent).toBe('pass_notice_using');
-    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('a')).toBeNull();
   });
 
-  it('offers [Logout] when the pass comes from a wallet login', async () => {
-    const logOut = vi.fn(async () => {});
-    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true, logOut });
+  it('links [Logout] to the login page, which warns before removing the Token and PIN', () => {
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true, canLogOut: true });
     act(() => root.render(<PassNotice />));
     expect(container.textContent).toBe('pass_notice_using [log_out]');
-    await act(async () => container.querySelector('button')!.click());
-    expect(logOut).toHaveBeenCalledOnce();
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/pass/auth');
   });
 
   it('renders as a table row for the post form', () => {
-    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true });
+    hookMock.usePostingPass.mockReturnValue({ isUsingPass: true, canLogOut: false });
     const table = document.createElement('table');
     const tbody = table.appendChild(document.createElement('tbody'));
     container.appendChild(table);

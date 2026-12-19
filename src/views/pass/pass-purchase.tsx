@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatEther } from 'viem';
 import { usePassPurchase, type PassPurchaseStatus } from '../../hooks/use-pass-purchase';
 import LoadingEllipsis from '../../components/loading-ellipsis';
+import PassCode from '../../components/pass-code';
 import { getPassTransactionUrl, isTestnetPassDeployment, type PassDeployment, type PassPlan } from '../../lib/pass-contract';
 import styles from './pass.module.css';
 
@@ -85,7 +86,7 @@ const PurchaseNotice = ({ deployment, purchase, validUntil }: PurchaseNoticeProp
 
 const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
   const { t, i18n } = useTranslation();
-  const { holder, pass, loadError, reload, purchase, buy } = usePassPurchase(deployment);
+  const { holder, passCode, pass, loadError, reload, purchase, buy } = usePassPurchase(deployment);
   const [selectedPlanId, setSelectedPlanId] = useState(0);
   const isPending = purchase.status === 'pending';
   const now = Math.floor(Date.now() / 1000);
@@ -123,10 +124,7 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
         ) : (
           <>
             <p>
-              {t('pass_buy_holder')} <code className={styles.holderAddress}>{holder}</code>
-            </p>
-            <p>
-              <strong>{t('pass_buy_backup')}</strong>
+              <strong>{t('pass_buy_code_notice')}</strong>
             </p>
             {passStatus && !showsStatusInNotice && <p className={isValid ? styles.passValid : styles.passExpired}>{passStatus}</p>}
             {loadError ? (
@@ -155,6 +153,8 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
               </form>
             )}
             <PurchaseNotice deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? passStatus : undefined} />
+            {/* Only a Token and PIN that hold a pass are worth saving; before the first payment lands they hold nothing. */}
+            {passCode && pass?.expiresAt !== undefined && <PassCode passCode={passCode} />}
           </>
         )}
       </div>

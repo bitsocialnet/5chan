@@ -5,8 +5,8 @@ import { PASS_DEPLOYMENT_ID } from '../lib/pass-deployment-id';
 export interface PostingPassState {
   /** The wallet posts carry holds a valid 5chan Pass. False until the contract has answered. */
   isUsingPass: boolean;
-  /** Defined when that wallet came from a 5chan Pass login, which this undoes. */
-  logOut?: () => Promise<void>;
+  /** That wallet came from a 5chan Pass login, which the login page can undo. */
+  canLogOut: boolean;
 }
 
 /**
@@ -35,9 +35,6 @@ export const usePostingPass = (): PostingPassState => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletAddress]);
 
-  if (!account || !loaded || loaded.walletAddress !== walletAddress || !loaded.isValid) return { isUsingPass: false };
-  return {
-    isUsingPass: true,
-    logOut: loaded.isLoginWallet ? async () => (await import('../lib/posting-pass')).logOutOfPass(account) : undefined,
-  };
+  if (!account || !loaded || loaded.walletAddress !== walletAddress || !loaded.isValid) return { isUsingPass: false, canLogOut: false };
+  return { isUsingPass: true, canLogOut: loaded.isLoginWallet };
 };
