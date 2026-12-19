@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Jokainen lauta valitsee omat tarkistuksensa. Osa tehdään automaattisesti tai saatetaan jättää väliin.",
+  "verification_approval": "Saattaa vaatia moderaattorin hyväksynnän",
+  "verification_attempt_limit": "Epäonnistuneiden CAPTCHA-yritysten raja",
+  "verification_no_edits": "Muokkaus estetty",
+  "verification_thread_spam": "Uusien lankojen roskapostitarkistus",
+  "verification_reply_spam": "Vastausten roskapostitarkistus",
+  "verification_ai": "Tekoälymoderointi",
+  "verification_flags": "Lipun vahvistus",
+  "verification_question": "Kysymys",
+  "verification_math": "Laskutehtävä",
+  "verification_allowlist": "Sallittujen kirjoittajien luettelo",
+  "verification_blocklist": "Estettyjen kirjoittajien luettelo",
+  "verification_word_filter": "Sanasuodatin",
+  "verification_skipped": "Ei koske tätä viestiä",
+  "verification_pattern": "Mallin vastaavuus",
+  "verification_board_challenges": "Tällä laudalla on {{count}} haastetta",
+  "verification_board_challenges_one": "Tällä laudalla on {{count}} haaste",
+  "verification_post_hint": "Osa tehdään automaattisesti tai saatetaan jättää väliin."
+}

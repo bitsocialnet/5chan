@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Hvert board vælger sine egne tjek. Nogle kører automatisk eller kan blive sprunget over.",
+  "verification_approval": "Kan kræve godkendelse fra en moderator",
+  "verification_attempt_limit": "Grænse for mislykkede CAPTCHA-forsøg",
+  "verification_no_edits": "Redigering deaktiveret",
+  "verification_thread_spam": "Spamtjek af nye tråde",
+  "verification_reply_spam": "Spamtjek af svar",
+  "verification_ai": "AI-moderation",
+  "verification_flags": "Bekræftelse af flag",
+  "verification_question": "Spørgsmål",
+  "verification_math": "Regneopgave",
+  "verification_allowlist": "Liste over godkendte forfattere",
+  "verification_blocklist": "Liste over blokerede forfattere",
+  "verification_word_filter": "Ordfilter",
+  "verification_skipped": "Gælder ikke her",
+  "verification_pattern": "Mønstertjek",
+  "verification_board_challenges": "Dette board bruger {{count}} udfordringer",
+  "verification_board_challenges_one": "Dette board bruger {{count}} udfordring",
+  "verification_post_hint": "Nogle gennemføres automatisk eller kan blive sprunget over."
+}

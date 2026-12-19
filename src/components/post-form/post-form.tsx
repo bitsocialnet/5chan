@@ -4,7 +4,15 @@ import { flushSync } from 'react-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { type ChallengeAnswersByIndex, Comment, CommentGalleryItem, useAccount, useAccountComment, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
+import {
+  type ChallengeAnswersByIndex,
+  Comment,
+  CommentGalleryItem,
+  useAccount,
+  useAccountComment,
+  useCommunity,
+  useEditedComment,
+} from '@bitsocial/bitsocial-react-hooks';
 import getShortAddress from '../../lib/get-short-address';
 import { communitiesPagesStore as useCommunitiesPagesStore } from '../../lib/bitsocial-internals/stores';
 import { getDisplayMediaInfoType, getLinkMediaInfo, getTwimgMediaFilePublishUrl } from '../../lib/utils/media-utils';
@@ -51,14 +59,20 @@ import { getBoardPath, isDirectoryRoute } from '../../lib/utils/route-utils';
 import { getBoardCategoryCommunities } from '../../lib/utils/board-category-communities';
 import { useBoardCategoryFromSearch } from '../../hooks/use-saved-multiboards';
 import { isAllView, isCatalogView, isModQueueView, isModView, isPostPageView, isSubscriptionsView } from '../../lib/utils/view-utils';
+import type { ChallengeContext } from '../../lib/challenge-exclusion';
 import type { CommentFlagSelectOption } from '../../lib/comment-flag-selection';
 import { createTrackedImport } from '../../lib/tracked-import';
+import { markImportFailures } from '../../lib/import-failures';
+import { usePromiseResult } from '../../hooks/use-promise-result';
+import { hasCommentFlagsForDirectory } from '../../lib/board-flags';
+import { hasPublicFlagPolicy } from '../../lib/flag-challenge-policy';
 import { FLASH_TAG_OPTIONS, getFlashTagPublishOptionsForDirectoryCode, isFlashDirectoryCode, type FlashTagOption } from '../../lib/flash-tags';
 import { isMathDirectoryCode } from '../../lib/math-tags';
 import { isCodeTagDirectoryCode } from '../../lib/code-tags';
 import { useAccountCommunityAddresses } from '../../hooks/use-account-community-addresses';
 import { useDirectories } from '../../hooks/use-directories';
 import { useDirectoryEntry } from '../../hooks/use-directory-entry';
+import { useCommunityIdentifier } from '../../hooks/use-community-identifiers';
 import { useCommunityField } from '../../hooks/use-stable-community';
 import useIsMobile from '../../hooks/use-is-mobile';
 import { useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
@@ -95,8 +109,21 @@ import styles from './post-form.module.css';
 import capitalize from 'lodash/capitalize';
 import debounce from 'lodash/debounce';
 
-// Flag policy is needed only after the form opens; use the shared tracked loader for cached opens and download failures.
-const loadCommentFlagSelection = createTrackedImport(() => import('../../lib/comment-flag-selection'));
+// A slow preview must never suspend the editor or discard a draft.
+const loadVerification = createTrackedImport(() => import('../board-verification'));
+const Verification = ({ communityAddress, context }: { communityAddress: string; context: ChallengeContext }) => {
+  const { PostingVerification } = use(loadVerification());
+  // A board selected in a multiboard may not be loaded by the feed yet.
+  const identifier = useCommunityIdentifier(communityAddress);
+  const community = useCommunity(identifier ? { community: identifier } : undefined);
+  return <PostingVerification community={community} context={context} />;
+};
+
+// Only flag boards need the picker. Keep their Post button disabled until the author can see the selection.
+const importFlags = markImportFailures(() => import('../../lib/comment-flag-selection'));
+const fetchFlags = () => importFlags().catch((error: unknown) => ({ error }));
+let flagsPromise: ReturnType<typeof fetchFlags> | undefined;
+const loadFlags = () => (flagsPromise ??= fetchFlags());
 
 const FILE_LINK_PLACEHOLDER = 'https://website.com/image.jpg';
 const POST_FORM_FILE_DISPLAY_MAX_LENGTH = 28;
@@ -190,53 +217,6 @@ export const LinkTypePreviewer = ({
   );
 };
 
-const PostFormActions = ({
-  disableReplyPublish = false,
-  variant,
-  t,
-  isInPostView,
-  onPublishReply,
-  onPublishPost,
-  handleChooseFile,
-  isPublishSubmissionInFlight,
-  isUploading,
-  showUploadControls,
-}: {
-  disableReplyPublish?: boolean;
-  variant: 'reply' | 'post' | 'upload';
-  t: TFunction;
-  isInPostView: boolean;
-  onPublishReply: () => void | Promise<void>;
-  onPublishPost: () => void | Promise<void>;
-  handleChooseFile: () => void;
-  isPublishSubmissionInFlight: boolean;
-  isUploading: boolean;
-  showUploadControls: boolean;
-}) => {
-  if (variant === 'reply' && isInPostView) {
-    return (
-      <button type='button' onClick={onPublishReply} disabled={disableReplyPublish || isPublishSubmissionInFlight || isUploading}>
-        {t('post')}
-      </button>
-    );
-  }
-  if (variant === 'post' && !isInPostView) {
-    return (
-      <button type='button' onClick={onPublishPost} disabled={isPublishSubmissionInFlight}>
-        {t('post')}
-      </button>
-    );
-  }
-  if (variant === 'upload' && showUploadControls) {
-    return (
-      <button type='button' onClick={handleChooseFile} disabled={isUploading}>
-        {t('choose_file')}
-      </button>
-    );
-  }
-  return null;
-};
-
 interface PostFormFieldsProps {
   t: TFunction;
   account: ReturnType<typeof useAccount>;
@@ -282,6 +262,7 @@ interface PostFormFieldsProps {
   accountCommunityAddresses: string[];
   subscriptions: string[];
   communityAddress: string | undefined;
+  verification: ReactNode;
   rulesPath: string;
   requireCurrentLinkIsMedia: boolean;
   flagOptions: CommentFlagSelectOption[];
@@ -347,6 +328,7 @@ const PostFormFields = ({
   accountCommunityAddresses,
   subscriptions,
   communityAddress,
+  verification,
   rulesPath,
   requireCurrentLinkIsMedia,
   flagOptions,
@@ -387,18 +369,11 @@ const PostFormFields = ({
             }
           }}
         />
-        <PostFormActions
-          variant='reply'
-          t={t}
-          isInPostView={isInPostView}
-          onPublishReply={onPublishReply}
-          onPublishPost={onPublishPost}
-          handleChooseFile={handleChooseFile}
-          disableReplyPublish={disableReplyPublish}
-          isPublishSubmissionInFlight={isPublishSubmissionInFlight}
-          isUploading={isUploading}
-          showUploadControls={showUploadControls}
-        />
+        {isInPostView && (
+          <button type='button' onClick={onPublishReply} disabled={disableReplyPublish || isPublishSubmissionInFlight || isUploading}>
+            {t('post')}
+          </button>
+        )}
       </td>
     </tr>
     <tr>
@@ -430,18 +405,9 @@ const PostFormFields = ({
               setPublishPostOptions({ title: e.target.value });
             }}
           />
-          <PostFormActions
-            variant='post'
-            t={t}
-            isInPostView={isInPostView}
-            onPublishReply={onPublishReply}
-            onPublishPost={onPublishPost}
-            handleChooseFile={handleChooseFile}
-            disableReplyPublish={disableReplyPublish}
-            isPublishSubmissionInFlight={isPublishSubmissionInFlight}
-            isUploading={isUploading}
-            showUploadControls={showUploadControls}
-          />
+          <button type='button' onClick={onPublishPost} disabled={isPublishSubmissionInFlight}>
+            {t('post')}
+          </button>
         </td>
       </tr>
     )}
@@ -502,6 +468,7 @@ const PostFormFields = ({
         </td>
       </tr>
     )}
+    {!(isInAllView || isInSubscriptionsView || isInModView) && verification}
     {/* Hidden rather than unmounted: publishing and uploads read and write the input through urlRef. */}
     <tr hidden={!showLinkField}>
       <td>{requireCurrentLinkIsMedia ? t('link_to_file') : t('link')}</td>
@@ -538,18 +505,9 @@ const PostFormFields = ({
       <tr className={styles.uploadButton}>
         <td>{t('file')}</td>
         <td>
-          <PostFormActions
-            variant='upload'
-            t={t}
-            isInPostView={isInPostView}
-            onPublishReply={onPublishReply}
-            onPublishPost={onPublishPost}
-            handleChooseFile={handleChooseFile}
-            disableReplyPublish={disableReplyPublish}
-            isPublishSubmissionInFlight={isPublishSubmissionInFlight}
-            isUploading={isUploading}
-            showUploadControls={showUploadControls}
-          />
+          <button type='button' onClick={handleChooseFile} disabled={isUploading}>
+            {t('choose_file')}
+          </button>
           <span
             title={chosenFileNames.length > 1 ? chosenFileNames.join('\n') : getPublishFileDisplayName(url, attachedFileName, requireCurrentLinkIsMedia) || undefined}
           >
@@ -657,6 +615,7 @@ const PostFormFields = ({
         </td>
       </tr>
     )}
+    {(isInAllView || isInSubscriptionsView || isInModView) && verification}
     <tr className='rules'>
       <td colSpan={2}>
         <ul className='rules'>
@@ -702,7 +661,6 @@ const PostFormErrorRow = ({ ariaLive, children }: { ariaLive?: 'polite'; childre
 );
 
 const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: () => void; draftKey: string; hideForm: () => void; postCid: string }) => {
-  const { getCommentFlagOptionsForDirectory, getCommentFlagPublishOptionsForDirectory } = use(loadCommentFlagSelection());
   const { t } = useTranslation();
   const params = useParams();
   const location = useLocation();
@@ -861,7 +819,15 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
   const roles = useCommunityField(effectiveBoardAddress, (community) => community?.roles);
   const accountRole = accountAddress ? roles?.[accountAddress]?.role : undefined;
   const flagContext = { publicationType: isInPostView ? ('reply' as const) : ('post' as const), authorRole: accountAddress ? (accountRole ?? null) : undefined };
-  const flagOptions = getCommentFlagOptionsForDirectory(directoryEntry, communityChallenges, flagContext, draft.flag);
+  const needsFlags = hasCommentFlagsForDirectory(directoryEntry) || hasPublicFlagPolicy(communityChallenges);
+  const flags = usePromiseResult(needsFlags ? loadFlags() : undefined)?.value;
+  if (flags && 'error' in flags) throw flags.error;
+  const flagOptions = flags?.getCommentFlagOptionsForDirectory(directoryEntry, communityChallenges, flagContext, draft.flag) ?? [];
+  const getFlagPublishOptions = () =>
+    flags?.getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges, flagContext) ?? {
+      challengeRequest: undefined,
+      flairs: undefined,
+    };
   const showBbcodeToolbar = hasModQueueAccessRole(accountRole) || (!effectiveBoardAddress && isInModView && accountCommunityAddresses.length > 0);
   const moderationPostingRoleLabel = getModerationPostingRoleLabel({ address: accountAddress, role: accountRole });
   const moderationPostingWarning = showBbcodeToolbar && moderationPostingRoleLabel ? `warning: posting as ${moderationPostingRoleLabel}` : undefined;
@@ -1043,7 +1009,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges, flagContext);
+        const flagPublishOptions = getFlagPublishOptions();
         const flashTagPublishOptions = getFlashTagPublishOptionsForDirectoryCode(postOptionsDirectoryCode, flashTagRef.current?.value);
         const flairs = mergeFlairs(flagPublishOptions.flairs, flashTagPublishOptions.flairs);
         const publishOptions = {
@@ -1305,7 +1271,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
           return;
         }
 
-        const flagPublishOptions = getCommentFlagPublishOptionsForDirectory(directoryEntry, flagRef.current?.value, communityChallenges, flagContext);
+        const flagPublishOptions = getFlagPublishOptions();
 
         // The board's spam blocker checks the reply before its file is uploaded, so a rejected author never uploads.
         let challengeRequest: { challengeAnswers: ChallengeAnswersByIndex } | undefined;
@@ -1539,6 +1505,22 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
               accountCommunityAddresses={accountCommunityAddresses}
               subscriptions={subscriptions}
               communityAddress={effectiveBoardAddress}
+              verification={
+                effectiveBoardAddress && (
+                  <tr>
+                    <td>{t('verification')}</td>
+                    <td>
+                      <div className={styles.verification}>
+                        <ImportErrorBoundary fallback={t('verification_unknown')}>
+                          <Suspense fallback={<LoadingEllipsis string={t('loading')} />}>
+                            <Verification key={effectiveBoardAddress} communityAddress={effectiveBoardAddress} context={flagContext} />
+                          </Suspense>
+                        </ImportErrorBoundary>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              }
               rulesPath={rulesPath}
               requireCurrentLinkIsMedia={requireCurrentLinkIsMedia}
               flagOptions={flagOptions}
@@ -1554,7 +1536,7 @@ const PostFormTable = ({ closeForm, draftKey, hideForm, postCid }: { closeForm: 
               handleChooseFile={handleChooseFile}
               onAttachDrawing={(file) => attachMediaFiles([getFileAttachment(file)])}
               onDetachDrawing={handleDetachDrawing}
-              isPublishSubmissionInFlight={isPublishSubmissionInFlight}
+              isPublishSubmissionInFlight={isPublishSubmissionInFlight || (needsFlags && !flags)}
               disableReplyPublish={isResolvingExternalQuotes}
               draft={draft}
               updateDraft={updateDraft}
@@ -1654,9 +1636,7 @@ const PostForm = () => {
             </button>
             {showForm && (
               <ImportErrorBoundary>
-                <Suspense fallback={<LoadingEllipsis string={t('loading')} />}>
-                  <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />
-                </Suspense>
+                <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />
               </ImportErrorBoundary>
             )}
           </>
@@ -1688,9 +1668,7 @@ const PostForm = () => {
         </div>
       ) : (
         <ImportErrorBoundary>
-          <Suspense fallback={<LoadingEllipsis string={t('loading')} />}>
-            <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />
-          </Suspense>
+          <PostFormTable key={draftKey} closeForm={closeForm} draftKey={draftKey} hideForm={hideForm} postCid={postCid} />
         </ImportErrorBoundary>
       )}
     </div>

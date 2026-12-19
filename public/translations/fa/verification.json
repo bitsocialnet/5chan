@@ -1,0 +1,20 @@
+{
+  "verification_hint": "هر تابلو بررسی‌های خودش را انتخاب می‌کند. برخی بررسی‌ها خودکار انجام می‌شوند یا ممکن است نادیده گرفته شوند.",
+  "verification_approval": "ممکن است به تأیید مدیر نیاز باشد",
+  "verification_attempt_limit": "سقف تلاش‌های ناموفق CAPTCHA",
+  "verification_no_edits": "ویرایش غیرفعال است",
+  "verification_thread_spam": "بررسی هرزنامه در موضوعات جدید",
+  "verification_reply_spam": "بررسی هرزنامه در پاسخ‌ها",
+  "verification_ai": "نظارت با هوش مصنوعی",
+  "verification_flags": "تأیید پرچم",
+  "verification_question": "پرسش",
+  "verification_math": "پرسش ریاضی",
+  "verification_allowlist": "فهرست نویسندگان مجاز",
+  "verification_blocklist": "فهرست نویسندگان مسدودشده",
+  "verification_word_filter": "فیلتر واژه‌ها",
+  "verification_skipped": "اینجا اعمال نمی‌شود",
+  "verification_pattern": "تطبیق الگو",
+  "verification_board_challenges": "این تابلو {{count}} چالش دارد",
+  "verification_board_challenges_one": "این تابلو {{count}} چالش دارد",
+  "verification_post_hint": "برخی بررسی‌ها خودکار انجام می‌شوند یا ممکن است نادیده گرفته شوند."
+}

@@ -1,0 +1,20 @@
+{
+  "verification_hint": "ہر بورڈ خود طے کرتا ہے کہ کون سی جانچ کی جائے۔ کچھ جانچیں خود بخود ہوتی ہیں یا چھوڑی جا سکتی ہیں۔",
+  "verification_approval": "ماڈریٹر کی منظوری درکار ہو سکتی ہے",
+  "verification_attempt_limit": "CAPTCHA کی ناکام کوششوں کی حد",
+  "verification_no_edits": "ترمیم کی اجازت نہیں",
+  "verification_thread_spam": "نئے تھریڈز میں اسپام کی جانچ",
+  "verification_reply_spam": "جوابات میں اسپام کی جانچ",
+  "verification_ai": "AI کے ذریعے نگرانی",
+  "verification_flags": "پرچم کی تصدیق",
+  "verification_question": "سوال",
+  "verification_math": "ریاضی کا سوال",
+  "verification_allowlist": "اجازت یافتہ مصنفین کی فہرست",
+  "verification_blocklist": "بلاک کیے گئے مصنفین کی فہرست",
+  "verification_word_filter": "الفاظ کا فلٹر",
+  "verification_skipped": "یہاں لاگو نہیں ہوتا",
+  "verification_pattern": "پیٹرن کی مماثلت",
+  "verification_board_challenges": "اس بورڈ پر {{count}} چیلنجز ہیں",
+  "verification_board_challenges_one": "اس بورڈ پر {{count}} چیلنج ہے",
+  "verification_post_hint": "کچھ جانچیں خود بخود ہوتی ہیں یا چھوڑی جا سکتی ہیں۔"
+}

@@ -627,5 +627,7 @@
   "forge_board_hosting": "A Forge RPC automatikusan és ingyen futtatja a 5chan Board Managert. A további táblákhoz és az MI-alapú moderáláshoz fizetős csomag kell.",
   "forge_board_limit": "Elérted a táblák számának felső határát.",
   "manage_on_forge": "Tábláim összekapcsolása a Forge RPC-vel",
-  "create_board_defaults_tip_forge": "Nincs szavazás, az új szálakhoz kép szükséges, a posztolók azonosítói szálanként változnak, a hozzászólások szerkesztése le van tiltva."
+  "create_board_defaults_tip_forge": "Nincs szavazás, az új szálakhoz kép szükséges, a posztolók azonosítói szálanként változnak, a hozzászólások szerkesztése le van tiltva.",
+  "verification": "Ellenőrzés",
+  "verification_unknown": "Nem érhető el"
 }

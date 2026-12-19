@@ -627,5 +627,7 @@
   "forge_board_hosting": "Forge RPC draait 5chan Board Manager automatisch en gratis. Voor extra borden en AI-moderatie heb je een betaald abonnement nodig.",
   "forge_board_limit": "Je hebt de limiet voor borden bereikt.",
   "manage_on_forge": "Mijn borden koppelen aan Forge RPC",
-  "create_board_defaults_tip_forge": "Geen stemmen, nieuwe threads hebben een afbeelding nodig, gebruikers-ID's wisselen per thread, het bewerken van reacties is uitgeschakeld."
+  "create_board_defaults_tip_forge": "Geen stemmen, nieuwe threads hebben een afbeelding nodig, gebruikers-ID's wisselen per thread, het bewerken van reacties is uitgeschakeld.",
+  "verification": "Verificatie",
+  "verification_unknown": "Niet beschikbaar"
 }

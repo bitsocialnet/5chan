@@ -627,5 +627,7 @@
   "forge_board_hosting": "Forge RPC は 5chan Board Manager を自動で無料実行します。ボードの追加と AI モデレーションには有料プランが必要です。",
   "forge_board_limit": "ボード数の上限に達しました。",
   "manage_on_forge": "自分のボードを Forge RPC に連携",
-  "create_board_defaults_tip_forge": "投票なし、新しいスレッドには画像が必要、投稿者IDはスレッドごとに変わり、コメントの編集は無効です。"
+  "create_board_defaults_tip_forge": "投票なし、新しいスレッドには画像が必要、投稿者IDはスレッドごとに変わり、コメントの編集は無効です。",
+  "verification": "認証",
+  "verification_unknown": "情報なし"
 }

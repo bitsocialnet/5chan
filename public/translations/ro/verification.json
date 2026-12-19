@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Fiecare forum își alege propriile verificări. Unele se fac automat sau pot fi omise.",
+  "verification_approval": "Poate fi necesară aprobarea unui moderator",
+  "verification_attempt_limit": "Limită de încercări CAPTCHA nereușite",
+  "verification_no_edits": "Editare dezactivată",
+  "verification_thread_spam": "Verificare antispam pentru subiecte noi",
+  "verification_reply_spam": "Verificare antispam pentru răspunsuri",
+  "verification_ai": "Moderare cu inteligență artificială",
+  "verification_flags": "Verificarea steagului",
+  "verification_question": "Întrebare",
+  "verification_math": "Întrebare de matematică",
+  "verification_allowlist": "Lista autorilor autorizați",
+  "verification_blocklist": "Lista autorilor blocați",
+  "verification_word_filter": "Filtru de cuvinte",
+  "verification_skipped": "Nu se aplică aici",
+  "verification_pattern": "Potrivire cu un tipar",
+  "verification_board_challenges": "Numărul de provocări pe acest forum este {{count}}",
+  "verification_board_challenges_one": "Numărul de provocări pe acest forum este {{count}}",
+  "verification_post_hint": "Unele se fac automat sau pot fi omise."
+}

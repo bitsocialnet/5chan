@@ -1,0 +1,20 @@
+{
+  "verification_hint": "כל לוח בוחר את הבדיקות שלו. חלקן מתבצעות אוטומטית ועל חלקן אפשר לדלג.",
+  "verification_approval": "ייתכן שיידרש אישור מנהל",
+  "verification_attempt_limit": "מגבלת ניסיונות CAPTCHA כושלים",
+  "verification_no_edits": "העריכה מושבתת",
+  "verification_thread_spam": "בדיקת ספאם בשרשורים חדשים",
+  "verification_reply_spam": "בדיקת ספאם בתגובות",
+  "verification_ai": "ניהול תוכן באמצעות בינה מלאכותית",
+  "verification_flags": "אימות הדגל",
+  "verification_question": "שאלה",
+  "verification_math": "שאלה בחשבון",
+  "verification_allowlist": "רשימת כותבים מורשים",
+  "verification_blocklist": "רשימת כותבים חסומים",
+  "verification_word_filter": "מסנן מילים",
+  "verification_skipped": "לא חל כאן",
+  "verification_pattern": "התאמה לתבנית",
+  "verification_board_challenges": "מספר האתגרים בלוח הזה הוא {{count}}",
+  "verification_board_challenges_one": "מספר האתגרים בלוח הזה הוא {{count}}",
+  "verification_post_hint": "חלקם מתבצעים אוטומטית ועל חלקם אפשר לדלג."
+}

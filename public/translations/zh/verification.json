@@ -1,0 +1,20 @@
+{
+  "verification_hint": "每个板块自行选择验证项目。部分项目会自动执行，也可能跳过。",
+  "verification_approval": "可能需要版主批准",
+  "verification_attempt_limit": "CAPTCHA 验证失败次数上限",
+  "verification_no_edits": "禁止编辑",
+  "verification_thread_spam": "新主题垃圾信息检查",
+  "verification_reply_spam": "回复垃圾信息检查",
+  "verification_ai": "AI 审核",
+  "verification_flags": "旗帜验证",
+  "verification_question": "问题",
+  "verification_math": "数学题",
+  "verification_allowlist": "作者白名单",
+  "verification_blocklist": "作者黑名单",
+  "verification_word_filter": "词语过滤",
+  "verification_skipped": "此处不适用",
+  "verification_pattern": "模式匹配",
+  "verification_board_challenges": "本板块使用 {{count}} 项验证挑战",
+  "verification_board_challenges_one": "本板块使用 {{count}} 项验证挑战",
+  "verification_post_hint": "部分验证会自动完成，也可能跳过。"
+}

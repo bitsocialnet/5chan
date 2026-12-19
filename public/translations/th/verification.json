@@ -1,0 +1,20 @@
+{
+  "verification_hint": "แต่ละกระดานเลือกวิธีตรวจสอบเอง บางขั้นตอนทำงานอัตโนมัติหรืออาจข้ามไปได้",
+  "verification_approval": "อาจต้องได้รับอนุมัติจากผู้ดูแล",
+  "verification_attempt_limit": "จำกัดจำนวนครั้งที่ตอบ CAPTCHA ผิด",
+  "verification_no_edits": "ปิดการแก้ไข",
+  "verification_thread_spam": "ตรวจสอบสแปมในกระทู้ใหม่",
+  "verification_reply_spam": "ตรวจสอบสแปมในคำตอบ",
+  "verification_ai": "การกลั่นกรองโดย AI",
+  "verification_flags": "การยืนยันธง",
+  "verification_question": "คำถาม",
+  "verification_math": "โจทย์คณิตศาสตร์",
+  "verification_allowlist": "รายชื่อผู้เขียนที่ได้รับอนุญาต",
+  "verification_blocklist": "รายชื่อผู้เขียนที่ถูกบล็อก",
+  "verification_word_filter": "ตัวกรองคำ",
+  "verification_skipped": "ไม่ใช้กับโพสต์นี้",
+  "verification_pattern": "การจับคู่รูปแบบ",
+  "verification_board_challenges": "กระดานนี้ใช้การทดสอบ {{count}} รายการ",
+  "verification_board_challenges_one": "กระดานนี้ใช้การทดสอบ {{count}} รายการ",
+  "verification_post_hint": "บางขั้นตอนทำงานอัตโนมัติหรืออาจข้ามไปได้"
+}

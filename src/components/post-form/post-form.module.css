@@ -94,6 +94,12 @@
   border: var(--post-form-field-input-focus-border, revert);
 }
 
+.postFormTable .verification {
+  padding: 5px;
+  font: 10pt Arial, Helvetica, sans-serif;
+  overflow-wrap: anywhere;
+}
+
 .boardSelector {
   appearance: auto;
 }
@@ -163,6 +169,19 @@
 
   .postFormTable td input {
     height: 20px;
+  }
+
+  /* Keep the verification copy and the Post button inside narrow viewports. */
+  .postFormTable td:first-child {
+    overflow-wrap: anywhere;
+  }
+
+  .postFormTable td > input[type="text"] {
+    max-width: calc(100vw - 155px);
+  }
+
+  .postFormTable td textarea, .boardSelector {
+    max-width: calc(100vw - 105px);
   }
   
   .postFormTable td textarea {

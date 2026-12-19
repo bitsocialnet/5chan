@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Minden tábla maga választja ki az ellenőrzéseit. Egyes ellenőrzések automatikusak vagy kimaradhatnak.",
+  "verification_approval": "Moderátori jóváhagyásra lehet szükség",
+  "verification_attempt_limit": "Sikertelen CAPTCHA-próbálkozások korlátja",
+  "verification_no_edits": "Szerkesztés letiltva",
+  "verification_thread_spam": "Új témák spamellenőrzése",
+  "verification_reply_spam": "Válaszok spamellenőrzése",
+  "verification_ai": "Moderálás mesterséges intelligenciával",
+  "verification_flags": "Zászló hitelesítése",
+  "verification_question": "Kérdés",
+  "verification_math": "Matematikai feladat",
+  "verification_allowlist": "Engedélyezett szerzők listája",
+  "verification_blocklist": "Letiltott szerzők listája",
+  "verification_word_filter": "Szószűrő",
+  "verification_skipped": "Itt nem érvényes",
+  "verification_pattern": "Mintaillesztés",
+  "verification_board_challenges": "Ezen a táblán {{count}} kihívás van",
+  "verification_board_challenges_one": "Ezen a táblán {{count}} kihívás van",
+  "verification_post_hint": "Egyes ellenőrzések automatikusak vagy kimaradhatnak."
+}

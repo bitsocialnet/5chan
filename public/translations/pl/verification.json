@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Każda tablica wybiera własne kontrole. Niektóre przebiegają automatycznie lub mogą zostać pominięte.",
+  "verification_approval": "Może wymagać zgody moderatora",
+  "verification_attempt_limit": "Limit nieudanych prób rozwiązania CAPTCHA",
+  "verification_no_edits": "Edycja wyłączona",
+  "verification_thread_spam": "Sprawdzanie nowych wątków pod kątem spamu",
+  "verification_reply_spam": "Sprawdzanie odpowiedzi pod kątem spamu",
+  "verification_ai": "Moderacja z użyciem AI",
+  "verification_flags": "Weryfikacja flagi",
+  "verification_question": "Pytanie",
+  "verification_math": "Pytanie matematyczne",
+  "verification_allowlist": "Lista dozwolonych autorów",
+  "verification_blocklist": "Lista zablokowanych autorów",
+  "verification_word_filter": "Filtr słów",
+  "verification_skipped": "Tutaj nie ma zastosowania",
+  "verification_pattern": "Dopasowanie do wzorca",
+  "verification_board_challenges": "Liczba wyzwań na tej tablicy wynosi {{count}}",
+  "verification_board_challenges_one": "Liczba wyzwań na tej tablicy wynosi {{count}}",
+  "verification_post_hint": "Niektóre przebiegają automatycznie lub mogą zostać pominięte."
+}

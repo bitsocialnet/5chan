@@ -627,5 +627,7 @@
   "forge_board_hosting": "Forge RPC automatycznie uruchamia 5chan Board Manager bez opłat. Dodatkowe tablice i moderacja przez AI wymagają płatnego planu.",
   "forge_board_limit": "Osiągnięto limit tablic.",
   "manage_on_forge": "Połącz moje tablice z Forge RPC",
-  "create_board_defaults_tip_forge": "Brak głosów, nowe wątki wymagają obrazu, identyfikatory autorów zmieniają się w każdym wątku, edycja komentarzy jest wyłączona."
+  "create_board_defaults_tip_forge": "Brak głosów, nowe wątki wymagają obrazu, identyfikatory autorów zmieniają się w każdym wątku, edycja komentarzy jest wyłączona.",
+  "verification": "Weryfikacja",
+  "verification_unknown": "Brak danych"
 }

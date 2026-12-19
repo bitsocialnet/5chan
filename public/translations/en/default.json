@@ -647,5 +647,7 @@
   "create_board_custom_tip": "Public by link. It won’t appear on the homepage.",
   "forge_board_hosting": "Forge RPC runs 5chan Board Manager automatically for free. Extra boards and AI moderation require a paid plan.",
   "forge_board_limit": "Board limit reached.",
-  "manage_on_forge": "Link my boards to Forge RPC"
+  "manage_on_forge": "Link my boards to Forge RPC",
+  "verification": "Verification",
+  "verification_unknown": "Unavailable"
 }

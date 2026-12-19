@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Her pano kendi kontrollerini seçer. Bazıları otomatik olarak yapılır veya atlanabilir.",
+  "verification_approval": "Moderatör onayı gerekebilir",
+  "verification_attempt_limit": "Başarısız CAPTCHA denemesi sınırı",
+  "verification_no_edits": "Düzenleme devre dışı",
+  "verification_thread_spam": "Yeni konularda spam kontrolü",
+  "verification_reply_spam": "Cevaplarda spam kontrolü",
+  "verification_ai": "Yapay zekâ moderasyonu",
+  "verification_flags": "Bayrak doğrulaması",
+  "verification_question": "Soru",
+  "verification_math": "Matematik sorusu",
+  "verification_allowlist": "İzin verilen yazarlar listesi",
+  "verification_blocklist": "Engellenen yazarlar listesi",
+  "verification_word_filter": "Kelime filtresi",
+  "verification_skipped": "Burada geçerli değil",
+  "verification_pattern": "Desen eşleştirme",
+  "verification_board_challenges": "Bu panoda {{count}} doğrulama görevi var",
+  "verification_board_challenges_one": "Bu panoda {{count}} doğrulama görevi var",
+  "verification_post_hint": "Bazıları otomatik olarak yapılır veya atlanabilir."
+}

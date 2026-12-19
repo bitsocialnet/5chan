@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Elk board kiest zijn eigen controles. Sommige gaan automatisch of kunnen worden overgeslagen.",
+  "verification_approval": "Mogelijk is goedkeuring van een moderator nodig",
+  "verification_attempt_limit": "Limiet voor mislukte CAPTCHA-pogingen",
+  "verification_no_edits": "Bewerken uitgeschakeld",
+  "verification_thread_spam": "Spamcontrole voor nieuwe onderwerpen",
+  "verification_reply_spam": "Spamcontrole voor reacties",
+  "verification_ai": "AI-moderatie",
+  "verification_flags": "Vlagverificatie",
+  "verification_question": "Vraag",
+  "verification_math": "Rekensom",
+  "verification_allowlist": "Lijst met toegestane auteurs",
+  "verification_blocklist": "Lijst met geblokkeerde auteurs",
+  "verification_word_filter": "Woordfilter",
+  "verification_skipped": "Hier niet van toepassing",
+  "verification_pattern": "Patrooncontrole",
+  "verification_board_challenges": "Dit board gebruikt {{count}} uitdagingen",
+  "verification_board_challenges_one": "Dit board gebruikt {{count}} uitdaging",
+  "verification_post_hint": "Sommige gaan automatisch of kunnen worden overgeslagen."
+}

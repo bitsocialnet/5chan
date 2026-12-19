@@ -27,6 +27,7 @@ const testState = vi.hoisted(() => ({
   >,
   communityIdentifierRequests: [] as Array<string | undefined>,
   directoryListLoading: false,
+  pendingVerification: undefined as Promise<void> | undefined,
   directoryFeatures: undefined as Record<string, unknown> | undefined,
   isMobile: false,
   directoryBoards: [
@@ -63,16 +64,19 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => createElement(React.Fragment, null, i18nKey),
-  useTranslation: () => ({
-    t: (key: string, values?: Record<string, unknown>) => {
-      if (key === 'directory_status_online') return 'online';
-      if (key === 'directory_status_offline') return 'offline';
-      if (key === 'directory_heading') return `${values?.boardIdentifier} directory`;
-      if (key === 'directory_submit_board') return 'Submit Your Board';
-      if (key === 'view') return 'View';
-      return key;
-    },
-  }),
+  useTranslation: (namespace?: string) => {
+    if (namespace === 'verification' && testState.pendingVerification) throw testState.pendingVerification;
+    return {
+      t: (key: string, values?: Record<string, unknown>) => {
+        if (key === 'directory_status_online') return 'online';
+        if (key === 'directory_status_offline') return 'offline';
+        if (key === 'directory_heading') return `${values?.boardIdentifier} directory`;
+        if (key === 'directory_submit_board') return 'Submit Your Board';
+        if (key === 'view') return 'View';
+        return key;
+      },
+    };
+  },
 }));
 
 vi.mock('react-router-dom', async () => {
@@ -212,6 +216,14 @@ const createCommunity = (address: string, updatedAt = testState.nowSeconds - 60)
 });
 
 const getDirectoryRow = (address = 'anime-and-manga.bso') => Array.from(container.querySelectorAll('tbody tr')).find((row) => row.textContent?.includes(address));
+const openVerification = async (row: Element) => {
+  const details = row.querySelector('details')!;
+  await act(async () => {
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+  });
+  return details;
+};
 const getSubmitBoardButtons = () => Array.from(container.querySelectorAll<HTMLButtonElement>('button')).filter((button) => button.textContent === 'Submit Your Board');
 const getSubmitBoardInput = () => container.querySelector<HTMLInputElement>('#directory-submit-board');
 
@@ -287,7 +299,8 @@ describe('Directory', () => {
     const headers = Array.from(container.querySelectorAll('thead th')).map((header) => header.textContent?.trim());
     expect(headers).toEqual(['No.', 'directory_board', 'directory_status', 'directory_score', 'directory_vote']);
     const cells = Array.from(getDirectoryRow()?.querySelectorAll('td') ?? []).map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim());
-    expect(cells).toEqual(['1', 'anime-and-manga.bso', 'online', '12', '[+1]']);
+    expect(cells).toEqual(['1', 'anime-and-manga.bsoverification (1)', 'online', '12', '[+1]']);
+    expect(getDirectoryRow()?.querySelector('summary')?.textContent).toBe('verification (1)');
     expect(getDirectoryRow()?.querySelector('td:nth-child(2) a')?.getAttribute('href')).toBe('/anime-and-manga.bso');
   });
 
@@ -296,7 +309,7 @@ describe('Directory', () => {
 
     expect(container.querySelector('#top')?.getAttribute('data-pubsub-vote-tally-state')).toBe('unavailable');
     const cells = Array.from(getDirectoryRow()?.querySelectorAll('td') ?? []).map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim());
-    expect(cells.slice(0, 5)).toEqual(['1', 'anime-and-manga.bso', 'directory_owner_anonymous', 'online', '12']);
+    expect(cells.slice(0, 5)).toEqual(['1', 'anime-and-manga.bsoverification (1)', 'directory_owner_anonymous', 'online', '12']);
     expect(cells[5]).toContain('+1');
     expect(cells[5]).not.toContain('-1');
     expect(cells[5]).toContain('View');
@@ -490,7 +503,7 @@ describe('Directory', () => {
     await renderDirectory();
 
     const rows = Array.from(container.querySelectorAll('tbody tr'));
-    expect(rows.map((row) => row.querySelector('td:nth-child(2)')?.textContent)).toEqual(['manual-winner.bso', 'vote-winner.bso']);
+    expect(rows.map((row) => row.querySelector('td:nth-child(2)')?.firstChild?.textContent)).toEqual(['manual-winner.bso', 'vote-winner.bso']);
     expect(rows.map((row) => row.querySelector('td:nth-child(5)')?.textContent)).toEqual(['0', '9']);
     expect(container.querySelector('th:nth-child(5)')?.textContent).toBe('directory_test_votes');
     expect(container.textContent).toContain('directory_votes_testnet');
@@ -517,7 +530,7 @@ describe('Directory', () => {
     await renderDirectory();
 
     const rows = Array.from(container.querySelectorAll('tbody tr'));
-    expect(rows.map((row) => row.querySelector('td:nth-child(2)')?.textContent)).toEqual(['vote-winner.bso', 'manual-winner.bso', 'no-votes.bso']);
+    expect(rows.map((row) => row.querySelector('td:nth-child(2)')?.firstChild?.textContent)).toEqual(['vote-winner.bso', 'manual-winner.bso', 'no-votes.bso']);
     expect(rows.map((row) => row.querySelector('td:nth-child(5)')?.textContent)).toEqual(['9?', '2', '0']);
     expect(container.querySelector('th:nth-child(5)')?.textContent).toBe('directory_score');
     expect(rows[0].querySelector('[data-score-verification]')?.getAttribute('data-score-verification')).toBe('pending');
@@ -585,6 +598,41 @@ describe('Directory', () => {
     expect(getDirectoryRow()?.textContent).not.toContain('loading');
   });
 
+  it('keeps scores and counts visible while a board’s challenge labels load', async () => {
+    let finish!: () => void;
+    testState.pendingVerification = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    try {
+      await renderDirectory();
+      const row = getDirectoryRow();
+      expect(row?.querySelector('summary')?.textContent).toBe('verification (1)');
+      const details = await openVerification(row!);
+      expect(details.textContent).toContain('loading');
+      expect(getDirectoryRow()?.querySelectorAll('td')[4].textContent).toBe('12');
+    } finally {
+      testState.pendingVerification = undefined;
+      await act(async () => finish());
+    }
+    expect(getDirectoryRow()?.querySelector('details[open] ol li')).toBeTruthy();
+  });
+
+  it('keeps each board’s count and verification list separate, including boards without challenges', async () => {
+    testState.directoryBoards = [createDirectoryBoard('one.bso', 8), createDirectoryBoard('two.bso', 7)];
+    testState.communities = {
+      'one.bso': { ...createCommunity('one.bso'), challenges: [{ type: 'image/png', description: 'make custom image captcha' }, { type: 'custom/type' }] },
+      'two.bso': { ...createCommunity('two.bso'), challenges: [] },
+    };
+    await renderDirectory();
+    expect(getDirectoryRow('one.bso')?.querySelector('summary')?.textContent).toBe('verification (2)');
+    const first = await openVerification(getDirectoryRow('one.bso')!);
+    const second = await openVerification(getDirectoryRow('two.bso')!);
+    expect(Array.from(first.querySelectorAll('ol li'), (li) => li.textContent)).toEqual(['CAPTCHA', 'custom/type']);
+    expect(second.querySelector('summary')?.textContent).toBe('verification (0)');
+    expect(second.textContent).toContain('none');
+    expect(second.querySelector('ol')).toBeNull();
+  });
+
   it('does not request status checks after the top five boards', async () => {
     const boards = Array.from({ length: 6 }, (_, index) => createDirectoryBoard(`board-${index + 1}.bso`, 100 - index));
     testState.directoryBoards = boards;
@@ -608,6 +656,12 @@ describe('Directory', () => {
 
     const cells = Array.from(getDirectoryRow('board-6.bso')?.querySelectorAll('td') ?? []).map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim());
     expect(cells[3]).toBe('—?');
-    expect(getDirectoryRow('board-6.bso')?.querySelector('button[aria-label="directory_status_unavailable_reason"]')).not.toBeNull();
+    const row = getDirectoryRow('board-6.bso')!;
+    expect(row.querySelector('button[aria-label="directory_status_unavailable_reason"]')).not.toBeNull();
+    expect(row.querySelector('summary')?.textContent).toBe('verification');
+    const details = await openVerification(row);
+    expect(testState.communityIdentifierRequests).toContain('board-6.bso');
+    expect(details.querySelector('summary')?.textContent).toBe('verification (1)');
+    expect(row.querySelectorAll('td')[3].textContent).toBe('—?');
   });
 });

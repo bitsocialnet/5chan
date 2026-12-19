@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Mỗi bảng tự chọn các bước kiểm tra. Một số bước chạy tự động hoặc có thể được bỏ qua.",
+  "verification_approval": "Có thể cần người điều hành phê duyệt",
+  "verification_attempt_limit": "Giới hạn số lần nhập sai CAPTCHA",
+  "verification_no_edits": "Đã tắt chỉnh sửa",
+  "verification_thread_spam": "Kiểm tra spam trong chủ đề mới",
+  "verification_reply_spam": "Kiểm tra spam trong câu trả lời",
+  "verification_ai": "Kiểm duyệt bằng AI",
+  "verification_flags": "Xác minh cờ",
+  "verification_question": "Câu hỏi",
+  "verification_math": "Câu hỏi toán học",
+  "verification_allowlist": "Danh sách tác giả được phép đăng",
+  "verification_blocklist": "Danh sách tác giả bị chặn",
+  "verification_word_filter": "Bộ lọc từ",
+  "verification_skipped": "Không áp dụng ở đây",
+  "verification_pattern": "Đối chiếu mẫu",
+  "verification_board_challenges": "Bảng này dùng {{count}} thử thách",
+  "verification_board_challenges_one": "Bảng này dùng {{count}} thử thách",
+  "verification_post_hint": "Một số bước chạy tự động hoặc có thể được bỏ qua."
+}

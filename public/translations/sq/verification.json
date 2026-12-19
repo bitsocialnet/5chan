@@ -1,0 +1,20 @@
+{
+  "verification_hint": "Çdo bord zgjedh kontrollet e veta. Disa kryhen automatikisht ose mund të anashkalohen.",
+  "verification_approval": "Mund të kërkohet miratimi i moderatorit",
+  "verification_attempt_limit": "Kufiri i përpjekjeve të dështuara për CAPTCHA",
+  "verification_no_edits": "Redaktimi është çaktivizuar",
+  "verification_thread_spam": "Kontrolli për spam në temat e reja",
+  "verification_reply_spam": "Kontrolli për spam në përgjigje",
+  "verification_ai": "Moderim me inteligjencë artificiale",
+  "verification_flags": "Verifikimi i flamurit",
+  "verification_question": "Pyetje",
+  "verification_math": "Pyetje matematike",
+  "verification_allowlist": "Lista e autorëve të lejuar",
+  "verification_blocklist": "Lista e autorëve të bllokuar",
+  "verification_word_filter": "Filtër fjalësh",
+  "verification_skipped": "Nuk zbatohet këtu",
+  "verification_pattern": "Përputhja me modelin",
+  "verification_board_challenges": "Ky bord përdor {{count}} sfida",
+  "verification_board_challenges_one": "Ky bord përdor {{count}} sfidë",
+  "verification_post_hint": "Disa kryhen automatikisht ose mund të anashkalohen."
+}
