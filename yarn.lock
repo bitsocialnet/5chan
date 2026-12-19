@@ -89,7 +89,7 @@ __metadata:
     oxfmt: "npm:0.74.0"
     oxlint: "npm:1.89.0"
     playwright: "npm:1.64.1"
-    portless: "npm:0.11.1"
+    portless: "npm:0.19.0"
     process: "npm:0.11.10"
     progress: "npm:2.0.3"
     react: "npm:19.3.1"
@@ -17858,9 +17858,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"portless@npm:0.11.1":
-  version: 0.11.1
-  resolution: "portless@npm:0.11.1"
+"portless@npm:0.19.0":
+  version: 0.19.0
+  resolution: "portless@npm:0.19.0"
   bin:
     portless: dist/cli.js
   conditions: (os=darwin | os=linux | os=win32)
