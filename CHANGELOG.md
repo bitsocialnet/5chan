@@ -10,6 +10,7 @@
 * **flags:** use signed community flag policies ([#1360](https://github.com/bitsocialnet/5chan/issues/1360)) ([b17d9f9](https://github.com/bitsocialnet/5chan/commit/b17d9f902e00db4eb89dca557e11cef16c991661))
 * **posts:** recognize extensionless media and preserve Pass wallets with hooks 0.8.0 ([#1366](https://github.com/bitsocialnet/5chan/issues/1366)) ([9cbf970](https://github.com/bitsocialnet/5chan/commit/9cbf9708d8766e0aff2ab34908fc5346413cd74f))
 * **release:** build the signed web archive with Forge settings ([#1365](https://github.com/bitsocialnet/5chan/issues/1365)) ([666bbfd](https://github.com/bitsocialnet/5chan/commit/666bbfd0ba4f2fba0073ffd52973169d176d2020))
+* **settings:** migrate old provider defaults on startup and import ([#1372](https://github.com/bitsocialnet/5chan/issues/1372)) ([7076bfc](https://github.com/bitsocialnet/5chan/commit/7076bfcdd571ea3df72f6e47bba0057203f845ca))
 
 
 ### Features
