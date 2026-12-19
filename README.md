@@ -125,12 +125,12 @@ To have your board appear in a directory on the 5chan homepage:
 
 ### Prerequisites
 
-- Node.js 22.24.0, pinned in [`.nvmrc`](./.nvmrc)
+- Node.js 24.24.0 for local HTTPS development. Portless requires Node.js 24 or newer. With Node.js 22.24.0 from [`.nvmrc`](./.nvmrc), use `PORTLESS=0 yarn start` to run Vite directly.
 - Corepack enabled once per machine: `corepack enable`
 
 ### Contributor Setup
 
-1. Run `nvm install && nvm use`
+1. Run `nvm install 24.24.0 && nvm use 24.24.0`
 2. Run `corepack enable` once
 3. Use plain `yarn install`, `yarn build`, and `yarn test`
 
@@ -140,7 +140,9 @@ To have your board appear in a directory on the 5chan homepage:
 2. Install dependencies: `yarn install`
 3. Start the web client: `yarn start`
 
-The dev server normally runs at https://5chan.localhost via [Portless](https://github.com/vercel-labs/portless), which gives each Bitsocial project a stable, named URL instead of a random port. Portless 0.11 serves this URL through an HTTPS proxy on port 443, so the first `yarn start` after install or proxy reset may prompt for sudo; accept the prompt so the URL can stay portless. On non-`master` branches, or when another legacy process is already holding the canonical route, `yarn start` will automatically use a branch-scoped `*.5chan.localhost` URL instead of failing. To bypass Portless and use a plain Vite dev server, run `PORTLESS=0 yarn start`; it will start at `http://localhost:3000` and automatically fall forward to the next free port if `3000` is already in use.
+The dev server normally runs at https://5chan.localhost via [Portless](https://github.com/vercel-labs/portless), which gives each Bitsocial project a stable, named URL instead of a random port. Portless serves this URL over HTTPS on port 443. The first `yarn start` after installation or a proxy restart may prompt for sudo. On non-`master` branches, or when another legacy process is already holding the canonical route, `yarn start` will automatically use a branch-scoped `*.5chan.localhost` URL instead of failing. To bypass Portless and use a plain Vite dev server, run `PORTLESS=0 yarn start`; it will start at `http://localhost:3000` and automatically fall forward to the next free port if `3000` is already in use.
+
+Installing Portless leaves an existing proxy running with its old network settings. Once the shared proxy is idle, run `yarn portless proxy stop`, then `yarn start`. The updated proxy listens on loopback by default.
 
 For device testing on a USB-connected Android phone (without relying on `5chan.localhost` DNS from the device):
 
