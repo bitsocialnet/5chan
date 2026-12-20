@@ -13,6 +13,7 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const testState = vi.hoisted(() => ({
   account: { id: 'account-1' } as Record<string, any>,
+  activeAccountId: 'account-1',
   analyticsMock: vi.fn(),
   abandonPublishMock: vi.fn(async () => undefined),
   directories: [] as Array<Record<string, unknown>>,
@@ -22,6 +23,10 @@ const testState = vi.hoisted(() => ({
   publishCommentMock: vi.fn(),
   resolveExternalQuoteTargetMock: vi.fn(),
   signTripcodeMock: vi.fn(),
+}));
+
+vi.mock('../../lib/bitsocial-internals/stores', () => ({
+  accountsStore: { getState: () => ({ activeAccountId: testState.activeAccountId }) },
 }));
 
 vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
@@ -82,6 +87,7 @@ describe('usePublishReply', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.account = { id: 'account-1' };
+    testState.activeAccountId = 'account-1';
     testState.directories = [];
     testState.index = 7;
     testState.lastPublishOptions = undefined;
@@ -232,6 +238,121 @@ describe('usePublishReply', () => {
     expect(testState.resolveExternalQuoteTargetMock).toHaveBeenCalledTimes(1);
     expect(testState.lastPublishOptions?.quotedCids).toEqual(['external-cid']);
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not publish an edited draft with quotes resolved for the original reply', async () => {
+    const quote = Promise.withResolvers<{ cid: string }>();
+    testState.resolveExternalQuoteTargetMock.mockReturnValueOnce(quote.promise);
+    let request: Promise<void> | undefined;
+    await act(async () => {
+      request = latestValue.publishReply({ content: 'Submitted >>44' }, startPostingAnalytics({ kind: 'reply' }));
+    });
+    expect(testState.resolveExternalQuoteTargetMock).toHaveBeenCalledTimes(1);
+    act(() => latestValue.setPublishReplyOptions({ content: 'Unsubmitted draft' }));
+    await act(async () => {
+      quote.resolve({ cid: 'quoted-cid' });
+    });
+    await request;
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.analyticsMock.mock.calls).toEqual([['post_cancelled', { kind: 'reply' }]]);
+    expect(testState.lastPublishOptions?.content).toBe('Unsubmitted draft');
+    expect(testState.lastPublishOptions?.quotedCids).toBeUndefined();
+
+    await act(async () => {
+      latestValue.publishReply({ content: 'New submission' });
+    });
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    expect(testState.lastPublishOptions?.content).toBe('New submission');
+  });
+
+  it('keeps an old quote lookup error off the next draft', async () => {
+    const quote = Promise.withResolvers<null>();
+    testState.resolveExternalQuoteTargetMock.mockReturnValueOnce(quote.promise);
+    await act(async () => {
+      latestValue.publishReply({ content: 'Submitted >>44' });
+    });
+    act(() => latestValue.setPublishReplyOptions({ content: 'New draft' }));
+    await act(async () => {
+      quote.resolve(null);
+    });
+    expect(latestValue.publishReplyError).toBeNull();
+    expect(latestValue.publishReplyStateMessage).toBeNull();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+  });
+
+  it('checks the account at dispatch even if the form has not rerendered since a switch', async () => {
+    const quote = Promise.withResolvers<{ cid: string }>();
+    testState.resolveExternalQuoteTargetMock.mockReturnValueOnce(quote.promise);
+    await act(async () => {
+      latestValue.publishReply({ content: 'Submitted >>44' });
+    });
+    testState.activeAccountId = 'account-2';
+    await act(async () => {
+      quote.resolve({ cid: 'quoted-cid' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyError).toBe('account_switched_before_publish');
+  });
+
+  it('keeps the submitting account across work done by the form before handing off the reply', async () => {
+    const publishAfterUpload = latestValue.publishReply;
+    testState.activeAccountId = 'account-2';
+    testState.account = { id: 'account-2' };
+    renderHook();
+    await act(async () => {
+      publishAfterUpload({ content: 'First account' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyError).toBe('account_switched_before_publish');
+    await act(async () => {
+      latestValue.publishReply({ content: 'Second account' });
+    });
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('settles preparation on close and keeps late work out of a reopened form', async () => {
+    const quote = Promise.withResolvers<{ cid: string }>();
+    const settled = vi.fn();
+    testState.resolveExternalQuoteTargetMock.mockReturnValueOnce(quote.promise);
+    const oldSubmit = latestValue.publishReply;
+    await act(async () => {
+      void oldSubmit({ content: 'Submitted >>44' }).then(settled);
+    });
+    act(() => root.render(null));
+    renderHook();
+    act(() => latestValue.setPublishReplyOptions({ content: 'Reopened' }));
+    await act(async () => {
+      quote.resolve({ cid: 'quoted-cid' });
+    });
+    expect(settled).toHaveBeenCalledTimes(1);
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.lastPublishOptions?.content).toBe('Reopened');
+  });
+
+  it('keeps waiting for an already dispatched reply when the form closes', async () => {
+    const publication = Promise.withResolvers<void>();
+    const settled = vi.fn();
+    testState.publishCommentMock.mockReturnValueOnce(publication.promise);
+    await act(async () => {
+      void latestValue.publishReply({ content: 'Submitted' }).then(settled);
+    });
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+    await act(async () => root.render(null));
+    expect(settled).not.toHaveBeenCalled();
+    await act(async () => publication.resolve());
+    expect(settled).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a handoff after the original form has closed', async () => {
+    const publishAfterValidation = latestValue.publishReply;
+    act(() => root.render(null));
+    renderHook();
+    act(() => latestValue.setPublishReplyOptions({ content: 'Reopened' }));
+    await act(async () => {
+      publishAfterValidation({ content: 'Closed' });
+    });
+    expect(testState.lastPublishOptions?.content).toBe('Reopened');
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
   });
 
   it('does not resolve cross-board numeric quotes before publish', async () => {
