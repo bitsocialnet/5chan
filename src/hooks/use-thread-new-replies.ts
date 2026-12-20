@@ -8,9 +8,10 @@ import { findNewThreadReplies } from '../lib/utils/thread-updater-utils';
 
 interface SeenReplies {
   postCid: string;
+  accountId: string | undefined;
   cids: Set<string>;
   lastCid: string | undefined;
-  hadMore: boolean;
+  pages: 'complete' | 'paginating' | 'reloading';
   waitUntil?: number;
 }
 
@@ -29,6 +30,7 @@ interface UseThreadNewRepliesOptions {
 const useThreadNewReplies = ({ enabled, hasMore, post, replies }: UseThreadNewRepliesOptions) => {
   const unreadMarkerCid = useThreadLiveUpdatesStore((state) => (enabled ? state.unreadMarkerCid : undefined));
   const seenRepliesRef = useRef<SeenReplies>(undefined);
+  const accountId = useActiveAccountField((account) => (enabled ? account?.id : undefined));
   const needsSignerKey = useActiveAccountField((account) => enabled && typeof account?.signer?.privateKey === 'string' && typeof account.signer.publicKey !== 'string');
   const waitingForKey = useSignerKeyStore((state) => needsSignerKey && !state.derivePublicKey);
   const [expiredWaits, setExpiredWaits] = useState(0);
@@ -43,15 +45,19 @@ const useThreadNewReplies = ({ enabled, hasMore, post, replies }: UseThreadNewRe
     if (!seen || seen.postCid !== postCid) {
       // Wait for the first loaded replies so the initial load is not reported as new.
       if (replyCids.length === 0 && post.replyCount !== 0) return;
-      seenRepliesRef.current = { postCid, cids: new Set(replyCids), lastCid, hadMore: hasMore };
+      seenRepliesRef.current = { postCid, accountId, cids: new Set(replyCids), lastCid, pages: hasMore ? 'paginating' : 'complete' };
       return;
     }
 
     const { isUpdating, recordNewReplies, updatesStarted } = useThreadLiveUpdatesStore.getState();
-    // A refresh can temporarily expose only part of the list. Keep both the last read
-    // reply and whether the viewer was still paging when the refresh began.
-    if (isUpdating && hasMore) return;
-    const update = !hasMore && !seen.hadMore && updatesStarted > 0 ? findNewThreadReplies({ post, replies, seenReplyCids: seen.cids }) : undefined;
+    // A refresh of a complete thread can briefly expose only part of the list. Keep
+    // its read boundary until the pages return, even if the update settles first.
+    // Switching accounts selects a different feed with its own pagination.
+    if (hasMore && seen.accountId === accountId && (seen.pages === 'reloading' || (seen.pages === 'complete' && isUpdating))) {
+      seen.pages = 'reloading';
+      return;
+    }
+    const update = !hasMore && seen.pages !== 'paginating' && updatesStarted > 0 ? findNewThreadReplies({ post, replies, seenReplyCids: seen.cids }) : undefined;
 
     // Only a backup without a stored public key needs the hooks' lazy signer lookup.
     // History matches are immediate. Give a failed download at most ten seconds to unblock the updater.
@@ -67,10 +73,11 @@ const useThreadNewReplies = ({ enabled, hasMore, post, replies }: UseThreadNewRe
     const lastReadReplyCid = seen.lastCid;
     for (const cid of replyCids) seen.cids.add(cid);
     seen.lastCid = lastCid ?? seen.lastCid;
-    seen.hadMore = hasMore;
+    seen.accountId = accountId;
+    seen.pages = hasMore ? 'paginating' : 'complete';
 
     if (update?.count) recordNewReplies({ ...update, lastReadReplyCid });
-  }, [enabled, expiredWaits, hasMore, post, replies, waitingForKey]);
+  }, [accountId, enabled, expiredWaits, hasMore, post, replies, waitingForKey]);
 
   return unreadMarkerCid;
 };
