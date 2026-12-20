@@ -416,6 +416,21 @@ describe('useThreadLiveUpdatesStore', () => {
     expect(getState()).toMatchObject({ status: { type: 'error', reason: 'archived' }, faviconAlert: 'dead' });
   });
 
+  it.each([true, false])('keeps late Auto replies unread for the catalog pin without changing the archive alert (announced: %s)', async (announce) => {
+    openThreadWithRefresh();
+    getState().setEnabled(true);
+    await runCountdownToUpdate(10);
+    getState().markThreadDead('archived', announce);
+    const { status, faviconAlert } = getState();
+
+    getState().recordNewReplies({ count: 1, lastReadReplyCid: 'reply-2', quotesOwnPost: true });
+    await settleUpdate();
+    expect(getState()).toMatchObject({ enabled: false, status, faviconAlert, unreadCount: 1, unreadMarkerCid: 'reply-2' });
+
+    getState().clearUnread();
+    expect(getState()).toMatchObject({ status, faviconAlert, unreadCount: 0, unreadMarkerCid: undefined });
+  });
+
   it('keeps an already archived thread quiet until Update is clicked', () => {
     const refresh = openThreadWithRefresh();
 

@@ -310,13 +310,15 @@ const useThreadLiveUpdatesStore = create<ThreadLiveUpdatesState>((set, get) => {
     toggleEnabled: () => get().setEnabled(!get().enabled),
     forceUpdate: () => update(true),
     recordNewReplies: ({ count, lastReadReplyCid, quotesOwnPost }) => {
-      if (count <= 0 || get().deadReason) return;
+      if (count <= 0) return;
       newPostsInUpdate += count;
-      const { faviconAlert, isUpdating, unreadCount, unreadMarkerCid } = get();
+      const { deadReason, faviconAlert, isUpdating, unreadCount, unreadMarkerCid } = get();
 
+      // The final Auto batch can arrive after archival. Keep it unread for the
+      // thread and its catalog pin without changing the archive status or alert.
       if (!updateForced && isPageScrollable()) {
         let nextFaviconAlert = faviconAlert;
-        if (faviconAlert !== 'dead') {
+        if (!deadReason) {
           if (quotesOwnPost) nextFaviconAlert = 'new-replies';
           else if (unreadCount === 0) nextFaviconAlert = 'new-posts';
         }
@@ -326,12 +328,12 @@ const useThreadLiveUpdatesStore = create<ThreadLiveUpdatesState>((set, get) => {
           // An empty thread has no read reply to mark, even after more unread batches arrive.
           unreadMarkerCid: unreadCount === 0 ? lastReadReplyCid : unreadMarkerCid,
         });
-      } else {
+      } else if (!deadReason) {
         set({ status: { type: 'new-posts', count: newPostsInUpdate } });
       }
 
       // Replies that reach the page after their update settled still reset the delay.
-      if (!isUpdating) {
+      if (!isUpdating && !deadReason) {
         const firstDelayIndex = isDocumentHidden() ? HIDDEN_TAB_DELAY_INDEX : 0;
         if (delayIndex > firstDelayIndex) {
           delayIndex = firstDelayIndex;
