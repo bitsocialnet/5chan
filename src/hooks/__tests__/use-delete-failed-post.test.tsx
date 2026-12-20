@@ -447,6 +447,29 @@ describe('useDeleteFailedPost', () => {
     expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
   });
 
+  it.each(['renamed', 'intact', 'shifted', 'switched'])('stays on the failed thread only if deletion left its row in place: %s', async (scenario) => {
+    renderHook({ ...failedThread, cid: undefined, index: 12 }, '/mu');
+    usePendingPostNavigationStore.getState().showPendingPost(12);
+    if (scenario === 'renamed') {
+      testState.accounts.accounts['account-1'].name = 'renamed';
+    } else {
+      testState.deleteCommentMock.mockImplementationOnce(async () => {
+        if (scenario === 'shifted') testState.accounts.accountsComments['account-1'][12] = { accountId: 'account-1' };
+        if (scenario === 'switched') testState.accounts.activeAccountId = 'account-2';
+        throw new Error('delete failed');
+      });
+    }
+
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+
+    expect(testState.alertMock).toHaveBeenCalledOnce();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
+    expect(testState.navigateMock.mock.calls).toEqual(scenario === 'shifted' || scenario === 'switched' ? [['/mu', { replace: true }]] : []);
+  });
+
   it.each([undefined, 13])('returns to the board when the replacement was never stored at index %s', async (pendingIndex) => {
     renderHook(failedThread, '/mu');
     usePendingPostNavigationStore.getState().showPendingPost(failedThread.index);

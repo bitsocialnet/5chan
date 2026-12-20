@@ -187,12 +187,12 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
 
   const retryFailedPost = useCallback(async () => {
     const targetComment = getDeleteTarget(post);
-    if (typeof targetComment === 'undefined') {
+    if (typeof targetComment === 'undefined' || typeof post?.index !== 'number') {
       setIsRetryingFailedPost(false);
       return;
     }
 
-    const accountCommentIndex = post?.index;
+    const accountCommentIndex = post.index;
     // Only a new thread has a pending page. A retried reply shows in its thread like any reply just published.
     const hasPendingPage = !post?.parentCid;
 
@@ -200,7 +200,8 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
     retryPendingIndexRef.current = undefined;
     // Mark this pending row as mid-retry so the pending view does not treat the brief
     // post-delete gap (no addressable comment, no active challenge yet) as an abandoned challenge.
-    const finishRetry = hasPendingPage && typeof accountCommentIndex === 'number' ? useFailedPostRetryStore.getState().startRetry(accountCommentIndex) : undefined;
+    const originalRow = hasPendingPage && accountId ? useAccountsStore.getState().accountsComments[accountId]?.[accountCommentIndex] : undefined;
+    const finishRetry = hasPendingPage ? useFailedPostRetryStore.getState().startRetry(accountCommentIndex) : undefined;
 
     try {
       // deleteComment and publishComment each default to the active account at call time.
@@ -220,6 +221,9 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
         if (deleteRedirectPath && usePendingPostNavigationStore.getState().visiblePendingPostIndex !== accountCommentIndex) return;
         // A pending URL indexes the active account. The same index can now name a different post.
         const { activeAccountId, accountsComments } = useAccountsStore.getState();
+        // A rejected delete can leave the row untouched or fail after the hooks have
+        // already shifted another post into this slot. Stay only for the original row.
+        if (originalRow && accountId && activeAccountId === accountId && accountsComments[accountId]?.[accountCommentIndex] === originalRow) return;
         const index = retryPendingIndexRef.current;
         // The hooks can announce an index and then fail to store the replacement.
         if (accountId && activeAccountId === accountId && typeof index === 'number' && accountsComments[accountId]?.[index]) {
