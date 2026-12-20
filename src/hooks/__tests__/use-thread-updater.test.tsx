@@ -82,6 +82,14 @@ describe('useThreadUpdater', () => {
     expect(useThreadLiveUpdatesStore.getState()).toMatchObject({ deadReason: 'archived', faviconAlert: undefined, status: { type: 'idle' } });
   });
 
+  it('keeps a thread that was archived between visits quiet even if the intervening thread never loaded', async () => {
+    await render(livePost);
+    await render({ cid: 'thread-2' } as Comment);
+    await render({ ...livePost, archived: true, updatedAt: 200 } as Comment);
+
+    expect(useThreadLiveUpdatesStore.getState()).toMatchObject({ deadReason: 'archived', faviconAlert: undefined, status: { type: 'idle' } });
+  });
+
   it('marks everything read when the viewer reaches the bottom', async () => {
     await render(livePost);
     useThreadLiveUpdatesStore.getState().setEnabled(true);

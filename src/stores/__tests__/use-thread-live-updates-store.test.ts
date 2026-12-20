@@ -202,6 +202,21 @@ describe('useThreadLiveUpdatesStore', () => {
     expect(getState()).toMatchObject({ faviconAlert: undefined, unreadCount: 0, unreadMarkerCid: undefined });
   });
 
+  it('never puts the divider under an unread reply on a previously empty thread', async () => {
+    openThreadWithRefresh();
+    getState().setEnabled(true);
+    await runCountdownToUpdate(10);
+    getState().recordNewReplies({ count: 1, quotesOwnPost: false });
+    await settleUpdate();
+    await runCountdownToUpdate(10);
+    getState().recordNewReplies({ count: 1, lastReadReplyCid: 'reply-1', quotesOwnPost: false });
+    expect(getState()).toMatchObject({ unreadCount: 2, unreadMarkerCid: undefined });
+
+    getState().clearUnread();
+    getState().recordNewReplies({ count: 1, lastReadReplyCid: 'reply-2', quotesOwnPost: false });
+    expect(getState()).toMatchObject({ unreadCount: 1, unreadMarkerCid: 'reply-2' });
+  });
+
   it('shows the new post count as status when the thread does not scroll', async () => {
     setPageScrollable(false);
     openThreadWithRefresh();
@@ -390,6 +405,30 @@ describe('useThreadLiveUpdatesStore', () => {
     getState().clearUnread();
     expect(getState()).toMatchObject({ enabled: false, faviconAlert: 'dead' });
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it('preserves the archived status when replies arrive after the thread dies', () => {
+    openThreadWithRefresh();
+    getState().forceUpdate();
+    getState().markThreadDead('archived', true);
+    getState().recordNewReplies({ count: 1, lastReadReplyCid: 'reply-1', quotesOwnPost: true });
+
+    expect(getState()).toMatchObject({ status: { type: 'error', reason: 'archived' }, faviconAlert: 'dead' });
+  });
+
+  it.each([true, false])('keeps late Auto replies unread for the catalog pin without changing the archive alert (announced: %s)', async (announce) => {
+    openThreadWithRefresh();
+    getState().setEnabled(true);
+    await runCountdownToUpdate(10);
+    getState().markThreadDead('archived', announce);
+    const { status, faviconAlert } = getState();
+
+    getState().recordNewReplies({ count: 1, lastReadReplyCid: 'reply-2', quotesOwnPost: true });
+    await settleUpdate();
+    expect(getState()).toMatchObject({ enabled: false, status, faviconAlert, unreadCount: 1, unreadMarkerCid: 'reply-2' });
+
+    getState().clearUnread();
+    expect(getState()).toMatchObject({ status, faviconAlert, unreadCount: 0, unreadMarkerCid: undefined });
   });
 
   it('keeps an already archived thread quiet until Update is clicked', () => {

@@ -186,14 +186,50 @@ describe('useThreadNewReplies', () => {
     expect(recordNewRepliesMock).toHaveBeenCalledWith({ count: 1, lastReadReplyCid: 'd', quotesOwnPost: false });
   });
 
+  it('ignores the last page when an update starts during pagination', async () => {
+    await render({ hasMore: true, post, replies: [reply('a')] });
+    useThreadLiveUpdatesStore.setState({ isUpdating: true, updatesStarted: 1 });
+    const refreshedPost = { ...post, updatedAt: 101 };
+    await render({ hasMore: true, post: refreshedPost, replies: [reply('a')] });
+    await render({ post: refreshedPost, replies: [reply('a'), reply('b')] });
+    expect(recordNewRepliesMock).not.toHaveBeenCalled();
+
+    await render({ post: { ...refreshedPost, replyCount: 3 }, replies: [reply('a'), reply('b'), reply('c')] });
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'b', quotesOwnPost: false });
+  });
+
   it('still reports replies after an update briefly reloads the reply pages', async () => {
     await render({ post, replies: [reply('a'), reply('b')] });
     useThreadLiveUpdatesStore.setState({ isUpdating: true, updatesStarted: 1 });
-    await render({ hasMore: true, post, replies: [reply('a'), reply('b')] });
+    await render({ hasMore: true, post, replies: [reply('a')] });
     useThreadLiveUpdatesStore.setState({ isUpdating: false });
     await render({ hasMore: false, post, replies: [reply('a'), reply('b'), reply('c')] });
 
     expect(recordNewRepliesMock).toHaveBeenCalledWith({ count: 1, lastReadReplyCid: 'b', quotesOwnPost: false });
+  });
+
+  it('keeps waiting for reloaded pages across a re-render after the update settles', async () => {
+    const replies = [reply('a'), reply('b')];
+    await render({ post, replies });
+    useThreadLiveUpdatesStore.setState({ isUpdating: true, updatesStarted: 1 });
+    await render({ hasMore: true, post, replies });
+    useThreadLiveUpdatesStore.setState({ isUpdating: false });
+    await render({ hasMore: true, post, replies: [...replies] });
+    await render({ post, replies: [...replies, reply('c')] });
+
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'b', quotesOwnPost: false });
+  });
+
+  it('treats an incomplete feed from another account as pagination even during a refresh', async () => {
+    await render({ post, replies: [reply('a')] });
+    useThreadLiveUpdatesStore.setState({ isUpdating: true, updatesStarted: 1 });
+    await act(async () => {
+      accountsStore.setState({ accounts: { other: { id: 'other', signer: { publicKey: 'other' } } }, activeAccountId: 'other' });
+      root.render(createElement(Harness, { post, hasMore: true, replies: [reply('a')] }));
+    });
+    await render({ post, replies: [reply('a'), reply('b')] });
+
+    expect(recordNewRepliesMock).not.toHaveBeenCalled();
   });
 
   it('returns the unread marker only on the thread page', async () => {
