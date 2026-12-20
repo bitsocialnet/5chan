@@ -104,11 +104,13 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This release previews board challenges before you post, speeds up the catalog, and keeps private connection keys out of desktop logs.';
+  'This release previews board challenges before you post, speeds up the catalog, and stops the desktop app from logging your connection key at startup.';
 
 const releaseBody = `${oneLinerDescription}
 
 **Local board hosts** with databases older than version 53 should stop all apps using the shared node and [back up the entire pkc data directory](https://github.com/bitsocialnet/5chan/blob/master/README.md#downloads) **before installing or launching the update**. On Windows, Setup.exe can launch the app automatically. The migration to database version 53 permanently removes invalid posts and edits and records with duplicate signatures. Removing a post or reply also removes all replies beneath it, even valid ones. From [before version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177), it also removes old-format records and their replies. From [before version 50](https://github.com/pkcprotocol/pkc-js/pull/640), it removes posts, edits and moderation records signed for a different .eth board name, along with replies under removed posts. Bans imposed by deleted moderation records end. The automatic backup is deleted on success. For databases older than version 37, follow the extra migration step in the linked instructions first.
+
+**Desktop users** should rotate their RPC connection key after upgrading. Older logs may still contain the key, and neither upgrading nor deleting those logs invalidates it. Quit 5chan and all other apps using the shared node, delete only the \`auth-key\` file in the [pkc data directory](https://github.com/bitsocialnet/5chan/blob/master/README.md#downloads), then reopen 5chan to generate a new key. Update any clients that used the old key.
 
 **Directory test voters** who used an external Pass login before this upgrade may have a new built-in voting address. If your old vote is missing, get a free test Pass for the address shown in the directory and vote again.
 
