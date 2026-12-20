@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { ChallengeVerification, Comment, PublishCommentOptions, deleteComment, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
+import { Challenge, ChallengeVerification, Comment, PublishCommentOptions, deleteComment, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
+import { accountsStore as useAccountsStore } from '../lib/bitsocial-internals/stores';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import useChallengesStore from '../stores/use-challenges-store';
 import useFailedPostRetryStore from '../stores/use-failed-post-retry-store';
+import usePendingPostNavigationStore from '../stores/use-pending-post-navigation-store';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import { onFinalPublishError } from '../lib/utils/publish-error-utils';
 import { hasSameTripcodeKeys, hasTripcodeProof, parseTripcodeInput, parseTripcodeProof, stripTripcodeProof } from '../lib/utils/tripcode-utils';
@@ -43,6 +45,11 @@ const cloneRetryValue = (value: unknown) => {
   }
 
   return value;
+};
+
+const ownsAccountName = (accountId?: string, accountName?: string) => {
+  const { accounts, accountNamesToAccountIds } = useAccountsStore.getState();
+  return accountId && accountName && accounts[accountId]?.name === accountName && accountNamesToAccountIds[accountName] === accountId;
 };
 
 const getDeleteTarget = (post?: FailedPost) => post?.cid ?? post?.index;
@@ -93,22 +100,13 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
   const [isDeletingFailedPost, setIsDeletingFailedPost] = useState(false);
   const [isRetryingFailedPost, setIsRetryingFailedPost] = useState(false);
   const addChallenge = useChallengesStore((state) => state.addChallenge);
-  const startRetry = useFailedPostRetryStore((state) => state.startRetry);
-  const endRetry = useFailedPostRetryStore((state) => state.endRetry);
   const navigate = useNavigate();
-  const abandonPublishRef = useRef<(() => Promise<void>) | undefined>(undefined);
   // The account-comment index the republished post got, reported by the publish itself.
   const retryPendingIndexRef = useRef<number | undefined>(undefined);
-  const { keepTripcode, forgetTripcode, onBeforeRepublish } = useTripcodeRepublish();
-  const abandonCurrentPublish = useCallback(async () => {
-    // Abandoning the republish challenge ends the retry. Clear the flag first so PendingPost resumes its
-    // normal abandoned-challenge handling (back to the board) instead of staying stuck on an empty row.
-    endRetry();
-    forgetTripcode();
-    await abandonPublishRef.current?.();
-  }, [endRetry, forgetTripcode]);
-
   const canDeleteFailedPost = post?.state === 'failed' && typeof post?.index === 'number';
+  const accountId = canDeleteFailedPost ? post.accountId : undefined;
+  const accountName = useAccountsStore((state) => (accountId ? state.accounts[accountId]?.name : undefined));
+  const { keepTripcode, forgetTripcode, onBeforeRepublish } = useTripcodeRepublish(canDeleteFailedPost ? post : undefined);
   const baseRetryPublishOptions = useMemo(() => getFailedPostRetryPublishOptions(post), [post]);
   // A tripcode post is signed again before its retry. Its password is never stored with the post, so the
   // retry uses the tripcode its account's name field holds now, and only if that gives the trips the post showed.
@@ -132,12 +130,18 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
       retryPublishOptions
         ? {
             ...retryPublishOptions,
+            accountName,
             ...(hasTripcodeProof(retryPublishOptions.author?.displayName) ? { onBeforeRepublish } : {}),
             onPendingComment: (pendingIndex: number) => {
               retryPendingIndexRef.current = pendingIndex;
             },
-            onChallenge: async (...args: any[]) => {
-              addChallenge(args, abandonCurrentPublish);
+            onChallenge: (challenge: Challenge, comment: Comment, abandon: () => Promise<void>) => {
+              // Deleting a failed reply can move another one into this row. The hooks pass an
+              // abandon function for this publication, while the hook result targets the newest one.
+              addChallenge([challenge, comment], async () => {
+                forgetTripcode();
+                await abandon();
+              });
             },
             onChallengeVerification: async (challengeVerification: ChallengeVerification, comment: Comment) => {
               if (challengeVerification.challengeSuccess === true) forgetTripcode();
@@ -146,15 +150,13 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
             onError: onFinalPublishError((error: Error) => {
               console.error('Failed to retry failed post:', error);
               forgetTripcode();
-              endRetry();
               alert(`Failed to retry post: ${error.message}`);
             }),
           }
         : undefined,
-    [abandonCurrentPublish, addChallenge, endRetry, forgetTripcode, onBeforeRepublish, retryPublishOptions],
+    [accountName, addChallenge, forgetTripcode, onBeforeRepublish, retryPublishOptions],
   );
-  const { abandonPublish, publishComment } = usePublishComment(publishOptionsWithCallbacks);
-  abandonPublishRef.current = abandonPublish;
+  const { publishComment } = usePublishComment(publishOptionsWithCallbacks);
 
   const onDeleteFailedPost = useCallback(() => {
     if (isDeletingFailedPost || isRetryingFailedPost || !canDeleteFailedPost) {
@@ -198,30 +200,37 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
     retryPendingIndexRef.current = undefined;
     // Mark this pending row as mid-retry so the pending view does not treat the brief
     // post-delete gap (no addressable comment, no active challenge yet) as an abandoned challenge.
-    if (typeof accountCommentIndex === 'number') {
-      startRetry(accountCommentIndex);
-    }
+    const finishRetry = hasPendingPage && typeof accountCommentIndex === 'number' ? useFailedPostRetryStore.getState().startRetry(accountCommentIndex) : undefined;
 
     try {
-      await deleteComment(targetComment);
+      // deleteComment and publishComment each default to the active account at call time.
+      // Keep both on the submitted row's account, even if deletion unmounts this hook.
+      if (!ownsAccountName(accountId, accountName)) throw new Error(t('account_switched_before_publish'));
+      await deleteComment(targetComment, accountName);
+      if (!ownsAccountName(accountId, accountName)) throw new Error(t('account_switched_before_publish'));
       await publishComment();
-      // Finished here rather than from a later render: deleting the row often unmounts the post that started the
-      // retry. The republished comment is stored once publishComment resolves; navigating before clearing the flag
-      // keeps PendingPost from seeing the old index with no flag and no post, which it would leave for the board.
-      const retryPendingIndex = retryPendingIndexRef.current;
-      if (hasPendingPage && typeof retryPendingIndex === 'number') {
-        navigate(`/pending/${retryPendingIndex}`, { replace: true });
-      }
-      endRetry();
     } catch (error) {
       console.error('Failed to retry failed post:', error);
       forgetTripcode();
-      endRetry();
       alert(`Failed to retry post: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
+      // Deletion can unmount this post while the pending page stays visible. Only the
+      // retry still shown there should redirect it, before its marker is cleared.
+      finishRetry?.(() => {
+        if (deleteRedirectPath && usePendingPostNavigationStore.getState().visiblePendingPostIndex !== accountCommentIndex) return;
+        // A pending URL indexes the active account. The same index can now name a different post.
+        const { activeAccountId, accountsComments } = useAccountsStore.getState();
+        const index = retryPendingIndexRef.current;
+        // The hooks can announce an index and then fail to store the replacement.
+        if (accountId && activeAccountId === accountId && typeof index === 'number' && accountsComments[accountId]?.[index]) {
+          navigate(`/pending/${index}`, { replace: true });
+        } else if (deleteRedirectPath) {
+          navigate(deleteRedirectPath, { replace: true });
+        }
+      });
       setIsRetryingFailedPost(false);
     }
-  }, [endRetry, forgetTripcode, navigate, post, publishComment, startRetry]);
+  }, [accountId, accountName, deleteRedirectPath, forgetTripcode, navigate, post, publishComment, t]);
 
   // The retry publishes the options of the render that holds the new proof.
   useEffect(() => {

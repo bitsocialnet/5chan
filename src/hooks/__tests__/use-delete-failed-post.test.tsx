@@ -5,20 +5,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useDeleteFailedPost, { getFailedPostRetryPublishOptions } from '../use-delete-failed-post';
 import useChallengesStore from '../../stores/use-challenges-store';
 import useFailedPostRetryStore from '../../stores/use-failed-post-retry-store';
+import usePendingPostNavigationStore from '../../stores/use-pending-post-navigation-store';
 import useTripcodeStore from '../../stores/use-tripcode-store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
+  accounts: {
+    activeAccountId: 'account-1',
+    accountsComments: { 'account-1': { 12: { accountId: 'account-1' } } },
+    accounts: { 'account-1': { name: 'first' }, 'account-2': { name: 'second' } },
+    accountNamesToAccountIds: { first: 'account-1', second: 'account-2' },
+  },
   abandonPublishMock: vi.fn(async () => undefined),
   alertChallengeVerificationFailedMock: vi.fn(),
   alertMock: vi.fn(),
-  deleteCommentMock: vi.fn(async (_targetComment: string | number) => undefined),
+  deleteCommentMock: vi.fn(async (_targetComment: string | number, _accountName?: string) => undefined),
   lastPublishOptions: undefined as Record<string, any> | undefined,
   navigateMock: vi.fn(),
   publishCommentMock: vi.fn(async () => undefined),
   signTripcodeMock: vi.fn(),
+}));
+
+vi.mock('../../lib/bitsocial-internals/stores', () => ({
+  accountsStore: Object.assign((selector: (state: typeof testState.accounts) => unknown) => selector(testState.accounts), { getState: () => testState.accounts }),
 }));
 
 vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
@@ -28,7 +39,7 @@ vi.mock('react-router-dom', () => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  deleteComment: (targetComment: string | number) => testState.deleteCommentMock(targetComment),
+  deleteComment: (targetComment: string | number, accountName?: string) => testState.deleteCommentMock(targetComment, accountName),
   usePublishComment: (options: Record<string, any> | undefined) => {
     testState.lastPublishOptions = options;
     return {
@@ -97,6 +108,10 @@ const flushEffects = async (count = 4) => {
 describe('useDeleteFailedPost', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.accounts.activeAccountId = 'account-1';
+    testState.accounts.accounts['account-1'].name = 'first';
+    usePendingPostNavigationStore.setState({ visiblePendingPostIndex: null });
+    testState.accounts.accountNamesToAccountIds.first = 'account-1';
     testState.lastPublishOptions = undefined;
     vi.stubGlobal('alert', testState.alertMock);
     useChallengesStore.setState({ challenges: [] });
@@ -165,8 +180,92 @@ describe('useDeleteFailedPost', () => {
       await latestValue.onRetryFailedPost();
     });
 
-    expect(testState.deleteCommentMock).toHaveBeenCalledWith('failed-cid');
+    expect(testState.deleteCommentMock).toHaveBeenCalledWith('failed-cid', 'first');
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes and republishes a failed reply under its original account across a switch and unmount', async () => {
+    renderHook({ ...failedPost, cid: undefined });
+    const options = testState.lastPublishOptions;
+    testState.deleteCommentMock.mockImplementationOnce(async () => {
+      testState.accounts.activeAccountId = 'account-2';
+      root.render(null);
+      return undefined;
+    });
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.deleteCommentMock).toHaveBeenCalledWith(failedPost.index, 'first');
+    expect(options?.accountName).toBe('first');
+    expect(testState.publishCommentMock).toHaveBeenCalledOnce();
+    expect(testState.navigateMock).not.toHaveBeenCalled();
+  });
+
+  it('does not delete a different account’s row when the owner is missing before a retry', async () => {
+    renderHook({ ...failedPost, cid: undefined });
+    testState.accounts.activeAccountId = 'account-2';
+    testState.accounts.accountNamesToAccountIds.first = 'account-2';
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.deleteCommentMock).not.toHaveBeenCalled();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+  });
+
+  it('leaves a row untouched if the account was renamed before deletion', async () => {
+    renderHook({ ...failedPost, cid: undefined });
+    testState.accounts.accounts['account-1'].name = 'renamed';
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.deleteCommentMock).not.toHaveBeenCalled();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+  });
+
+  it('does not send the retry under a reassigned account name', async () => {
+    testState.deleteCommentMock.mockImplementationOnce(async () => {
+      testState.accounts.accountNamesToAccountIds.first = 'account-2';
+      return undefined;
+    });
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.alertMock).toHaveBeenCalledOnce();
+  });
+
+  it('does not open a thread index in the account switched to during deletion', async () => {
+    renderHook(failedThread);
+    testState.deleteCommentMock.mockImplementationOnce(async () => {
+      testState.accounts.activeAccountId = 'account-2';
+      return undefined;
+    });
+    testState.publishCommentMock.mockImplementationOnce(async () => {
+      testState.lastPublishOptions?.onPendingComment(12);
+    });
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.publishCommentMock).toHaveBeenCalledOnce();
+    expect(testState.navigateMock).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('keeps a switched account off the old pending row when the page is still visible: %s', async (visible) => {
+    renderHook(failedThread, '/mu');
+    usePendingPostNavigationStore.getState().showPendingPost(failedThread.index);
+    testState.deleteCommentMock.mockImplementationOnce(async () => {
+      testState.accounts.activeAccountId = 'account-2';
+      if (!visible) usePendingPostNavigationStore.getState().hidePendingPost(failedThread.index);
+      return undefined;
+    });
+    testState.publishCommentMock.mockImplementationOnce(async () => {
+      testState.lastPublishOptions?.onPendingComment(12);
+    });
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.publishCommentMock).toHaveBeenCalledOnce();
+    expect(testState.navigateMock.mock.calls).toEqual(visible ? [['/mu', { replace: true }]] : []);
   });
 
   // A proof-shaped name: a normal tripcode's 43-character key and 86-character signature.
@@ -233,14 +332,35 @@ describe('useDeleteFailedPost', () => {
     await retryTripcodePost('#hunter2');
     const abandoned = testState.lastPublishOptions as Record<string, any>;
     await act(async () => {
-      await abandoned.onChallenge('captcha', 'nonce');
+      await abandoned.onChallenge('captcha', 'nonce', testState.abandonPublishMock);
       await useChallengesStore.getState().abandonCurrentChallenge();
     });
     await expect(abandoned.onBeforeRepublish(published)).resolves.toBe(published);
     vi.restoreAllMocks();
   });
 
-  it('ends the retry only on a final error, not on one pkc-js recovers from', async () => {
+  it('keeps the next reply ready for republish after a late cancel on a reused row', async () => {
+    signRetryAs(getProofName('A', 'C'));
+    await retryTripcodePost('#hunter2');
+    const first = testState.lastPublishOptions!;
+    useTripcodeStore.setState({ inputs: { 'account-1': '#hunter2' } });
+    renderHook({ ...tripcodePost, content: 'second' });
+    signRetryAs(getProofName('A', 'D'));
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    const second = testState.lastPublishOptions!;
+    const abandonFirst = vi.fn();
+    await first.onChallenge('captcha', 'first publication', abandonFirst);
+    await useChallengesStore.getState().abandonCurrentChallenge();
+    const published = { author: { displayName: getProofName('A', 'D') }, content: 'second' };
+    signRetryAs(getProofName('A', 'E'));
+    expect(await second.onBeforeRepublish(published)).not.toBe(published);
+    expect(abandonFirst).toHaveBeenCalledOnce();
+    expect(testState.abandonPublishMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores recoverable errors and reports final ones without clearing a later retry's flag", async () => {
     const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     signRetryAs(getProofName('A', 'C'));
@@ -258,7 +378,7 @@ describe('useDeleteFailedPost', () => {
 
     act(() => callbacks.onError(new Error('the board never answered'), { cid: undefined }, { final: true }));
     expect(testState.alertMock).toHaveBeenCalledWith('Failed to retry post: the board never answered');
-    expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
+    expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBe(failedPost.index);
     await expect(callbacks.onBeforeRepublish(published)).resolves.toBe(published);
     vi.restoreAllMocks();
   });
@@ -327,7 +447,34 @@ describe('useDeleteFailedPost', () => {
     expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
   });
 
+  it.each([undefined, 13])('returns to the board when the replacement was never stored at index %s', async (pendingIndex) => {
+    renderHook(failedThread, '/mu');
+    usePendingPostNavigationStore.getState().showPendingPost(failedThread.index);
+    testState.publishCommentMock.mockImplementationOnce(async () => {
+      // usePublishComment resolves even on failure. It can announce a pending index before the store writes it.
+      if (pendingIndex !== undefined) testState.lastPublishOptions?.onPendingComment(pendingIndex);
+    });
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.navigateMock.mock.calls).toEqual([['/mu', { replace: true }]]);
+  });
+
+  it('does not redirect or end a newer retry at the same index', async () => {
+    renderHook(failedThread);
+    testState.publishCommentMock.mockImplementationOnce(async () => {
+      testState.lastPublishOptions?.onPendingComment(12);
+      useFailedPostRetryStore.getState().startRetry(failedThread.index);
+    });
+    await act(async () => {
+      await latestValue.onRetryFailedPost();
+    });
+    expect(testState.navigateMock).not.toHaveBeenCalled();
+    expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBe(failedThread.index);
+  });
+
   it('clears the mid-retry flag when republishing throws', async () => {
+    renderHook(failedThread);
     testState.publishCommentMock.mockImplementationOnce(async () => {
       throw new Error('offline');
     });
@@ -373,13 +520,13 @@ describe('useDeleteFailedPost', () => {
       await latestValue.onDeleteFailedPost();
     });
 
-    expect(testState.deleteCommentMock).toHaveBeenCalledWith('failed-cid');
+    expect(testState.deleteCommentMock).toHaveBeenCalledWith('failed-cid', undefined);
     expect(testState.navigateMock).toHaveBeenCalledWith('/mu', { replace: true });
   });
 
   it('routes retry challenges through the challenge store and preserves abandon behavior', async () => {
     await act(async () => {
-      await testState.lastPublishOptions?.onChallenge('captcha', 'nonce');
+      await testState.lastPublishOptions?.onChallenge('captcha', 'nonce', testState.abandonPublishMock);
     });
 
     const challenges = useChallengesStore.getState().challenges;
@@ -393,11 +540,11 @@ describe('useDeleteFailedPost', () => {
     expect(testState.abandonPublishMock).toHaveBeenCalledTimes(1);
   });
 
-  it('clears the mid-retry flag when the republish challenge is abandoned', async () => {
+  it("leaves a later retry's flag in place when a reply challenge is abandoned", async () => {
     useFailedPostRetryStore.setState({ retryingAccountCommentIndex: failedPost.index });
 
     await act(async () => {
-      await testState.lastPublishOptions?.onChallenge('captcha', 'nonce');
+      await testState.lastPublishOptions?.onChallenge('captcha', 'nonce', testState.abandonPublishMock);
     });
 
     await act(async () => {
@@ -405,6 +552,6 @@ describe('useDeleteFailedPost', () => {
     });
 
     expect(testState.abandonPublishMock).toHaveBeenCalledTimes(1);
-    expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBeNull();
+    expect(useFailedPostRetryStore.getState().retryingAccountCommentIndex).toBe(failedPost.index);
   });
 });

@@ -168,7 +168,7 @@ const PendingAccountPost = () => {
     }
   }, [abandonedBoardPath, hasAddressablePost, isRetryingThisPendingPost, isValidAccountCommentIndex, navigate, normalizedAccountCommentIndex]);
 
-  return abandonedBoardPath ? null : <Post key={normalizedAccountCommentIndex} post={post} />;
+  return isRetryingThisPendingPost || abandonedBoardPath ? null : <Post key={normalizedAccountCommentIndex} post={post} />;
 };
 
 /** A new thread whose file is still being checked and uploaded; it has no account comment until it is published. */
