@@ -245,7 +245,7 @@ describe('usePublishReply', () => {
     testState.resolveExternalQuoteTargetMock.mockReturnValueOnce(quote.promise);
     let request: Promise<void> | undefined;
     await act(async () => {
-      request = latestValue.publishReply({ content: 'Submitted >>44' });
+      request = latestValue.publishReply({ content: 'Submitted >>44' }, startPostingAnalytics({ kind: 'reply' }));
     });
     expect(testState.resolveExternalQuoteTargetMock).toHaveBeenCalledTimes(1);
     act(() => latestValue.setPublishReplyOptions({ content: 'Unsubmitted draft' }));
@@ -254,6 +254,7 @@ describe('usePublishReply', () => {
     });
     await request;
     expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.analyticsMock.mock.calls).toEqual([['post_cancelled', { kind: 'reply' }]]);
     expect(testState.lastPublishOptions?.content).toBe('Unsubmitted draft');
     expect(testState.lastPublishOptions?.quotedCids).toBeUndefined();
 

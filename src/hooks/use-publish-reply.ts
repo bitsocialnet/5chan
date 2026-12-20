@@ -257,6 +257,8 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
       const dropChangedDraft = () => {
         if (isCurrent()) return false;
         if (preparingRef.current === request) {
+          preparingRef.current = undefined;
+          analyticsAttempt?.finish('post_cancelled');
           setPublishReplyStateMessage(null);
           finishPendingPublishRequest(requestId);
         }
