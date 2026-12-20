@@ -1,19 +1,26 @@
 import { create } from 'zustand';
 
 interface FailedPostRetryState {
-  // Account-comment index of the failed post currently being retried, or null when no retry is in flight.
-  // Retrying deletes the old pending row and republishes, so the pending route briefly has no addressable
-  // comment and no active challenge. The pending view reads this to avoid mistaking that gap for an
-  // abandoned challenge and redirecting away.
+  // Retrying a thread deletes its old pending row. Keep the pending view in place
+  // until the retry has stored its replacement or failed.
   retryingAccountCommentIndex: number | null;
-  startRetry: (accountCommentIndex: number) => void;
-  endRetry: () => void;
+  startRetry: (accountCommentIndex: number) => (onFinish: () => void) => void;
 }
 
-const useFailedPostRetryStore = create<FailedPostRetryState>((set) => ({
-  retryingAccountCommentIndex: null,
-  startRetry: (accountCommentIndex) => set({ retryingAccountCommentIndex: accountCommentIndex }),
-  endRetry: () => set({ retryingAccountCommentIndex: null }),
-}));
+const useFailedPostRetryStore = create<FailedPostRetryState>((set) => {
+  let currentRetry = 0;
+  return {
+    retryingAccountCommentIndex: null,
+    startRetry: (accountCommentIndex) => {
+      const retry = ++currentRetry;
+      set({ retryingAccountCommentIndex: accountCommentIndex });
+      return (onFinish) => {
+        if (currentRetry !== retry) return;
+        onFinish();
+        set({ retryingAccountCommentIndex: null });
+      };
+    },
+  };
+});
 
 export default useFailedPostRetryStore;

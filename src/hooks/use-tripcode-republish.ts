@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { createRef, useCallback, useMemo, useRef } from 'react';
 import type { PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import type { TripcodeSecret } from '../lib/utils/tripcode-utils';
 import useSignTripcode from './use-sign-tripcode';
@@ -16,24 +16,30 @@ interface RepublishTripcode {
  * post again with a new one, which would leave it without its trip. This keeps the signed post's password
  * in memory only, never in state or storage, and signs the proof again before each of its republishes.
  *
- * Like usePublishComment, it follows one publish at a time: keeping a new post's password replaces the
- * last one, and the caller forgets it when the publish ends (accepted, abandoned or failed). A board that
+ * A form keeps one password at a time. A retry keeps one for each failed post because another retry
+ * can take its place while a challenge is still open. The caller forgets it on success, abandonment or failure. A board that
  * rejects the post outright ends the publish without an error, so its password stays until this hook keeps
  * another one or unmounts; once unmounted, nothing but the finished publish refers to it.
  */
-const useTripcodeRepublish = () => {
+const useTripcodeRepublish = (retryPost?: object) => {
   const signTripcode = useSignTripcode();
-  const tripcodeRef = useRef<RepublishTripcode | undefined>(undefined);
+  const formTripcode = useRef<RepublishTripcode | undefined>(undefined);
+  // Retrying can shift another failed post into this component. Its callbacks must neither
+  // replace nor forget the earlier retry's kept password while its challenge is still live.
+  const tripcodeRef = useMemo(() => (retryPost ? createRef<RepublishTripcode | undefined>() : formTripcode), [retryPost]);
 
   /** Keeps the password of the post just signed, for its republishes. */
-  const keepTripcode = useCallback((tripcode: RepublishTripcode) => {
-    tripcodeRef.current = tripcode;
-  }, []);
+  const keepTripcode = useCallback(
+    (tripcode: RepublishTripcode) => {
+      tripcodeRef.current = tripcode;
+    },
+    [tripcodeRef],
+  );
 
   /** Drops the kept password once the publish ended. */
   const forgetTripcode = useCallback(() => {
     tripcodeRef.current = undefined;
-  }, []);
+  }, [tripcodeRef]);
 
   /** The hooks' onBeforeRepublish: the options to republish with a proof signed over their new timestamp. */
   const onBeforeRepublish = useCallback(
@@ -66,7 +72,7 @@ const useTripcodeRepublish = () => {
       if (!resignedOptions) throw new Error('The tripcode was not signed again before the republish');
       return resignedOptions;
     },
-    [signTripcode],
+    [signTripcode, tripcodeRef],
   );
 
   return { keepTripcode, forgetTripcode, onBeforeRepublish };

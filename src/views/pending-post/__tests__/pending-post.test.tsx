@@ -553,6 +553,8 @@ describe('PendingPost', () => {
 
     await renderPendingPost();
 
+    expect(container.textContent).not.toContain('unrelated-thread-cid');
+
     expect(testState.navigateMock).not.toHaveBeenCalled();
   });
 
