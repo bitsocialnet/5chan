@@ -15,11 +15,12 @@ const useThreadUpdater = ({ post, refreshThread }: { post: Comment | undefined; 
   const threadCid = post?.cid;
   const isThreadLoaded = typeof post?.updatedAt === 'number';
   const deadReason = getThreadDeadReason(post);
-  const aliveThreadCidRef = useRef<string>(undefined);
+  const wasAliveRef = useRef(false);
 
   useEffect(() => resetState, [resetState]);
 
   useEffect(() => {
+    wasAliveRef.current = false;
     openThread(threadCid);
   }, [openThread, threadCid]);
 
@@ -34,11 +35,11 @@ const useThreadUpdater = ({ post, refreshThread }: { post: Comment | undefined; 
   useEffect(() => {
     if (!threadCid || !isThreadLoaded) return;
     if (!deadReason) {
-      aliveThreadCidRef.current = threadCid;
+      wasAliveRef.current = true;
       return;
     }
     // Like 4chan, only a thread that dies while open announces it; an archived thread just stays still.
-    markThreadDead(deadReason, aliveThreadCidRef.current === threadCid);
+    markThreadDead(deadReason, wasAliveRef.current);
   }, [deadReason, isThreadLoaded, markThreadDead, threadCid]);
 
   useEffect(() => {

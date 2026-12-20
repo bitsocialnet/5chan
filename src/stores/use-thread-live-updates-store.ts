@@ -310,7 +310,7 @@ const useThreadLiveUpdatesStore = create<ThreadLiveUpdatesState>((set, get) => {
     toggleEnabled: () => get().setEnabled(!get().enabled),
     forceUpdate: () => update(true),
     recordNewReplies: ({ count, lastReadReplyCid, quotesOwnPost }) => {
-      if (count <= 0) return;
+      if (count <= 0 || get().deadReason) return;
       newPostsInUpdate += count;
       const { faviconAlert, isUpdating, unreadCount, unreadMarkerCid } = get();
 
@@ -323,7 +323,8 @@ const useThreadLiveUpdatesStore = create<ThreadLiveUpdatesState>((set, get) => {
         set({
           faviconAlert: nextFaviconAlert,
           unreadCount: unreadCount + count,
-          unreadMarkerCid: unreadMarkerCid ?? lastReadReplyCid,
+          // An empty thread has no read reply to mark, even after more unread batches arrive.
+          unreadMarkerCid: unreadCount === 0 ? lastReadReplyCid : unreadMarkerCid,
         });
       } else {
         set({ status: { type: 'new-posts', count: newPostsInUpdate } });

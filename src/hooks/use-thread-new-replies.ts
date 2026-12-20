@@ -48,6 +48,9 @@ const useThreadNewReplies = ({ enabled, hasMore, post, replies }: UseThreadNewRe
     }
 
     const { isUpdating, recordNewReplies, updatesStarted } = useThreadLiveUpdatesStore.getState();
+    // A refresh can temporarily expose only part of the list. Keep both the last read
+    // reply and whether the viewer was still paging when the refresh began.
+    if (isUpdating && hasMore) return;
     const update = !hasMore && !seen.hadMore && updatesStarted > 0 ? findNewThreadReplies({ post, replies, seenReplyCids: seen.cids }) : undefined;
 
     // Only a backup without a stored public key needs the hooks' lazy signer lookup.
@@ -64,8 +67,7 @@ const useThreadNewReplies = ({ enabled, hasMore, post, replies }: UseThreadNewRe
     const lastReadReplyCid = seen.lastCid;
     for (const cid of replyCids) seen.cids.add(cid);
     seen.lastCid = lastCid ?? seen.lastCid;
-    // An update can briefly report more pages while it reloads them; only a quiet thread paginates.
-    seen.hadMore = hasMore && !isUpdating;
+    seen.hadMore = hasMore;
 
     if (update?.count) recordNewReplies({ ...update, lastReadReplyCid });
   }, [enabled, expiredWaits, hasMore, post, replies, waitingForKey]);

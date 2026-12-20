@@ -186,10 +186,22 @@ describe('useThreadNewReplies', () => {
     expect(recordNewRepliesMock).toHaveBeenCalledWith({ count: 1, lastReadReplyCid: 'd', quotesOwnPost: false });
   });
 
+  it('ignores the last page when an update starts during pagination', async () => {
+    await render({ hasMore: true, post, replies: [reply('a')] });
+    useThreadLiveUpdatesStore.setState({ isUpdating: true, updatesStarted: 1 });
+    const refreshedPost = { ...post, updatedAt: 101 };
+    await render({ hasMore: true, post: refreshedPost, replies: [reply('a')] });
+    await render({ post: refreshedPost, replies: [reply('a'), reply('b')] });
+    expect(recordNewRepliesMock).not.toHaveBeenCalled();
+
+    await render({ post: { ...refreshedPost, replyCount: 3 }, replies: [reply('a'), reply('b'), reply('c')] });
+    expect(recordNewRepliesMock).toHaveBeenCalledExactlyOnceWith({ count: 1, lastReadReplyCid: 'b', quotesOwnPost: false });
+  });
+
   it('still reports replies after an update briefly reloads the reply pages', async () => {
     await render({ post, replies: [reply('a'), reply('b')] });
     useThreadLiveUpdatesStore.setState({ isUpdating: true, updatesStarted: 1 });
-    await render({ hasMore: true, post, replies: [reply('a'), reply('b')] });
+    await render({ hasMore: true, post, replies: [reply('a')] });
     useThreadLiveUpdatesStore.setState({ isUpdating: false });
     await render({ hasMore: false, post, replies: [reply('a'), reply('b'), reply('c')] });
 
