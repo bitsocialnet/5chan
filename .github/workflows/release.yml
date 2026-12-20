@@ -261,8 +261,7 @@ jobs:
             sleep 5
             [ "$i" = "3" ] && exit 1
           done
-      - name: Build React app
-        run: npx cross-env NODE_ENV=production yarn build
+      # The Windows packaging script already builds the production renderer and preload.
       - name: Build Electron app for Windows (x64)
         run: yarn electron:build:windows
       - name: Stage release artifacts
