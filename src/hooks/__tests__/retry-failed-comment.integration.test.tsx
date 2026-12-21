@@ -81,6 +81,10 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  if (vi.isFakeTimers()) {
+    vi.advanceTimersByTime(500);
+    vi.useRealTimers();
+  }
   act(() => root.unmount());
   useTripcodeStore.setState({ inputs: {} });
   await useChallengesStore.getState().abandonCurrentChallenge();
@@ -210,22 +214,22 @@ it('saves a canceled retry from its own notice across remounts and repeat failur
   expect(globalThis.alert).not.toHaveBeenCalled();
 });
 
+const tap = (button: HTMLButtonElement, detail = 1) =>
+  act(async () => {
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+  });
+
 it.each([1, 2])('does not publish or delete on a second tap reporting click count %i after a quick save', async (detail) => {
   const { publish } = await mountReply();
   await retryReply();
   const writes = failCancellationWrites(2);
   await act(useChallengesStore.getState().abandonCurrentChallenge);
-  await act(async () => {
-    saveButton()!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
-  });
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  await tap(saveButton()!);
   await renderReply(1);
   const saved = await history();
   const [retry, remove] = container.querySelectorAll('button');
-  for (const button of [retry, remove]) {
-    await act(async () => {
-      button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
-    });
-  }
+  for (const button of [retry, remove]) await tap(button, detail);
   expect(writes()).toBe(3);
   expect(publish).toHaveBeenCalledOnce();
   expect(await history()).toEqual(saved);
@@ -303,7 +307,7 @@ it('does not offer another save or resend when another tab removed the draft', a
   expect(publish).toHaveBeenCalledOnce();
 });
 
-it('keeps uncertain delivery after a local save succeeds', async () => {
+it('preserves uncertain delivery and guards Remove local copy after a slow save', async () => {
   const { publish } = await mountReply();
   publish.mockImplementationOnce(async function (this: Comment) {
     this.state = 'publishing';
@@ -311,16 +315,30 @@ it('keeps uncertain delivery after a local save succeeds', async () => {
     this.emit('challenge', { type: 'CHALLENGE', challenges: {} }, this);
   });
   await retryReply();
-  const writes = failCancellationWrites(2);
+  const gate = Promise.withResolvers<void>();
+  const writes = failCancellationWrites(2, gate.promise);
   await act(useChallengesStore.getState().abandonCurrentChallenge);
   expect(container.textContent).toContain('post_delivery_unknown');
   expect(saveButton()).toBeDefined();
-  await act(async () => saveButton()!.click());
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  await tap(saveButton()!);
+  expect(saveButton()?.disabled).toBe(true);
+  vi.advanceTimersByTime(1000);
+  await act(async () => gate.resolve());
   expect(writes()).toBe(3);
   expect(saveButton()).toBeUndefined();
   expect(container.textContent).toContain('post_delivery_unknown');
   expect(actions.canRetryFailedPost).toBe(false);
-  expect((await history())[0].publishingState).toBe('unconfirmed');
+  const [saved, neighbor] = await history();
+  expect(saved.publishingState).toBe('unconfirmed');
+  const remove = container.querySelector('button')!;
+  expect(remove.textContent).toBe('remove_local_copy');
+  vi.advanceTimersByTime(499);
+  await tap(remove);
+  expect(await history()).toEqual([saved, neighbor]);
+  vi.advanceTimersByTime(1);
+  await tap(remove);
+  expect(await history()).toEqual([{ ...neighbor, index: 0 }]);
   expect(publish).toHaveBeenCalledOnce();
 });
 

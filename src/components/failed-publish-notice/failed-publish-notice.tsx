@@ -6,9 +6,9 @@ import { accountsStore as useAccountsStore } from '../../lib/bitsocial-internals
 import useCancellationSaveStore from '../../stores/use-cancellation-save-store';
 import styles from '../post-styles';
 
-// A fast save can replace the button under the second tap with Retry or Delete.
+// A completed save can replace the button under the next tap with Retry or Delete.
 // WebKit touch reports two first clicks, even across a row remount. Keep only the
-// attempt key for the double-tap window. Keyboard activation has detail 0.
+// attempt key through the write and for 500 ms after it. Keyboard activation has detail 0.
 const recentSaveClicks = new Set<string>();
 const firstClick = (post: Comment, action: () => Promise<void>, kind?: 'save') => (event: MouseEvent<HTMLButtonElement>) => {
   if (event.detail > 1) return;
@@ -17,7 +17,10 @@ const firstClick = (post: Comment, action: () => Promise<void>, kind?: 'save') =
     if (recentSaveClicks.has(key)) return;
     if (kind === 'save') {
       recentSaveClicks.add(key);
-      setTimeout(() => recentSaveClicks.delete(key), 500);
+      void action().finally(() => {
+        setTimeout(() => recentSaveClicks.delete(key), 500);
+      });
+      return;
     }
   }
   void action();
