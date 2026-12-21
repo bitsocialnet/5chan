@@ -635,5 +635,6 @@
   "post_publish_failed": "A poszt közzététele sikertelen volt.",
   "post_retry_browser": "Ebben a böngészőben nem lehet biztonságosan újrapróbálkozni. Törlés előtt másold le a posztodat.",
   "post_retry_unavailable": "Nem sikerült ellenőrizni az eredeti posztot vagy a posztolási kulcsot. Törlés előtt másold le a posztodat.",
-  "retry_publish": "Küldés újra"
+  "retry_publish": "Küldés újra",
+  "remove_local_copy": "Helyi másolat eltávolítása"
 }

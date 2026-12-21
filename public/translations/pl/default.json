@@ -635,5 +635,6 @@
   "post_publish_failed": "Nie udało się opublikować tego posta.",
   "post_retry_browser": "W tej przeglądarce nie można bezpiecznie ponowić próby. Skopiuj post przed usunięciem.",
   "post_retry_unavailable": "Nie udało się zweryfikować oryginalnego posta lub klucza publikowania. Skopiuj post przed usunięciem.",
-  "retry_publish": "Ponów publikację"
+  "retry_publish": "Ponów publikację",
+  "remove_local_copy": "Usuń lokalną kopię"
 }

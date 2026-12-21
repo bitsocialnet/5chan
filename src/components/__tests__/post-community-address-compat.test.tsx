@@ -329,8 +329,8 @@ vi.mock('../../hooks/use-board-pseudonymity-mode', () => ({
 }));
 
 vi.mock('../comment-content/comment-content', () => ({
-  default: ({ appendContent, comment }: { appendContent?: React.ReactNode; comment?: TestComment }) =>
-    createElement('div', { 'data-testid': 'comment-content' }, comment?.cid ?? 'missing', appendContent),
+  default: ({ appendContent, comment, prependContent }: { appendContent?: React.ReactNode; comment?: TestComment; prependContent?: React.ReactNode }) =>
+    createElement('div', { 'data-testid': 'comment-content' }, prependContent, comment?.cid ?? 'missing', appendContent),
 }));
 
 vi.mock('../comment-media/comment-media', () => ({
@@ -574,6 +574,19 @@ describe('post community address compatibility', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it.each([PostDesktop, PostMobile])('renders the local notice for unconfirmed pending posts on both layouts', async (Layout) => {
+    const post = {
+      accountId: 'owner',
+      index: 0,
+      state: 'unconfirmed',
+      publishingState: 'unconfirmed',
+      content: 'check the board',
+      communityAddress: 'music-posting.bso',
+    };
+    await renderWithRoute(createElement(Layout, { post }), '/pending/0');
+    expect(container.querySelector('[data-testid="failed-publish-notice"]')).not.toBeNull();
   });
 
   it('renders desktop multiboard posts with only communityAddress and still fetches replies', async () => {

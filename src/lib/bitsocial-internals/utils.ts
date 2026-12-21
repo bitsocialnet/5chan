@@ -8,3 +8,4 @@ export { default as localForageLru } from '@bitsocial/bitsocial-react-hooks/dist
 export { communityPostsCacheExpired, flattenCommentsPages } from '@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js';
 export { applyCommunityWordfilters } from '@bitsocial/bitsocial-react-hooks/dist/lib/wordfilters.js';
 export { isSameAccountComment } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/utils.js';
+export { isPublishing as isAccountPublishing } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/publish-with-recovery.js';

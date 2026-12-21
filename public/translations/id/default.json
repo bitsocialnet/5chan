@@ -635,5 +635,6 @@
   "post_publish_failed": "Postingan ini gagal diterbitkan.",
   "post_retry_browser": "Percobaan ulang tidak dapat dilakukan dengan aman di browser ini. Salin postingan sebelum menghapusnya.",
   "post_retry_unavailable": "Postingan asli atau kunci posting tidak dapat diverifikasi. Salin postingan sebelum menghapusnya.",
-  "retry_publish": "Coba kirim lagi"
+  "retry_publish": "Coba kirim lagi",
+  "remove_local_copy": "Hapus salinan lokal"
 }

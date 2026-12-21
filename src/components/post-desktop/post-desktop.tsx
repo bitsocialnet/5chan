@@ -85,7 +85,7 @@ import { getModQueueCommentRoute, getQueuedCommentRouteState } from '../../lib/u
 import { getThreadTopNavigationState, scrollThreadContainerToTop } from '../../lib/utils/thread-scroll-utils';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import { getThreadPostCountsByAuthor } from '../../lib/utils/author-post-counts';
-import { getReplyListKey, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getReplyListKey, hasLocalPublishNotice, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommentUserID, preservePublishedUserID } from '../../lib/utils/comment-user-id-utils';
 import { getFeedPostHeightEstimate, getReplyHeightEstimates, reportReplyHeightAuditSample } from '../../lib/utils/pretext-height-estimates';
 import { getAuthorBadge } from '../../lib/utils/author-display-utils';
@@ -837,7 +837,7 @@ const Reply = ({
   const galleryMediaInfos = getCommentGalleryMediaInfos(post?.gallery);
   const canRenderMedia = !hidden && !(deleted || removed || purged);
   const hasLinkFile = canRenderMedia && !!commentMediaInfo;
-  const failedPublishNotice = post?.state === 'failed' && typeof post.index === 'number' ? <FailedPublishNotice post={post} /> : undefined;
+  const failedPublishNotice = hasLocalPublishNotice(post) ? <FailedPublishNotice post={post} /> : undefined;
 
   return (
     <div className={styles.replyDesktop}>
@@ -1030,8 +1030,9 @@ const PostDesktop = ({
   const linksCount = totalLinksCount - visiblelinksCount;
 
   const hasFailedState = state === 'failed';
-  const failedPublishNotice =
-    hasFailedState && typeof resolvedPost?.index === 'number' ? <FailedPublishNotice post={resolvedPost} deleteRedirectPath={deleteFailedPostRedirectPath} /> : undefined;
+  const failedPublishNotice = hasLocalPublishNotice(resolvedPost) ? (
+    <FailedPublishNotice post={resolvedPost} deleteRedirectPath={deleteFailedPostRedirectPath} />
+  ) : undefined;
 
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
   const hasFileThumbnail = hasThumbnail || galleryMediaInfos.length > 0;

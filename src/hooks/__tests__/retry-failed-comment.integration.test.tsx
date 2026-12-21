@@ -2,7 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { type Author, createAccount, setActiveAccount, useAccountComment } from '@bitsocial/bitsocial-react-hooks';
+import { type Author, createAccount, setActiveAccount, useAccountComment, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
 import { Comment, type PKC } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-js/pkc-js-mock.js';
 import database from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js';
 import { resetAccountsDatabaseAndStore, resetAccountsStore } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
@@ -236,18 +236,102 @@ it('refreshes only the tripcode proof when the account profile changes during si
   await expectRetriedAuthor(create.mock.calls.at(-1)?.[0].author, { displayName: proof('C') });
 });
 
-it('warns about uncertain delivery after a no-response timeout and does not send again', async () => {
+it('allows local dismissal after a no-response timeout without retrying, even after expiry', async () => {
   const { publish } = await mountReply();
+  const [, neighbor] = await history();
   vi.spyOn(console, 'error').mockImplementation(() => {});
   publish.mockImplementationOnce(async function (this: Comment) {
     this.state = 'stopped';
     this.publishingState = 'failed';
+    this.emit('statechange', this.state);
     this.emit('error', Object.assign(new Error('no response'), { code: 'ERR_PUBSUB_DID_NOT_RECEIVE_RESPONSE_AFTER_PUBLISHING_CHALLENGE_REQUEST' }));
   });
   await retryReply();
-  expect((await history())[0]).toMatchObject({ ...draft, publishingState: 'unconfirmed' });
+  expect((await history())[0]).toMatchObject({ ...draft, state: 'stopped', publishingState: 'unconfirmed' });
   expect(globalThis.alert).toHaveBeenCalledWith(expect.stringContaining('post_delivery_unknown'));
   expect(actions.canRetryFailedPost).toBe(false);
   await retryReply();
+  expect(actions.canDeleteFailedPost).toBe(true);
+
+  vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 86_400_000);
+  await act(async () => {
+    await resetAccountsStore();
+  });
+  await renderReply(1);
+  expect(actions.canRetryFailedPost).toBe(false);
+  await retryReply();
+  expect(actions.canDeleteFailedPost).toBe(true);
+  await act(actions.onDeleteFailedPost);
+  expect(await history()).toEqual([{ ...neighbor, index: 0 }]);
   expect(publish).toHaveBeenCalledOnce();
+});
+
+it('cannot dismiss or retry an unconfirmed exchange while still publishing', async () => {
+  const { publish } = await mountReply();
+  await retryReply();
+  const publication: Comment = useChallengesStore.getState().challenges[0].challenge[1];
+  act(() => {
+    publication.emit('publishingstatechange', 'unconfirmed');
+  });
+  expect(accountsStore.getState().accountsComments[accountId][0]).toMatchObject({ state: 'publishing', publishingState: 'unconfirmed' });
+  const original = await history();
+  expect(actions.canDeleteFailedPost).toBe(false);
+  expect(actions.canRetryFailedPost).toBe(false);
+  await act(actions.onDeleteFailedPost);
+  await retryReply();
+  expect(await history()).toEqual(original);
+  expect(publish).toHaveBeenCalledOnce();
+});
+
+it('leaves an ordinary publish alone while the SDK prepares a no-response replay', async () => {
+  const signed = { ...draft, signature: 'opaque' };
+  const gate = Promise.withResolvers<void>();
+  const pkc = accountsStore.getState().accounts[accountId].pkc as PKC;
+  const create = vi.spyOn(pkc, 'createComment').mockImplementation(async (options) => {
+    if (options === signed) await gate.promise;
+    return new Comment(options);
+  });
+  const publish = vi.spyOn(Comment.prototype, 'publish').mockImplementation(async function (this: Comment) {
+    this.state = 'publishing';
+    this.emit('statechange', this.state);
+  });
+  const options = { ...draft, onChallenge: vi.fn(), onChallengeVerification: vi.fn(), onError: vi.fn() };
+  let sender!: ReturnType<typeof usePublishComment>;
+  const Page = () => {
+    sender = usePublishComment(options);
+    return <FailedReply />;
+  };
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <Page />
+      </MemoryRouter>,
+    ),
+  );
+  try {
+    await act(async () => {
+      await sender.publishComment();
+    });
+    await act(async () => {
+      const first = publish.mock.contexts[0] as Comment;
+      Object.assign(first, { raw: { pubsubMessageToPublish: signed } });
+      first.state = 'stopped';
+      first.emit('statechange', first.state);
+      first.publishingState = 'failed';
+      first.emit('error', Object.assign(new Error('no response'), { code: 'ERR_PUBSUB_DID_NOT_RECEIVE_RESPONSE_AFTER_PUBLISHING_CHALLENGE_REQUEST' }));
+    });
+    expect(create).toHaveBeenLastCalledWith(signed);
+    expect(accountsStore.getState().accountsComments[accountId][0]).toMatchObject({ state: 'stopped', publishingState: 'unconfirmed' });
+    const original = await history();
+    await act(actions.onDeleteFailedPost);
+    expect(await history()).toEqual(original);
+    await act(async () => gate.resolve());
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(actions.canDeleteFailedPost).toBe(false);
+  } finally {
+    gate.resolve();
+    await act(async () => {
+      await sender.abandonPublish();
+    });
+  }
 });

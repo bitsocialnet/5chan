@@ -635,5 +635,6 @@
   "post_publish_failed": "Ky postim nuk u publikua.",
   "post_retry_browser": "Në këtë shfletues nuk mund të provosh sërish në mënyrë të sigurt. Kopjoje postimin para se ta fshish.",
   "post_retry_unavailable": "Nuk ishte e mundur të verifikohej postimi origjinal ose çelësi i postimit. Kopjoje postimin para se ta fshish.",
-  "retry_publish": "Provo ta postosh sërish"
+  "retry_publish": "Provo ta postosh sërish",
+  "remove_local_copy": "Hiq kopjen lokale"
 }

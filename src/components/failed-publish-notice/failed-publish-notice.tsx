@@ -5,8 +5,13 @@ import styles from '../post-styles';
 
 const FailedPublishNotice = ({ post, deleteRedirectPath }: { post: Comment; deleteRedirectPath?: string }) => {
   const { t } = useTranslation();
-  const { retryUnavailableReason, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(post, deleteRedirectPath);
+  const { canDeleteFailedPost, retryUnavailableReason, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(
+    post,
+    deleteRedirectPath,
+  );
   const isBusy = isDeletingFailedPost || isRetryingFailedPost;
+
+  if (!canDeleteFailedPost && retryUnavailableReason) return <span className={styles.failedPublishNotice}>{t(retryUnavailableReason)}</span>;
 
   return (
     <span className={styles.failedPublishNotice}>
@@ -26,7 +31,7 @@ const FailedPublishNotice = ({ post, deleteRedirectPath }: { post: Comment; dele
         <span className={styles.failedDeletePostAction}>
           <span className={styles.failedDeletePostBracket}>[</span>
           <button type='button' className={styles.failedDeletePostButton} disabled={isBusy} onClick={onDeleteFailedPost}>
-            {t('delete_post')}
+            {post.state === 'unconfirmed' ? t('remove_local_copy') : t('delete_post')}
           </button>
           <span className={styles.failedDeletePostBracket}>]</span>
         </span>

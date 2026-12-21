@@ -635,5 +635,6 @@
   "post_publish_failed": "Bu gönderi yayımlanamadı.",
   "post_retry_browser": "Bu tarayıcıda güvenli bir şekilde yeniden deneyemezsin. Silmeden önce gönderini kopyala.",
   "post_retry_unavailable": "Özgün gönderi veya gönderi anahtarı doğrulanamadı. Silmeden önce gönderini kopyala.",
-  "retry_publish": "Yeniden göndermeyi dene"
+  "retry_publish": "Yeniden göndermeyi dene",
+  "remove_local_copy": "Yerel kopyayı kaldır"
 }

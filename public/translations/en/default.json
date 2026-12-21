@@ -655,5 +655,6 @@
   "post_publish_failed": "This post failed to publish.",
   "post_retry_browser": "This browser cannot retry safely. Copy your post before deleting it.",
   "post_retry_unavailable": "The original post or posting key could not be verified. Copy your post before deleting it.",
-  "retry_publish": "Retry Publish"
+  "retry_publish": "Retry Publish",
+  "remove_local_copy": "Remove local copy"
 }

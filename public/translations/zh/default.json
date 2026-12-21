@@ -635,5 +635,6 @@
   "post_publish_failed": "此帖发布失败。",
   "post_retry_browser": "此浏览器无法安全地重试。删除帖子前，请先复制帖子内容。",
   "post_retry_unavailable": "无法验证原帖或发帖密钥。删除帖子前，请先复制帖子内容。",
-  "retry_publish": "重试发帖"
+  "retry_publish": "重试发帖",
+  "remove_local_copy": "移除本地副本"
 }

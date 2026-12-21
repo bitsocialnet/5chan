@@ -635,5 +635,6 @@
   "post_publish_failed": "Dieser Beitrag konnte nicht veröffentlicht werden.",
   "post_retry_browser": "In diesem Browser ist kein sicherer neuer Versuch möglich. Kopiere deinen Beitrag, bevor du ihn löschst.",
   "post_retry_unavailable": "Der ursprüngliche Beitrag oder der Posting-Schlüssel konnte nicht überprüft werden. Kopiere deinen Beitrag, bevor du ihn löschst.",
-  "retry_publish": "Erneut senden"
+  "retry_publish": "Erneut senden",
+  "remove_local_copy": "Lokale Kopie entfernen"
 }

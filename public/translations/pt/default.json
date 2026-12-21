@@ -635,5 +635,6 @@
   "post_publish_failed": "Não foi possível publicar este post.",
   "post_retry_browser": "Não é possível tentar de novo com segurança neste navegador. Copie seu post antes de excluí-lo.",
   "post_retry_unavailable": "Não foi possível verificar o post original ou a chave de postagem. Copie seu post antes de excluí-lo.",
-  "retry_publish": "Tentar publicar de novo"
+  "retry_publish": "Tentar publicar de novo",
+  "remove_local_copy": "Remover cópia local"
 }

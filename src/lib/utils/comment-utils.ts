@@ -1,5 +1,8 @@
 import type { Comment, Crosspost } from '@bitsocial/bitsocial-react-hooks';
 
+export const hasLocalPublishNotice = (post?: Comment): post is Comment & { index: number } =>
+  typeof post?.index === 'number' && (post.state === 'failed' || (!post.cid && post.state === 'unconfirmed'));
+
 export const getCommentCommunityAddress = (comment?: unknown) => {
   if (!comment || typeof comment !== 'object') {
     return undefined;

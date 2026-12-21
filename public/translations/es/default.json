@@ -635,5 +635,6 @@
   "post_publish_failed": "No se pudo publicar este mensaje.",
   "post_retry_browser": "No se puede reintentar de forma segura en este navegador. Copia tu mensaje antes de eliminarlo.",
   "post_retry_unavailable": "No se pudo verificar el mensaje original o la clave de publicación. Copia tu mensaje antes de eliminarlo.",
-  "retry_publish": "Reintentar publicación"
+  "retry_publish": "Reintentar publicación",
+  "remove_local_copy": "Eliminar copia local"
 }

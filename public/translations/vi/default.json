@@ -635,5 +635,6 @@
   "post_publish_failed": "Không đăng được bài này.",
   "post_retry_browser": "Không thể thử lại một cách an toàn trên trình duyệt này. Hãy sao chép bài viết trước khi xóa.",
   "post_retry_unavailable": "Không xác minh được bài viết gốc hoặc khóa đăng bài. Hãy sao chép bài viết trước khi xóa.",
-  "retry_publish": "Thử đăng lại"
+  "retry_publish": "Thử đăng lại",
+  "remove_local_copy": "Xóa bản sao trên thiết bị"
 }

@@ -10,7 +10,7 @@ import {
   deleteComment,
 } from '@bitsocial/bitsocial-react-hooks';
 import { accountsStore as useAccountsStore } from '../lib/bitsocial-internals/stores';
-import { getStoredAuthorKey, isSameAccountComment } from '../lib/bitsocial-internals/utils';
+import { getStoredAuthorKey, isAccountPublishing, isSameAccountComment } from '../lib/bitsocial-internals/utils';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import useChallengesStore from '../stores/use-challenges-store';
 import useFailedPostRetryStore, { isRetrying } from '../stores/use-failed-post-retry-store';
@@ -113,8 +113,8 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
   const { t } = useTranslation();
   const [isDeletingFailedPost, setIsDeletingFailedPost] = useState(false);
   const navigate = useNavigate();
-  const canDeleteFailedPost = post?.state === 'failed' && typeof post.index === 'number';
-  const accountId = canDeleteFailedPost ? post.accountId : undefined;
+  const unconfirmed = post?.state === 'unconfirmed';
+  const accountId = (post?.state === 'failed' || unconfirmed) && typeof post?.index === 'number' ? post.accountId : undefined;
   const attemptId = post?.publishAttemptId;
   const account = useAccountsStore((state) => (accountId ? state.accounts[accountId] : undefined));
   const stored = useAccountsStore((state) => (accountId && typeof post?.index === 'number' ? state.accountsComments[accountId]?.[post.index] : undefined));
@@ -126,12 +126,25 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
   const isRetryingFailedPost = useFailedPostRetryStore((state) => isRetrying(state, accountId, attemptId));
   const { keepTripcode, forgetTripcode, onBeforeRepublish } = useTripcodeRepublish(post);
   const signTripcode = useSignTripcode();
-  const retryUnavailableReason = canDeleteFailedPost && account ? getRetryUnavailableReason(post, stored, account.author?.publicKey) : 'post_retry_unavailable';
+  const accountName = account?.name;
+  // Unconfirmed delivery never expires to failed. Only a stopped exchange can be cleared locally.
+  const canDeleteFailedPost = Boolean(
+    accountName &&
+    stored &&
+    stored.publishAttemptId === attemptId &&
+    stored.cid === post?.cid &&
+    (unconfirmed ? !stored.cid && stored.state === 'stopped' && stored.publishingState === 'unconfirmed' : stored.publishingState !== 'unconfirmed'),
+  );
+  const retryUnavailableReason = unconfirmed
+    ? 'post_delivery_unknown'
+    : post?.state === 'failed' && account
+      ? getRetryUnavailableReason(post, stored, account.author?.publicKey)
+      : 'post_retry_unavailable';
   const canRetryFailedPost = !retryUnavailableReason;
-  const accountName = account ? account.name : undefined;
 
   const onDeleteFailedPost = async () => {
-    if (isDeletingFailedPost || !canDeleteFailedPost || !accountId || !accountName || isRetrying(useFailedPostRetryStore.getState(), accountId, attemptId)) return;
+    if (isDeletingFailedPost || !canDeleteFailedPost || !post || !accountId || !accountName || isRetrying(useFailedPostRetryStore.getState(), accountId, attemptId))
+      return;
     const { accountsComments, accountNamesToAccountIds } = useAccountsStore.getState();
     const index = post.index;
     // Delete is an explicit action. A stale button must not delete the row that replaced it.
@@ -146,6 +159,12 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
       (!attemptId && (legacyRow !== stored || !isSameAccountComment(stored, getStoredAuthorKey(stored.author) ? post : { ...post, author: stored.author })))
     )
       return;
+    // The first publish can also be stopped/unconfirmed while the SDK prepares its signed replay.
+    // Its account-wide busy flag is not reactive, so check it at the point of removal.
+    if (unconfirmed && isAccountPublishing(accountId)) {
+      alert(t('publishing'));
+      return;
+    }
     setIsDeletingFailedPost(true);
     try {
       await deleteComment(post.cid ?? index, accountName);

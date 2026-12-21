@@ -635,5 +635,6 @@
   "post_publish_failed": "Impossible de publier ce post.",
   "post_retry_browser": "Ce navigateur ne permet pas de réessayer en toute sécurité. Copie ton post avant de le supprimer.",
   "post_retry_unavailable": "Impossible de vérifier le post d’origine ou la clé de publication. Copie ton post avant de le supprimer.",
-  "retry_publish": "Réessayer de publier"
+  "retry_publish": "Réessayer de publier",
+  "remove_local_copy": "Supprimer la copie locale"
 }

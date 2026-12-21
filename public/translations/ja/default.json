@@ -635,5 +635,6 @@
   "post_publish_failed": "この投稿の送信に失敗しました。",
   "post_retry_browser": "このブラウザでは安全に再試行できません。削除する前に投稿をコピーしてください。",
   "post_retry_unavailable": "元の投稿または投稿用の鍵を確認できませんでした。削除する前に投稿をコピーしてください。",
-  "retry_publish": "もう一度投稿"
+  "retry_publish": "もう一度投稿",
+  "remove_local_copy": "ローカルのコピーを削除"
 }

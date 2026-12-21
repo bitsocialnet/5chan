@@ -635,5 +635,6 @@
   "post_publish_failed": "Postarea nu a putut fi publicată.",
   "post_retry_browser": "În acest browser nu poți reîncerca în siguranță. Copiază postarea înainte de a o șterge.",
   "post_retry_unavailable": "Nu s-a putut verifica postarea inițială sau cheia de postare. Copiază postarea înainte de a o șterge.",
-  "retry_publish": "Încearcă din nou să publici"
+  "retry_publish": "Încearcă din nou să publici",
+  "remove_local_copy": "Șterge copia locală"
 }

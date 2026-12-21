@@ -1,6 +1,7 @@
 import { act, StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import FailedPublishNotice from '../../components/failed-publish-notice';
 import FailedPostRetryPublisher from '../../components/failed-post-retry-publisher';
 import useDeleteFailedPost, { getFailedPostRetryPublishOptions } from '../use-delete-failed-post';
 import useChallengesStore from '../../stores/use-challenges-store';
@@ -29,6 +30,8 @@ const testState = vi.hoisted(() => ({
 vi.mock('../../lib/bitsocial-internals/stores', () => ({
   accountsStore: Object.assign((selector: (state: typeof testState.accounts) => unknown) => selector(testState.accounts), { getState: () => testState.accounts }),
 }));
+
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
 
@@ -279,6 +282,23 @@ describe('useDeleteFailedPost', () => {
     renderHook(twin);
     await act(latestValue.onDeleteFailedPost);
     expect(testState.deleteCommentMock).toHaveBeenCalledExactlyOnceWith(twin.index, 'first');
+  });
+
+  it.each(['publishing', 'stopped'])('only offers local removal for a stopped unconfirmed thread (%s)', async (state) => {
+    const post = { ...failedThread, state: 'unconfirmed', publishingState: 'unconfirmed' };
+    history[post.index] = { ...post, state };
+    usePendingPostNavigationStore.getState().showPendingPost(post.index);
+    act(() => root.render(<FailedPublishNotice post={post} deleteRedirectPath='/mu' />));
+    expect(container.textContent).toContain('post_delivery_unknown');
+    const buttons = Array.from(container.querySelectorAll('button'));
+    expect(buttons.map((button) => button.textContent)).toEqual(state === 'stopped' ? ['remove_local_copy'] : []);
+    if (state === 'stopped') {
+      await act(async () => buttons[0].click());
+      expect(testState.deleteCommentMock).toHaveBeenCalledExactlyOnceWith(post.index, 'first');
+      expect(testState.navigateMock).toHaveBeenCalledWith('/mu', { replace: true });
+    }
+    expect(testState.retryMock).not.toHaveBeenCalled();
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
   });
 
   it('does not delete under a reassigned account name', async () => {
