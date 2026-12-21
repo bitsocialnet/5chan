@@ -64,10 +64,9 @@ import { getModQueueCommentRoute, getQueuedCommentRouteState } from '../../lib/u
 import { filterRepliesForDisplay, getPreviewDisplayReplies, hasEnoughPreviewReplies } from '../../lib/utils/replies-preview-utils';
 import { getRenderableMobileBacklinks } from '../../lib/utils/reply-backlink-utils';
 import { getThreadTopNavigationState, scrollThreadContainerToTop } from '../../lib/utils/thread-scroll-utils';
-import useDeleteFailedPost from '../../hooks/use-delete-failed-post';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import { getThreadPostCountsByAuthor } from '../../lib/utils/author-post-counts';
-import { getReplyListKey, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getReplyListKey, hasLocalPublishNotice, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommentUserID, preservePublishedUserID } from '../../lib/utils/comment-user-id-utils';
 import { getFeedPostHeightEstimate, getReplyHeightEstimates, reportReplyHeightAuditSample } from '../../lib/utils/pretext-height-estimates';
 import { getAuthorBadge } from '../../lib/utils/author-display-utils';
@@ -160,7 +159,7 @@ const PostInfoAndMedia = ({
   const alertThresholdSeconds = getAlertThresholdSeconds();
   const isOverThreshold = isAwaitingApproval && timeWaiting > alertThresholdSeconds;
 
-  const hasFailedState = state === 'failed';
+  const showUnknownNumber = state === 'failed' || state === 'unconfirmed' || resolvedPost?.publishingState === 'already-published';
   const postMenuProps = selectPostMenuProps(resolvedPost);
 
   const pseudonymityMode = useBoardPseudonymityMode(communityAddress);
@@ -268,7 +267,7 @@ const PostInfoAndMedia = ({
                 ) : purged ? (
                   lowerCase(t('purged'))
                 ) : !userID && pseudonymityMode ? (
-                  <span className={styles.pendingCid}>{hasFailedState ? '?' : capitalize(t('pending'))}</span>
+                  <span className={styles.pendingCid}>{showUnknownNumber ? '?' : capitalize(t('pending'))}</span>
                 ) : (
                   <Tooltip
                     content={`${numberOfPostsByAuthor === 1 ? t('1_post_by_this_id') : t('x_posts_by_this_id', { number: numberOfPostsByAuthor })}`}
@@ -376,7 +375,7 @@ const PostInfoAndMedia = ({
             ) : (
               <>
                 <span>No.</span>
-                <span className={styles.pendingCid}>{hasFailedState ? '?' : capitalize(t('pending'))}</span>
+                <span className={styles.pendingCid}>{showUnknownNumber ? '?' : capitalize(t('pending'))}</span>
               </>
             )}
             {shouldShowPendingApprovalButtons && (
@@ -563,15 +562,7 @@ const Reply = ({
   const route = boardPath ? `/${boardPath}/thread/${cid}` : `/thread/${cid}`;
   const isRouteLinkToReply = cid ? location.pathname.startsWith(route) : false;
   const { hidden } = useHide({ cid, comment: post });
-  const { canDeleteFailedPost, canRetryFailedPost, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(post);
-  const failedPublishNotice = canDeleteFailedPost ? (
-    <FailedPublishNotice
-      isDeleting={isDeletingFailedPost}
-      isRetrying={isRetryingFailedPost}
-      onDelete={onDeleteFailedPost}
-      onRetry={canRetryFailedPost ? onRetryFailedPost : undefined}
-    />
-  ) : undefined;
+  const failedPublishNotice = hasLocalPublishNotice(post) ? <FailedPublishNotice post={post} /> : undefined;
   const [failedMediaUrl, setFailedMediaUrl] = useState<string | undefined>();
   const mediaLoadFailureInfo = getMediaLoadFailureInfo(failedMediaUrl, post?.link);
 
@@ -719,17 +710,8 @@ const PostMobile = ({
   const stateString = useStateString(resolvedPost) || t('loading_post');
   const hasFailedState = state === 'failed';
   const isReply = !!parentCid;
-  const { canDeleteFailedPost, canRetryFailedPost, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(
-    resolvedPost,
-    deleteFailedPostRedirectPath,
-  );
-  const failedPublishNotice = canDeleteFailedPost ? (
-    <FailedPublishNotice
-      isDeleting={isDeletingFailedPost}
-      isRetrying={isRetryingFailedPost}
-      onDelete={onDeleteFailedPost}
-      onRetry={canRetryFailedPost ? onRetryFailedPost : undefined}
-    />
+  const failedPublishNotice = hasLocalPublishNotice(resolvedPost) ? (
+    <FailedPublishNotice post={resolvedPost} deleteRedirectPath={deleteFailedPostRedirectPath} />
   ) : undefined;
   const [failedMediaUrl, setFailedMediaUrl] = useState<string | undefined>();
   const mediaLoadFailureInfo = getMediaLoadFailureInfo(failedMediaUrl, resolvedPost?.link);
@@ -1076,7 +1058,7 @@ const PostMobile = ({
               <LoadingEllipsis string={stateString} />
             </div>
           ) : (
-            hasFailedState && <span className={styles.error}>{t('failed')}</span>
+            hasFailedState && !failedPublishNotice && <span className={styles.error}>{t('failed')}</span>
           )}
         </div>
       )}

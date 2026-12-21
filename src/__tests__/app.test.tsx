@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, parsePath, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import useCreateBoardModalStore from '../stores/use-create-board-modal-store';
+import useFailedPostRetryStore from '../stores/use-failed-post-retry-store';
 import usePendingPostNavigationStore from '../stores/use-pending-post-navigation-store';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -54,10 +55,22 @@ const testState = vi.hoisted(() => ({
   communities: {} as Record<string, unknown>,
   boardsBarError: undefined as Error | undefined,
   directoryVoteRefreshDownloadFailed: false,
+  offline: false,
+  retryFailedComment: vi.fn(async () => {}),
   useThemeMock: vi.fn(),
 }));
 
+vi.mock('../lib/import-failures', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/import-failures')>();
+  return {
+    ...actual,
+    lazyImport: (load: Parameters<typeof actual.lazyImport>[0]) =>
+      actual.lazyImport(() => (testState.offline ? Promise.reject(new TypeError('Failed to fetch dynamically imported module')) : load())),
+  };
+});
+
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  usePublishComment: () => ({ retryFailedComment: testState.retryFailedComment }),
   createAccount: () => testState.createAccountMock(),
   setActiveAccount: (accountName: string) => testState.setActiveAccountMock(accountName),
   setAccount: (account: unknown) => testState.setAccountMock(account),
@@ -457,6 +470,25 @@ describe('App', () => {
     act(() => root.unmount());
     container.remove();
     usePendingPostNavigationStore.getState().clearPendingPostNavigation();
+  });
+
+  it('can hand off a retry and release the draft controls without downloading another chunk', async () => {
+    await renderApp('/mu');
+    const failed = { accountId: 'owner', index: 0, publishAttemptId: 'failed' };
+    const store = useFailedPostRetryStore.getState();
+    testState.offline = true;
+    try {
+      await act(async () => {
+        store.startRetry('owner', 'failed');
+        store.enqueue({ failed, options: { communityAddress: 'music-posting.bso' } });
+      });
+      expect(testState.retryFailedComment).toHaveBeenCalledExactlyOnceWith(failed);
+      expect(useFailedPostRetryStore.getState().busy).toHaveLength(0);
+      expect(useFailedPostRetryStore.getState().requests).toHaveLength(0);
+    } finally {
+      testState.offline = false;
+      act(() => store.finishRetry('owner', 'failed'));
+    }
   });
 
   it('leaves the directory and its verification preview out of idle downloads until navigation', async () => {

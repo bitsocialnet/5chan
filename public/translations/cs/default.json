@@ -629,5 +629,12 @@
   "manage_on_forge": "Propojit mé desky s Forge RPC",
   "create_board_defaults_tip_forge": "Žádné hlasování, nová vlákna vyžadují obrázek, ID přispěvatelů se mění v každém vláknu, úpravy komentářů jsou zakázány.",
   "verification": "Ověření",
-  "verification_unknown": "Nedostupné"
+  "verification_unknown": "Nedostupné",
+  "post_already_published": "Fórum tento příspěvek přijalo.",
+  "post_delivery_unknown": "Příspěvek už možná na fóru je. Před dalším odesláním to zkontroluj.",
+  "post_publish_failed": "Příspěvek se nepodařilo zveřejnit.",
+  "post_retry_browser": "V tomto prohlížeči nelze bezpečně zkusit odeslání znovu. Před smazáním si příspěvek zkopíruj.",
+  "post_retry_unavailable": "Původní příspěvek nebo klíč pro přispívání se nepodařilo ověřit. Před smazáním si příspěvek zkopíruj.",
+  "retry_publish": "Zkusit odeslat znovu",
+  "remove_local_copy": "Odstranit místní kopii"
 }

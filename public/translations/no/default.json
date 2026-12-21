@@ -629,5 +629,12 @@
   "manage_on_forge": "Knytt tavlene mine til Forge RPC",
   "create_board_defaults_tip_forge": "Ingen stemmer, nye tråder krever et bilde, bruker-ID-er endres for hver tråd, redigering av kommentarer er deaktivert.",
   "verification": "Verifisering",
-  "verification_unknown": "Ikke tilgjengelig"
+  "verification_unknown": "Ikke tilgjengelig",
+  "post_already_published": "Forumet har godtatt dette innlegget.",
+  "post_delivery_unknown": "Innlegget kan allerede ligge på forumet. Sjekk før du publiserer det på nytt.",
+  "post_publish_failed": "Kunne ikke publisere dette innlegget.",
+  "post_retry_browser": "Du kan ikke prøve igjen på en trygg måte i denne nettleseren. Kopier innlegget før du sletter det.",
+  "post_retry_unavailable": "Kunne ikke bekrefte det opprinnelige innlegget eller postenøkkelen. Kopier innlegget før du sletter det.",
+  "retry_publish": "Prøv å publisere på nytt",
+  "remove_local_copy": "Fjern lokal kopi"
 }

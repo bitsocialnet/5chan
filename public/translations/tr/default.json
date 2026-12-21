@@ -629,5 +629,12 @@
   "manage_on_forge": "Tahtalarımı Forge RPC'ye bağla",
   "create_board_defaults_tip_forge": "Oy yok, yeni konular bir görsel gerektirir, gönderen ID'leri her konuda değişir, yorum düzenleme devre dışıdır.",
   "verification": "Doğrulama",
-  "verification_unknown": "Bilgi yok"
+  "verification_unknown": "Bilgi yok",
+  "post_already_published": "Forum bu gönderiyi kabul etti.",
+  "post_delivery_unknown": "Bu gönderi forumda zaten yer alıyor olabilir. Yeniden göndermeden önce kontrol et.",
+  "post_publish_failed": "Bu gönderi yayımlanamadı.",
+  "post_retry_browser": "Bu tarayıcıda güvenli bir şekilde yeniden deneyemezsin. Silmeden önce gönderini kopyala.",
+  "post_retry_unavailable": "Özgün gönderi veya gönderi anahtarı doğrulanamadı. Silmeden önce gönderini kopyala.",
+  "retry_publish": "Yeniden göndermeyi dene",
+  "remove_local_copy": "Yerel kopyayı kaldır"
 }

@@ -629,5 +629,12 @@
   "manage_on_forge": "将我的板块关联到 Forge RPC",
   "create_board_defaults_tip_forge": "无投票，新主题必须附带图片，发帖者 ID 在每个主题中各不相同，评论编辑已禁用。",
   "verification": "验证",
-  "verification_unknown": "暂无信息"
+  "verification_unknown": "暂无信息",
+  "post_already_published": "看板已接受此帖。",
+  "post_delivery_unknown": "看板上可能已有此帖。请先查看，再决定是否重新发帖。",
+  "post_publish_failed": "此帖发布失败。",
+  "post_retry_browser": "此浏览器无法安全地重试。删除帖子前，请先复制帖子内容。",
+  "post_retry_unavailable": "无法验证原帖或发帖密钥。删除帖子前，请先复制帖子内容。",
+  "retry_publish": "重试发帖",
+  "remove_local_copy": "移除本地副本"
 }

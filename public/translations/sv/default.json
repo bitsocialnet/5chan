@@ -629,5 +629,12 @@
   "manage_on_forge": "Koppla mina tavlor till Forge RPC",
   "create_board_defaults_tip_forge": "Inga röster, nya trådar kräver en bild, användar-ID:n byts för varje tråd, redigering av kommentarer är inaktiverad.",
   "verification": "Verifiering",
-  "verification_unknown": "Ej tillgängligt"
+  "verification_unknown": "Ej tillgängligt",
+  "post_already_published": "Forumet har accepterat inlägget.",
+  "post_delivery_unknown": "Inlägget kanske redan finns på forumet. Kontrollera det innan du publicerar igen.",
+  "post_publish_failed": "Det gick inte att publicera inlägget.",
+  "post_retry_browser": "Det går inte att försöka igen på ett säkert sätt i den här webbläsaren. Kopiera inlägget innan du raderar det.",
+  "post_retry_unavailable": "Det gick inte att verifiera det ursprungliga inlägget eller postningsnyckeln. Kopiera inlägget innan du raderar det.",
+  "retry_publish": "Försök publicera igen",
+  "remove_local_copy": "Ta bort lokal kopia"
 }

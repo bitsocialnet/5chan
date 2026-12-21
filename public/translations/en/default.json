@@ -649,5 +649,12 @@
   "forge_board_limit": "Board limit reached.",
   "manage_on_forge": "Link my boards to Forge RPC",
   "verification": "Verification",
-  "verification_unknown": "Unavailable"
+  "verification_unknown": "Unavailable",
+  "post_already_published": "The board accepted this post.",
+  "post_delivery_unknown": "This post may already be on the board. Check before posting again.",
+  "post_publish_failed": "This post failed to publish.",
+  "post_retry_browser": "This browser cannot retry safely. Copy your post before deleting it.",
+  "post_retry_unavailable": "The original post or posting key could not be verified. Copy your post before deleting it.",
+  "retry_publish": "Retry Publish",
+  "remove_local_copy": "Remove local copy"
 }

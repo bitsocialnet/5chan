@@ -629,5 +629,12 @@
   "manage_on_forge": "Tábláim összekapcsolása a Forge RPC-vel",
   "create_board_defaults_tip_forge": "Nincs szavazás, az új szálakhoz kép szükséges, a posztolók azonosítói szálanként változnak, a hozzászólások szerkesztése le van tiltva.",
   "verification": "Ellenőrzés",
-  "verification_unknown": "Nem érhető el"
+  "verification_unknown": "Nem érhető el",
+  "post_already_published": "A fórum elfogadta ezt a posztot.",
+  "post_delivery_unknown": "Lehet, hogy a poszt már fent van a fórumon. Ellenőrizd, mielőtt újra elküldöd.",
+  "post_publish_failed": "A poszt közzététele sikertelen volt.",
+  "post_retry_browser": "Ebben a böngészőben nem lehet biztonságosan újrapróbálkozni. Törlés előtt másold le a posztodat.",
+  "post_retry_unavailable": "Nem sikerült ellenőrizni az eredeti posztot vagy a posztolási kulcsot. Törlés előtt másold le a posztodat.",
+  "retry_publish": "Küldés újra",
+  "remove_local_copy": "Helyi másolat eltávolítása"
 }

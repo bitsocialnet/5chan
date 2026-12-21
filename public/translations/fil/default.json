@@ -629,5 +629,12 @@
   "manage_on_forge": "Iugnay ang mga board ko sa Forge RPC",
   "create_board_defaults_tip_forge": "Walang boto, kailangan ng larawan ang mga bagong thread, nagbabago ang mga ID ng poster sa bawat thread, naka-disable ang pag-edit ng komento.",
   "verification": "Beripikasyon",
-  "verification_unknown": "Hindi available"
+  "verification_unknown": "Hindi available",
+  "post_already_published": "Tinanggap ng board ang post na ito.",
+  "post_delivery_unknown": "Baka nasa board na ang post na ito. Tingnan muna bago mag-post ulit.",
+  "post_publish_failed": "Hindi na-publish ang post na ito.",
+  "post_retry_browser": "Hindi ligtas na subukan ulit sa browser na ito. Kopyahin ang post mo bago ito burahin.",
+  "post_retry_unavailable": "Hindi na-verify ang orihinal na post o ang susi sa pag-post. Kopyahin ang post mo bago ito burahin.",
+  "retry_publish": "Subukang i-post muli",
+  "remove_local_copy": "Alisin ang lokal na kopya"
 }

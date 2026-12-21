@@ -31,6 +31,7 @@ import NotAllowed from './views/not-allowed';
 import NotFound from './views/not-found';
 import FramesLayout from './components/frames-layout';
 import ExternalQuoteStatus from './components/external-quote-status';
+import FailedPostRetryPublisher from './components/failed-post-retry-publisher';
 import ImportErrorBoundary, { ImportError } from './components/import-error-boundary';
 import Prefetcher from './components/prefetcher';
 import { ModEmptyState } from './components/mod-empty-state';
@@ -236,6 +237,8 @@ const GlobalLayout = () => {
           </Suspense>
         </ImportErrorBoundary>
       )}
+      {/* Retry and release its controls even when the browser cannot download another chunk. */}
+      <FailedPostRetryPublisher />
       {hasPendingUploadPost && (
         <ImportErrorBoundary floating>
           <Suspense fallback={null}>

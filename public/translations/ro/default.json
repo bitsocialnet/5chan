@@ -629,5 +629,12 @@
   "manage_on_forge": "Conectează tablourile mele la Forge RPC",
   "create_board_defaults_tip_forge": "Fără voturi, firele noi necesită o imagine, ID-urile utilizatorilor se schimbă pentru fiecare fir, editarea comentariilor este dezactivată.",
   "verification": "Verificare",
-  "verification_unknown": "Indisponibil"
+  "verification_unknown": "Indisponibil",
+  "post_already_published": "Forumul a acceptat această postare.",
+  "post_delivery_unknown": "Este posibil ca postarea să fie deja pe forum. Verifică înainte să o publici din nou.",
+  "post_publish_failed": "Postarea nu a putut fi publicată.",
+  "post_retry_browser": "În acest browser nu poți reîncerca în siguranță. Copiază postarea înainte de a o șterge.",
+  "post_retry_unavailable": "Nu s-a putut verifica postarea inițială sau cheia de postare. Copiază postarea înainte de a o șterge.",
+  "retry_publish": "Încearcă din nou să publici",
+  "remove_local_copy": "Șterge copia locală"
 }

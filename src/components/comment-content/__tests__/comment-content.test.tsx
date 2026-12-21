@@ -904,6 +904,16 @@ describe('CommentContent', () => {
     expect(container.querySelector('.fortune')).toBeNull();
   });
 
+  it.each([
+    ['unconfirmed', 'unconfirmed', 'post_delivery_unknown'],
+    ['succeeded', 'already-published', 'post_already_published'],
+  ])('keeps the text and shows a final status instead of a spinner for %s posts without a CID', async (state, publishingState, message) => {
+    await renderContent({ state, publishingState, content: 'recoverable text' });
+    expect(queryMarkdownText()).toEqual(['recoverable text']);
+    expect(container.textContent).toContain(message);
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
+  });
+
   it('renders failed unpublished comment errors through ErrorDisplay', async () => {
     testState.stateString = 'Failed';
     await renderContent({

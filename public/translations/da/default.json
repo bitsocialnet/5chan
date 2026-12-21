@@ -629,5 +629,12 @@
   "manage_on_forge": "Knyt mine tavler til Forge RPC",
   "create_board_defaults_tip_forge": "Ingen stemmer, nye tråde kræver et billede, bruger-ID'er skifter for hver tråd, redigering af kommentarer er slået fra.",
   "verification": "Verifikation",
-  "verification_unknown": "Ikke tilgængelig"
+  "verification_unknown": "Ikke tilgængelig",
+  "post_already_published": "Forummet har accepteret opslaget.",
+  "post_delivery_unknown": "Opslaget er måske allerede på forummet. Tjek det, før du sender det igen.",
+  "post_publish_failed": "Opslaget kunne ikke udgives.",
+  "post_retry_browser": "Du kan ikke prøve igen på en sikker måde i denne browser. Kopiér opslaget, før du sletter det.",
+  "post_retry_unavailable": "Det var ikke muligt at bekræfte det oprindelige opslag eller nøglen til at poste. Kopiér opslaget, før du sletter det.",
+  "retry_publish": "Prøv at sende igen",
+  "remove_local_copy": "Fjern lokal kopi"
 }

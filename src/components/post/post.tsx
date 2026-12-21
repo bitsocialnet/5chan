@@ -6,7 +6,7 @@ import useIsMobile from '../../hooks/use-is-mobile';
 import { QuotePreviewPostContext } from '../../hooks/use-quote-preview-post';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import { areSameBoardAddress } from '../../lib/utils/route-utils';
-import { type CommentWithRefresh, getCommentCommunityAddress, mergeCommentFallback } from '../../lib/utils/comment-utils';
+import { type CommentWithRefresh, getCommentCommunityAddress, hasLocalPublishNotice, mergeCommentFallback } from '../../lib/utils/comment-utils';
 import { hasTransferredCommentMarker } from '../../lib/comment-transfer';
 import { preservePublishedUserID } from '../../lib/utils/comment-user-id-utils';
 import type { PostProps } from '../../lib/utils/post-props';
@@ -100,6 +100,8 @@ export const Post = memo(
   (prevProps, nextProps) => {
     const prev = prevProps.post;
     const next = nextProps.post;
+    // A local post and its actions belong to one draft, even when an identical twin moves into its slot.
+    if (prev !== next && hasLocalPublishNotice(prev)) return false;
     return (
       prev?.cid === next?.cid &&
       prev?.number === next?.number &&

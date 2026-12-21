@@ -214,7 +214,7 @@ const CommentContent = ({
   const hasFailedState = state === 'failed';
   const failedError = getFailedCommentError(resolvedPost);
   const failedErrorMessage = formatErrorMessageForDisplay(failedError);
-  const shouldShowUnpublishedStateDetails = !cid && (!hasFailedState || Boolean(failedError));
+  const shouldShowUnpublishedStateDetails = !cid && !(state === 'unconfirmed' && prependContent) && (!hasFailedState || Boolean(failedError));
   const reasonMessage = reason ? `${capitalize(t('reason'))}: ${reason}` : undefined;
   const pendingApprovalReason = pendingApproval ? reason?.trim() : undefined;
   const pendingApprovalReasonMessage = pendingApprovalReason
@@ -226,7 +226,11 @@ const CommentContent = ({
 
   const loadingString = (
     <div className={styles.stateString}>
-      {failedError ? (
+      {publishingState === 'already-published' ? (
+        t('post_already_published')
+      ) : state === 'unconfirmed' ? (
+        t('post_delivery_unknown')
+      ) : failedError ? (
         <ErrorDisplay error={failedError} displayMessage={failedErrorMessage ?? capitalize(t('error'))} inline={true} showImmediately={true} />
       ) : !hasFailedState ? (
         publishingState === 'waiting-challenge' || publishingState === 'waiting-challenge-verification' ? (

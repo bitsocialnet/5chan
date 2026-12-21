@@ -629,5 +629,12 @@
   "manage_on_forge": "Vincular meus quadros ao Forge RPC",
   "create_board_defaults_tip_forge": "Sem votos, novos tópicos precisam de uma imagem, os IDs dos usuários mudam a cada tópico, a edição de comentários está desativada.",
   "verification": "Verificação",
-  "verification_unknown": "Indisponível"
+  "verification_unknown": "Indisponível",
+  "post_already_published": "O fórum aceitou este post.",
+  "post_delivery_unknown": "Este post já pode estar no fórum. Confira antes de publicar de novo.",
+  "post_publish_failed": "Não foi possível publicar este post.",
+  "post_retry_browser": "Não é possível tentar de novo com segurança neste navegador. Copie seu post antes de excluí-lo.",
+  "post_retry_unavailable": "Não foi possível verificar o post original ou a chave de postagem. Copie seu post antes de excluí-lo.",
+  "retry_publish": "Tentar publicar de novo",
+  "remove_local_copy": "Remover cópia local"
 }

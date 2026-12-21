@@ -629,5 +629,12 @@
   "manage_on_forge": "ربط لوحاتي بـ Forge RPC",
   "create_board_defaults_tip_forge": "لا تصويت، والمواضيع الجديدة تتطلب صورة، ومعرّفات الناشرين تتغير في كل موضوع، وتعديل التعليقات معطّل.",
   "verification": "التحقق",
-  "verification_unknown": "غير متاح"
+  "verification_unknown": "غير متاح",
+  "post_already_published": "قَبِل المنتدى هذا المنشور.",
+  "post_delivery_unknown": "قد يكون هذا المنشور موجودًا بالفعل في المنتدى. تحقّق قبل نشره مجددًا.",
+  "post_publish_failed": "تعذّر نشر هذا المنشور.",
+  "post_retry_browser": "لا يمكن إعادة المحاولة بأمان في هذا المتصفح. انسخ منشورك قبل حذفه.",
+  "post_retry_unavailable": "تعذّر التحقق من المنشور الأصلي أو مفتاح النشر. انسخ منشورك قبل حذفه.",
+  "retry_publish": "إعادة محاولة النشر",
+  "remove_local_copy": "إزالة النسخة المحلية"
 }

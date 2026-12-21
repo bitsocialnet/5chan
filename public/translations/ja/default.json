@@ -629,5 +629,12 @@
   "manage_on_forge": "自分のボードを Forge RPC に連携",
   "create_board_defaults_tip_forge": "投票なし、新しいスレッドには画像が必要、投稿者IDはスレッドごとに変わり、コメントの編集は無効です。",
   "verification": "認証",
-  "verification_unknown": "情報なし"
+  "verification_unknown": "情報なし",
+  "post_already_published": "掲示板がこの投稿を受け付けました。",
+  "post_delivery_unknown": "この投稿はすでに掲示板にある可能性があります。再投稿する前に確認してください。",
+  "post_publish_failed": "この投稿の送信に失敗しました。",
+  "post_retry_browser": "このブラウザでは安全に再試行できません。削除する前に投稿をコピーしてください。",
+  "post_retry_unavailable": "元の投稿または投稿用の鍵を確認できませんでした。削除する前に投稿をコピーしてください。",
+  "retry_publish": "もう一度投稿",
+  "remove_local_copy": "ローカルのコピーを削除"
 }

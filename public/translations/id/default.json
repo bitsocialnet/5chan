@@ -629,5 +629,12 @@
   "manage_on_forge": "Tautkan papan saya ke Forge RPC",
   "create_board_defaults_tip_forge": "Tanpa voting, thread baru memerlukan gambar, ID poster berubah di setiap thread, pengeditan komentar dinonaktifkan.",
   "verification": "Verifikasi",
-  "verification_unknown": "Tidak tersedia"
+  "verification_unknown": "Tidak tersedia",
+  "post_already_published": "Forum telah menerima postingan ini.",
+  "post_delivery_unknown": "Postingan ini mungkin sudah ada di forum. Periksa dulu sebelum mengirimnya lagi.",
+  "post_publish_failed": "Postingan ini gagal diterbitkan.",
+  "post_retry_browser": "Percobaan ulang tidak dapat dilakukan dengan aman di browser ini. Salin postingan sebelum menghapusnya.",
+  "post_retry_unavailable": "Postingan asli atau kunci posting tidak dapat diverifikasi. Salin postingan sebelum menghapusnya.",
+  "retry_publish": "Coba kirim lagi",
+  "remove_local_copy": "Hapus salinan lokal"
 }
