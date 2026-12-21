@@ -146,6 +146,8 @@ export const createTripcodeDisplayName = async ({ name, secret, fields, challeng
   const filter = <T extends Record<string, unknown>>(publication: T) => (applyWordfilters ? applyWordfilters('comment', publication, challenges) : publication);
   // Custom paths such as comment.gallery.1.url must see the same field names and indices as the publish.
   const { author, gallery, ...filtered } = filter({ ...comment, gallery: galleryUrls?.map((url) => ({ url })), author: { displayName: name } });
+  // The author chose the reply destination. Never attest to a board-selected replacement.
+  if (filtered.parentCid !== comment.parentCid || filtered.postCid !== comment.postCid) throw new TripcodeSigningError('wordfilter');
   const signedName = author.displayName ?? '';
   const signedFields: TripcodeSignedFields = { ...filtered, communityPublicKey, timestamp, galleryUrls: gallery?.map(({ url }) => url).filter(Boolean) };
 

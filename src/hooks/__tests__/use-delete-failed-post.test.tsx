@@ -341,6 +341,19 @@ describe('useDeleteFailedPost', () => {
     useTripcodeStore.setState({ inputs: {} });
   };
 
+  it('releases the retry without claiming the draft if the rules change after signing', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName: getProofName('A', 'C'), timestamp: 1 }, () => 'tripcode_sign_failed');
+      return true;
+    });
+    await retryTripcodePost('#hunter2');
+    expect(testState.retryMock).not.toHaveBeenCalled();
+    expect(testState.deleteCommentMock).not.toHaveBeenCalled();
+    expect(testState.alertMock).toHaveBeenCalledWith(expect.stringContaining('tripcode_sign_failed'));
+    expect(latestValue.isRetryingFailedPost).toBe(false);
+  });
+
   it('signs a tripcode post again for its retry, which publishes with a new timestamp', async () => {
     expect(getFailedPostRetryPublishOptions(tripcodePost)?.author).toEqual({ address: '0x123', displayName: 'Alice' });
     const getSignedFrom = signRetryAs(getProofName('A', 'C'));

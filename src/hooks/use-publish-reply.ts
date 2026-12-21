@@ -14,6 +14,8 @@ import usePendingPublishRequest from './use-pending-publish-request';
 import useSignTripcode from './use-sign-tripcode';
 import useTripcodeRepublish from './use-tripcode-republish';
 import { accountsStore } from '../lib/bitsocial-internals/stores';
+import { applyCommunityWordfilters } from '../lib/bitsocial-internals/utils';
+import { getCurrentCommunity } from './use-stable-community';
 import { onFinalPublishError } from '../lib/utils/publish-error-utils';
 import { hasTripcodeProof, type TripcodeSecret } from '../lib/utils/tripcode-utils';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
@@ -24,6 +26,19 @@ type UsePublishReplyOptions = {
   postCid?: string;
   /** The publish store entry this form fills; two forms that can reply to the same post at once need their own. */
   storeKey?: string;
+};
+
+// Hooks 0.11 applies board filters to configured CIDs too. Check the loaded rules at handoff,
+// even for replies without a tripcode. A filter that cannot finish must not redirect a reply.
+const keepsReplyDestination = ({ communityAddress, parentCid, postCid }: { communityAddress?: string; parentCid?: string; postCid?: string }) => {
+  const community = getCurrentCommunity(communityAddress) as { challenges?: unknown } | undefined;
+  if (!Array.isArray(community?.challenges)) return true;
+  try {
+    const filtered = applyCommunityWordfilters('comment', { parentCid, postCid }, community.challenges);
+    return filtered.parentCid === parentCid && filtered.postCid === postCid;
+  } catch {
+    return false;
+  }
 };
 
 const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOption }: UsePublishReplyOptions) => {
@@ -70,6 +85,7 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
         accountId: string | undefined;
         options: typeof publishCommentOptions;
         tripcodeSecret?: TripcodeSecret;
+        getBoardError?: () => string | undefined;
       }
     | undefined
   >(undefined);
@@ -237,6 +253,13 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
           else if (blockedReason) setPublishReplyError(getPublishAuthorDomainErrorMessage(blockedReason));
           return;
         }
+        const boardError = request.getBoardError?.();
+        if (boardError || (request.options && !keepsReplyDestination(request.options))) {
+          analyticsAttempt?.finish('post_validation_failed');
+          forgetTripcode();
+          setPublishReplyError(boardError ?? t('post_publish_failed'));
+          return;
+        }
         return publishComment();
       })
       .catch(() => {
@@ -281,7 +304,8 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
             const signed = await signTripcode({
               secret: tripcodeSecret,
               readOptions,
-              writeOptions: (options) => {
+              writeOptions: (options, getBoardError) => {
+                request.getBoardError = getBoardError;
                 keepTripcode({ displayName: options.displayName, secret: tripcodeSecret, name: options.author?.displayName });
                 usePublishReplyStore.getState().setPublishReplyStore({ ...options, parentCid }, storeKey);
                 request.options = readOptions();

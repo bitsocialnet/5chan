@@ -1,20 +1,35 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { communitiesStore as useCommunitiesStore } from '../lib/bitsocial-internals/stores';
 import { applyCommunityWordfilters } from '../lib/bitsocial-internals/utils';
 import type { TripcodeSecret } from '../lib/utils/tripcode-utils';
-import { getCommunityByAddress } from './use-stable-community';
+import { getCurrentCommunity } from './use-stable-community';
 
 type TripcodePublishOptions = Parameters<typeof import('../lib/tripcode-crypto').createTripcodePublishOptions>[0]['publishOptions'];
 
 const MAX_SIGNING_ATTEMPTS = 3;
 
+const readBoard = (address?: string) => getCurrentCommunity(address) as { publicKey?: unknown; challenges?: unknown } | undefined;
+
+// A refresh can replace the challenge array or rotate a captcha without changing the proof.
+const signingRules = (board: ReturnType<typeof readBoard>) => {
+  const filters = [];
+  for (const challenge of Array.isArray(board?.challenges) ? board.challenges : []) {
+    const options = challenge?.publicOptions;
+    const rules = options?.['wordfilter/v1/rules'];
+    if (typeof rules === 'string') filters.push([rules, options['wordfilter/v1/fieldNames']]);
+  }
+  return JSON.stringify([board?.publicKey, filters]);
+};
+
+// The queued check only needs public inputs, never the draft or the tripcode password.
+const boardCheck = (address: string | undefined, rules: string, error: string) => () => (signingRules(readBoard(address)) === rules ? undefined : error);
+
 interface SignTripcodeOptions<T extends TripcodePublishOptions> {
   secret: TripcodeSecret;
   /** The publish options as they are now. */
   readOptions: () => T | undefined;
-  /** Saves the options to publish, with the proof's displayName and the timestamp it signs. */
-  writeOptions: (options: T & { displayName: string; timestamp: number }) => void;
+  /** Keep the final board check with the request, separate from the options sent to the hooks. */
+  writeOptions: (options: T & { displayName: string; timestamp: number }, getBoardError: () => string | undefined) => void;
   /** False once the publish was dropped, such as when its form closed. */
   isActive: () => boolean;
 }
@@ -37,13 +52,14 @@ const useSignTripcode = () => {
           if (attemptsLeft === 0) throw new Error('The publish options kept changing while the tripcode was signed');
           const options = readOptions();
           if (!options || !isActive()) return false;
-          const community = getCommunityByAddress(useCommunitiesStore.getState().communities, options.communityAddress) as
-            | { publicKey?: unknown; challenges?: unknown }
-            | undefined;
+          const { communityAddress } = options;
+          const community = readBoard(communityAddress);
+          const getBoardError = boardCheck(communityAddress, signingRules(community), t('tripcode_sign_failed'));
           const signed = await createTripcodePublishOptions({ publishOptions: options, secret, community, applyWordfilters: applyCommunityWordfilters });
           if (!isActive()) return false;
-          if (readOptions() !== options) return signLatestOptions(attemptsLeft - 1);
-          writeOptions({ ...options, ...signed });
+          // The board can replace its wordfilter rules during key derivation, even on an unchanged draft.
+          if (readOptions() !== options || getBoardError()) return signLatestOptions(attemptsLeft - 1);
+          writeOptions({ ...options, ...signed }, getBoardError);
           return true;
         };
         return await signLatestOptions(MAX_SIGNING_ATTEMPTS);

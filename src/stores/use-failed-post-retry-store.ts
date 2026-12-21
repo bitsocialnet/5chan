@@ -1,7 +1,7 @@
 import type { AccountComment, PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import { create } from 'zustand';
 
-export type RetryRequest = { failed: AccountComment & { publishAttemptId: string }; options: PublishCommentOptions };
+export type RetryRequest = { failed: AccountComment & { publishAttemptId: string }; options: PublishCommentOptions; getBoardError?: () => string | undefined };
 type Attempt = { accountId: string; attemptId: string };
 type PendingPage = { index: number; boardPath: string };
 

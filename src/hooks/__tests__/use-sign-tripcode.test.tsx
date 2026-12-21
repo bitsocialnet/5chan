@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useSignTripcode from '../use-sign-tripcode';
+import { communitiesStore } from '../../lib/bitsocial-internals/stores';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -46,7 +47,37 @@ describe('useSignTripcode', () => {
 
     await expect(signTripcode({ secret: { normal: 'pw' }, readOptions: () => options, writeOptions, isActive: () => true })).resolves.toBe(true);
     expect(testState.createTripcodePublishOptionsMock).toHaveBeenCalledTimes(2);
-    expect(writeOptions).toHaveBeenCalledWith({ communityAddress: 'board.bso', content: 'edited', displayName: 'Anon#proof-for-edited', timestamp: 1 });
+    expect(writeOptions).toHaveBeenCalledWith(
+      { communityAddress: 'board.bso', content: 'edited', displayName: 'Anon#proof-for-edited', timestamp: 1 },
+      expect.any(Function),
+    );
+  });
+
+  it('replaces a stale proof when the board removes a media rule during signing', async () => {
+    const options = { communityAddress: 'board.bso', gallery: [{ url: 'https://example.com/old.png' }] };
+    const board = { address: options.communityAddress, publicKey: 'board-key' };
+    const rule = { publicOptions: { 'wordfilter/v1/fieldNames': '["comment.gallery.0.url"]', 'wordfilter/v1/rules': '[{"src":"old","dst":"new"}]' } };
+    const previous = communitiesStore.getState().communities;
+    communitiesStore.setState({ communities: { [board.address]: { ...board, challenges: [rule] } } });
+    try {
+      testState.createTripcodePublishOptionsMock.mockImplementation(async ({ community }) => {
+        if (community.challenges.length) communitiesStore.setState({ communities: { [board.address]: { ...board, challenges: [] } } });
+        return { displayName: community.challenges.length ? 'stale' : 'current', timestamp: 1 };
+      });
+      const writeOptions = vi.fn();
+      await signTripcode({ secret: { normal: 'pw' }, readOptions: () => options, writeOptions, isActive: () => true });
+      expect(writeOptions).toHaveBeenCalledOnce();
+      expect(writeOptions).toHaveBeenCalledWith({ ...options, displayName: 'current', timestamp: 1 }, expect.any(Function));
+      const checkBoard = writeOptions.mock.calls[0][1];
+      communitiesStore.setState({ communities: { [board.address]: { ...board, challenges: [] } } });
+      expect(checkBoard()).toBeUndefined();
+      communitiesStore.setState({ communities: { [board.address]: { ...board, challenges: [{ publicOptions: { question: 'new captcha' } }] } } });
+      expect(checkBoard()).toBeUndefined();
+      communitiesStore.setState({ communities: { [board.address]: { ...board, challenges: [rule] } } });
+      expect(checkBoard()).toBe('tripcode_sign_failed');
+    } finally {
+      communitiesStore.setState({ communities: previous });
+    }
   });
 
   it('saves nothing once the publish was dropped', async () => {

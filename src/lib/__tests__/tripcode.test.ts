@@ -137,6 +137,20 @@ describe('tripcode proofs', () => {
     expect(verify(published.author.displayName, { ...source.fields, communityPublicKey: BOARD_KEY })).toBeDefined();
   });
 
+  it.each(['parentCid', 'postCid'])('refuses to sign a board rewrite of the selected %s', async (field) => {
+    const challenges = [
+      {
+        publicOptions: {
+          'wordfilter/v1/rules': JSON.stringify([{ src: 'Qm', dst: 'Other' }]),
+          'wordfilter/v1/fieldNames': JSON.stringify([`comment.${field}`]),
+        },
+      },
+    ];
+    await expect(createTripcodeDisplayName({ name: 'Anon', secret: { normal: 'pw' }, fields, challenges, applyWordfilters })).rejects.toEqual(
+      new TripcodeSigningError('wordfilter'),
+    );
+  });
+
   it('picks another nonce when the wordfilter would rewrite the proof, and fails when no nonce avoids it', async () => {
     const unfiltered = await createTripcodeDisplayName({ name: 'Anon', secret: { normal: 'pw' }, fields });
     const signature = parseTripcodeProof(unfiltered)?.entries[0].signature as string;

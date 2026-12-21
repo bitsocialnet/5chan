@@ -14,6 +14,7 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 const testState = vi.hoisted(() => ({
   account: { id: 'account-1' } as Record<string, any>,
   activeAccountId: 'account-1',
+  communities: {} as Record<string, unknown>,
   analyticsMock: vi.fn(),
   abandonPublishMock: vi.fn(async () => undefined),
   directories: [] as Array<Record<string, unknown>>,
@@ -27,6 +28,7 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('../../lib/bitsocial-internals/stores', () => ({
   accountsStore: { getState: () => ({ activeAccountId: testState.activeAccountId }) },
+  communitiesStore: { getState: () => ({ communities: testState.communities }) },
 }));
 
 vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
@@ -88,6 +90,7 @@ describe('usePublishReply', () => {
     vi.clearAllMocks();
     testState.account = { id: 'account-1' };
     testState.activeAccountId = 'account-1';
+    testState.communities = {};
     testState.directories = [];
     testState.index = 7;
     testState.lastPublishOptions = undefined;
@@ -329,6 +332,20 @@ describe('usePublishReply', () => {
     expect(testState.lastPublishOptions?.content).toBe('Reopened');
   });
 
+  it.each(['parentCid', 'postCid'])('keeps the draft when board rules would redirect the reply via %s', async (field) => {
+    const publicOptions = {
+      'wordfilter/v1/rules': JSON.stringify([{ src: 'parent-cid', dst: 'different-cid' }]),
+      'wordfilter/v1/fieldNames': JSON.stringify([`comment.${field}`]),
+    };
+    testState.communities = { 'music.bso': { challenges: [{ publicOptions }] } };
+    await act(async () => {
+      void latestValue.publishReply({ content: 'draft' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyError).toBe('post_publish_failed');
+    expect(usePublishReplyStore.getState().publishCommentOptions['parent-cid']).toMatchObject({ content: 'draft', parentCid: 'parent-cid', postCid: 'parent-cid' });
+  });
+
   it('keeps waiting for an already dispatched reply when the form closes', async () => {
     const publication = Promise.withResolvers<void>();
     const settled = vi.fn();
@@ -394,6 +411,19 @@ describe('usePublishReply', () => {
 
     expect(testState.lastPublishOptions?.content).toBe('Fresh reply');
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a signed reply if the board rules change before dispatch', async () => {
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName: 'Anon#tc1:proof', timestamp: 1 }, () => 'tripcode_sign_failed');
+      return true;
+    });
+    await act(async () => {
+      void latestValue.publishReply({ content: 'trip reply' }, undefined, { normal: 'pw' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyError).toBe('tripcode_sign_failed');
+    expect(usePublishReplyStore.getState().publishCommentOptions['parent-cid']?.content).toBe('trip reply');
   });
 
   it('publishes a tripcode reply with the proof signed over its final options', async () => {

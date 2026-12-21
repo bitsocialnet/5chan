@@ -202,6 +202,7 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
 
     try {
       let signedOptions: PublishCommentOptions | undefined;
+      let getBoardError: (() => string | undefined) | undefined;
       const proof = parseTripcodeProof(stored.author?.displayName);
       if (proof) {
         // Keep the password only for this publication. Never drop or replace a trip on retry.
@@ -211,8 +212,9 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
         await signTripcode({
           secret,
           readOptions: () => options,
-          writeOptions: ({ displayName, timestamp }) => {
+          writeOptions: ({ displayName, timestamp }, checkBoard) => {
             if (!hasSameTripcodeKeys(proof, parseTripcodeProof(displayName))) return;
+            getBoardError = checkBoard;
             keepTripcode({ displayName, secret, name });
             signedOptions = { ...options, author: { ...options.author, displayName }, timestamp, onBeforeRepublish };
           },
@@ -223,6 +225,7 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
 
       let replacementId: string | undefined;
       enqueue({
+        getBoardError,
         failed: { ...post, index: post.index, accountId, publishAttemptId: attemptId },
         options: {
           ...(signedOptions ?? options),

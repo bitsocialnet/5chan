@@ -177,6 +177,25 @@ describe('usePublishPost', () => {
     root = createRoot(container);
   });
 
+  it('drops a stale proof before returning an automatic republish to the hooks', async () => {
+    const displayName = `Anon#tc1:n${'A'.repeat(43)}${'B'.repeat(86)}`;
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName, timestamp: 1 });
+      return true;
+    });
+    await act(async () => {
+      void latestValue.publishPost({ content: 'trip thread' }, undefined, { normal: 'pw' });
+    });
+    const callbacks = testState.lastPublishOptions as Record<string, any>;
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName, timestamp: 2 }, () => 'tripcode_sign_failed');
+      return true;
+    });
+    await expect(callbacks.onBeforeRepublish(callbacks)).rejects.toThrow('tripcode_sign_failed');
+    await expect(callbacks.onBeforeRepublish(callbacks)).resolves.toBe(callbacks);
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
+  });
+
   it("drops a tripcode post's password when its publish fails or is abandoned", async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal('alert', vi.fn());
@@ -258,6 +277,19 @@ describe('usePublishPost', () => {
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
     expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: 'Anon' } });
     expect(testState.lastPublishOptions).not.toHaveProperty('onBeforeRepublish');
+  });
+
+  it('stops before dispatch if the signed post no longer matches the board rules', async () => {
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName: 'Anon#tc1:proof', timestamp: 1 }, () => 'tripcode_sign_failed');
+      return true;
+    });
+    await act(async () => {
+      void latestValue.publishPost({ content: 'trip thread' }, undefined, { normal: 'pw' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.publishErrorNavigationMock).toHaveBeenCalledWith(new Error('tripcode_sign_failed'));
+    expect(latestValue.publishPostOptions.content).toBe('trip thread');
   });
 
   it('does not publish a tripcode post whose proof cannot be signed', async () => {

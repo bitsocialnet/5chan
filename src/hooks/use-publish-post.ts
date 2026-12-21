@@ -50,6 +50,8 @@ const usePublishPost = ({
   const addChallenge = useChallengesStore((state) => state.addChallenge);
   const abandonPublishRef = useRef<(() => Promise<void>) | undefined>(undefined);
   const [publishPostError, setPublishPostError] = useState<string | null>(null);
+  // A single post can be pending. Consume its check once, after the render with the signed options.
+  const pendingBoardCheck = useRef<(() => string | undefined) | undefined>(undefined);
   const [pendingPublishRequestId, setPendingPublishRequestId] = useState(0);
   const [analyticsAttempt, setAnalyticsAttempt] = useState<PostingAnalyticsAttempt>();
   const startedPublishRequestIdRef = useRef(0);
@@ -163,10 +165,12 @@ const usePublishPost = ({
   }
 
   const startPublishPost = useCallback(async () => {
-    if (blockedReason) {
+    const checkBoard = pendingBoardCheck.current;
+    pendingBoardCheck.current = undefined;
+    const message = blockedReason ? getPublishAuthorDomainErrorMessage(blockedReason) : checkBoard?.();
+    if (message) {
       analyticsAttempt?.finish('post_validation_failed');
       forgetTripcode();
-      const message = getPublishAuthorDomainErrorMessage(blockedReason);
       setPublishPostError(message);
       // A caller that is not showing this hook's error (the pending upload publisher) still hears it.
       onPublishError?.(new Error(message));
@@ -227,9 +231,10 @@ const usePublishPost = ({
     signTripcode({
       secret: tripcodeSecret,
       readOptions: () => useStore.getState().publishCommentOptions,
-      writeOptions: (options) => {
+      writeOptions: (options, getBoardError) => {
         keepTripcode({ displayName: options.displayName, secret: tripcodeSecret, name: options.author?.displayName });
         useStore.getState().setPublishPostStore(options);
+        pendingBoardCheck.current = getBoardError;
       },
       isActive: () => isMountedRef.current,
     })
