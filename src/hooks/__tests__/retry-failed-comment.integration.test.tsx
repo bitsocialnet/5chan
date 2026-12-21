@@ -210,22 +210,26 @@ it('saves a canceled retry from its own notice across remounts and repeat failur
   expect(globalThis.alert).not.toHaveBeenCalled();
 });
 
-it('does not turn the second click of a quick save into a publish or delete', async () => {
+it.each([1, 2])('does not publish or delete on a second tap reporting click count %i after a quick save', async (detail) => {
   const { publish } = await mountReply();
   await retryReply();
   const writes = failCancellationWrites(2);
   await act(useChallengesStore.getState().abandonCurrentChallenge);
-  await act(async () => saveButton()!.click());
+  await act(async () => {
+    saveButton()!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+  });
+  await renderReply(1);
   const saved = await history();
   const [retry, remove] = container.querySelectorAll('button');
   for (const button of [retry, remove]) {
     await act(async () => {
-      button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
     });
   }
   expect(writes()).toBe(3);
   expect(publish).toHaveBeenCalledOnce();
   expect(await history()).toEqual(saved);
+  // A separate keyboard activation is still available immediately.
   await act(async () => retry.click());
   expect(publish).toHaveBeenCalledTimes(2);
 });
