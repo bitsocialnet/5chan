@@ -636,5 +636,7 @@
   "post_retry_browser": "Não é possível tentar de novo com segurança neste navegador. Copie seu post antes de excluí-lo.",
   "post_retry_unavailable": "Não foi possível verificar o post original ou a chave de postagem. Copie seu post antes de excluí-lo.",
   "retry_publish": "Tentar publicar de novo",
-  "remove_local_copy": "Remover cópia local"
+  "remove_local_copy": "Remover cópia local",
+  "post_cancel_save_failed": "Não foi possível salvar o cancelamento neste dispositivo. Se você salvar o rascunho de novo, o post não será reenviado.",
+  "try_saving_again": "Tentar salvar de novo"
 }

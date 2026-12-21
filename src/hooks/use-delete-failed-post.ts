@@ -12,6 +12,7 @@ import {
 import { accountsStore as useAccountsStore } from '../lib/bitsocial-internals/stores';
 import { getStoredAuthorKey, isAccountPublishing, isSameAccountComment } from '../lib/bitsocial-internals/utils';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
+import { offerCancellationSave } from '../stores/use-cancellation-save-store';
 import useChallengesStore from '../stores/use-challenges-store';
 import useFailedPostRetryStore, { isRetrying } from '../stores/use-failed-post-retry-store';
 import usePendingPostNavigationStore from '../stores/use-pending-post-navigation-store';
@@ -224,6 +225,8 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
       }
 
       let replacementId: string | undefined;
+      let canceled = false;
+      let saveFailed = false;
       enqueue({
         getBoardError,
         failed: { ...post, index: post.index, accountId, publishAttemptId: attemptId },
@@ -235,9 +238,19 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
             if (replacementId) claimed(accountId, attemptId, replacementId);
           },
           onChallenge: (challenge: Challenge, comment: Comment, abandon: () => Promise<void>) => {
+            const id = replacementId;
             useChallengesStore.getState().addChallenge([challenge, comment], async () => {
+              if (canceled) return;
+              canceled = true;
               forgetTripcode();
-              await abandon();
+              // Hooks 0.11 resolves abandon even on write failure. Only this challenge's
+              // abandon can repeat the local save, and the result comes through onError.
+              const save = async () => {
+                saveFailed = false;
+                await abandon();
+                return !saveFailed;
+              };
+              if (!(await save()) && id) offerCancellationSave(accountId, id, save);
             });
           },
           onChallengeVerification: (verification: ChallengeVerification, comment: Comment) => {
@@ -245,7 +258,11 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
             if (verification.commentUpdate?.cid) confirmed(accountId, attemptId, verification.commentUpdate.cid);
             alertChallengeVerificationFailed(verification, comment);
           },
-          onError: onFinalPublishError((error: Error) => {
+          onError: onFinalPublishError((error: Error, publication, info) => {
+            if (canceled && publication === undefined && info?.final) {
+              saveFailed = true;
+              return;
+            }
             forgetTripcode();
             // The exchange may end without a verdict. A timeout after dispatch is not proof of failure.
             const row = replacementId && useAccountsStore.getState().accountsComments[accountId]?.find((item) => item.publishAttemptId === replacementId);

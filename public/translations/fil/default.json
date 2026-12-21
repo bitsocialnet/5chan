@@ -636,5 +636,7 @@
   "post_retry_browser": "Hindi ligtas na subukan ulit sa browser na ito. Kopyahin ang post mo bago ito burahin.",
   "post_retry_unavailable": "Hindi na-verify ang orihinal na post o ang susi sa pag-post. Kopyahin ang post mo bago ito burahin.",
   "retry_publish": "Subukang i-post muli",
-  "remove_local_copy": "Alisin ang lokal na kopya"
+  "remove_local_copy": "Alisin ang lokal na kopya",
+  "post_cancel_save_failed": "Hindi na-save sa device na ito ang pagkansela. Hindi muling ipapadala ang post kapag na-save ulit ang draft.",
+  "try_saving_again": "Subukang i-save muli"
 }

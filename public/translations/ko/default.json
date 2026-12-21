@@ -636,5 +636,7 @@
   "post_retry_browser": "이 브라우저에서는 안전하게 다시 시도할 수 없습니다. 삭제하기 전에 게시물을 복사하세요.",
   "post_retry_unavailable": "원래 게시물이나 게시용 키를 확인할 수 없습니다. 삭제하기 전에 게시물을 복사하세요.",
   "retry_publish": "게시 재시도",
-  "remove_local_copy": "로컬 사본 삭제"
+  "remove_local_copy": "로컬 사본 삭제",
+  "post_cancel_save_failed": "취소 내역을 이 기기에 저장하지 못했습니다. 초안을 다시 저장해도 게시물이 다시 전송되지 않습니다.",
+  "try_saving_again": "저장 재시도"
 }

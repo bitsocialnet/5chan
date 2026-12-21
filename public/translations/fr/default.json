@@ -636,5 +636,7 @@
   "post_retry_browser": "Ce navigateur ne permet pas de réessayer en toute sécurité. Copie ton post avant de le supprimer.",
   "post_retry_unavailable": "Impossible de vérifier le post d’origine ou la clé de publication. Copie ton post avant de le supprimer.",
   "retry_publish": "Réessayer de publier",
-  "remove_local_copy": "Supprimer la copie locale"
+  "remove_local_copy": "Supprimer la copie locale",
+  "post_cancel_save_failed": "Impossible d’enregistrer l’annulation sur cet appareil. Si tu enregistres à nouveau le brouillon, le post ne sera pas renvoyé.",
+  "try_saving_again": "Réessayer d’enregistrer"
 }

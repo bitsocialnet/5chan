@@ -636,5 +636,7 @@
   "post_retry_browser": "In deze browser kun je het niet veilig opnieuw proberen. Kopieer je bericht voordat je het verwijdert.",
   "post_retry_unavailable": "Het oorspronkelijke bericht of de postsleutel kon niet worden geverifieerd. Kopieer je bericht voordat je het verwijdert.",
   "retry_publish": "Opnieuw plaatsen",
-  "remove_local_copy": "Lokale kopie verwijderen"
+  "remove_local_copy": "Lokale kopie verwijderen",
+  "post_cancel_save_failed": "De annulering kon niet lokaal worden opgeslagen. Als je het concept opnieuw opslaat, wordt het bericht niet opnieuw verzonden.",
+  "try_saving_again": "Opnieuw opslaan"
 }

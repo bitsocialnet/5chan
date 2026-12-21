@@ -636,5 +636,7 @@
   "post_retry_browser": "Tässä selaimessa ei voi yrittää uudelleen turvallisesti. Kopioi viestisi ennen sen poistamista.",
   "post_retry_unavailable": "Alkuperäistä viestiä tai julkaisuavainta ei voitu vahvistaa. Kopioi viestisi ennen sen poistamista.",
   "retry_publish": "Yritä lähettää uudelleen",
-  "remove_local_copy": "Poista paikallinen kopio"
+  "remove_local_copy": "Poista paikallinen kopio",
+  "post_cancel_save_failed": "Peruutusta ei voitu tallentaa tälle laitteelle. Kun tallennat luonnoksen uudelleen, viestiä ei lähetetä uudelleen.",
+  "try_saving_again": "Yritä tallentaa uudelleen"
 }

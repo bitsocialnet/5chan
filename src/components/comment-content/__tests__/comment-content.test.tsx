@@ -914,6 +914,17 @@ describe('CommentContent', () => {
     expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
   });
 
+  it('keeps the draft beside a cancellation notice without a publishing spinner', async () => {
+    testState.stateString = 'Publishing';
+    await renderContentWithProps({
+      comment: { state: 'pending', publishingState: 'cancellation-pending', content: 'recoverable text' },
+      prependContent: createElement('span', null, 'Try saving again'),
+    });
+    expect(queryMarkdownText()).toEqual(['recoverable text']);
+    expect(container.textContent).toContain('Try saving again');
+    expect(container.querySelector('[data-testid="loading-ellipsis"]')).toBeNull();
+  });
+
   it('renders failed unpublished comment errors through ErrorDisplay', async () => {
     testState.stateString = 'Failed';
     await renderContent({

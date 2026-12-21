@@ -636,5 +636,7 @@
   "post_retry_browser": "Bu tarayıcıda güvenli bir şekilde yeniden deneyemezsin. Silmeden önce gönderini kopyala.",
   "post_retry_unavailable": "Özgün gönderi veya gönderi anahtarı doğrulanamadı. Silmeden önce gönderini kopyala.",
   "retry_publish": "Yeniden göndermeyi dene",
-  "remove_local_copy": "Yerel kopyayı kaldır"
+  "remove_local_copy": "Yerel kopyayı kaldır",
+  "post_cancel_save_failed": "İptal işlemi bu cihaza kaydedilemedi. Taslağı tekrar kaydettiğinde gönderi yeniden gönderilmez.",
+  "try_saving_again": "Yeniden kaydetmeyi dene"
 }

@@ -636,5 +636,7 @@
   "post_retry_browser": "V tomto prohlížeči nelze bezpečně zkusit odeslání znovu. Před smazáním si příspěvek zkopíruj.",
   "post_retry_unavailable": "Původní příspěvek nebo klíč pro přispívání se nepodařilo ověřit. Před smazáním si příspěvek zkopíruj.",
   "retry_publish": "Zkusit odeslat znovu",
-  "remove_local_copy": "Odstranit místní kopii"
+  "remove_local_copy": "Odstranit místní kopii",
+  "post_cancel_save_failed": "Zrušení se nepodařilo uložit do tohoto zařízení. Když koncept znovu uložíš, příspěvek se znovu neodešle.",
+  "try_saving_again": "Zkusit uložit znovu"
 }

@@ -214,7 +214,8 @@ const CommentContent = ({
   const hasFailedState = state === 'failed';
   const failedError = getFailedCommentError(resolvedPost);
   const failedErrorMessage = formatErrorMessageForDisplay(failedError);
-  const shouldShowUnpublishedStateDetails = !cid && !(state === 'unconfirmed' && prependContent) && (!hasFailedState || Boolean(failedError));
+  const shouldShowUnpublishedStateDetails =
+    !cid && !(prependContent && (state === 'unconfirmed' || publishingState === 'cancellation-pending')) && (!hasFailedState || Boolean(failedError));
   const reasonMessage = reason ? `${capitalize(t('reason'))}: ${reason}` : undefined;
   const pendingApprovalReason = pendingApproval ? reason?.trim() : undefined;
   const pendingApprovalReasonMessage = pendingApprovalReason
