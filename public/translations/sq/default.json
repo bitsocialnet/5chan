@@ -629,5 +629,11 @@
   "manage_on_forge": "Lidhi bordet e mia me Forge RPC",
   "create_board_defaults_tip_forge": "Pa vota, temat e reja kërkojnë një imazh, ID-të e postuesve ndryshojnë për çdo temë, redaktimi i komenteve është çaktivizuar.",
   "verification": "Verifikimi",
-  "verification_unknown": "Nuk ka të dhëna"
+  "verification_unknown": "Nuk ka të dhëna",
+  "post_already_published": "Forumi e pranoi këtë postim.",
+  "post_delivery_unknown": "Ky postim mund të jetë tashmë në forum. Kontrollo para se ta postosh sërish.",
+  "post_publish_failed": "Ky postim nuk u publikua.",
+  "post_retry_browser": "Në këtë shfletues nuk mund të provosh sërish në mënyrë të sigurt. Kopjoje postimin para se ta fshish.",
+  "post_retry_unavailable": "Nuk ishte e mundur të verifikohej postimi origjinal ose çelësi i postimit. Kopjoje postimin para se ta fshish.",
+  "retry_publish": "Provo ta postosh sërish"
 }

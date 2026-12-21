@@ -629,5 +629,11 @@
   "manage_on_forge": "Meine Boards mit Forge RPC verknüpfen",
   "create_board_defaults_tip_forge": "Keine Votes, neue Threads benötigen ein Bild, Benutzer-IDs wechseln pro Thread, das Bearbeiten von Kommentaren ist deaktiviert.",
   "verification": "Verifizierung",
-  "verification_unknown": "Nicht verfügbar"
+  "verification_unknown": "Nicht verfügbar",
+  "post_already_published": "Das Forum hat diesen Beitrag angenommen.",
+  "post_delivery_unknown": "Dieser Beitrag steht vielleicht schon im Forum. Prüfe das, bevor du ihn erneut sendest.",
+  "post_publish_failed": "Dieser Beitrag konnte nicht veröffentlicht werden.",
+  "post_retry_browser": "In diesem Browser ist kein sicherer neuer Versuch möglich. Kopiere deinen Beitrag, bevor du ihn löschst.",
+  "post_retry_unavailable": "Der ursprüngliche Beitrag oder der Posting-Schlüssel konnte nicht überprüft werden. Kopiere deinen Beitrag, bevor du ihn löschst.",
+  "retry_publish": "Erneut senden"
 }

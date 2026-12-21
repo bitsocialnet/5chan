@@ -629,5 +629,11 @@
   "manage_on_forge": "Associer mes tableaux à Forge RPC",
   "create_board_defaults_tip_forge": "Pas de votes, les nouveaux fils nécessitent une image, les identifiants des auteurs changent à chaque fil, la modification des commentaires est désactivée.",
   "verification": "Vérification",
-  "verification_unknown": "Indisponible"
+  "verification_unknown": "Indisponible",
+  "post_already_published": "Le forum a accepté ce post.",
+  "post_delivery_unknown": "Ce post est peut-être déjà sur le forum. Vérifie avant de le publier à nouveau.",
+  "post_publish_failed": "Impossible de publier ce post.",
+  "post_retry_browser": "Ce navigateur ne permet pas de réessayer en toute sécurité. Copie ton post avant de le supprimer.",
+  "post_retry_unavailable": "Impossible de vérifier le post d’origine ou la clé de publication. Copie ton post avant de le supprimer.",
+  "retry_publish": "Réessayer de publier"
 }

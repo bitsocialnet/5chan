@@ -1,25 +1,23 @@
+import { useTranslation } from 'react-i18next';
+import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import useDeleteFailedPost from '../../hooks/use-delete-failed-post';
 import styles from '../post-styles';
 
-interface FailedPublishNoticeProps {
-  isDeleting: boolean;
-  isRetrying?: boolean;
-  onDelete: () => void;
-  onRetry?: () => void;
-}
-
-const FailedPublishNotice = ({ isDeleting, isRetrying = false, onDelete, onRetry }: FailedPublishNoticeProps) => {
-  const isBusy = isDeleting || isRetrying;
+const FailedPublishNotice = ({ post, deleteRedirectPath }: { post: Comment; deleteRedirectPath?: string }) => {
+  const { t } = useTranslation();
+  const { retryUnavailableReason, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(post, deleteRedirectPath);
+  const isBusy = isDeletingFailedPost || isRetryingFailedPost;
 
   return (
     <span className={styles.failedPublishNotice}>
-      This post failed to publish, it's not visible to other users.
+      {retryUnavailableReason ? t(retryUnavailableReason) : t('post_publish_failed')}
       <span className={styles.failedPublishActions}>
-        {onRetry && (
+        {!retryUnavailableReason && (
           <>
             <span className={styles.failedDeletePostAction}>
               <span className={styles.failedDeletePostBracket}>[</span>
-              <button type='button' className={styles.failedDeletePostButton} disabled={isBusy} onClick={onRetry}>
-                Retry Publish
+              <button type='button' className={styles.failedDeletePostButton} disabled={isBusy} onClick={onRetryFailedPost}>
+                {t('retry_publish')}
               </button>
               <span className={styles.failedDeletePostBracket}>]</span>
             </span>{' '}
@@ -27,8 +25,8 @@ const FailedPublishNotice = ({ isDeleting, isRetrying = false, onDelete, onRetry
         )}
         <span className={styles.failedDeletePostAction}>
           <span className={styles.failedDeletePostBracket}>[</span>
-          <button type='button' className={styles.failedDeletePostButton} disabled={isBusy} onClick={onDelete}>
-            Delete Post
+          <button type='button' className={styles.failedDeletePostButton} disabled={isBusy} onClick={onDeleteFailedPost}>
+            {t('delete_post')}
           </button>
           <span className={styles.failedDeletePostBracket}>]</span>
         </span>

@@ -629,5 +629,11 @@
   "manage_on_forge": "Liên kết các bảng của tôi với Forge RPC",
   "create_board_defaults_tip_forge": "Không bỏ phiếu, chủ đề mới cần có hình ảnh, ID người đăng thay đổi theo từng chủ đề, chỉnh sửa bình luận bị tắt.",
   "verification": "Xác minh",
-  "verification_unknown": "Không có thông tin"
+  "verification_unknown": "Không có thông tin",
+  "post_already_published": "Diễn đàn đã chấp nhận bài viết này.",
+  "post_delivery_unknown": "Bài này có thể đã có trên diễn đàn. Hãy kiểm tra trước khi đăng lại.",
+  "post_publish_failed": "Không đăng được bài này.",
+  "post_retry_browser": "Không thể thử lại một cách an toàn trên trình duyệt này. Hãy sao chép bài viết trước khi xóa.",
+  "post_retry_unavailable": "Không xác minh được bài viết gốc hoặc khóa đăng bài. Hãy sao chép bài viết trước khi xóa.",
+  "retry_publish": "Thử đăng lại"
 }

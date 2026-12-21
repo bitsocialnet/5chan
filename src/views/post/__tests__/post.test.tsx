@@ -448,6 +448,14 @@ describe('Post', () => {
     expect(container.querySelector('[data-testid="post-mobile"]')?.textContent).toBe('post-2:none:1');
   });
 
+  it('refreshes a failed local post when another draft takes the same board slot', async () => {
+    const post = { accountId: 'owner', index: 0, state: 'failed', content: 'first', communityAddress: 'music-posting.bso' };
+    await act(async () => root.render(createElement(Post, { post })));
+    expect(container.querySelector('[data-testid="post-desktop"]')?.getAttribute('data-content')).toBe('first');
+    await act(async () => root.render(createElement(Post, { post: { ...post, content: 'neighbor' } })));
+    expect(container.querySelector('[data-testid="post-desktop"]')?.getAttribute('data-content')).toBe('neighbor');
+  });
+
   it('restores the published user ID when an edited comment overlays local author identity', async () => {
     testState.editedCommentsByCid = {
       'post-edited-id': {

@@ -226,7 +226,11 @@ const CommentContent = ({
 
   const loadingString = (
     <div className={styles.stateString}>
-      {failedError ? (
+      {publishingState === 'already-published' ? (
+        t('post_already_published')
+      ) : state === 'unconfirmed' ? (
+        t('post_delivery_unknown')
+      ) : failedError ? (
         <ErrorDisplay error={failedError} displayMessage={failedErrorMessage ?? capitalize(t('error'))} inline={true} showImmediately={true} />
       ) : !hasFailedState ? (
         publishingState === 'waiting-challenge' || publishingState === 'waiting-challenge-verification' ? (

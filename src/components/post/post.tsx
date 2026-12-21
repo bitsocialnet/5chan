@@ -100,6 +100,8 @@ export const Post = memo(
   (prevProps, nextProps) => {
     const prev = prevProps.post;
     const next = nextProps.post;
+    // A failed local post and its actions belong to one draft, even when an identical twin moves into its slot.
+    if (prev !== next && !prev?.cid && prev?.state === 'failed' && typeof prev.index === 'number') return false;
     return (
       prev?.cid === next?.cid &&
       prev?.number === next?.number &&

@@ -629,5 +629,11 @@
   "manage_on_forge": "내 보드를 Forge RPC에 연결",
   "create_board_defaults_tip_forge": "투표 없음, 새 스레드에는 이미지가 필요하고, 작성자 ID는 스레드마다 바뀌며, 댓글 수정이 비활성화됩니다.",
   "verification": "인증",
-  "verification_unknown": "정보 없음"
+  "verification_unknown": "정보 없음",
+  "post_already_published": "게시판에서 이 게시물을 수락했습니다.",
+  "post_delivery_unknown": "이 게시물이 이미 게시판에 올라와 있을 수 있습니다. 다시 올리기 전에 확인하세요.",
+  "post_publish_failed": "게시물을 올리지 못했습니다.",
+  "post_retry_browser": "이 브라우저에서는 안전하게 다시 시도할 수 없습니다. 삭제하기 전에 게시물을 복사하세요.",
+  "post_retry_unavailable": "원래 게시물이나 게시용 키를 확인할 수 없습니다. 삭제하기 전에 게시물을 복사하세요.",
+  "retry_publish": "게시 재시도"
 }

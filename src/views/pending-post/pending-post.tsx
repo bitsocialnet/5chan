@@ -7,7 +7,7 @@ import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getPendingPostRouteBoardPath, getPendingPostRoutePost, getShownPendingUploadId, PENDING_UPLOAD_POST_INDEX } from '../../lib/utils/pending-post-route-state';
 import { getBoardPath } from '../../lib/utils/route-utils';
 import useChallengesStore from '../../stores/use-challenges-store';
-import useFailedPostRetryStore from '../../stores/use-failed-post-retry-store';
+import useFailedPostRetryStore, { isRetrying } from '../../stores/use-failed-post-retry-store';
 import usePendingPostNavigationStore from '../../stores/use-pending-post-navigation-store';
 import usePendingUploadPostStore from '../../stores/use-pending-upload-post-store';
 import { Post } from '../../components/post';
@@ -44,6 +44,17 @@ const PendingAccountPost = () => {
   const isNavigatingToPendingPost = usePendingPostNavigationStore((state) => state.isNavigatingToPendingPost);
   const pendingPostNavigationIndex = usePendingPostNavigationStore((state) => state.pendingPostNavigationIndex);
   const hasNormalizedAccountCommentIndex = normalizedAccountCommentIndex !== undefined;
+  const pending = useFailedPostRetryStore((state) => state.pending);
+  const routeAttemptId = location.state?.retryAttemptId;
+  const retry = pending && (pending.index === normalizedAccountCommentIndex || routeAttemptId === pending.attemptId) ? pending : undefined;
+  const busy = useFailedPostRetryStore((state) => isRetrying(state, retry?.accountId, retry?.attemptId));
+  // A deletion can shift the row before or after the retry claims it. A confirmed row loses its attempt ID.
+  const retryPost =
+    retry &&
+    accountComments.find(
+      (row) => row.accountId === retry.accountId && (row.publishAttemptId === (retry.replacementId ?? retry.attemptId) || (retry.cid && row.cid === retry.cid)),
+    );
+  const moved = retryPost && retryPost.index !== normalizedAccountCommentIndex;
   const storedPost = useAccountComment({ commentIndex: normalizedAccountCommentIndex });
   const routePost = getPendingPostRoutePost(location.state);
   const storedPostCommunityAddress = getCommentCommunityAddress(storedPost);
@@ -56,7 +67,7 @@ const PendingAccountPost = () => {
     hasLiveOptimisticHandoff && !hasAddressableStoredPost && !hadObservedAddressableStoredPost && routePost?.index === normalizedAccountCommentIndex
       ? routePost
       : undefined;
-  const post = hasAddressableStoredPost ? storedPost : optimisticRoutePost || storedPost;
+  const post = retry ? retryPost : hasAddressableStoredPost ? storedPost : optimisticRoutePost || storedPost;
   const postCommunityAddress = getCommentCommunityAddress(post);
   const hasAddressablePost = Boolean(post?.cid || postCommunityAddress);
   const navigate = useNavigate();
@@ -65,20 +76,20 @@ const PendingAccountPost = () => {
   const postBoardPath = postCommunityAddress ? getBoardPath(postCommunityAddress, directories) : undefined;
   const pendingBoardPath = postBoardPath || routeBoardPath;
   const hasActiveChallenge = useChallengesStore((state) => state.challenges.length > 0);
-  const retryingAccountCommentIndex = useFailedPostRetryStore((state) => state.retryingAccountCommentIndex);
-  const isRetryingThisPendingPost = retryingAccountCommentIndex !== null && retryingAccountCommentIndex === normalizedAccountCommentIndex;
   const lastPendingBoardRef = useRef<{ accountCommentIndex: number; boardPath: string } | null>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    return () => useFailedPostRetryStore.getState().clearPending();
   }, []);
 
   useEffect(() => {
     if (typeof normalizedAccountCommentIndex !== 'number') return;
     const index = normalizedAccountCommentIndex;
     usePendingPostNavigationStore.getState().showPendingPost(index);
+    useFailedPostRetryStore.getState().showPending(index, routeAttemptId);
     return () => usePendingPostNavigationStore.getState().hidePendingPost(index);
-  }, [normalizedAccountCommentIndex]);
+  }, [normalizedAccountCommentIndex, routeAttemptId]);
 
   useEffect(() => {
     if (hasAddressableStoredPost && typeof normalizedAccountCommentIndex === 'number') {
@@ -133,32 +144,29 @@ const PendingAccountPost = () => {
   }, [isNavigatingToPendingPost, normalizedAccountCommentIndex]);
 
   useEffect(() => {
-    // A retry deletes this pending row before republishing, briefly invalidating the index. Stay put;
-    // useDeleteFailedPost redirects to the new pending row once the republished comment is created.
-    if (isRetryingThisPendingPost) {
-      return;
+    if (!retry || busy || accountCommentsState !== 'succeeded') return;
+    if (!retryPost) {
+      navigate(retry.boardPath, { replace: true });
+    } else if (moved && !retryPost.cid) {
+      // Keep following the selected attempt when the corrected URL commits.
+      navigate(`/pending/${retryPost.index}`, { replace: true, state: { retryAttemptId: retry.attemptId } });
     }
-    if (hasActiveChallenge) {
-      return;
-    }
-    if (!isValidAccountCommentIndex) {
-      navigate(abandonedBoardPath ? `/${abandonedBoardPath}` : '/not-found', { replace: true });
-    }
-  }, [abandonedBoardPath, hasActiveChallenge, isRetryingThisPendingPost, isValidAccountCommentIndex, navigate]);
+  }, [accountCommentsState, busy, moved, navigate, retry, retryPost]);
 
   useEffect(() => {
-    // Deleting a retried row moves later account comments down, so until the retry ends this index can hold
-    // another, already published comment.
-    if (isRetryingThisPendingPost) {
-      return;
+    if (!retry && !hasActiveChallenge && !isValidAccountCommentIndex) {
+      navigate(abandonedBoardPath ? `/${abandonedBoardPath}` : '/not-found', { replace: true });
     }
+  }, [abandonedBoardPath, hasActiveChallenge, retry, isValidAccountCommentIndex, navigate]);
+
+  useEffect(() => {
     if (post?.cid && postBoardPath) {
       navigate(`/${postBoardPath}/thread/${post.cid}`, { replace: true });
     }
-  }, [isRetryingThisPendingPost, post?.cid, postBoardPath, navigate]);
+  }, [post?.cid, postBoardPath, navigate]);
 
   useEffect(() => {
-    if (isRetryingThisPendingPost || hasAddressablePost || !isValidAccountCommentIndex) {
+    if (retry || hasAddressablePost || !isValidAccountCommentIndex) {
       return;
     }
 
@@ -166,9 +174,9 @@ const PendingAccountPost = () => {
       usePendingPostNavigationStore.getState().clearPendingPostNavigation(normalizedAccountCommentIndex);
       navigate(`/${abandonedBoardPath}`, { replace: true });
     }
-  }, [abandonedBoardPath, hasAddressablePost, isRetryingThisPendingPost, isValidAccountCommentIndex, navigate, normalizedAccountCommentIndex]);
+  }, [abandonedBoardPath, hasAddressablePost, retry, isValidAccountCommentIndex, navigate, normalizedAccountCommentIndex]);
 
-  return isRetryingThisPendingPost || abandonedBoardPath ? null : <Post key={normalizedAccountCommentIndex} post={post} />;
+  return (retry && (!retryPost || moved)) || abandonedBoardPath ? null : <Post key={storedPost?.publishAttemptId ?? normalizedAccountCommentIndex} post={post} />;
 };
 
 /** A new thread whose file is still being checked and uploaded; it has no account comment until it is published. */

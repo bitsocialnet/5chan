@@ -83,7 +83,6 @@ import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
 import { formatErrorForDisplay } from '../../lib/utils/error-utils';
 import { getModQueueCommentRoute, getQueuedCommentRouteState } from '../../lib/utils/mod-queue-utils';
 import { getThreadTopNavigationState, scrollThreadContainerToTop } from '../../lib/utils/thread-scroll-utils';
-import useDeleteFailedPost from '../../hooks/use-delete-failed-post';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import { getThreadPostCountsByAuthor } from '../../lib/utils/author-post-counts';
 import { getReplyListKey, withResolvedCommentCommunityAddress } from '../../lib/utils/comment-utils';
@@ -210,7 +209,7 @@ const PostInfo = ({
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const showTripcode = !(deleted || removed || purged) && hasTripcodeProof(author?.displayName);
   const authorBadge = getAuthorBadge({ address, role: roles?.[address]?.role });
-  const hasFailedState = state === 'failed';
+  const showUnknownNumber = state === 'failed' || state === 'unconfirmed' || post?.publishingState === 'already-published';
   const isReply = parentCid;
   const { showOmittedReplies } = useShowOmittedReplies();
   const directories = useDirectories();
@@ -364,7 +363,7 @@ const PostInfo = ({
               ) : purged ? (
                 t('purged')
               ) : !userID && pseudonymityMode ? (
-                <span className={styles.pendingCid}>{hasFailedState ? '?' : capitalize(t('pending'))}</span>
+                <span className={styles.pendingCid}>{showUnknownNumber ? '?' : capitalize(t('pending'))}</span>
               ) : (
                 <Tooltip
                   content={`${numberOfPostsByAuthor === 1 ? t('1_post_by_this_id') : t('x_posts_by_this_id', { number: numberOfPostsByAuthor })}`}
@@ -440,7 +439,7 @@ const PostInfo = ({
           ) : (
             <>
               <span>No.</span>
-              <span className={styles.pendingCid}>{hasFailedState ? '?' : capitalize(t('pending'))}</span>
+              <span className={styles.pendingCid}>{showUnknownNumber ? '?' : capitalize(t('pending'))}</span>
             </>
           )}
           {pinned && (
@@ -838,15 +837,7 @@ const Reply = ({
   const galleryMediaInfos = getCommentGalleryMediaInfos(post?.gallery);
   const canRenderMedia = !hidden && !(deleted || removed || purged);
   const hasLinkFile = canRenderMedia && !!commentMediaInfo;
-  const { canDeleteFailedPost, canRetryFailedPost, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(post);
-  const failedPublishNotice = canDeleteFailedPost ? (
-    <FailedPublishNotice
-      isDeleting={isDeletingFailedPost}
-      isRetrying={isRetryingFailedPost}
-      onDelete={onDeleteFailedPost}
-      onRetry={canRetryFailedPost ? onRetryFailedPost : undefined}
-    />
-  ) : undefined;
+  const failedPublishNotice = post?.state === 'failed' && typeof post.index === 'number' ? <FailedPublishNotice post={post} /> : undefined;
 
   return (
     <div className={styles.replyDesktop}>
@@ -1039,18 +1030,8 @@ const PostDesktop = ({
   const linksCount = totalLinksCount - visiblelinksCount;
 
   const hasFailedState = state === 'failed';
-  const { canDeleteFailedPost, canRetryFailedPost, isDeletingFailedPost, isRetryingFailedPost, onDeleteFailedPost, onRetryFailedPost } = useDeleteFailedPost(
-    resolvedPost,
-    deleteFailedPostRedirectPath,
-  );
-  const failedPublishNotice = canDeleteFailedPost ? (
-    <FailedPublishNotice
-      isDeleting={isDeletingFailedPost}
-      isRetrying={isRetryingFailedPost}
-      onDelete={onDeleteFailedPost}
-      onRetry={canRetryFailedPost ? onRetryFailedPost : undefined}
-    />
-  ) : undefined;
+  const failedPublishNotice =
+    hasFailedState && typeof resolvedPost?.index === 'number' ? <FailedPublishNotice post={resolvedPost} deleteRedirectPath={deleteFailedPostRedirectPath} /> : undefined;
 
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
   const hasFileThumbnail = hasThumbnail || galleryMediaInfos.length > 0;
@@ -1435,7 +1416,7 @@ const PostDesktop = ({
         !(!showReplies && !showAllReplies) ? (
           <PostLoadingState post={resolvedPost} />
         ) : (
-          hasFailedState && <span className={styles.error}>{t('failed')}</span>
+          hasFailedState && !failedPublishNotice && <span className={styles.error}>{t('failed')}</span>
         )}
       </div>
     </CompleteThreadCidsContext.Provider>

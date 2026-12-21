@@ -9,6 +9,7 @@ import { createStartupPreloader } from './startup-preloads';
 import { hasModQueueAccessRole } from './lib/utils/mod-access';
 import type { PostProps } from './lib/utils/post-props';
 import useCreateBoardModalStore from './stores/use-create-board-modal-store';
+import useFailedPostRetryStore from './stores/use-failed-post-retry-store';
 import useImageFiltersStore from './stores/use-image-filters-store';
 import usePendingUploadPostStore from './stores/use-pending-upload-post-store';
 import usePostTransferStore from './stores/use-post-transfer-store';
@@ -37,6 +38,7 @@ import { ModEmptyState } from './components/mod-empty-state';
 
 const RawDataEditor = lazyImport(() => import('./views/raw-data-editor'));
 const BoardSettings = lazyImport(() => import('./views/board-settings'));
+const FailedPostRetryPublisher = lazyImport(() => import('./components/failed-post-retry-publisher'));
 const ChallengeModal = lazyImport(() => import('./components/challenge-modal'));
 const ImageFilterNotice = lazyImport(() => import('./components/image-filter-notice'));
 // Moving a post to /trash/ opens a draggable modal built on react-spring and use-gesture, which nothing on a
@@ -198,6 +200,7 @@ const GlobalLayout = () => {
   }, [pathname, closeCreateBoardModal]);
   // The notice only exists after a quick filter, so its code loads then instead of with the app.
   const hasImageFilterNotice = useImageFiltersStore((state) => state.quickFilterNotice !== null);
+  const hasFailedPostRetry = useFailedPostRetryStore((state) => state.requests.length > 0);
   // Loaded only for a new thread whose file is being checked and uploaded; it publishes the thread after the upload.
   const hasPendingUploadPost = usePendingUploadPostStore((state) => state.pendingUploadPosts.length > 0);
   // The /trash/ transfer modal lives here, not with the Trash button that opened it, so it outlives that post or row.
@@ -233,6 +236,13 @@ const GlobalLayout = () => {
         <ImportErrorBoundary floating>
           <Suspense fallback={null}>
             <CreateBoardModal />
+          </Suspense>
+        </ImportErrorBoundary>
+      )}
+      {hasFailedPostRetry && (
+        <ImportErrorBoundary floating>
+          <Suspense fallback={null}>
+            <FailedPostRetryPublisher />
           </Suspense>
         </ImportErrorBoundary>
       )}

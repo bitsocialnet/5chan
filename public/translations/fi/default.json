@@ -629,5 +629,11 @@
   "manage_on_forge": "Yhdistä tauluni Forge RPC:hen",
   "create_board_defaults_tip_forge": "Ei ääniä, uudet ketjut vaativat kuvan, kirjoittajien tunnukset vaihtuvat ketjukohtaisesti, kommenttien muokkaus on poistettu käytöstä.",
   "verification": "Vahvistus",
-  "verification_unknown": "Ei saatavilla"
+  "verification_unknown": "Ei saatavilla",
+  "post_already_published": "Foorumi hyväksyi tämän viestin.",
+  "post_delivery_unknown": "Viesti saattaa jo olla foorumilla. Tarkista asia ennen kuin lähetät sen uudelleen.",
+  "post_publish_failed": "Viestin julkaisu epäonnistui.",
+  "post_retry_browser": "Tässä selaimessa ei voi yrittää uudelleen turvallisesti. Kopioi viestisi ennen sen poistamista.",
+  "post_retry_unavailable": "Alkuperäistä viestiä tai julkaisuavainta ei voitu vahvistaa. Kopioi viestisi ennen sen poistamista.",
+  "retry_publish": "Yritä lähettää uudelleen"
 }

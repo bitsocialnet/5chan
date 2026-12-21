@@ -629,5 +629,11 @@
   "manage_on_forge": "קישור הלוחות שלי ל־Forge RPC",
   "create_board_defaults_tip_forge": "ללא הצבעות, שרשורים חדשים דורשים תמונה, מזהי המפרסמים משתנים בכל שרשור, עריכת תגובות מושבתת.",
   "verification": "אימות",
-  "verification_unknown": "לא זמין"
+  "verification_unknown": "לא זמין",
+  "post_already_published": "הפורום קיבל את הפוסט הזה.",
+  "post_delivery_unknown": "ייתכן שהפוסט כבר מופיע בפורום. בדוק לפני שתפרסם אותו שוב.",
+  "post_publish_failed": "פרסום הפוסט נכשל.",
+  "post_retry_browser": "אי אפשר לנסות שוב בבטחה בדפדפן הזה. העתק את הפוסט לפני שתמחק אותו.",
+  "post_retry_unavailable": "לא ניתן לאמת את הפוסט המקורי או את מפתח הפרסום. העתק את הפוסט לפני שתמחק אותו.",
+  "retry_publish": "נסה לפרסם שוב"
 }

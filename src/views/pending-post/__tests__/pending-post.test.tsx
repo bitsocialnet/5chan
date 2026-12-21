@@ -2,6 +2,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import useFailedPostRetryStore, { isRetrying } from '../../../stores/use-failed-post-retry-store';
 import usePendingPostNavigationStore from '../../../stores/use-pending-post-navigation-store';
 import usePendingUploadPostStore from '../../../stores/use-pending-upload-post-store';
 import PendingPost from '../pending-post';
@@ -10,6 +11,8 @@ import PendingPost from '../pending-post';
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 type TestComment = {
+  accountId?: string;
+  publishAttemptId?: string;
   cid?: string;
   communityAddress?: string;
   content?: string;
@@ -25,10 +28,9 @@ const testState = vi.hoisted(() => ({
   challengeCount: 0,
   directories: [] as Array<{ address: string; title?: string }>,
   getBoardPathMock: vi.fn<(address: string) => string>(),
-  locationState: null as { boardPath?: string; pendingPost?: TestComment; pendingUploadId?: number } | null,
+  locationState: null as { boardPath?: string; pendingPost?: TestComment; pendingUploadId?: number; retryAttemptId?: string } | null,
   navigateMock: vi.fn(),
   post: undefined as TestComment | undefined,
-  retryingAccountCommentIndex: null as number | null,
 }));
 
 vi.mock('react-router-dom', async () => {
@@ -67,11 +69,6 @@ vi.mock('../../../lib/utils/route-utils', () => ({
 
 vi.mock('../../../stores/use-challenges-store', () => ({
   default: (selector: (state: { challenges: unknown[] }) => unknown) => selector({ challenges: Array.from({ length: testState.challengeCount }) }),
-}));
-
-vi.mock('../../../stores/use-failed-post-retry-store', () => ({
-  default: (selector: (state: { retryingAccountCommentIndex: number | null }) => unknown) =>
-    selector({ retryingAccountCommentIndex: testState.retryingAccountCommentIndex }),
 }));
 
 vi.mock('../../../components/post', async () => {
@@ -123,7 +120,7 @@ describe('PendingPost', () => {
     testState.locationState = null;
     testState.navigateMock.mockReset();
     testState.post = undefined;
-    testState.retryingAccountCommentIndex = null;
+    useFailedPostRetryStore.setState({ busy: [], requests: [], pending: undefined });
     usePendingPostNavigationStore.getState().clearPendingPostNavigation();
     usePendingUploadPostStore.setState({ pendingUploadPosts: [] });
 
@@ -529,32 +526,111 @@ describe('PendingPost', () => {
     expect(container.querySelector('[data-testid="post-view"]')).toBeNull();
   });
 
-  it('keeps a mid-retry pending post in place while the failed row is deleted and republished', async () => {
-    testState.accountCommentIndex = '0';
-    testState.accountComments = [];
-    testState.challengeCount = 0;
-    testState.locationState = { boardPath: 'mu' };
-    testState.post = undefined;
-    testState.retryingAccountCommentIndex = 0;
-
+  const retry = useFailedPostRetryStore.getState();
+  const failedThread = { accountId: 'author', publishAttemptId: 'failed', communityAddress: 'music-posting.bso', content: 'retry me', index: 1 };
+  const page = { index: 1, boardPath: '/mu' };
+  const startRetry = async () => {
+    testState.accountCommentIndex = '1';
+    testState.getBoardPathMock.mockReturnValue('mu');
+    testState.post = failedThread;
+    testState.accountComments = [{ index: 0 }, failedThread];
     await renderPendingPost();
+    const original = container.querySelector('[data-testid="post-view"]');
+    act(() => {
+      expect(retry.startRetry('author', 'failed', page)).toBe(true);
+      expect(retry.startRetry('author', 'failed', page)).toBe(false);
+    });
+    expect(container.querySelector('[data-testid="post-view"]')).toBe(original);
+  };
 
-    expect(testState.navigateMock).not.toHaveBeenCalled();
+  it.each([true, false])('follows the selected attempt when an earlier row is removed (claim succeeded: %s)', async (claimed) => {
+    await startRetry();
+    const moved = { ...failedThread, index: 0, publishAttemptId: claimed ? 'replacement' : 'failed' };
+    testState.post = { accountId: 'author', index: 1, cid: 'neighbor', communityAddress: 'music-posting.bso' };
+    testState.accountComments = [moved, testState.post];
+    act(() => {
+      if (claimed) retry.claimed('author', 'failed', 'replacement');
+      retry.finishRetry('author', 'failed');
+    });
+    await renderPendingPost();
+    expect(testState.navigateMock).toHaveBeenCalledTimes(1);
+    expect(testState.navigateMock).toHaveBeenCalledWith('/pending/0', expect.objectContaining({ replace: true }));
+    expect(container.textContent).not.toContain('neighbor');
+
+    testState.locationState = testState.navigateMock.mock.calls[0][1].state;
+    testState.accountCommentIndex = '0';
+    testState.post = moved;
+    await renderPendingPost();
+    expect(container.textContent).toBe('retry me');
+    expect(useFailedPostRetryStore.getState().pending?.index).toBe(0);
   });
 
-  it("does not follow the published comment that took a mid-retry row's index to its thread", async () => {
-    // Deleting the failed row moves every later account comment down one index.
-    testState.accountCommentIndex = '0';
-    testState.accountComments = [{ index: 0 }];
-    testState.directories = [{ address: 'music-posting.bso', title: '/mu/ - Music' }];
-    testState.getBoardPathMock.mockReturnValue('mu');
-    testState.post = { cid: 'unrelated-thread-cid', communityAddress: 'music-posting.bso', index: 0 };
-    testState.retryingAccountCommentIndex = 0;
+  it('keeps the original post after a rejected claim and ignores late callbacks until leaving', async () => {
+    await startRetry();
+    act(() => {
+      retry.finishRetry('author', 'failed');
+      retry.claimed('author', 'failed', 'late');
+      retry.confirmed('author', 'failed', 'late-cid');
+    });
+    expect(isRetrying(useFailedPostRetryStore.getState(), 'author', 'failed')).toBe(false);
+    expect(container.textContent).toBe('retry me');
+    expect(testState.navigateMock).not.toHaveBeenCalled();
 
+    testState.post = { ...failedThread, accountId: 'other', cid: 'other-thread' };
+    testState.accountComments = [{ index: 0 }, testState.post];
     await renderPendingPost();
+    expect(testState.navigateMock.mock.calls).toEqual([['/mu', { replace: true }]]);
+    act(() => root.render(null));
+    expect(useFailedPostRetryStore.getState().pending).toBeUndefined();
+  });
 
-    expect(container.textContent).not.toContain('unrelated-thread-cid');
+  it('keeps a replacement after dispatch and follows only its confirmed CID', async () => {
+    await startRetry();
+    testState.post = { ...failedThread, publishAttemptId: 'replacement' };
+    testState.accountComments = [{ index: 0 }, testState.post];
+    act(() => {
+      retry.claimed('author', 'failed', 'replacement');
+      retry.finishRetry('author', 'failed');
+      retry.confirmed('author', 'failed', 'accepted');
+    });
+    expect(testState.navigateMock).not.toHaveBeenCalled();
+    testState.post = { ...failedThread, publishAttemptId: undefined, cid: 'accepted' };
+    testState.accountComments = [{ index: 0 }, testState.post];
+    await renderPendingPost();
+    expect(testState.navigateMock).toHaveBeenCalledWith('/mu/thread/accepted', { replace: true });
+  });
 
+  it('returns to the board when switching accounts after the retry was dispatched', async () => {
+    await startRetry();
+    testState.post = { ...failedThread, publishAttemptId: 'replacement' };
+    testState.accountComments = [{ index: 0 }, testState.post];
+    act(() => {
+      retry.claimed('author', 'failed', 'replacement');
+      retry.finishRetry('author', 'failed');
+    });
+    testState.post = { ...failedThread, accountId: 'other', cid: 'other-thread' };
+    testState.accountComments = [{ index: 0 }, testState.post];
+    await renderPendingPost();
+    expect(container.textContent).not.toContain('other-thread');
+    expect(testState.navigateMock.mock.calls).toEqual([['/mu', { replace: true }]]);
+  });
+
+  it('stops following a retry on leaving the page without making the original button actionable on remount', async () => {
+    await startRetry();
+    act(() => root.render(null));
+    expect(isRetrying(useFailedPostRetryStore.getState(), 'author', 'failed')).toBe(true);
+    expect(isRetrying(useFailedPostRetryStore.getState(), 'other', 'failed')).toBe(false);
+    testState.post = { ...failedThread, accountId: 'other', content: 'different thread' };
+    testState.accountComments = [{ index: 0 }, testState.post];
+    await renderPendingPost();
+    act(() => {
+      retry.startRetry('other', 'failed', page);
+      retry.claimed('author', 'failed', 'late');
+      retry.confirmed('author', 'failed', 'late-cid');
+      retry.finishRetry('author', 'failed');
+    });
+    expect(container.textContent).toBe('different thread');
+    expect(isRetrying(useFailedPostRetryStore.getState(), 'other', 'failed')).toBe(true);
     expect(testState.navigateMock).not.toHaveBeenCalled();
   });
 

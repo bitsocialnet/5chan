@@ -629,5 +629,11 @@
   "manage_on_forge": "Mijn borden koppelen aan Forge RPC",
   "create_board_defaults_tip_forge": "Geen stemmen, nieuwe threads hebben een afbeelding nodig, gebruikers-ID's wisselen per thread, het bewerken van reacties is uitgeschakeld.",
   "verification": "Verificatie",
-  "verification_unknown": "Niet beschikbaar"
+  "verification_unknown": "Niet beschikbaar",
+  "post_already_published": "Het forum heeft dit bericht geaccepteerd.",
+  "post_delivery_unknown": "Dit bericht staat misschien al op het forum. Controleer dat voordat je het opnieuw plaatst.",
+  "post_publish_failed": "Dit bericht kon niet worden geplaatst.",
+  "post_retry_browser": "In deze browser kun je het niet veilig opnieuw proberen. Kopieer je bericht voordat je het verwijdert.",
+  "post_retry_unavailable": "Het oorspronkelijke bericht of de postsleutel kon niet worden geverifieerd. Kopieer je bericht voordat je het verwijdert.",
+  "retry_publish": "Opnieuw plaatsen"
 }

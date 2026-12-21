@@ -629,5 +629,11 @@
   "manage_on_forge": "Collega le mie board a Forge RPC",
   "create_board_defaults_tip_forge": "Nessun voto, i nuovi thread richiedono un'immagine, gli ID degli utenti cambiano a ogni thread, la modifica dei commenti è disattivata.",
   "verification": "Verifica",
-  "verification_unknown": "Non disponibile"
+  "verification_unknown": "Non disponibile",
+  "post_already_published": "La board ha accettato questo post.",
+  "post_delivery_unknown": "Questo post potrebbe essere già sulla board. Controlla prima di pubblicarlo di nuovo.",
+  "post_publish_failed": "Non è stato possibile pubblicare questo post.",
+  "post_retry_browser": "Con questo browser non è possibile riprovare in sicurezza. Copia il post prima di eliminarlo.",
+  "post_retry_unavailable": "Non è stato possibile verificare il post originale o la chiave di pubblicazione. Copia il post prima di eliminarlo.",
+  "retry_publish": "Riprova a pubblicare"
 }
