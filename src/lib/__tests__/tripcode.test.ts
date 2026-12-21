@@ -114,6 +114,29 @@ describe('tripcode proofs', () => {
     expect(verify(displayName, { ...fields, content: 'desu yes' })).toBeDefined();
   });
 
+  it('keeps the trip when the board filters the link and an indexed gallery URL', async () => {
+    const challenges = [
+      {
+        publicOptions: {
+          'wordfilter/v1/rules': JSON.stringify([{ src: 'old', dst: 'new' }]),
+          'wordfilter/v1/fieldNames': JSON.stringify(['comment.link', 'comment.gallery.1.url']),
+        },
+      },
+    ];
+    const publishOptions = { link: 'https://example.com/old.png', gallery: [{ url: 'https://example.com/old-a.png' }, { url: 'https://example.com/old-b.png' }] };
+    const { displayName, timestamp } = await createTripcodePublishOptions({
+      publishOptions,
+      secret: { normal: 'pw' },
+      community: { publicKey: BOARD_KEY, challenges },
+      applyWordfilters,
+    });
+    const published = applyWordfilters('comment', { ...publishOptions, author: { displayName }, timestamp }, challenges);
+    const source = getTripcodeCommentSource(published)!;
+    expect(source.fields.link).toBe('https://example.com/new.png');
+    expect(source.fields.galleryUrls).toEqual(['https://example.com/old-a.png', 'https://example.com/new-b.png']);
+    expect(verify(published.author.displayName, { ...source.fields, communityPublicKey: BOARD_KEY })).toBeDefined();
+  });
+
   it('picks another nonce when the wordfilter would rewrite the proof, and fails when no nonce avoids it', async () => {
     const unfiltered = await createTripcodeDisplayName({ name: 'Anon', secret: { normal: 'pw' }, fields });
     const signature = parseTripcodeProof(unfiltered)?.entries[0].signature as string;
