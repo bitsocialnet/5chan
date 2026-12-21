@@ -13,9 +13,10 @@ import usePublishAuthorDomainGuard, { getPublishAuthorDomainErrorMessage } from 
 import usePendingPublishRequest from './use-pending-publish-request';
 import useSignTripcode from './use-sign-tripcode';
 import useTripcodeRepublish from './use-tripcode-republish';
-import { accountsStore } from '../lib/bitsocial-internals/stores';
+import { accountsStore, communitiesStore } from '../lib/bitsocial-internals/stores';
 import { applyCommunityWordfilters } from '../lib/bitsocial-internals/utils';
-import { getCurrentCommunity } from './use-stable-community';
+import { getPublicationCommunity } from './use-stable-community';
+import { getCommunityIdentifier } from './use-community-identifiers';
 import { onFinalPublishError } from '../lib/utils/publish-error-utils';
 import { hasTripcodeProof, type TripcodeSecret } from '../lib/utils/tripcode-utils';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
@@ -31,14 +32,37 @@ type UsePublishReplyOptions = {
 // Hooks 0.11 applies board filters to configured CIDs too. Check the loaded rules at handoff,
 // even for replies without a tripcode. A filter that cannot finish must not redirect a reply.
 const keepsReplyDestination = ({ communityAddress, parentCid, postCid }: { communityAddress?: string; parentCid?: string; postCid?: string }) => {
-  const community = getCurrentCommunity(communityAddress) as { challenges?: unknown } | undefined;
-  if (!Array.isArray(community?.challenges)) return true;
+  const community = getPublicationCommunity(communityAddress);
+  if (!community) return false;
+  if (!Array.isArray(community.challenges)) return true;
   try {
     const filtered = applyCommunityWordfilters('comment', { parentCid, postCid }, community.challenges);
     return filtered.parentCid === parentCid && filtered.postCid === postCid;
   } catch {
     return false;
   }
+};
+
+// Join the board view's load. Starting updates may resolve before the first record arrives.
+let boardWaitId = 0;
+const waitForReplyBoard = async (address: string, identifier: ReturnType<typeof getCommunityIdentifier>, account: ReturnType<typeof useAccount>, signal: AbortSignal) => {
+  const subscriber = `reply-${++boardWaitId}`;
+  const { startCommunityAutoUpdate, stopCommunityAutoUpdate } = communitiesStore.getState();
+  await new Promise<void>((resolve) => {
+    const finish = () => {
+      clearTimeout(timeout);
+      unsubscribe();
+      signal.removeEventListener('abort', finish);
+      resolve();
+    };
+    const timeout = setTimeout(finish, 30_000);
+    const unsubscribe = communitiesStore.subscribe(() => {
+      if (getPublicationCommunity(address)) finish();
+    });
+    signal.addEventListener('abort', finish);
+    void startCommunityAutoUpdate(identifier, subscriber, account).catch(finish);
+  });
+  void stopCommunityAutoUpdate(identifier, subscriber);
 };
 
 const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOption }: UsePublishReplyOptions) => {
@@ -85,6 +109,7 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
         accountId: string | undefined;
         options: typeof publishCommentOptions;
         tripcodeSecret?: TripcodeSecret;
+        boardWait?: AbortController;
         getBoardError?: () => string | undefined;
       }
     | undefined
@@ -94,6 +119,7 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      preparingRef.current?.boardWait?.abort();
       if (preparingRef.current) finishPendingPublishRequest(preparingRef.current.id);
       preparingRef.current = undefined;
     };
@@ -297,8 +323,22 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
         return;
       }
 
-      // A tripcode's proof signs the reply's final options, so it is added last, just before the publish.
       const publishWhenSigned = async () => {
+        const address = request.options?.communityAddress;
+        if (address && !getPublicationCommunity(address)) {
+          request.boardWait = new AbortController();
+          await waitForReplyBoard(address, getCommunityIdentifier(address, directories), account, request.boardWait.signal);
+          delete request.boardWait;
+          if (dropChangedDraft()) return;
+          if (!getPublicationCommunity(address)) {
+            analyticsAttempt?.finish('post_validation_failed');
+            setPublishReplyError(t('post_publish_failed'));
+            finishPendingPublishRequest(requestId);
+            return;
+          }
+        }
+
+        // Sign only once the board rules and draft are ready. Check both again at dispatch.
         if (tripcodeSecret) {
           try {
             const signed = await signTripcode({

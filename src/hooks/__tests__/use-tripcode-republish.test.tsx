@@ -14,7 +14,14 @@ const BOARD_KEY = '12D3KooWBoardPublicKeyForTripcodeTests';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../lib/bitsocial-internals/stores', () => ({
-  communitiesStore: { getState: () => ({ communities: { 'board.bso': { address: 'board.bso', publicKey: '12D3KooWBoardPublicKeyForTripcodeTests' } } }) },
+  communitiesStore: {
+    getState: () => ({
+      communities: {
+        'board.bso': { address: 'board.bso', publicKey: BOARD_KEY, updatedAt: 1 },
+        'loading.bso': { address: 'loading.bso', publicKey: BOARD_KEY },
+      },
+    }),
+  },
 }));
 
 const secret = { normal: 'hunter2' };
@@ -115,11 +122,10 @@ describe('useTripcodeRepublish', () => {
     expect(latestRepublished.author.displayName).not.toBe(latest.author.displayName);
   });
 
-  it('rejects, rather than republishing the old proof, when the proof cannot be signed again', async () => {
+  it.each(['gone.bso', 'loading.bso'])('rejects a stale proof when %s has no loaded settings', async (communityAddress) => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const published = await signFirstPublish();
-    // A board the client no longer has loaded cannot be signed for.
-    const options = { ...published, communityAddress: 'gone.bso', timestamp: 1_800_000_060 };
+    const options = { ...published, communityAddress, timestamp: 1_800_000_060 };
     tripcodeRepublish.keepTripcode({ displayName: published.author.displayName, secret, name: 'Anon' });
 
     await expect(tripcodeRepublish.onBeforeRepublish(options)).rejects.toThrow('error: tripcode_sign_failed');

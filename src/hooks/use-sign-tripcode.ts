@@ -2,16 +2,14 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { applyCommunityWordfilters } from '../lib/bitsocial-internals/utils';
 import type { TripcodeSecret } from '../lib/utils/tripcode-utils';
-import { getCurrentCommunity } from './use-stable-community';
+import { getPublicationCommunity } from './use-stable-community';
 
 type TripcodePublishOptions = Parameters<typeof import('../lib/tripcode-crypto').createTripcodePublishOptions>[0]['publishOptions'];
 
 const MAX_SIGNING_ATTEMPTS = 3;
 
-const readBoard = (address?: string) => getCurrentCommunity(address) as { publicKey?: unknown; challenges?: unknown } | undefined;
-
 // A refresh can replace the challenge array or rotate a captcha without changing the proof.
-const signingRules = (board: ReturnType<typeof readBoard>) => {
+const signingRules = (board: ReturnType<typeof getPublicationCommunity>) => {
   const filters = [];
   for (const challenge of Array.isArray(board?.challenges) ? board.challenges : []) {
     const options = challenge?.publicOptions;
@@ -22,7 +20,7 @@ const signingRules = (board: ReturnType<typeof readBoard>) => {
 };
 
 // The queued check only needs public inputs, never the draft or the tripcode password.
-const boardCheck = (address: string | undefined, rules: string, error: string) => () => (signingRules(readBoard(address)) === rules ? undefined : error);
+const boardCheck = (address: string | undefined, rules: string, error: string) => () => (signingRules(getPublicationCommunity(address)) === rules ? undefined : error);
 
 interface SignTripcodeOptions<T extends TripcodePublishOptions> {
   secret: TripcodeSecret;
@@ -53,7 +51,7 @@ const useSignTripcode = () => {
           const options = readOptions();
           if (!options || !isActive()) return false;
           const { communityAddress } = options;
-          const community = readBoard(communityAddress);
+          const community = getPublicationCommunity(communityAddress);
           const getBoardError = boardCheck(communityAddress, signingRules(community), t('tripcode_sign_failed'));
           const signed = await createTripcodePublishOptions({ publishOptions: options, secret, community, applyWordfilters: applyCommunityWordfilters });
           if (!isActive()) return false;

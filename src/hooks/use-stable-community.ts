@@ -82,6 +82,18 @@ const isCommunityEqual = (prev: any, next: any): boolean => {
 // For an event handler that must see a community as it is when the handler runs, not as it was rendered.
 export const getCurrentCommunity = (communityAddress: string | undefined) => getCommunityByAddress(useCommunitiesStore.getState().communities, communityAddress);
 
+// Match the record hooks 0.11 uses for publication. An address-keyed placeholder can
+// precede a loaded record keyed by public key. Updated boards may have no challenges.
+export const getPublicationCommunity = (address?: string) => {
+  if (!address) return;
+  return Object.values(useCommunitiesStore.getState().communities).find(
+    (community) =>
+      community &&
+      (typeof community.updatedAt === 'number' || Object.hasOwn(community, 'challenges')) &&
+      [community.address, community.name, community.publicKey].includes(address),
+  );
+};
+
 export const useStableCommunity = (communityAddress: string | undefined) => {
   const community = useCommunitiesStore((state) => {
     return getCommunityByAddress(state.communities, communityAddress) as Community | undefined;

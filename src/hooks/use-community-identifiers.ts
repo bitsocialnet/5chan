@@ -6,7 +6,7 @@ import { getSpecialBoardByAddress } from '../lib/special-boards';
 
 const isLikelyCommunityName = (value: string) => value.includes('.');
 
-const getCommunityIdentifier = (communityAddress: string | undefined, directories: DirectoryCommunity[]): CommunityIdentifier | undefined => {
+export const getCommunityIdentifier = (communityAddress: string | undefined, directories: DirectoryCommunity[]): CommunityIdentifier | undefined => {
   if (!communityAddress) {
     return undefined;
   }
