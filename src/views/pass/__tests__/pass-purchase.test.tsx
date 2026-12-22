@@ -149,7 +149,7 @@ describe('PassPurchase', () => {
     await render(loadedState({ purchase: { status: 'pending', step: 'mining', hash: HASH } }));
     expect(container.querySelector<HTMLAnchorElement>('[role="status"] a')?.href).toBe(transactionUrl);
 
-    await render(loadedState({ purchase: { status: 'submitted', hash: HASH, holder: HOLDER } }));
+    await render(loadedState({ purchase: { status: 'submitted', hash: HASH, holder: HOLDER, expiryBefore: 0 } }));
     expect(container.querySelector<HTMLAnchorElement>('[role="alert"] a')?.href).toBe(transactionUrl);
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(strings.pass_buy_unconfirmed);
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);

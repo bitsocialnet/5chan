@@ -73,9 +73,13 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
     throw new Error(`unexpected read ${functionName}`);
   });
   const waitForTransactionReceipt = vi.fn(async () => ({ status: 'success', transactionHash: HASH, logs: [purchasedLog()], ...receipt }));
+  // Not included yet when the payment has just been sent, unless a test says otherwise.
+  const getTransactionReceipt = vi.fn(async () => {
+    throw new Error('The transaction receipt could not be found');
+  });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
-    client: { readContract, simulateContract, waitForTransactionReceipt } as unknown as PublicClient,
+    client: { readContract, simulateContract, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
     readContract,
     simulateContract,
     waitForTransactionReceipt,
@@ -224,9 +228,38 @@ describe('purchasePass', () => {
     waitForTransactionReceipt.mockRejectedValueOnce(new Error('Timed out while waiting for transaction'));
     const onSent = vi.fn();
     await expect(purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client, onSent })).rejects.toThrow('Timed out');
-    expect(onSent).toHaveBeenCalledWith(HASH);
+    const payment = { hash: HASH, holder: HOLDER, expiryBefore: 0 } as const;
+    expect(onSent).toHaveBeenCalledWith(payment);
 
-    expect(await confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, client })).toBe(HASH);
+    expect(await confirmPassPurchase({ deployment, client, ...payment })).toBe(HASH);
+  });
+
+  it("records the expiry of the holder's pass from before a renewal", async () => {
+    const onSent = vi.fn();
+    const { client } = createClient({ tokenId: BigInt(7), expiresAt: BigInt(1_900_000_000) });
+    await purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client, onSent });
+    expect(onSent).toHaveBeenCalledWith({ hash: HASH, holder: HOLDER, expiryBefore: 1_900_000_000 });
+  });
+
+  // viem finds a replacement only when it is included during the wait, so the hash alone times out on every check.
+  it('confirms a payment whose replacement was included before the check started', async () => {
+    const { client, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_900_000_000) });
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    for (const expiryBefore of [0, 1_800_000_000]) {
+      expect(await confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore, client })).toBeUndefined();
+    }
+    expect(waitForTransactionReceipt).not.toHaveBeenCalled();
+    // The pass the holder already had is no sign of a payment.
+    await expect(confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 1_900_000_000, client })).rejects.toThrow('Timed out');
+  });
+
+  it('confirms a payment whose replacement the wait missed', async () => {
+    const { client, readContract, waitForTransactionReceipt } = createClient();
+    waitForTransactionReceipt.mockImplementationOnce(async () => {
+      readContract.mockResolvedValue(BigInt(1_900_000_000));
+      throw new Error('Timed out while waiting for transaction');
+    });
+    expect(await confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).toBeUndefined();
   });
 
   // viem resolves with the receipt of whatever transaction took the payment's place in the wallet's queue.

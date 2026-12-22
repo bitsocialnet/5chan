@@ -232,7 +232,7 @@ describe('usePassPurchase', () => {
 
   describe('once the wallet has sent the payment', () => {
     const sendWithoutConfirmation = async ({ holder, onSent }: PurchaseOptions) => {
-      onSent!(HASH);
+      onSent!({ hash: HASH, holder, expiryBefore: holders.has(holder) ? EXPIRES_AT : 0 });
       // Mined only after the wait gave up.
       holders.add(holder);
       throw new Error('Timed out while waiting for transaction');
@@ -260,7 +260,7 @@ describe('usePassPurchase', () => {
 
       const [holder] = paidHolders();
       await act(() => state.checkPayment());
-      expect(contractMocks.confirmPassPurchase).toHaveBeenCalledWith({ deployment, holder, hash: HASH });
+      expect(contractMocks.confirmPassPurchase).toHaveBeenCalledWith({ deployment, holder, hash: HASH, expiryBefore: 0 });
       expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
       expect(state.pass?.expiresAt).toBe(EXPIRES_AT);
       expect(accountState.account.author.wallets.eth.address).toBe(holder);

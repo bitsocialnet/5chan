@@ -16,6 +16,7 @@ import {
   type PublicClient,
 } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
+import type { PassPayment } from './pass-code';
 import { PASS_DEPLOYMENT_ID } from './pass-deployment-id';
 
 /** Where the 5chan Pass (a MintPass contract, https://github.com/bitsocialnet/mintpass) is on sale. */
@@ -224,18 +225,40 @@ interface PurchasePassOptions {
   client?: PublicClient;
   onStep?: (step: PassPurchaseStep) => void;
   /** The wallet has sent the payment: whatever fails after this, it can still be included. */
-  onSent?: (hash: Hex) => void;
+  onSent?: (payment: PassPayment) => void;
 }
 
-/** Wait for a payment the wallet has sent. Resolves with the hash that paid once `holder` has been issued its pass. */
+type SentPassPurchase = Pick<PurchasePassOptions, 'deployment' | 'client'> & PassPayment;
+
+/** Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. */
+export const hasPassPaymentLanded = async ({ deployment, holder, expiryBefore, client }: SentPassPurchase): Promise<boolean> =>
+  ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
+
+/**
+ * Wait for a payment the wallet has sent. Resolves once `holder` has been issued its pass, with the hash that paid,
+ * or without one when only the pass itself shows that the payment landed.
+ */
 export const confirmPassPurchase = async ({
   deployment,
   holder,
   hash,
+  expiryBefore,
   client = getPassPublicClient(deployment),
-}: Pick<PurchasePassOptions, 'deployment' | 'holder' | 'client'> & { hash: Hex }): Promise<Hex> => {
-  // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
-  const receipt = await client.waitForTransactionReceipt({ hash });
+}: SentPassPurchase): Promise<Hex | undefined> => {
+  // A payment sped up in the wallet lands under another hash. The wait finds that one only when it is included during
+  // the wait itself, so a check that starts later would never end without a look at the pass.
+  const hasLanded = () => hasPassPaymentLanded({ deployment, holder, hash, expiryBefore, client }).catch(() => false);
+  let receipt = await client.getTransactionReceipt({ hash }).catch(() => undefined);
+  if (!receipt) {
+    if (await hasLanded()) return undefined;
+    try {
+      // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
+      receipt = await client.waitForTransactionReceipt({ hash });
+    } catch (error) {
+      if (await hasLanded()) return undefined;
+      throw error;
+    }
+  }
   if (receipt.status !== 'success') throw new PassPurchaseRevertedError(receipt.transactionHash);
   const isPaid = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).some(
     (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
@@ -245,8 +268,7 @@ export const confirmPassPurchase = async ({
 };
 
 /**
- * Buy or renew a pass for `holder`, paid by the browser wallet. Resolves once the transaction is included, with the
- * hash that paid; the wallet is asked to switch to the pass's chain first.
+ * Buy or renew a pass for `holder`, paid by the browser wallet. Resolves as confirmPassPurchase does; the wallet is asked to switch to the pass's chain first.
  */
 export const purchasePass = async ({
   deployment,
@@ -256,7 +278,7 @@ export const purchasePass = async ({
   client = getPassPublicClient(deployment),
   onStep,
   onSent,
-}: PurchasePassOptions): Promise<Hex> => {
+}: PurchasePassOptions): Promise<Hex | undefined> => {
   if (!provider) throw new PassWalletMissingError();
   const wallet = createWalletClient({ chain: deployment.chain, transport: custom(provider) });
 
@@ -274,7 +296,10 @@ export const purchasePass = async ({
   }
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
-  const quoteWei = await client.readContract({ address: deployment.address, abi: passAbi, functionName: 'quote', args: [BigInt(planId)] });
+  const [quoteWei, expiryBefore = 0] = await Promise.all([
+    client.readContract({ address: deployment.address, abi: passAbi, functionName: 'quote', args: [BigInt(planId)] }),
+    readPassExpiry(deployment, holder, client),
+  ]);
   const purchase = {
     account: payer,
     address: deployment.address,
@@ -289,8 +314,9 @@ export const purchasePass = async ({
   const hash = await wallet.writeContract(purchase);
 
   onStep?.('mining');
-  onSent?.(hash);
-  return confirmPassPurchase({ deployment, holder, hash, client });
+  const payment: PassPayment = { hash, holder, expiryBefore };
+  onSent?.(payment);
+  return confirmPassPurchase({ deployment, client, ...payment });
 };
 
 export const getPassTransactionUrl = (deployment: PassDeployment, hash: Hex): string | undefined => {

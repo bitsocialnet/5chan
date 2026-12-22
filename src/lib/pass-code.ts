@@ -103,6 +103,8 @@ export interface PassPayment {
   hash: Hex;
   /** Who the pass is issued to. */
   holder: Address;
+  /** When the holder's pass expired just before the payment, in unix seconds; 0 without a pass. A later expiry means that the payment landed. */
+  expiryBefore: number;
 }
 
 interface PaymentTarget {
@@ -117,12 +119,14 @@ export const readPassPayment = (deployment: PaymentTarget | undefined, accountId
   deployment && accountId ? readStorage(getPaymentKey(deployment, accountId)) : '';
 
 export const parsePassPayment = (stored: string): PassPayment | undefined => {
-  const [hash, holder] = stored.split(':');
-  return hash && holder && isHash(hash) && isAddress(holder) ? { hash, holder } : undefined;
+  const [hash, holder, expiryBefore] = stored.split(':');
+  return hash && holder && expiryBefore && isHash(hash) && isAddress(holder) && /^\d+$/.test(expiryBefore)
+    ? { hash, holder, expiryBefore: Number(expiryBefore) }
+    : undefined;
 };
 
-export const storePassPayment = (deployment: PaymentTarget, accountId: string, { hash, holder }: PassPayment): void => {
-  localStorage.setItem(getPaymentKey(deployment, accountId), `${hash}:${holder}`);
+export const storePassPayment = (deployment: PaymentTarget, accountId: string, { hash, holder, expiryBefore }: PassPayment): void => {
+  localStorage.setItem(getPaymentKey(deployment, accountId), `${hash}:${holder}:${expiryBefore}`);
   notify();
 };
 

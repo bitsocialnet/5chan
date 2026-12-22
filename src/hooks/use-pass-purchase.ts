@@ -25,7 +25,8 @@ export type PassPurchaseStatus =
   | { status: 'pending'; step: PassPurchaseStep; hash?: Hex }
   /** Sent, but not confirmed: it can still be included, so it is neither a purchase nor a failure. */
   | ({ status: 'submitted' } & PassPayment)
-  | { status: 'purchased'; hash: Hex }
+  /** Without a `hash` when the payment landed under one this device never saw. */
+  | { status: 'purchased'; hash?: Hex }
   | { status: 'no-wallet' }
   | { status: 'rejected' }
   | { status: 'failed'; error: Error };
@@ -59,8 +60,8 @@ interface PaymentRun {
 const settlePayment = async (
   { deployment, accountId }: PaymentRun,
   holder: Address,
-  confirmation: Promise<Hex>,
-  sent: () => Hex | undefined,
+  confirmation: Promise<Hex | undefined>,
+  sent: () => PassPayment | undefined,
 ): Promise<PassPurchaseStatus> => {
   try {
     const hash = await confirmation;
@@ -68,13 +69,13 @@ const settlePayment = async (
     removePassPayment(deployment, accountId);
     return { status: 'purchased', hash };
   } catch (error) {
-    const hash = sent();
+    const payment = sent();
     const isCancelled = error instanceof PassPurchaseCancelledError;
-    if (hash && !isCancelled && !(error instanceof PassPurchaseRevertedError)) {
-      console.warn('Could not confirm the 5chan Pass payment', hash, error);
-      return { status: 'submitted', hash, holder };
+    if (payment && !isCancelled && !(error instanceof PassPurchaseRevertedError)) {
+      console.warn('Could not confirm the 5chan Pass payment', payment.hash, error);
+      return { status: 'submitted', ...payment };
     }
-    if (hash) removePassPayment(deployment, accountId);
+    if (payment) removePassPayment(deployment, accountId);
     if (isCancelled || isUserRejection(error)) return { status: 'rejected' };
     if (error instanceof PassWalletMissingError) return { status: 'no-wallet' };
     console.error('Failed to purchase a 5chan Pass', error);
@@ -85,7 +86,7 @@ const settlePayment = async (
 const payForPass = async (run: PaymentRun, planId: number): Promise<PassPurchaseStatus> => {
   const { deployment, accountId, onStatus } = run;
   if (!getInjectedWallet()) return { status: 'no-wallet' };
-  let sentHash: Hex | undefined;
+  let sentPayment: PassPayment | undefined;
   let holder: Address;
   try {
     // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
@@ -98,13 +99,13 @@ const payForPass = async (run: PaymentRun, planId: number): Promise<PassPurchase
     holder,
     planId,
     onStep: (step) => onStatus({ status: 'pending', step }),
-    onSent: (hash) => {
-      sentHash = hash;
-      onStatus({ status: 'pending', step: 'mining', hash });
-      storePassPayment(deployment, accountId, { hash, holder });
+    onSent: (payment) => {
+      sentPayment = payment;
+      onStatus({ status: 'pending', step: 'mining', hash: payment.hash });
+      storePassPayment(deployment, accountId, payment);
     },
   });
-  return settlePayment(run, holder, confirmation, () => sentHash);
+  return settlePayment(run, holder, confirmation, () => sentPayment);
 };
 
 /** Reads what the pass contract sells and what this account holds, and pays for a plan with the browser wallet. */
@@ -163,11 +164,11 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   const checkPayment = async () => {
     if (!deployment || purchase.status !== 'submitted') return;
-    const { hash, holder: paidHolder } = purchase;
-    await run((options) => settlePayment(options, paidHolder, confirmPassPurchase({ deployment, holder: paidHolder, hash }), () => hash), {
+    const { status: _status, ...sentPayment } = purchase;
+    await run((options) => settlePayment(options, sentPayment.holder, confirmPassPurchase({ deployment, ...sentPayment }), () => sentPayment), {
       status: 'pending',
       step: 'mining',
-      hash,
+      hash: sentPayment.hash,
     });
   };
 
