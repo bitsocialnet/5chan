@@ -120,6 +120,7 @@ describe('Pass', () => {
     for (const claim of ['It is not available yet', 'no live purchase', 'nothing to buy', 'has not launched yet']) expect(container.textContent).not.toContain(claim);
     for (const claim of ['upcoming', 'When it launches', 'When 5chan Pass launches', 'when it becomes available', 'planned pricing model'])
       expect(container.textContent).not.toContain(claim);
+    for (const claim of ['is planned as', 'will be able to', 'the current plan']) expect(container.textContent).not.toContain(claim);
     // Both plans: a 3-year pass is still valid after its first year.
     expect(container.textContent).not.toContain('older than one year');
     expect(container.textContent).toContain('a purchase adds 1 year or 3 years');
