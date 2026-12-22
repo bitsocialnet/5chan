@@ -7,7 +7,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
-import { getPassCodePrivateKey, getStoredPassCode, removeStoredPassCode, storePassCode, type PassCode, type PassPayment } from '../../lib/pass-code';
+import { getPassCodePrivateKey, getStoredPassCode, removeStoredPassCode, storePassCode, storePassPayment, type PassCode, type PassPayment } from '../../lib/pass-code';
 import { PassPurchaseCancelledError, PassPurchaseRevertedError, type PassDeployment, type purchasePass } from '../../lib/pass-contract';
 import { usePassPurchase, type PassPurchaseState } from '../use-pass-purchase';
 
@@ -327,6 +327,17 @@ describe('usePassPurchase', () => {
       // That payment is settled, so the next one is a renewal.
       await act(() => state.buy(0));
       expect(paidHolders()).toEqual([holder, holder]);
+    });
+
+    it('does not write over a payment that another tab sent while this one was being given up on', async () => {
+      const [holder] = paidHolders();
+      const newerHash = `0x${'cd'.repeat(32)}` as const;
+      contractMocks.hasPassPaymentLanded.mockImplementationOnce(async () => {
+        storePassPayment(deployment, 'device', { hash: newerHash, holder, expiryBefore: EXPIRES_AT });
+        return false;
+      });
+      await act(() => state.forgetPayment());
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: newerHash });
     });
 
     it('is not locked for good when the record of a settled payment cannot be removed', async () => {

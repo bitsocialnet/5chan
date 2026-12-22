@@ -92,7 +92,9 @@ const giveUpPayment = async (run: PaymentRun, payment: PassPayment): Promise<Pas
   try {
     const landed = await settleLandedPayment(run, payment);
     if (landed) return landed;
-    storePassPayment(run.deployment, run.accountId, { ...payment, isGivenUp: true });
+    // Another tab can have sent the next payment during that check, and its record must stay.
+    const stored = parsePassPayment(readPassPayment(run.deployment, run.accountId));
+    if (!stored || stored.hash === payment.hash) storePassPayment(run.deployment, run.accountId, { ...payment, isGivenUp: true });
     return { status: 'idle' };
   } catch (error) {
     // Not known to be unpaid, so there is still no second payment.
