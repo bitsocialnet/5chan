@@ -377,8 +377,8 @@ const FAQ_SECTIONS: FAQSection[] = [
             <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' {...externalLinkProps}>
               5chan-directories folder
             </a>{' '}
-            with the board title, address, and NSFW status. Current expectations include high uptime, active use, relevant topic fit, and responsible moderation. Future
-            directory voting is planned for 5chan Pass holders.
+            with the board title, address, and NSFW status. Current expectations include high uptime, active use, relevant topic fit, and responsible moderation.{' '}
+            <Link to='/pass'>5chan Pass</Link> holders can also submit boards and vote for them on each directory's page, which is ordered by votes.
           </>
         ),
       },
