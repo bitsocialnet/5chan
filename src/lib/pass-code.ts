@@ -105,6 +105,8 @@ export interface PassPayment {
   holder: Address;
   /** When the holder's pass expired just before the payment, in unix seconds; 0 without a pass. A later expiry means that the payment landed. */
   expiryBefore: number;
+  /** The buyer said that it will never be included. Kept, because it can still land before they pay again. */
+  isGivenUp?: boolean;
 }
 
 interface PaymentTarget {
@@ -119,14 +121,14 @@ export const readPassPayment = (deployment: PaymentTarget | undefined, accountId
   deployment && accountId ? readStorage(getPaymentKey(deployment, accountId)) : '';
 
 export const parsePassPayment = (stored: string): PassPayment | undefined => {
-  const [hash, holder, expiryBefore] = stored.split(':');
+  const [hash, holder, expiryBefore, givenUp] = stored.split(':');
   return hash && holder && expiryBefore && isHash(hash) && isAddress(holder) && /^\d+$/.test(expiryBefore)
-    ? { hash, holder, expiryBefore: Number(expiryBefore) }
+    ? { hash, holder, expiryBefore: Number(expiryBefore), ...(givenUp && { isGivenUp: true }) }
     : undefined;
 };
 
-export const storePassPayment = (deployment: PaymentTarget, accountId: string, { hash, holder, expiryBefore }: PassPayment): void => {
-  localStorage.setItem(getPaymentKey(deployment, accountId), `${hash}:${holder}:${expiryBefore}`);
+export const storePassPayment = (deployment: PaymentTarget, accountId: string, { hash, holder, expiryBefore, isGivenUp }: PassPayment): void => {
+  localStorage.setItem(getPaymentKey(deployment, accountId), `${hash}:${holder}:${expiryBefore}${isGivenUp ? ':given-up' : ''}`);
   notify();
 };
 

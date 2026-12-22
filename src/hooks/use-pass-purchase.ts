@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
-import { readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
+import { parsePassPayment, readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
 import { authorizePaidPass, preparePassCode } from '../lib/posting-pass';
 import {
   confirmPassPurchase,
   getInjectedWallet,
+  hasPassPaymentLanded,
   isUserRejection,
   PassPurchaseCancelledError,
   PassPurchaseRevertedError,
@@ -44,8 +45,8 @@ export interface PassPurchaseState {
   buy: (planId: number) => Promise<void>;
   /** Looks again for a submitted payment. */
   checkPayment: () => Promise<void>;
-  /** Drops a submitted payment that the buyer knows will never be included, so that they can pay again. */
-  forgetPayment: () => void;
+  /** Gives up on a submitted payment that the buyer says will never be included, so that they can pay again unless their pass shows that it was. */
+  forgetPayment: () => Promise<void>;
 }
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
@@ -83,8 +84,27 @@ const settlePayment = async (
   }
 };
 
-const payForPass = async (run: PaymentRun, planId: number): Promise<PassPurchaseStatus> => {
+/** Ends a payment that its holder's pass shows to have landed; undefined when the pass does not. Throws when it cannot be read. */
+const settleLandedPayment = async (run: PaymentRun, payment: PassPayment): Promise<PassPurchaseStatus | undefined> =>
+  (await hasPassPaymentLanded({ deployment: run.deployment, ...payment })) ? settlePayment(run, payment.holder, Promise.resolve(undefined), () => payment) : undefined;
+
+const giveUpPayment = async (run: PaymentRun, payment: PassPayment): Promise<PassPurchaseStatus> => {
+  try {
+    const landed = await settleLandedPayment(run, payment);
+    if (landed) return landed;
+    storePassPayment(run.deployment, run.accountId, { ...payment, isGivenUp: true });
+    return { status: 'idle' };
+  } catch (error) {
+    // Not known to be unpaid, so there is still no second payment.
+    console.warn('Could not give up on the 5chan Pass payment', payment.hash, error);
+    return { status: 'submitted', ...payment };
+  }
+};
+
+const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment | undefined): Promise<PassPurchaseStatus> => {
   const { deployment, accountId, onStatus } = run;
+  const landed = givenUp && (await settleLandedPayment(run, givenUp));
+  if (landed) return landed;
   if (!getInjectedWallet()) return { status: 'no-wallet' };
   let sentPayment: PassPayment | undefined;
   let holder: Address;
@@ -139,7 +159,7 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   // A payment sent before a reload, or by another tab, is still to be confirmed.
   const payment = useStoredPassPayment(deployment, account?.id);
-  const purchase: PassPurchaseStatus = payment && progress.status !== 'pending' ? { status: 'submitted', ...payment } : progress;
+  const purchase: PassPurchaseStatus = payment && !payment.isGivenUp && progress.status !== 'pending' ? { status: 'submitted', ...payment } : progress;
 
   // The status only blocks a second click once it has rendered, so a double click needs a lock of its own.
   const isPaying = useRef(false);
@@ -158,8 +178,9 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   };
 
   const buy = async (planId: number) => {
-    if (readPassPayment(deployment, account?.id)) return;
-    await run((options) => payForPass(options, planId), { status: 'pending', step: 'connecting' });
+    const sent = parsePassPayment(readPassPayment(deployment, account?.id));
+    if (sent && !sent.isGivenUp) return;
+    await run((options) => payForPass(options, planId, sent), { status: 'pending', step: 'connecting' });
   };
 
   const checkPayment = async () => {
@@ -172,9 +193,10 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
     });
   };
 
-  const forgetPayment = () => {
-    if (deployment && account?.id) removePassPayment(deployment, account.id);
-    setProgress({ status: 'idle' });
+  const forgetPayment = async () => {
+    if (purchase.status !== 'submitted') return;
+    const { status: _status, ...sentPayment } = purchase;
+    await run((options) => giveUpPayment(options, sentPayment), { status: 'pending', step: 'mining', hash: sentPayment.hash });
   };
 
   // Before a payment, or once it is known not to have happened, they hold nothing and there is nothing to save.

@@ -7,7 +7,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
-import { getPassCodePrivateKey, getStoredPassCode, removeStoredPassCode, storePassCode, type PassCode } from '../../lib/pass-code';
+import { getPassCodePrivateKey, getStoredPassCode, removeStoredPassCode, storePassCode, type PassCode, type PassPayment } from '../../lib/pass-code';
 import { PassPurchaseCancelledError, PassPurchaseRevertedError, type PassDeployment, type purchasePass } from '../../lib/pass-contract';
 import { usePassPurchase, type PassPurchaseState } from '../use-pass-purchase';
 
@@ -51,7 +51,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
   };
 });
 vi.mock('../../lib/bitsocial-internals/stores', () => ({ accountsStore: { getState: () => ({ accounts: { device: accountState.account } }) } }));
-const contractMocks = vi.hoisted(() => ({ purchasePass: vi.fn(), confirmPassPurchase: vi.fn(), readPassState: vi.fn() }));
+const contractMocks = vi.hoisted(() => ({ purchasePass: vi.fn(), confirmPassPurchase: vi.fn(), hasPassPaymentLanded: vi.fn(), readPassState: vi.fn() }));
 vi.mock('../../lib/pass-contract', async (importActual) => ({ ...(await importActual<typeof import('../../lib/pass-contract')>()), ...contractMocks }));
 
 let root: Root;
@@ -89,6 +89,7 @@ describe('usePassPurchase', () => {
       plans: [{ id: 0, durationSeconds: 1, priceUsdCents: 1, quoteWei: BigInt(1) }],
       expiresAt: holder && holders.has(holder) ? EXPIRES_AT : undefined,
     }));
+    contractMocks.hasPassPaymentLanded.mockImplementation(async ({ holder, expiryBefore }: PassPayment) => (holders.has(holder) ? EXPIRES_AT : 0) > expiryBefore);
     contractMocks.purchasePass.mockImplementation(async ({ holder }: PurchaseOptions) => {
       holders.add(holder);
       return HASH;
@@ -289,6 +290,43 @@ describe('usePassPurchase', () => {
       await act(() => state.buy(0));
       expect(state.purchase.status).toBe('purchased');
       expect(new Set(paidHolders()).size).toBe(1);
+    });
+
+    it('does not let the buyer pay again when the pass shows that the payment landed', async () => {
+      const [holder] = paidHolders();
+      await act(() => state.forgetPayment());
+      // No hash: what landed is not the transaction the wallet first sent.
+      expect(state.purchase).toEqual({ status: 'purchased', hash: undefined });
+      expect(state.pass?.expiresAt).toBe(EXPIRES_AT);
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+    });
+
+    it('keeps the payment while the contract cannot say whether it landed', async () => {
+      contractMocks.hasPassPaymentLanded.mockRejectedValueOnce(new Error('HTTP request failed'));
+      await act(() => state.forgetPayment());
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: HASH });
+      await act(() => state.buy(0));
+      expect(paidHolders()).toHaveLength(1);
+    });
+
+    it('takes no second payment when the one given up on lands before the buyer pays again', async () => {
+      const [holder] = paidHolders();
+      holders.delete(holder);
+      await act(() => state.forgetPayment());
+      expect(state.purchase).toEqual({ status: 'idle' });
+
+      await act(async () => root.unmount());
+      await mount();
+      expect(state.purchase).toEqual({ status: 'idle' });
+      holders.add(holder);
+      await act(() => state.buy(0));
+      expect(paidHolders()).toEqual([holder]);
+      expect(state.purchase).toEqual({ status: 'purchased', hash: undefined });
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+
+      // That payment is settled, so the next one is a renewal.
+      await act(() => state.buy(0));
+      expect(paidHolders()).toEqual([holder, holder]);
     });
 
     it('is not locked for good when the record of a settled payment cannot be removed', async () => {
