@@ -12,7 +12,7 @@ import useChallengesStore from '../stores/use-challenges-store';
 import usePublishAuthorDomainGuard, { getPublishAuthorDomainErrorMessage } from './use-publish-author-domain-guard';
 import usePendingPublishRequest from './use-pending-publish-request';
 import useSignTripcode from './use-sign-tripcode';
-import useTripcodeRepublish from './use-tripcode-republish';
+import useTripcodeRepublish, { getTripcodeValidator } from './use-tripcode-republish';
 import { accountsStore, communitiesStore } from '../lib/bitsocial-internals/stores';
 import { applyCommunityWordfilters } from '../lib/bitsocial-internals/utils';
 import { getPublicationCommunity } from './use-stable-community';
@@ -225,7 +225,9 @@ const usePublishReply = ({ cid, communityAddress, postCid, storeKey: storeKeyOpt
     () => ({
       ...mergedPublishOptions,
       // Only a reply with a proof is rebuilt before its republish; any other keeps the hooks' own republish.
-      ...(hasTripcodeProof(mergedPublishOptions?.author?.displayName) ? { onBeforeRepublish } : {}),
+      ...(hasTripcodeProof(mergedPublishOptions?.author?.displayName)
+        ? { onBeforeRepublish, validatePreparedComment: getTripcodeValidator(mergedPublishOptions?.author?.displayName) }
+        : {}),
       onError: onFinalPublishError((error: Error, publication?: Comment, info?: PublishErrorInfo) => {
         analyticsAttempt?.finish('post_publish_failed');
         forgetTripcode();

@@ -595,11 +595,12 @@ describe('usePublishReply', () => {
       author: { displayName: getProofName('1') },
       timestamp: 1_800_000_060,
     };
+    expect(callbacks.validatePreparedComment).toBeTypeOf('function');
     const republished = await callbacks.onBeforeRepublish(published);
 
     expect(testState.signTripcodeMock).toHaveBeenLastCalledWith(expect.objectContaining({ secret: { secure: 'hunter2' } }));
     expect(signedFrom[1]).toEqual({ ...published, author: { displayName: 'Anon' } });
-    expect(republished).toEqual({ ...published, author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
+    expect(republished).toEqual({ ...published, validatePreparedComment: expect.any(Function), author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
 
     await callbacks.onChallengeVerification({ challengeSuccess: true }, { author: { displayName: getProofName('2') } });
     await expect(callbacks.onBeforeRepublish(republished)).resolves.toBe(republished);
@@ -696,6 +697,7 @@ describe('usePublishReply', () => {
 
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
     expect(testState.lastPublishOptions).not.toHaveProperty('onBeforeRepublish');
+    expect(testState.lastPublishOptions).not.toHaveProperty('validatePreparedComment');
   });
 
   it('keeps a one-shot reply pending and ignores duplicate publish calls until it settles', async () => {

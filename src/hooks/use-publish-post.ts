@@ -6,7 +6,7 @@ import useChallengesStore from '../stores/use-challenges-store';
 import usePublishAuthorDomainGuard, { getPublishAuthorDomainErrorMessage } from './use-publish-author-domain-guard';
 import usePendingPublishRequest from './use-pending-publish-request';
 import useSignTripcode from './use-sign-tripcode';
-import useTripcodeRepublish from './use-tripcode-republish';
+import useTripcodeRepublish, { getTripcodeValidator } from './use-tripcode-republish';
 import { getDuplicateMediaChallengeError } from '../lib/utils/challenge-utils';
 import { onFinalPublishError } from '../lib/utils/publish-error-utils';
 import { hasTripcodeProof, type TripcodeSecret } from '../lib/utils/tripcode-utils';
@@ -112,7 +112,9 @@ const usePublishPost = ({
     () => ({
       ...publishCommentOptions,
       // Only a post with a proof is rebuilt before its republish; any other keeps the hooks' own republish.
-      ...(hasTripcodeProof(publishCommentOptions.author?.displayName) ? { onBeforeRepublish } : {}),
+      ...(hasTripcodeProof(publishCommentOptions.author?.displayName)
+        ? { onBeforeRepublish, validatePreparedComment: getTripcodeValidator(publishCommentOptions.author?.displayName) }
+        : {}),
       onPendingComment: onPendingPost,
       onError: onFinalPublishError((error: Error, publication?: Comment, info?: PublishErrorInfo) => {
         analyticsAttempt?.finish('post_publish_failed');

@@ -163,12 +163,13 @@ describe('usePublishPost', () => {
     // The form closes once the post is pending, before any answer to its challenge.
     act(() => root.unmount());
     const published = { communityAddress: 'music.bso', content: 'trip thread', author: { displayName: getProofName('1') }, timestamp: 1_800_000_060 };
+    expect(callbacks.validatePreparedComment).toBeTypeOf('function');
     const republished = await callbacks.onBeforeRepublish(published);
 
     expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
     expect(testState.signTripcodeMock).toHaveBeenLastCalledWith(expect.objectContaining({ secret: { normal: 'hunter2' } }));
     expect(signedFrom[1]).toEqual({ ...published, author: { displayName: 'Anon' } });
-    expect(republished).toEqual({ ...published, author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
+    expect(republished).toEqual({ ...published, validatePreparedComment: expect.any(Function), author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
 
     // Accepted: a later republish of the same proof keeps it, and the password is no longer kept.
     await callbacks.onChallengeVerification({ challengeSuccess: true }, { author: { displayName: getProofName('2') } });
@@ -277,6 +278,7 @@ describe('usePublishPost', () => {
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
     expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: 'Anon' } });
     expect(testState.lastPublishOptions).not.toHaveProperty('onBeforeRepublish');
+    expect(testState.lastPublishOptions).not.toHaveProperty('validatePreparedComment');
   });
 
   it('stops before dispatch if the signed post no longer matches the board rules', async () => {

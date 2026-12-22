@@ -10,14 +10,17 @@ import FailedPublishNotice from '../../components/failed-publish-notice';
 import { hasLocalPublishNotice } from '../../lib/utils/comment-utils';
 import FailedPostRetryPublisher from '../../components/failed-post-retry-publisher';
 import { accountsStore, communitiesStore } from '../../lib/bitsocial-internals/stores';
-import { createTripcodePublishOptions } from '../../lib/tripcode-crypto';
+import * as tripcode from '../../lib/tripcode-crypto';
+import { applyCommunityWordfilters } from '../../lib/bitsocial-internals/utils';
+import { parseTripcodeProof } from '../../lib/utils/tripcode-utils';
 import useCancellationSaveStore from '../../stores/use-cancellation-save-store';
 import useChallengesStore from '../../stores/use-challenges-store';
 import useTripcodeStore from '../../stores/use-tripcode-store';
 import useDeleteFailedPost from '../use-delete-failed-post';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('../../lib/tripcode-crypto', () => ({ createTripcodePublishOptions: vi.fn() }));
+
+const board = { address: 'music.bso', publicKey: 'board-key', updatedAt: 1, challenges: [] };
 
 const draft = { communityAddress: 'music.bso', content: 'reply', parentCid: 'parent', postCid: 'thread' };
 let root: Root;
@@ -75,7 +78,7 @@ beforeEach(async () => {
   vi.stubGlobal('navigator', { locks: { request } });
   await resetAccountsDatabaseAndStore();
   accountId = accountsStore.getState().activeAccountId!;
-  communitiesStore.setState({ communities: { [draft.communityAddress]: { address: draft.communityAddress, updatedAt: 1, challenges: [] } } });
+  communitiesStore.setState({ communities: { [draft.communityAddress]: board } });
   container = document.createElement('div');
   root = createRoot(container);
 });
@@ -419,24 +422,64 @@ it.each([
   await expectRetriedAuthor(create.mock.calls.at(-1)?.[0].author, expected);
 });
 
-it('refreshes only the tripcode proof when the account profile changes during signing', async () => {
-  const proof = (signature: string) => `Alice#tc1:n${'A'.repeat(43)}${signature.repeat(86)}`;
-  const { create, publish } = await mountReply({ displayName: proof('B') });
+const mountTripcodeReply = async () => {
+  const displayName = await tripcode.createTripcodeDisplayName({
+    name: 'Alice',
+    secret: { normal: 'example' },
+    fields: { ...draft, communityPublicKey: board.publicKey, timestamp: 1000 },
+    applyWordfilters: applyCommunityWordfilters,
+  });
   useTripcodeStore.setState({ inputs: { [accountId]: '#example' } });
-  const gate = Promise.withResolvers<{ displayName: string; timestamp: number }>();
-  vi.mocked(createTripcodePublishOptions).mockReturnValueOnce(gate.promise);
-  let pending!: Promise<void>;
-  await act(async () => {
-    pending = actions.onRetryFailedPost();
+  return { ...(await mountReply({ displayName })), displayName };
+};
+
+it('refreshes only the tripcode proof when the account profile changes during signing', async () => {
+  const { create, publish, displayName } = await mountTripcodeReply();
+  const sign = tripcode.createTripcodePublishOptions;
+  vi.spyOn(tripcode, 'createTripcodePublishOptions').mockImplementationOnce(async (options) => {
+    const signed = await sign(options);
+    changeProfile();
+    return signed;
   });
-  await vi.waitFor(() => expect(createTripcodePublishOptions).toHaveBeenCalledOnce());
-  changeProfile();
-  await act(async () => {
-    gate.resolve({ displayName: proof('C'), timestamp: Math.floor(Date.now() / 1000) });
-    await pending;
-  });
+  await retryReply();
   expect(publish).toHaveBeenCalledOnce();
-  await expectRetriedAuthor(create.mock.calls.at(-1)?.[0].author, { displayName: proof('C') });
+  const author = create.mock.calls.at(-1)?.[0].author;
+  expect(author.displayName).toMatch(/^Alice#tc1/);
+  expect(author.displayName).not.toBe(displayName);
+  await expectRetriedAuthor(author, { displayName: author.displayName });
+});
+
+it('keeps a signed retry unclaimed if the board key changes inside hooks, then accepts a fresh proof', async () => {
+  // A legacy row makes hooks look up its author after 5chan has signed the retry.
+  vi.spyOn(Comment.prototype, 'update').mockResolvedValue(undefined);
+  await database.addAccountComment(accountId, { ...draft, cid: 'legacy', author: {}, timestamp: 100 });
+  const { create, publish, displayName } = await mountTripcodeReply();
+  await renderReply(0, 1);
+  const original = await history();
+  const account = accountsStore.getState().accounts[accountId];
+  vi.spyOn(account.pkc as PKC, 'getComment').mockImplementation(async () => {
+    communitiesStore.setState({ communities: { [board.address]: { ...board, publicKey: 'changed-key' } } });
+    return new Comment({ cid: 'legacy', author: account.author });
+  });
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await retryReply();
+  expect(window.alert).toHaveBeenCalledOnce();
+  expect(create).not.toHaveBeenCalled();
+  expect(publish).not.toHaveBeenCalled();
+  expect(await history()).toEqual(original);
+  expect(actions.canRetryFailedPost).toBe(true);
+
+  await retryReply();
+  expect(publish).toHaveBeenCalledOnce();
+  const sent = create.mock.calls.at(-1)?.[0];
+  expect(sent).toMatchObject(draft);
+  expect(sent.author.displayName).not.toBe(displayName);
+  const proof = parseTripcodeProof(sent.author.displayName);
+  expect(proof && tripcode.getVerifiedTrip(proof, { ...draft, timestamp: sent.timestamp, communityPublicKey: 'changed-key' })).toBeTruthy();
+  expect(sent).not.toHaveProperty('validatePreparedComment');
+  const [legacy, replacement, neighbor] = await history();
+  expect(replacement.publishAttemptId).not.toBe(original[1].publishAttemptId);
+  expect([legacy, neighbor]).toEqual([original[0], original[2]]);
 });
 
 it('allows local dismissal after a no-response timeout without retrying, even after expiry', async () => {

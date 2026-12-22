@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyCommunityWordfilters } from '../../lib/bitsocial-internals/utils';
 import { createTripcodePublishOptions, getVerifiedTrip } from '../../lib/tripcode-crypto';
 import { parseTripcodeProof } from '../../lib/utils/tripcode-utils';
-import useTripcodeRepublish from '../use-tripcode-republish';
+import useTripcodeRepublish, { getTripcodeValidator } from '../use-tripcode-republish';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -77,6 +77,25 @@ describe('useTripcodeRepublish', () => {
     vi.restoreAllMocks();
   });
 
+  it('requires the signed name, board, timestamp and ordered media after filtering', async () => {
+    const gallery = [{ url: 'https://example.com/a.png' }, { url: 'https://example.com/b.png' }];
+    const { displayName, timestamp } = await createTripcodePublishOptions({
+      publishOptions: { ...postOptions, gallery },
+      secret,
+      community: { publicKey: BOARD_KEY },
+      applyWordfilters: applyCommunityWordfilters,
+    });
+    const validate = getTripcodeValidator(displayName);
+    const prepared = { ...postOptions, gallery, author: { displayName }, timestamp };
+    expect(await validate(prepared, BOARD_KEY)).toBe(true);
+    expect(await validate(prepared, undefined)).toBe(false);
+    expect(await validate(prepared, 'another board')).toBe(false);
+    expect(await validate({ ...prepared, timestamp: timestamp + 1 }, BOARD_KEY)).toBe(false);
+    expect(await validate({ ...prepared, link: undefined }, BOARD_KEY)).toBe(false);
+    expect(await validate({ ...prepared, gallery: [...gallery].reverse() }, BOARD_KEY)).toBe(false);
+    expect(await validate({ ...prepared, author: { displayName: 'changed' } }, BOARD_KEY)).toBe(false);
+  });
+
   it('signs the proof again over each republish timestamp, keeping the trip', async () => {
     const published = await signFirstPublish();
     const trip = verify(published);
@@ -96,6 +115,9 @@ describe('useTripcodeRepublish', () => {
     const republishedAgain = await tripcodeRepublish.onBeforeRepublish({ ...republished, timestamp: 1_800_000_120 });
     expect(republishedAgain.timestamp).toBe(1_800_000_120);
     expect(verify(republishedAgain)).toBe(trip);
+    expect(await republished.validatePreparedComment(republished, BOARD_KEY)).toBe(true);
+    expect(await republished.validatePreparedComment(republishedAgain, BOARD_KEY)).toBe(false);
+    expect(await republishedAgain.validatePreparedComment(republishedAgain, BOARD_KEY)).toBe(true);
   });
 
   it('leaves a post alone once its publish ended, or when it has no kept tripcode', async () => {

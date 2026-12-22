@@ -1,7 +1,19 @@
 import { createRef, useCallback, useMemo, useRef } from 'react';
-import type { PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
-import type { TripcodeSecret } from '../lib/utils/tripcode-utils';
+import type { PublishCommentOptions, UsePublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
+import { getTripcodeCommentSource, parseTripcodeProof, type TripcodeSecret } from '../lib/utils/tripcode-utils';
 import useSignTripcode from './use-sign-tripcode';
+
+// Hooks can load newer board rules after signing. Check what a reader would see
+// using the key from the same board record that filtered this attempt.
+export const getTripcodeValidator =
+  (displayName: string): NonNullable<UsePublishCommentOptions['validatePreparedComment']> =>
+  async (prepared, communityPublicKey) => {
+    const source = getTripcodeCommentSource(prepared);
+    if (!communityPublicKey || !source || source.displayName !== displayName) return false;
+    const proof = parseTripcodeProof(displayName);
+    const { getVerifiedTrip } = await import('../lib/tripcode-crypto');
+    return !!proof && !!getVerifiedTrip(proof, { ...source.fields, communityPublicKey });
+  };
 
 interface RepublishTripcode {
   /** The proof the post publishes now. */
@@ -58,7 +70,12 @@ const useTripcodeRepublish = (retryPost?: object) => {
           readOptions: () => unsignedOptions,
           writeOptions: ({ displayName, timestamp }, checkBoard) => {
             getBoardError = checkBoard;
-            resignedOptions = { ...unsignedOptions, timestamp, author: { ...unsignedOptions.author, displayName } };
+            resignedOptions = {
+              ...unsignedOptions,
+              timestamp,
+              author: { ...unsignedOptions.author, displayName },
+              validatePreparedComment: getTripcodeValidator(displayName),
+            };
           },
           // The hooks drop the result themselves when the publish was abandoned meanwhile.
           isActive: () => true,

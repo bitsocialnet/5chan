@@ -21,7 +21,7 @@ import { onFinalPublishError } from '../lib/utils/publish-error-utils';
 import { hasSameTripcodeKeys, parseTripcodeInput, parseTripcodeProof, stripTripcodeProof } from '../lib/utils/tripcode-utils';
 import useTripcodeStore from '../stores/use-tripcode-store';
 import useSignTripcode from './use-sign-tripcode';
-import useTripcodeRepublish from './use-tripcode-republish';
+import useTripcodeRepublish, { getTripcodeValidator } from './use-tripcode-republish';
 
 const retryExcludedFields = new Set([
   'accountId',
@@ -217,7 +217,13 @@ const useDeleteFailedPost = (post?: FailedPost, deleteRedirectPath?: string) => 
             if (!hasSameTripcodeKeys(proof, parseTripcodeProof(displayName))) return;
             getBoardError = checkBoard;
             keepTripcode({ displayName, secret, name });
-            signedOptions = { ...options, author: { ...options.author, displayName }, timestamp, onBeforeRepublish };
+            signedOptions = {
+              ...options,
+              author: { ...options.author, displayName },
+              timestamp,
+              onBeforeRepublish,
+              validatePreparedComment: getTripcodeValidator(displayName),
+            };
           },
           isActive: () => true,
         });
