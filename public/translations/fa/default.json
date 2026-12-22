@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "قیمت ETH در حال حاضر در دسترس نیست، بنابراین چیزی پرداخت نشد. بعداً دوباره امتحان کنید.",
   "pass_intro_body_launched": "5chan Pass یک پس پولی برای حامیان 5chan است. <strong>هم‌اکنون به فروش می‌رسد</strong>. برای رأی‌گیری دایرکتوری، ارسال پست در <vip>/vip/</vip> و رد شدن از CAPTCHA یا چالش مشابه در بردهای 5chan که از چالش 5chan Pass پشتیبانی می‌کنند به کار می‌رود. پرداخت <strong>crypto only</strong> است.",
   "pass_answer_available_launched": "بله. می‌توانید آن را در همین صفحه با کیف پول مرورگر بخرید یا تمدید کنید و با Token و PIN آن در هر دستگاهی وارد شوید.",
-  "pass_answer_what_not_launched": "5chan Pass هیچ قدرت نظارتی، مالکیت برد، کنترل نهایی بر حکمرانی دایرکتوری یا هیچ راهی برای نادیده گرفتن <rules>rules</rules> مخصوص هر برد نمی‌دهد."
+  "pass_answer_what_not_launched": "5chan Pass هیچ قدرت نظارتی، مالکیت برد، کنترل نهایی بر حکمرانی دایرکتوری یا هیچ راهی برای نادیده گرفتن <rules>rules</rules> مخصوص هر برد نمی‌دهد.",
+  "pass_auth_not_on_sale": "5chan Pass هنوز به فروش نمی‌رسد، بنابراین Token و PIN برای ورود وجود ندارد."
 }

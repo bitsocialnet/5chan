@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "ETH fiyatı şu anda alınamıyor, bu yüzden hiçbir ödeme yapılmadı. Daha sonra tekrar deneyin.",
   "pass_intro_body_launched": "5chan Pass, 5chan için ücretli bir destekçi pass'idir. <strong>Şu anda satışta</strong>. Dizin oylaması, <vip>/vip/</vip> üzerinde gönderi paylaşma ve 5chan Pass challenge'ını destekleyen 5chan board'larında CAPTCHA'yı veya benzer bir challenge'ı atlamak içindir. Ödeme <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Evet. Bu sayfada bir tarayıcı cüzdanıyla satın alabilir veya yenileyebilir, Token ve PIN'i ile herhangi bir cihazda giriş yapabilirsiniz.",
-  "pass_answer_what_not_launched": "5chan Pass moderasyon yetkileri, board sahipliği, dizin yönetişimi üzerinde nihai kontrol ya da board'a özgü <rules>rules</rules> kurallarını yok saymanın herhangi bir yolunu vermeyecektir."
+  "pass_answer_what_not_launched": "5chan Pass moderasyon yetkileri, board sahipliği, dizin yönetişimi üzerinde nihai kontrol ya da board'a özgü <rules>rules</rules> kurallarını yok saymanın herhangi bir yolunu vermeyecektir.",
+  "pass_auth_not_on_sale": "5chan Pass henüz satışta değil, bu yüzden giriş yapmak için Token ve PIN yok."
 }

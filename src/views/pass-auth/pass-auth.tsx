@@ -142,6 +142,18 @@ const PassAuth = () => {
       {logoutButton}
     </>
   );
+  // What the device can log out of while it is not authorized by a pass.
+  const otherLogouts = (
+    <>
+      {passCodeLogout && <div className={styles.authorized}>{passCodeLogout}</div>}
+      {legacyWalletAddress && (
+        <div className={styles.authorized}>
+          <p>{t('pass_auth_logged_in', { address: legacyWalletAddress, interpolation: { escapeValue: false } })}</p>
+          {logoutButton}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div className={styles.content}>
@@ -163,15 +175,14 @@ const PassAuth = () => {
           )}
           {passCodeLogout}
         </div>
-      ) : isCheckingPass || !currentLogin || currentLogin.failed ? null : (
+      ) : isCheckingPass || !currentLogin || currentLogin.failed ? null : !PASS_DEPLOYMENT ? (
+        <div className={styles.form}>
+          {otherLogouts}
+          <p>{t('pass_auth_not_on_sale')}</p>
+        </div>
+      ) : (
         <form className={styles.form} onSubmit={handleLogin}>
-          {passCodeLogout && <div className={styles.authorized}>{passCodeLogout}</div>}
-          {legacyWalletAddress && (
-            <div className={styles.authorized}>
-              <p>{t('pass_auth_logged_in', { address: legacyWalletAddress, interpolation: { escapeValue: false } })}</p>
-              {logoutButton}
-            </div>
-          )}
+          {otherLogouts}
           <table>
             <tbody>
               <tr>
@@ -223,7 +234,7 @@ const PassAuth = () => {
       )}
       <div className={styles.footer}>
         <hr />
-        <p>{t('pass_auth_lost')}</p>
+        {PASS_DEPLOYMENT && <p>{t('pass_auth_lost')}</p>}
         <p>
           <Trans i18nKey='pass_auth_no_pass' components={{ 1: <Link to='/pass' /> }} />
         </p>

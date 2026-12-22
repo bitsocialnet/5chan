@@ -37,7 +37,7 @@ vi.mock('react-i18next', () => ({
 }));
 const passExpiryMock = vi.hoisted(() => ({ usePassExpiry: vi.fn() }));
 vi.mock('../../../hooks/use-pass-expiry', () => passExpiryMock);
-const contractMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT: { address: '0xpass' }, readPassExpiry: vi.fn() }));
+const contractMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT: { address: '0xpass' } as { address: string } | undefined, readPassExpiry: vi.fn() }));
 vi.mock('../../../lib/pass-contract', () => contractMocks);
 
 const builtInWallet = { address: BUILT_IN_ADDRESS, timestamp: 1, signature: { signature: '0xbuiltin', type: 'eip191' } };
@@ -94,6 +94,7 @@ describe('PassAuth', () => {
     hookMocks.validateEthWallet.mockResolvedValue(undefined);
     hookMocks.setAccount.mockResolvedValue(undefined);
     passExpiryMock.usePassExpiry.mockReturnValue({ status: 'unknown' });
+    contractMocks.PASS_DEPLOYMENT = { address: '0xpass' };
     contractMocks.readPassExpiry.mockResolvedValue(1_900_000_000);
     window.scrollTo = vi.fn();
     container = document.createElement('div');
@@ -237,6 +238,18 @@ describe('PassAuth', () => {
     expect(container.textContent).toContain(`pass_auth_logged_in:${OUTSIDE_WALLET_ADDRESS}`);
     await act(async () => getButton('log_out')!.click());
     expect(hookMocks.getAccountEthWallet).toHaveBeenCalledWith(outsideWalletAccount);
+    expect(hookMocks.setAccount.mock.lastCall![0].author.wallets.eth).toEqual(builtInWallet);
+  });
+
+  it('says the pass is not on sale instead of asking for a Token and PIN nobody can have, and still logs an outside wallet out', async () => {
+    contractMocks.PASS_DEPLOYMENT = undefined;
+    hookMocks.useAccount.mockReturnValue(outsideWalletAccount);
+    await render();
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.textContent).toContain('pass_auth_not_on_sale');
+    expect(container.textContent).not.toContain('pass_auth_lost');
+
+    await act(async () => getButton('log_out')!.click());
     expect(hookMocks.setAccount.mock.lastCall![0].author.wallets.eth).toEqual(builtInWallet);
   });
 });

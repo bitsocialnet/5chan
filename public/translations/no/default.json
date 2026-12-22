@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "ETH-prisen er ikke tilgjengelig akkurat nå, så ingenting ble betalt. Prøv igjen senere.",
   "pass_intro_body_launched": "5chan Pass er et betalt støttepass for 5chan. Det er <strong>til salgs nå</strong>. Det brukes til katalogavstemning, posting på <vip>/vip/</vip> og til å hoppe over CAPTCHA eller en lignende challenge på 5chan-boards som støtter 5chan Pass-challengen. Betaling er <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Ja. Du kan kjøpe eller fornye et på denne siden med en nettleserlommebok, og logge inn med Token og PIN på hvilken som helst enhet.",
-  "pass_answer_what_not_launched": "5chan Pass vil ikke gi modereringsrettigheter, eierskap til board, endelig kontroll over katalogstyring eller noen måte å ignorere boardspesifikke <rules>rules</rules> på."
+  "pass_answer_what_not_launched": "5chan Pass vil ikke gi modereringsrettigheter, eierskap til board, endelig kontroll over katalogstyring eller noen måte å ignorere boardspesifikke <rules>rules</rules> på.",
+  "pass_auth_not_on_sale": "5chan Pass er ikke til salgs ennå, så det finnes ingen Token og PIN å logge inn med."
 }

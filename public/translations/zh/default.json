@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "目前无法获取 ETH 价格，因此未支付任何款项。请稍后再试。",
   "pass_intro_body_launched": "5chan Pass 是 5chan 的付费支持者 pass。它<strong>现已发售</strong>。它可用于目录投票、在 <vip>/vip/</vip> 发帖，并在支持 5chan Pass challenge 的 5chan boards 上跳过 CAPTCHA 或类似 challenge。Checkout 为 <strong>crypto only</strong>。",
   "pass_answer_available_launched": "是。你可以在此页面用浏览器钱包购买或续订，并用其 Token 和 PIN 在任何设备上登录。",
-  "pass_answer_what_not_launched": "5chan Pass 不会赋予版务权限、版块所有权、目录治理的最终控制权，也不会提供任何绕过版块特定 <rules>rules</rules> 的方式。"
+  "pass_answer_what_not_launched": "5chan Pass 不会赋予版务权限、版块所有权、目录治理的最终控制权，也不会提供任何绕过版块特定 <rules>rules</rules> 的方式。",
+  "pass_auth_not_on_sale": "5chan Pass 尚未发售，因此没有可用于登录的 Token 和 PIN。"
 }

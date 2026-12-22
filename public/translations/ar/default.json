@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "سعر ETH غير متاح حاليًا، لذلك لم يُدفع أي شيء. حاول مرة أخرى لاحقًا.",
   "pass_intro_body_launched": "5chan Pass هو اشتراك دعم مدفوع لـ 5chan. وهو <strong>معروض للبيع الآن</strong>. يتيح التصويت على الدليل، والنشر على <vip>/vip/</vip>، وتجاوز CAPTCHA أو أي تحدٍّ مشابه على لوحات 5chan التي تدعم تحدي 5chan Pass. الدفع <strong>crypto only</strong>.",
   "pass_answer_available_launched": "نعم. يمكنك شراؤه أو تجديده في هذه الصفحة بمحفظة متصفح، وتسجيل الدخول بالـ Token والـ PIN الخاصين به على أي جهاز.",
-  "pass_answer_what_not_launched": "لن يمنح 5chan Pass صلاحيات الإشراف أو ملكية اللوحة أو السيطرة النهائية على حوكمة الدليل أو أي طريقة لتجاهل <rules>rules</rules> الخاصة بكل لوحة."
+  "pass_answer_what_not_launched": "لن يمنح 5chan Pass صلاحيات الإشراف أو ملكية اللوحة أو السيطرة النهائية على حوكمة الدليل أو أي طريقة لتجاهل <rules>rules</rules> الخاصة بكل لوحة.",
+  "pass_auth_not_on_sale": "5chan Pass غير معروض للبيع بعد، لذلك لا يوجد Token أو PIN لتسجيل الدخول بهما."
 }

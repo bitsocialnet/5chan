@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "Cena ETH teď není dostupná, takže nic nebylo zaplaceno. Zkuste to později.",
   "pass_intro_body_launched": "5chan Pass je placený podporovatelský pass pro 5chan. Je <strong>nyní v prodeji</strong>. Slouží k hlasování v adresáři, k přispívání na <vip>/vip/</vip> a k přeskočení CAPTCHA nebo podobné výzvy na boardech 5chan, které podporují 5chan Pass challenge. Platba je <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Ano. Můžete si jej na této stránce koupit nebo prodloužit pomocí peněženky v prohlížeči a přihlásit se jeho Tokenem a PINem na jakémkoli zařízení.",
-  "pass_answer_what_not_launched": "5chan Pass neudělí moderační pravomoci, vlastnictví boardu, konečnou kontrolu nad správou adresáře ani žádný způsob, jak ignorovat pro daný board specifická <rules>rules</rules>."
+  "pass_answer_what_not_launched": "5chan Pass neudělí moderační pravomoci, vlastnictví boardu, konečnou kontrolu nad správou adresáře ani žádný způsob, jak ignorovat pro daný board specifická <rules>rules</rules>.",
+  "pass_auth_not_on_sale": "5chan Pass ještě není v prodeji, takže neexistuje Token a PIN, kterými by se dalo přihlásit."
 }

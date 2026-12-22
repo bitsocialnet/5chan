@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "지금은 ETH 가격을 확인할 수 없어 결제가 이루어지지 않았습니다. 나중에 다시 시도하세요.",
   "pass_intro_body_launched": "5chan Pass는 5chan을 위한 유료 후원자 패스입니다. <strong>지금 판매 중입니다</strong>. 디렉터리 투표, <vip>/vip/</vip> 게시, 그리고 5chan Pass challenge를 지원하는 5chan 보드에서 CAPTCHA나 비슷한 challenge를 건너뛰는 데 사용합니다. 결제는 <strong>crypto only</strong>입니다.",
   "pass_answer_available_launched": "네. 이 페이지에서 브라우저 지갑으로 구매하거나 갱신할 수 있으며, Token과 PIN으로 어떤 기기에서든 로그인할 수 있습니다.",
-  "pass_answer_what_not_launched": "5chan Pass는 운영 권한, 보드 소유권, 디렉터리 거버넌스에 대한 최종 통제권, 또는 보드별 <rules>rules</rules>를 무시할 수 있는 어떤 방법도 제공하지 않습니다."
+  "pass_answer_what_not_launched": "5chan Pass는 운영 권한, 보드 소유권, 디렉터리 거버넌스에 대한 최종 통제권, 또는 보드별 <rules>rules</rules>를 무시할 수 있는 어떤 방법도 제공하지 않습니다.",
+  "pass_auth_not_on_sale": "5chan Pass는 아직 판매되지 않으므로 로그인할 Token과 PIN이 없습니다."
 }

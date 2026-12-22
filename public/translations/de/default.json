@@ -669,5 +669,6 @@
   "pass_buy_price_unavailable": "Der ETH-Preis ist gerade nicht verfügbar, daher wurde nichts bezahlt. Versuche es später erneut.",
   "pass_intro_body_launched": "5chan Pass ist ein kostenpflichtiger Supporter-Pass für 5chan. Er ist <strong>jetzt erhältlich</strong>. Er dient für Verzeichnisabstimmungen, zum Posten auf <vip>/vip/</vip> und zum Überspringen des CAPTCHA oder einer ähnlichen Challenge auf 5chan-Boards, die die 5chan Pass-Challenge unterstützen. Der Checkout ist <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Ja. Du kannst ihn auf dieser Seite mit einer Browser-Wallet kaufen oder verlängern und dich mit seinem Token und seiner PIN auf jedem Gerät anmelden.",
-  "pass_answer_what_not_launched": "5chan Pass verleiht keine Moderationsrechte, keinen Board-Besitz, keine endgültige Kontrolle über die Verzeichnisverwaltung und keine Möglichkeit, boardspezifische <rules>rules</rules> zu ignorieren."
+  "pass_answer_what_not_launched": "5chan Pass verleiht keine Moderationsrechte, keinen Board-Besitz, keine endgültige Kontrolle über die Verzeichnisverwaltung und keine Möglichkeit, boardspezifische <rules>rules</rules> zu ignorieren.",
+  "pass_auth_not_on_sale": "5chan Pass ist noch nicht erhältlich, daher gibt es noch keinen Token und keine PIN zum Anmelden."
 }
