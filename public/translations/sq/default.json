@@ -664,5 +664,7 @@
   "pass_auth_lost": "Token-i dhe PIN-i u shfaqën kur bletë 5chan Pass. Nuk mund të rivendosen.",
   "pass_buy_unconfirmed": "Pagesa u dërgua, por nuk është konfirmuar ende. Mos paguani përsëri: kontrolloni fillimisht transaksionin.",
   "pass_buy_check_again": "Kontrollo përsëri",
-  "pass_buy_forget_payment": "U anulua ose u hodh poshtë, dua të paguaj përsëri"
+  "pass_buy_forget_payment": "U anulua ose u hodh poshtë, dua të paguaj përsëri",
+  "pass_buy_prepaid_limit": "Ky plan do ta zgjaste 5chan Pass tuaj përtej kufirit prej 10 vitesh. Nuk u pagua asgjë.",
+  "pass_buy_price_unavailable": "Çmimi i ETH nuk është i disponueshëm tani, prandaj nuk u pagua asgjë. Provoni përsëri më vonë."
 }

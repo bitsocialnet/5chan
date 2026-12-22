@@ -664,5 +664,7 @@
   "pass_auth_lost": "Ditt Token och din PIN visades när du köpte ditt 5chan Pass. De kan inte återställas.",
   "pass_buy_unconfirmed": "Betalningen har skickats men är inte bekräftad än. Betala inte igen: kontrollera transaktionen först.",
   "pass_buy_check_again": "Kontrollera igen",
-  "pass_buy_forget_payment": "Den avbröts eller försvann, låt mig betala igen"
+  "pass_buy_forget_payment": "Den avbröts eller försvann, låt mig betala igen",
+  "pass_buy_prepaid_limit": "Den här planen skulle förlänga ditt 5chan Pass mer än 10 år framåt, vilket är gränsen. Inget betalades.",
+  "pass_buy_price_unavailable": "ETH-priset är inte tillgängligt just nu, så inget betalades. Försök igen senare."
 }

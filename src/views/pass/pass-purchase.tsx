@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatEther } from 'viem';
+import { BaseError, formatEther } from 'viem';
 import { usePassPurchase, type PassPurchaseStatus } from '../../hooks/use-pass-purchase';
 import LoadingEllipsis from '../../components/loading-ellipsis';
 import PassCode from '../../components/pass-code';
-import { getPassTransactionUrl, isTestnetPassDeployment, type PassDeployment, type PassPlan } from '../../lib/pass-contract';
+import { getPassPurchaseProblem, getPassTransactionUrl, isTestnetPassDeployment, type PassDeployment, type PassPlan } from '../../lib/pass-contract';
 import styles from './pass.module.css';
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -25,6 +25,11 @@ const STEPS = ['connecting', 'confirming', 'mining'] as const;
 
 // The step strings end in an ellipsis; only the running step keeps one, animated.
 const TRAILING_ELLIPSIS_PATTERN = /\s*(?:\.\.\.|\u2026)\s*$/;
+
+const PROBLEM_KEYS = {
+  'prepaid-limit': 'pass_buy_prepaid_limit',
+  'price-unavailable': 'pass_buy_price_unavailable',
+} as const;
 
 interface PurchaseNoticeProps {
   deployment: PassDeployment;
@@ -93,6 +98,7 @@ const PurchaseNotice = ({ deployment, purchase, validUntil, onCheck, onForget }:
       </div>
     );
   }
+  const problem = purchase.status === 'failed' ? getPassPurchaseProblem(purchase.error) : undefined;
   return (
     <div className={styles.notice} role='alert'>
       <strong>
@@ -100,7 +106,12 @@ const PurchaseNotice = ({ deployment, purchase, validUntil, onCheck, onForget }:
           ? t('pass_buy_no_wallet')
           : purchase.status === 'rejected'
             ? t('pass_buy_rejected')
-            : t('pass_buy_failed', { error: purchase.error.message, interpolation: { escapeValue: false } })}
+            : problem
+              ? t(PROBLEM_KEYS[problem])
+              : t('pass_buy_failed', {
+                  error: purchase.error instanceof BaseError ? purchase.error.shortMessage : purchase.error.message,
+                  interpolation: { escapeValue: false },
+                })}
       </strong>
     </div>
   );

@@ -1,4 +1,6 @@
 import {
+  BaseError,
+  ContractFunctionRevertedError,
   createPublicClient,
   createWalletClient,
   custom,
@@ -79,6 +81,24 @@ export const passAbi = [
       { name: 'planId', type: 'uint256' },
       { name: 'paidWei', type: 'uint256' },
       { name: 'expiresAt', type: 'uint256' },
+    ],
+  },
+  {
+    type: 'error',
+    name: 'InsufficientPayment',
+    inputs: [
+      { name: 'required', type: 'uint256' },
+      { name: 'sent', type: 'uint256' },
+    ],
+  },
+  { type: 'error', name: 'InvalidPrice', inputs: [{ name: 'answer', type: 'int256' }] },
+  { type: 'error', name: 'StalePrice', inputs: [{ name: 'updatedAt', type: 'uint256' }] },
+  {
+    type: 'error',
+    name: 'PrepaidLimitExceeded',
+    inputs: [
+      { name: 'expiresAt', type: 'uint256' },
+      { name: 'limit', type: 'uint256' },
     ],
   },
 ] as const;
@@ -187,6 +207,14 @@ export const isUserRejection = (error: unknown): boolean => {
   return false;
 };
 
+/** Why the contract refuses a purchase, when it is something the buyer can be told in plain words. */
+export const getPassPurchaseProblem = (error: unknown): 'prepaid-limit' | 'price-unavailable' | undefined => {
+  const reverted = error instanceof BaseError ? error.walk((cause) => cause instanceof ContractFunctionRevertedError) : undefined;
+  const errorName = reverted instanceof ContractFunctionRevertedError ? reverted.data?.errorName : undefined;
+  if (errorName === 'PrepaidLimitExceeded') return 'prepaid-limit';
+  return errorName === 'StalePrice' || errorName === 'InvalidPrice' ? 'price-unavailable' : undefined;
+};
+
 interface PurchasePassOptions {
   deployment: PassDeployment;
   /** Who receives the pass; the paying wallet can be any other address. */
@@ -247,15 +275,18 @@ export const purchasePass = async ({
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
   const quoteWei = await client.readContract({ address: deployment.address, abi: passAbi, functionName: 'quote', args: [BigInt(planId)] });
-  onStep?.('confirming');
-  const hash = await wallet.writeContract({
+  const purchase = {
     account: payer,
     address: deployment.address,
     abi: passAbi,
     functionName: 'purchase',
     args: [holder, BigInt(planId)],
     value: getPassPaymentWei(quoteWei),
-  });
+  } as const;
+  // A payment the contract is certain to refuse would still cost its gas, so it never reaches the wallet.
+  await client.simulateContract(purchase);
+  onStep?.('confirming');
+  const hash = await wallet.writeContract(purchase);
 
   onStep?.('mining');
   onSent?.(hash);

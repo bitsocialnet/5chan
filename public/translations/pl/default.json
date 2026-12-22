@@ -664,5 +664,7 @@
   "pass_auth_lost": "Token i PIN zostały pokazane przy zakupie 5chan Pass. Nie da się ich zresetować.",
   "pass_buy_unconfirmed": "Płatność została wysłana, ale nie jest jeszcze potwierdzona. Nie płać ponownie: najpierw sprawdź transakcję.",
   "pass_buy_check_again": "Sprawdź ponownie",
-  "pass_buy_forget_payment": "Została anulowana lub odrzucona, chcę zapłacić ponownie"
+  "pass_buy_forget_payment": "Została anulowana lub odrzucona, chcę zapłacić ponownie",
+  "pass_buy_prepaid_limit": "Ten plan przedłużyłby twój 5chan Pass o ponad 10 lat naprzód, a to jest limit. Nic nie zapłacono.",
+  "pass_buy_price_unavailable": "Cena ETH jest teraz niedostępna, więc nic nie zapłacono. Spróbuj ponownie później."
 }

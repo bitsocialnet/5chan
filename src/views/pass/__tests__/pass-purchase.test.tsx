@@ -1,11 +1,12 @@
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { BaseError, ContractFunctionExecutionError, ContractFunctionRevertedError, encodeErrorResult } from 'viem';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../../public/translations/en/default.json';
 import type { PassPurchaseState } from '../../../hooks/use-pass-purchase';
-import type { PassDeployment } from '../../../lib/pass-contract';
+import { passAbi, type PassDeployment } from '../../../lib/pass-contract';
 import PassPurchase from '../pass-purchase';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -125,6 +126,22 @@ describe('PassPurchase', () => {
 
     await render(loadedState({ purchase: { status: 'failed', error: new Error('insufficient funds') } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: insufficient funds');
+  });
+
+  it('says in plain words why the contract refuses a payment, without viem diagnostics', async () => {
+    const reverted = (errorName: 'PrepaidLimitExceeded' | 'StalePrice', args: readonly bigint[]) =>
+      new ContractFunctionExecutionError(
+        new ContractFunctionRevertedError({ abi: passAbi, functionName: 'purchase', data: encodeErrorResult({ abi: passAbi, errorName, args } as never) }),
+        { abi: passAbi, args: [HOLDER, BigInt(0)], functionName: 'purchase' },
+      );
+    await render(loadedState({ purchase: { status: 'failed', error: reverted('PrepaidLimitExceeded', [BigInt(2), BigInt(1)]) } }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.pass_buy_prepaid_limit);
+    await render(loadedState({ purchase: { status: 'failed', error: reverted('StalePrice', [BigInt(1)]) } }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.pass_buy_price_unavailable);
+
+    const error = new BaseError('The wallet is locked.', { metaMessages: ['Request Arguments:', '  from: 0x1234'] });
+    await render(loadedState({ purchase: { status: 'failed', error } }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: The wallet is locked.');
   });
 
   it('links a sent payment, and offers a check instead of a second payment while it is unconfirmed', async () => {

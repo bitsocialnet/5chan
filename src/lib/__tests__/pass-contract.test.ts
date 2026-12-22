@@ -1,9 +1,20 @@
-import { decodeFunctionData, encodeAbiParameters, encodeEventTopics, parseAbi, type EIP1193Provider, type PublicClient } from 'viem';
+import {
+  ContractFunctionExecutionError,
+  ContractFunctionRevertedError,
+  decodeFunctionData,
+  encodeAbiParameters,
+  encodeErrorResult,
+  encodeEventTopics,
+  parseAbi,
+  type EIP1193Provider,
+  type PublicClient,
+} from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { describe, expect, it, vi } from 'vitest';
 import {
   confirmPassPurchase,
   getPassPaymentWei,
+  getPassPurchaseProblem,
   getPassTransactionUrl,
   isTestnetPassDeployment,
   isUserRejection,
@@ -36,6 +47,19 @@ const purchasedLog = ({ address = PASS, to = HOLDER }: { address?: string; to?: 
   data: encodeAbiParameters([{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }], [BigInt(0), BigInt(1000), BigInt(1_900_000_000)]),
 });
 
+// What viem throws for a read or a simulation the contract reverts, with the error as MintPass.sol declares it.
+const errorsAbi = parseAbi([
+  'error InsufficientPayment(uint256 required, uint256 sent)',
+  'error InvalidPrice(int256 answer)',
+  'error StalePrice(uint256 updatedAt)',
+  'error PrepaidLimitExceeded(uint256 expiresAt, uint256 limit)',
+]);
+const contractError = (errorName: 'InsufficientPayment' | 'InvalidPrice' | 'StalePrice' | 'PrepaidLimitExceeded', args: readonly bigint[]) =>
+  new ContractFunctionExecutionError(
+    new ContractFunctionRevertedError({ abi: passAbi, functionName: 'purchase', data: encodeErrorResult({ abi: errorsAbi, errorName, args } as never) }),
+    { abi: passAbi, args: [HOLDER, BigInt(0)], functionName: 'purchase' },
+  );
+
 const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {} }: { tokenId?: bigint; expiresAt?: bigint; receipt?: object } = {}) => {
   const readContract = vi.fn(async ({ functionName, args }: { functionName: string; args?: readonly bigint[] }) => {
     if (functionName === 'plans')
@@ -49,7 +73,13 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
     throw new Error(`unexpected read ${functionName}`);
   });
   const waitForTransactionReceipt = vi.fn(async () => ({ status: 'success', transactionHash: HASH, logs: [purchasedLog()], ...receipt }));
-  return { client: { readContract, waitForTransactionReceipt } as unknown as PublicClient, readContract, waitForTransactionReceipt };
+  const simulateContract = vi.fn(async (_call: object) => ({}));
+  return {
+    client: { readContract, simulateContract, waitForTransactionReceipt } as unknown as PublicClient,
+    readContract,
+    simulateContract,
+    waitForTransactionReceipt,
+  };
 };
 
 const createProvider = ({ chainId = sepolia.id, switchError, sendError }: { chainId?: number; switchError?: unknown; sendError?: unknown } = {}) => {
@@ -179,6 +209,16 @@ describe('purchasePass', () => {
     ).rejects.toBeInstanceOf(PassPurchaseRevertedError);
   });
 
+  it('tries the payment out first, and does not ask the wallet for one that is certain to revert', async () => {
+    const { client, simulateContract } = createClient();
+    const { provider, calls } = createProvider();
+    const reverted = contractError('PrepaidLimitExceeded', [BigInt(2), BigInt(1)]);
+    simulateContract.mockRejectedValueOnce(reverted);
+    await expect(purchasePass({ deployment, holder: HOLDER, planId: 1, provider, client })).rejects.toBe(reverted);
+    expect(calls.map((call) => call.method)).not.toContain('eth_sendTransaction');
+    expect(simulateContract).toHaveBeenCalledWith(expect.objectContaining({ account: PAYER, functionName: 'purchase', args: [HOLDER, BigInt(1)], value: BigInt(2040) }));
+  });
+
   it('hands over the transaction hash as soon as the wallet has sent it, so it survives a wait that fails', async () => {
     const { client, waitForTransactionReceipt } = createClient();
     waitForTransactionReceipt.mockRejectedValueOnce(new Error('Timed out while waiting for transaction'));
@@ -206,6 +246,14 @@ describe('purchasePass', () => {
 });
 
 describe('helpers', () => {
+  it("names the contract's reasons a buyer can act on, and leaves the rest to the error's own words", () => {
+    expect(getPassPurchaseProblem(contractError('PrepaidLimitExceeded', [BigInt(2), BigInt(1)]))).toBe('prepaid-limit');
+    expect(getPassPurchaseProblem(contractError('StalePrice', [BigInt(1)]))).toBe('price-unavailable');
+    expect(getPassPurchaseProblem(contractError('InvalidPrice', [BigInt(0)]))).toBe('price-unavailable');
+    expect(getPassPurchaseProblem(contractError('InsufficientPayment', [BigInt(2), BigInt(1)]))).toBeUndefined();
+    expect(getPassPurchaseProblem(new Error('insufficient funds'))).toBeUndefined();
+  });
+
   it('adds a 2% buffer to the quote', () => {
     expect(getPassPaymentWei(BigInt(10_000))).toBe(BigInt(10_200));
   });

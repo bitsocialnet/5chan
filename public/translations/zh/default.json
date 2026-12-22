@@ -664,5 +664,7 @@
   "pass_auth_lost": "你的 Token 和 PIN 在购买 5chan Pass 时显示过，无法重置。",
   "pass_buy_unconfirmed": "支付已发送，但尚未确认。请勿再次支付：请先查看交易。",
   "pass_buy_check_again": "再次检查",
-  "pass_buy_forget_payment": "支付已取消或被丢弃，让我重新支付"
+  "pass_buy_forget_payment": "支付已取消或被丢弃，让我重新支付",
+  "pass_buy_prepaid_limit": "此方案会使你的 5chan Pass 有效期超过未来 10 年的上限。未支付任何款项。",
+  "pass_buy_price_unavailable": "目前无法获取 ETH 价格，因此未支付任何款项。请稍后再试。"
 }

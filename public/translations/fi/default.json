@@ -664,5 +664,7 @@
   "pass_auth_lost": "Token ja PIN näytettiin, kun ostit 5chan Passin. Niitä ei voi nollata.",
   "pass_buy_unconfirmed": "Maksu lähetettiin, mutta sitä ei ole vielä vahvistettu. Älä maksa uudelleen: tarkista ensin transaktio.",
   "pass_buy_check_again": "Tarkista uudelleen",
-  "pass_buy_forget_payment": "Se peruttiin tai hylättiin, haluan maksaa uudelleen"
+  "pass_buy_forget_payment": "Se peruttiin tai hylättiin, haluan maksaa uudelleen",
+  "pass_buy_prepaid_limit": "Tämä paketti jatkaisi 5chan Passiasi yli 10 vuoden päähän, mikä on yläraja. Mitään ei maksettu.",
+  "pass_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen."
 }

@@ -664,5 +664,7 @@
   "pass_auth_lost": "Ipinakita ang Token at PIN mo noong binili mo ang 5chan Pass. Hindi ito mare-reset.",
   "pass_buy_unconfirmed": "Naipadala na ang bayad pero hindi pa nakukumpirma. Huwag munang magbayad ulit: tingnan muna ang transaksyon.",
   "pass_buy_check_again": "Suriin ulit",
-  "pass_buy_forget_payment": "Kinansela o na-drop ito, hayaan akong magbayad ulit"
+  "pass_buy_forget_payment": "Kinansela o na-drop ito, hayaan akong magbayad ulit",
+  "pass_buy_prepaid_limit": "Lalampas sa limitasyong 10 taon ang 5chan Pass mo sa plan na ito. Walang nabayaran.",
+  "pass_buy_price_unavailable": "Hindi available ang presyo ng ETH ngayon, kaya walang nabayaran. Subukan ulit mamaya."
 }

@@ -664,5 +664,7 @@
   "pass_auth_lost": "ה-Token וה-PIN הוצגו כשקניתם את ה-5chan Pass. אי אפשר לאפס אותם.",
   "pass_buy_unconfirmed": "התשלום נשלח אך עדיין לא אושר. אל תשלמו שוב: בדקו קודם את העסקה.",
   "pass_buy_check_again": "בדיקה חוזרת",
-  "pass_buy_forget_payment": "הוא בוטל או נזרק, אפשרו לי לשלם שוב"
+  "pass_buy_forget_payment": "הוא בוטל או נזרק, אפשרו לי לשלם שוב",
+  "pass_buy_prepaid_limit": "תוכנית זו הייתה מאריכה את ה-5chan Pass שלכם מעבר למגבלה של 10 שנים קדימה. לא שולם דבר.",
+  "pass_buy_price_unavailable": "מחיר ה-ETH אינו זמין כרגע, ולכן לא שולם דבר. נסו שוב מאוחר יותר."
 }

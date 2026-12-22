@@ -664,5 +664,7 @@
   "pass_auth_lost": "A Token és a PIN a 5chan Pass megvásárlásakor jelent meg. Nem állíthatók vissza.",
   "pass_buy_unconfirmed": "A fizetés elküldve, de még nincs megerősítve. Ne fizess újra: előbb ellenőrizd a tranzakciót.",
   "pass_buy_check_again": "Ellenőrzés újra",
-  "pass_buy_forget_payment": "Megszakították vagy eldobták, hadd fizessek újra"
+  "pass_buy_forget_payment": "Megszakították vagy eldobták, hadd fizessek újra",
+  "pass_buy_prepaid_limit": "Ez a csomag a 10 éves korláton túlra hosszabbítaná meg az 5chan Passodat. Nem történt fizetés.",
+  "pass_buy_price_unavailable": "Az ETH ára most nem elérhető, ezért nem történt fizetés. Próbáld újra később."
 }

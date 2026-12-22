@@ -664,5 +664,7 @@
   "pass_auth_lost": "Token và PIN đã được hiển thị khi bạn mua 5chan Pass. Không thể đặt lại chúng.",
   "pass_buy_unconfirmed": "Thanh toán đã được gửi nhưng chưa được xác nhận. Đừng thanh toán lại: hãy kiểm tra giao dịch trước.",
   "pass_buy_check_again": "Kiểm tra lại",
-  "pass_buy_forget_payment": "Thanh toán đã bị hủy hoặc bị loại, cho tôi thanh toán lại"
+  "pass_buy_forget_payment": "Thanh toán đã bị hủy hoặc bị loại, cho tôi thanh toán lại",
+  "pass_buy_prepaid_limit": "Gói này sẽ gia hạn 5chan Pass của bạn vượt quá giới hạn 10 năm tới. Chưa có khoản nào được thanh toán.",
+  "pass_buy_price_unavailable": "Hiện không có giá ETH nên chưa có khoản nào được thanh toán. Hãy thử lại sau."
 }

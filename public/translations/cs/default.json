@@ -664,5 +664,7 @@
   "pass_auth_lost": "Token a PIN se zobrazily při koupi 5chan Passu. Nelze je obnovit.",
   "pass_buy_unconfirmed": "Platba byla odeslána, ale ještě není potvrzena. Neplaťte znovu: nejprve zkontrolujte transakci.",
   "pass_buy_check_again": "Zkontrolovat znovu",
-  "pass_buy_forget_payment": "Byla zrušena nebo zahozena, chci zaplatit znovu"
+  "pass_buy_forget_payment": "Byla zrušena nebo zahozena, chci zaplatit znovu",
+  "pass_buy_prepaid_limit": "Tento tarif by prodloužil váš 5chan Pass na více než 10 let dopředu, což je limit. Nic nebylo zaplaceno.",
+  "pass_buy_price_unavailable": "Cena ETH teď není dostupná, takže nic nebylo zaplaceno. Zkuste to později."
 }

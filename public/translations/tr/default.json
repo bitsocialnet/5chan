@@ -664,5 +664,7 @@
   "pass_auth_lost": "Token ve PIN'iniz 5chan Pass'i satın aldığınızda gösterildi. Sıfırlanamazlar.",
   "pass_buy_unconfirmed": "Ödeme gönderildi ancak henüz onaylanmadı. Yeniden ödeme yapmayın: önce işlemi kontrol edin.",
   "pass_buy_check_again": "Yeniden kontrol et",
-  "pass_buy_forget_payment": "İptal edildi veya düştü, yeniden ödememe izin ver"
+  "pass_buy_forget_payment": "İptal edildi veya düştü, yeniden ödememe izin ver",
+  "pass_buy_prepaid_limit": "Bu plan 5chan Pass'inizi 10 yıllık sınırın ötesine uzatırdı. Hiçbir ödeme yapılmadı.",
+  "pass_buy_price_unavailable": "ETH fiyatı şu anda alınamıyor, bu yüzden hiçbir ödeme yapılmadı. Daha sonra tekrar deneyin."
 }
