@@ -666,5 +666,8 @@
   "pass_buy_check_again": "Opnieuw controleren",
   "pass_buy_forget_payment": "De betaling is geannuleerd of verdwenen, laat me opnieuw betalen",
   "pass_buy_prepaid_limit": "Dit pakket zou je 5chan Pass meer dan 10 jaar vooruit verlengen, en dat is de limiet. Er is niets betaald.",
-  "pass_buy_price_unavailable": "De ETH-prijs is nu niet beschikbaar, dus er is niets betaald. Probeer het later opnieuw."
+  "pass_buy_price_unavailable": "De ETH-prijs is nu niet beschikbaar, dus er is niets betaald. Probeer het later opnieuw.",
+  "pass_intro_body_launched": "5chan Pass is een betaalde supporterpass voor 5chan. Hij is <strong>nu te koop</strong>. Hij is bedoeld voor directorystemmingen, posten op <vip>/vip/</vip> en het overslaan van de CAPTCHA of een vergelijkbare challenge op 5chan-boards die de 5chan Pass-challenge ondersteunen. Afrekenen is <strong>crypto only</strong>.",
+  "pass_answer_available_launched": "Ja. Je kunt hem op deze pagina kopen of verlengen met een browserwallet en met de Token en PIN op elk apparaat inloggen.",
+  "pass_answer_what_not_launched": "5chan Pass geeft geen moderatierechten, geen eigendom van een board, geen definitieve controle over directory-governance en geen enkele manier om boardspecifieke <rules>rules</rules> te negeren."
 }

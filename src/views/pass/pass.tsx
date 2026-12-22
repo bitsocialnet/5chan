@@ -51,7 +51,7 @@ const Pass = () => {
           </div>
           <div className={styles.boxContent}>
             <Trans
-              i18nKey='pass_intro_body'
+              i18nKey={PASS_DEPLOYMENT ? 'pass_intro_body_launched' : 'pass_intro_body'}
               components={{
                 strong: <strong />,
                 vip: <Link to='/vip' />,
@@ -115,7 +115,7 @@ const Pass = () => {
                   />
                 </dd>
                 <dt id='available'>{t('pass_question_available')}</dt>
-                <dd>{t('pass_answer_available')}</dd>
+                <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_available_launched' : 'pass_answer_available')}</dd>
                 <dt id='whatdoes'>{t('pass_question_what_does')}</dt>
                 <dd>
                   <Trans
@@ -130,7 +130,7 @@ const Pass = () => {
                 <dt id='whatnot'>{t('pass_question_what_not')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_what_not'
+                    i18nKey={PASS_DEPLOYMENT ? 'pass_answer_what_not_launched' : 'pass_answer_what_not'}
                     components={{
                       rules: <Link to='/rules' />,
                     }}

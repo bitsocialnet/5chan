@@ -666,5 +666,8 @@
   "pass_buy_check_again": "Tarkista uudelleen",
   "pass_buy_forget_payment": "Se peruttiin tai hylättiin, haluan maksaa uudelleen",
   "pass_buy_prepaid_limit": "Tämä paketti jatkaisi 5chan Passiasi yli 10 vuoden päähän, mikä on yläraja. Mitään ei maksettu.",
-  "pass_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen."
+  "pass_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen.",
+  "pass_intro_body_launched": "5chan Pass on maksullinen tukijapassi 5chanille. Se on <strong>nyt myynnissä</strong>. Sillä voi äänestää hakemistossa, julkaista <vip>/vip/</vip>-laudalla ja ohittaa CAPTCHAn tai vastaavan haasteen niillä 5chan-laudoilla, jotka tukevat 5chan Pass -haastetta. Maksutapa on <strong>crypto only</strong>.",
+  "pass_answer_available_launched": "Kyllä. Voit ostaa tai uusia sen tällä sivulla selainlompakolla ja kirjautua sen Tokenilla ja PIN-koodilla millä tahansa laitteella.",
+  "pass_answer_what_not_launched": "5chan Pass ei anna moderointioikeuksia, laudan omistajuutta, lopullista hakemistohallinnan määräysvaltaa eikä mitään tapaa sivuuttaa lautakohtaisia <rules>rules</rules>."
 }

@@ -666,5 +666,8 @@
   "pass_buy_check_again": "আবার যাচাই করুন",
   "pass_buy_forget_payment": "এটি বাতিল হয়েছে বা বাদ পড়েছে, আবার পেমেন্ট করতে দিন",
   "pass_buy_prepaid_limit": "এই প্ল্যানটি আপনার 5chan Pass-এর মেয়াদ ১০ বছরের সীমার বেশি বাড়িয়ে দিত। কোনো পেমেন্ট হয়নি।",
-  "pass_buy_price_unavailable": "এই মুহূর্তে ETH-এর দাম পাওয়া যাচ্ছে না, তাই কোনো পেমেন্ট হয়নি। পরে আবার চেষ্টা করুন।"
+  "pass_buy_price_unavailable": "এই মুহূর্তে ETH-এর দাম পাওয়া যাচ্ছে না, তাই কোনো পেমেন্ট হয়নি। পরে আবার চেষ্টা করুন।",
+  "pass_intro_body_launched": "5chan Pass হলো 5chan-এর একটি পেইড সাপোর্টার পাস। এটি <strong>এখন বিক্রি হচ্ছে</strong>। এটি ডিরেক্টরি ভোটিং, <vip>/vip/</vip>-এ পোস্ট করা এবং যেসব 5chan বোর্ড 5chan Pass challenge সমর্থন করে সেখানে CAPTCHA বা অনুরূপ challenge এড়ানোর জন্য। চেকআউট <strong>crypto only</strong>।",
+  "pass_answer_available_launched": "হ্যাঁ। আপনি এই পেজে ব্রাউজার ওয়ালেট দিয়ে এটি কিনতে বা নবায়ন করতে পারেন, এবং এর Token ও PIN দিয়ে যেকোনো ডিভাইসে লগ ইন করতে পারেন।",
+  "pass_answer_what_not_launched": "5chan Pass মডারেশন ক্ষমতা, বোর্ডের মালিকানা, ডিরেক্টরির চূড়ান্ত শাসন নিয়ন্ত্রণ, বা বোর্ড-নির্দিষ্ট <rules>rules</rules> উপেক্ষা করার কোনো উপায় দেবে না।"
 }

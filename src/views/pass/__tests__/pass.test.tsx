@@ -51,6 +51,11 @@ vi.mock('../../../components/home-logo', () => ({
   default: () => createElement('div', { 'data-testid': 'home-logo' }, 'home-logo'),
 }));
 
+// Set per test: the page before the pass goes on sale, and after.
+const contractMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT: undefined as object | undefined }));
+vi.mock('../../../lib/pass-contract', () => contractMocks);
+vi.mock('../pass-purchase', () => ({ default: () => createElement('div', { 'data-testid': 'purchase' }) }));
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -63,6 +68,7 @@ const renderPass = async () => {
 describe('Pass', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    contractMocks.PASS_DEPLOYMENT = undefined;
     window.scrollTo = vi.fn();
     document.title = 'before';
 
@@ -103,5 +109,15 @@ describe('Pass', () => {
     expect(container.querySelector('a[href="https://github.com/bitsocialnet/mintpass"]')?.textContent).toBe('MintPass');
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     expect(document.title).toBe((en as Record<string, string>).pass_document_title);
+  });
+
+  it('does not say the pass is unavailable once it is on sale', async () => {
+    contractMocks.PASS_DEPLOYMENT = { address: '0xpass' };
+    await renderPass();
+    expect(container.querySelector('[data-testid="purchase"]')).toBeTruthy();
+    expect(container.textContent).toContain('on sale now');
+    for (const claim of ['not available yet', 'no live purchase', 'nothing to buy', 'has not launched yet']) expect(container.textContent).not.toContain(claim);
+    expect(container.querySelector('a[href="/rules"]')?.textContent).toBe('rules');
+    expect(container.querySelector('a[href="/vip"]')?.textContent).toBe('/vip/');
   });
 });

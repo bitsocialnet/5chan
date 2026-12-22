@@ -666,5 +666,8 @@
   "pass_buy_check_again": "Verificar de novo",
   "pass_buy_forget_payment": "Ele foi cancelado ou descartado, quero pagar de novo",
   "pass_buy_prepaid_limit": "Este plano estenderia seu 5chan Pass para mais de 10 anos à frente, que é o limite. Nada foi pago.",
-  "pass_buy_price_unavailable": "O preço do ETH não está disponível no momento, então nada foi pago. Tente novamente mais tarde."
+  "pass_buy_price_unavailable": "O preço do ETH não está disponível no momento, então nada foi pago. Tente novamente mais tarde.",
+  "pass_intro_body_launched": "O 5chan Pass é um passe pago de apoiador do 5chan. Ele está <strong>à venda agora</strong>. Serve para votar no diretório, postar em <vip>/vip/</vip> e pular o CAPTCHA ou desafio semelhante nos boards do 5chan que suportam o challenge do 5chan Pass. O checkout é <strong>crypto only</strong>.",
+  "pass_answer_available_launched": "Sim. Você pode comprá-lo ou renová-lo nesta página com uma carteira de navegador e fazer login com o Token e o PIN dele em qualquer dispositivo.",
+  "pass_answer_what_not_launched": "O 5chan Pass não dará poderes de moderação, propriedade de board, controle final sobre a governança do diretório nem qualquer forma de ignorar <rules>rules</rules> específicos de cada board."
 }

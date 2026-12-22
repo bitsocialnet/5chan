@@ -666,5 +666,8 @@
   "pass_buy_check_again": "Kontrollo përsëri",
   "pass_buy_forget_payment": "U anulua ose u hodh poshtë, dua të paguaj përsëri",
   "pass_buy_prepaid_limit": "Ky plan do ta zgjaste 5chan Pass tuaj përtej kufirit prej 10 vitesh. Nuk u pagua asgjë.",
-  "pass_buy_price_unavailable": "Çmimi i ETH nuk është i disponueshëm tani, prandaj nuk u pagua asgjë. Provoni përsëri më vonë."
+  "pass_buy_price_unavailable": "Çmimi i ETH nuk është i disponueshëm tani, prandaj nuk u pagua asgjë. Provoni përsëri më vonë.",
+  "pass_intro_body_launched": "5chan Pass është një pass me pagesë për mbështetësit e 5chan. Është <strong>në shitje tani</strong>. Shërben për votimin në direktori, postimin në <vip>/vip/</vip> dhe anashkalimin e CAPTCHA ose një sfide të ngjashme në board-et e 5chan që mbështesin 5chan Pass challenge. Pagesa është <strong>crypto only</strong>.",
+  "pass_answer_available_launched": "Po. Mund ta blini ose ta rinovoni në këtë faqe me një portofol shfletuesi dhe të hyni me Token dhe PIN në çdo pajisje.",
+  "pass_answer_what_not_launched": "5chan Pass nuk do të japë fuqi moderimi, pronësi mbi board-in, kontroll përfundimtar mbi qeverisjen e direktoriumit apo ndonjë mënyrë për të anashkaluar <rules>rules</rules> specifike të board-it."
 }

@@ -666,5 +666,8 @@
   "pass_buy_check_again": "Periksa lagi",
   "pass_buy_forget_payment": "Pembayaran dibatalkan atau hilang, izinkan saya membayar lagi",
   "pass_buy_prepaid_limit": "Paket ini akan memperpanjang 5chan Pass Anda melebihi batas 10 tahun ke depan. Tidak ada yang dibayar.",
-  "pass_buy_price_unavailable": "Harga ETH sedang tidak tersedia, jadi tidak ada yang dibayar. Coba lagi nanti."
+  "pass_buy_price_unavailable": "Harga ETH sedang tidak tersedia, jadi tidak ada yang dibayar. Coba lagi nanti.",
+  "pass_intro_body_launched": "5chan Pass adalah pass pendukung berbayar untuk 5chan. <strong>Sekarang sudah dijual</strong>. Pass ini untuk voting direktori, posting di <vip>/vip/</vip>, dan melewati CAPTCHA atau challenge serupa di board 5chan yang mendukung challenge 5chan Pass. Checkout <strong>crypto only</strong>.",
+  "pass_answer_available_launched": "Ya. Anda dapat membeli atau memperpanjangnya di halaman ini dengan dompet browser, dan login dengan Token dan PIN-nya di perangkat mana pun.",
+  "pass_answer_what_not_launched": "5chan Pass tidak akan memberikan wewenang moderasi, kepemilikan board, kendali tata kelola direktori secara final, atau cara apa pun untuk mengabaikan <rules>rules</rules> khusus board."
 }

@@ -666,5 +666,8 @@
   "pass_buy_check_again": "Ellenőrzés újra",
   "pass_buy_forget_payment": "Megszakították vagy eldobták, hadd fizessek újra",
   "pass_buy_prepaid_limit": "Ez a csomag a 10 éves korláton túlra hosszabbítaná meg az 5chan Passodat. Nem történt fizetés.",
-  "pass_buy_price_unavailable": "Az ETH ára most nem elérhető, ezért nem történt fizetés. Próbáld újra később."
+  "pass_buy_price_unavailable": "Az ETH ára most nem elérhető, ezért nem történt fizetés. Próbáld újra később.",
+  "pass_intro_body_launched": "Az 5chan Pass egy fizetős támogatói pass az 5chanhez. <strong>Már megvásárolható</strong>. Könyvtárszavazásra, a <vip>/vip/</vip> boardon való posztolásra, valamint a CAPTCHA vagy hasonló kihívás kihagyására szolgál azokon az 5chan boardokon, amelyek támogatják az 5chan Pass challenge-et. A fizetés <strong>crypto only</strong>.",
+  "pass_answer_available_launched": "Igen. Ezen az oldalon böngészős tárcával megveheted vagy megújíthatod, és a Tokenjével és PIN-jével bármely eszközön bejelentkezhetsz.",
+  "pass_answer_what_not_launched": "A 5chan Pass nem ad moderálási jogköröket, boardtulajdont, végső könyvtárirányítási ellenőrzést, és semmilyen módot nem ad a boardspecifikus <rules>rules</rules> figyelmen kívül hagyására."
 }
