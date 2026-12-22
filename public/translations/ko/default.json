@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass는 5chan을 위한 유료 후원자 패스입니다. <strong>지금 판매 중입니다</strong>. 디렉터리 투표, <vip>/vip/</vip> 게시, 그리고 5chan Pass challenge를 지원하는 5chan 보드에서 CAPTCHA나 비슷한 challenge를 건너뛰는 데 사용합니다. 결제는 <strong>crypto only</strong>입니다.",
   "pass_answer_available_launched": "네. 이 페이지에서 브라우저 지갑으로 구매하거나 갱신할 수 있으며, Token과 PIN으로 어떤 기기에서든 로그인할 수 있습니다.",
   "pass_answer_what_not_launched": "5chan Pass는 운영 권한, 보드 소유권, 디렉터리 거버넌스에 대한 최종 통제권, 또는 보드별 <rules>rules</rules>를 무시할 수 있는 어떤 방법도 제공하지 않습니다.",
-  "pass_auth_not_on_sale": "5chan Pass는 아직 판매되지 않으므로 로그인할 Token과 PIN이 없습니다."
+  "pass_auth_not_on_sale": "5chan Pass는 아직 판매되지 않으므로 로그인할 Token과 PIN이 없습니다.",
+  "pass_answer_what_is_launched": "5chan Pass는 5chan을 직접 후원하고 싶은 사람들을 위한 supporter purchase입니다. 디렉터리 투표 참여, 5chan Pass challenge를 지원하는 보드에서의 무마찰 게시, 그리고 <vip>/vip/</vip>에 게시하는 데 사용됩니다.",
+  "pass_answer_what_does_launched": "5chan Pass 보유자는 directory voting에 참여하고, <vip>/vip/</vip>에 글을 올리며, pass challenge를 지원하는 모든 5chan board에서 CAPTCHA verification 또는 유사한 posting challenge를 입력하지 않고 넘어갈 수 있습니다. Directory voting은 pass 전용 최종 override가 아니라 governance signal입니다. Reporting은 아직 제공되지 않으므로 현재 pass는 reports에는 적용되지 않습니다.",
+  "pass_answer_payment_launched": "5chan Pass는 암호화폐 전용 checkout을 통해 판매됩니다. 신용카드, PayPal 또는 기타 fiat 결제 수단은 받지 않습니다.",
+  "pass_answer_fiat_launched": "아니요. 결제는 암호화폐로만 가능합니다.",
+  "pass_answer_pricing_launched": "네, 가격 모델은 같은 단순한 구조입니다: Passes는 1 year에 $30, 3 years에 $60이며, 이는 한 달에 약 $1.67 또는 20oz 탄산음료 한 병보다도 적은 금액입니다.",
+  "pass_answer_nft_launched": "5chan Pass는 내부적으로 NFT이며, 오픈 소스 <mintPass>MintPass</mintPass> 컨트랙트로 구동됩니다. 각 pass에는 고유한 만료일이 있습니다. 구매하면 플랜에 따라 1년 또는 3년이 추가되고, 만료 전에 다시 구매하면 남은 기간에 더해지며 최대 10년 앞까지 가능합니다. 만료된 pass는 갱신할 때까지 인정되지 않습니다. pass는 양도할 수 없습니다."
 }

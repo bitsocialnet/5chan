@@ -108,7 +108,7 @@ const Pass = () => {
                 </dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_what_is'
+                    i18nKey={PASS_DEPLOYMENT ? 'pass_answer_what_is_launched' : 'pass_answer_what_is'}
                     components={{
                       vip: <Link to='/vip' />,
                     }}
@@ -119,7 +119,7 @@ const Pass = () => {
                 <dt id='whatdoes'>{t('pass_question_what_does')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_what_does'
+                    i18nKey={PASS_DEPLOYMENT ? 'pass_answer_what_does_launched' : 'pass_answer_what_does'}
                     components={{
                       vip: <Link to='/vip' />,
                     }}
@@ -148,13 +148,13 @@ const Pass = () => {
                 <dt id='challenge'>{t('pass_question_challenge')}</dt>
                 <dd>{t('pass_answer_challenge')}</dd>
                 <dt id='payment'>{t('pass_question_payment')}</dt>
-                <dd>{t('pass_answer_payment')}</dd>
+                <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_payment_launched' : 'pass_answer_payment')}</dd>
                 <dt id='pricing'>{t('pass_question_pricing')}</dt>
-                <dd>{t('pass_answer_pricing')}</dd>
+                <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_pricing_launched' : 'pass_answer_pricing')}</dd>
                 <dt id='nft'>{t('pass_question_nft')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_nft'
+                    i18nKey={PASS_DEPLOYMENT ? 'pass_answer_nft_launched' : 'pass_answer_nft'}
                     components={{
                       mintPass: <a href='https://github.com/bitsocialnet/mintpass' target='_blank' rel='noopener noreferrer' aria-label='Mintpass' />,
                     }}
@@ -172,7 +172,7 @@ const Pass = () => {
                   />
                 </dd>
                 <dt id='fiat'>{t('pass_question_fiat')}</dt>
-                <dd>{t('pass_answer_fiat')}</dd>
+                <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_fiat_launched' : 'pass_answer_fiat')}</dd>
                 <dt id='vpn'>{t('pass_question_vpn')}</dt>
                 <dd>{t('pass_answer_vpn')}</dd>
                 <dt id='bypass'>{t('pass_question_bypass')}</dt>

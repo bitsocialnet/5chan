@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Passは、5chan向けの有料サポーターパスです。<strong>現在販売中です</strong>。ディレクトリ投票、<vip>/vip/</vip> への投稿、5chan Pass challengeをサポートする5chan boardでのCAPTCHAやそれに類するchallengeの省略に使えます。Checkoutは<strong>crypto only</strong>です。",
   "pass_answer_available_launched": "はい。このページでブラウザウォレットを使って購入または更新でき、Token と PIN でどのデバイスからでもログインできます。",
   "pass_answer_what_not_launched": "5chan Passでモデレーション権限、板の所有権、ディレクトリガバナンスの最終的な管理権、または板固有の<rules>rules</rules>を無視する手段が与えられることはありません。",
-  "pass_auth_not_on_sale": "5chan Pass はまだ販売されていないため、ログインに使う Token と PIN はありません。"
+  "pass_auth_not_on_sale": "5chan Pass はまだ販売されていないため、ログインに使う Token と PIN はありません。",
+  "pass_answer_what_is_launched": "5chan Pass は、5chan を直接支援したい人のためのサポーター購入です。ディレクトリ投票への参加、5chan Pass challenge に対応した boards での摩擦のない投稿、そして <vip>/vip/</vip> への投稿に使われます。",
+  "pass_answer_what_does_launched": "5chan Pass の保有者は、directory voting への参加、<vip>/vip/</vip> への投稿ができ、pass challenge をサポートするすべての 5chan board で CAPTCHA verification や同様の posting challenge の入力を回避できます。Directory voting はガバナンスのシグナルであり、pass だけによる最終的な override ではありません。Reporting はまだ利用できないため、pass は現在 reports には適用されません。",
+  "pass_answer_payment_launched": "5chan Pass は、暗号資産専用の checkout を通じて販売されています。クレジットカード、PayPal、その他の fiat 決済手段は受け付けていません。",
+  "pass_answer_fiat_launched": "いいえ。支払いは暗号資産のみです。",
+  "pass_answer_pricing_launched": "はい、料金モデルは同じシンプルな仕組みです。Passes は 1 year で $30、3 years で $60 で、1か月あたり約 $1.67、または 20oz のソーダ1本より安い計算です。",
+  "pass_answer_nft_launched": "5chan Pass は内部的には NFT で、オープンソースの <mintPass>MintPass</mintPass> コントラクトによって動いています。pass にはそれぞれ固有の有効期限があります。購入するとプランに応じて1年または3年が追加され、期限が切れる前に再度購入すると残り期間に加算されます（最長で10年先まで）。期限切れの pass は、更新されるまで有効とみなされません。pass は譲渡できません。"
 }

@@ -690,5 +690,11 @@
   "pass_intro_body_launched": "5chan Pass is a paid supporter pass for 5chan. It is <strong>on sale now</strong>. It is for directory voting, posting on <vip>/vip/</vip>, and skipping the CAPTCHA or similar challenge on 5chan boards that support the 5chan Pass challenge. Checkout is <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Yes. You can buy or renew one on this page with a browser wallet, and log in with its Token and PIN on any device.",
   "pass_answer_what_not_launched": "5chan Pass will not give moderation powers, board ownership, final directory governance control, or any way to ignore board-specific <rules>rules</rules>.",
-  "pass_auth_not_on_sale": "5chan Pass is not on sale yet, so there is no Token and PIN to log in with."
+  "pass_auth_not_on_sale": "5chan Pass is not on sale yet, so there is no Token and PIN to log in with.",
+  "pass_answer_what_is_launched": "5chan Pass is a supporter purchase for people who want to fund 5chan directly. It is used for participating in directory voting, zero-friction posting on boards that support the 5chan Pass challenge, and posting on <vip>/vip/</vip>.",
+  "pass_answer_what_does_launched": "5chan Pass lets its holders participate in directory voting, post on <vip>/vip/</vip>, and bypass typing a CAPTCHA verification or similar posting challenge on all 5chan boards that support the pass challenge. Directory voting is a governance signal, not a pass-only final override. Reporting is not available yet, so the pass does not currently apply to reports.",
+  "pass_answer_payment_launched": "5chan Pass is sold through a crypto-only checkout. No credit cards, PayPal, or other fiat payment methods are accepted.",
+  "pass_answer_fiat_launched": "No. Payment is crypto only.",
+  "pass_answer_pricing_launched": "Yes, the pricing model is the same simple structure: Passes cost $30 for 1 year or $60 for 3 years, which is about $1.67 per month or less than a single 20oz bottle of soda.",
+  "pass_answer_nft_launched": "5chan Pass is an NFT under the hood, powered by the open-source <mintPass>MintPass</mintPass> contract. Each pass has its own expiry date: a purchase adds 1 year or 3 years, depending on the plan, and buying again before it expires adds to the time left, up to 10 years ahead. An expired pass stops counting until it is renewed. A pass cannot be transferred."
 }

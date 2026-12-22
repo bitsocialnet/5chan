@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass 是 5chan 的付费支持者 pass。它<strong>现已发售</strong>。它可用于目录投票、在 <vip>/vip/</vip> 发帖，并在支持 5chan Pass challenge 的 5chan boards 上跳过 CAPTCHA 或类似 challenge。Checkout 为 <strong>crypto only</strong>。",
   "pass_answer_available_launched": "是。你可以在此页面用浏览器钱包购买或续订，并用其 Token 和 PIN 在任何设备上登录。",
   "pass_answer_what_not_launched": "5chan Pass 不会赋予版务权限、版块所有权、目录治理的最终控制权，也不会提供任何绕过版块特定 <rules>rules</rules> 的方式。",
-  "pass_auth_not_on_sale": "5chan Pass 尚未发售，因此没有可用于登录的 Token 和 PIN。"
+  "pass_auth_not_on_sale": "5chan Pass 尚未发售，因此没有可用于登录的 Token 和 PIN。",
+  "pass_answer_what_is_launched": "5chan Pass 是一项支持者购买项目，面向希望直接资助 5chan 的用户。它用于参与目录投票、在支持 5chan Pass challenge 的 boards 上无障碍发帖，以及在 <vip>/vip/</vip> 发帖。",
+  "pass_answer_what_does_launched": "5chan Pass 允许持有者参与目录投票、在 <vip>/vip/</vip> 发帖，并在所有支持 pass challenge 的 5chan 板块中跳过输入 CAPTCHA verification 或类似 posting challenge。目录投票是一种治理信号，而不是仅限 pass 持有者的最终 override。Reporting 目前尚未上线，因此 pass 现在还不适用于 reports。",
+  "pass_answer_payment_launched": "5chan Pass 仅通过加密货币 checkout 销售。不接受信用卡、PayPal 或其他 fiat 支付方式。",
+  "pass_answer_fiat_launched": "不会。支付仅支持加密货币。",
+  "pass_answer_pricing_launched": "是的，定价模式保持同样简单的结构：Passes 的价格是 1 year 为 $30，3 years 为 $60，折合每月约 $1.67，或者还不到一瓶 20oz 汽水的价格。",
+  "pass_answer_nft_launched": "5chan Pass 在底层是一个 NFT，由开源的 <mintPass>MintPass</mintPass> 合约提供支持。每个 pass 都有自己的到期日：每次购买会根据方案增加 1 年或 3 年，在到期前再次购买会累加到剩余时间上，最多可提前续到 10 年后。过期的 pass 在续期之前不再有效。pass 不可转让。"
 }

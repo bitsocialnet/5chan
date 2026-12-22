@@ -118,6 +118,12 @@ describe('Pass', () => {
     expect(container.textContent).toContain('on sale now');
     // Reporting is still "not available yet", so the pass is named.
     for (const claim of ['It is not available yet', 'no live purchase', 'nothing to buy', 'has not launched yet']) expect(container.textContent).not.toContain(claim);
+    for (const claim of ['upcoming', 'When it launches', 'When 5chan Pass launches', 'when it becomes available', 'planned pricing model'])
+      expect(container.textContent).not.toContain(claim);
+    // Both plans: a 3-year pass is still valid after its first year.
+    expect(container.textContent).not.toContain('older than one year');
+    expect(container.textContent).toContain('a purchase adds 1 year or 3 years');
+    expect(container.querySelector('a[href="https://github.com/bitsocialnet/mintpass"]')?.textContent).toBe('MintPass');
     expect(container.querySelector('a[href="/rules"]')?.textContent).toBe('rules');
     expect(container.querySelector('a[href="/vip"]')?.textContent).toBe('/vip/');
   });

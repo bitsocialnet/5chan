@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass adalah pass pendukung berbayar untuk 5chan. <strong>Sekarang sudah dijual</strong>. Pass ini untuk voting direktori, posting di <vip>/vip/</vip>, dan melewati CAPTCHA atau challenge serupa di board 5chan yang mendukung challenge 5chan Pass. Checkout <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Ya. Anda dapat membeli atau memperpanjangnya di halaman ini dengan dompet browser, dan login dengan Token dan PIN-nya di perangkat mana pun.",
   "pass_answer_what_not_launched": "5chan Pass tidak akan memberikan wewenang moderasi, kepemilikan board, kendali tata kelola direktori secara final, atau cara apa pun untuk mengabaikan <rules>rules</rules> khusus board.",
-  "pass_auth_not_on_sale": "5chan Pass belum dijual, jadi belum ada Token dan PIN untuk login."
+  "pass_auth_not_on_sale": "5chan Pass belum dijual, jadi belum ada Token dan PIN untuk login.",
+  "pass_answer_what_is_launched": "5chan Pass adalah pembelian dukungan untuk orang-orang yang ingin mendanai 5chan secara langsung. Ini digunakan untuk berpartisipasi dalam pemungutan suara direktori, posting tanpa hambatan di board yang mendukung tantangan 5chan Pass, dan posting di <vip>/vip/</vip>.",
+  "pass_answer_what_does_launched": "5chan Pass memungkinkan pemegangnya untuk ikut serta dalam directory voting, memposting di <vip>/vip/</vip>, dan melewati pengetikan CAPTCHA verification atau posting challenge serupa di semua board 5chan yang mendukung pass challenge. Directory voting adalah sinyal governance, bukan override akhir khusus pass. Reporting belum tersedia, jadi pass saat ini belum berlaku untuk report.",
+  "pass_answer_payment_launched": "5chan Pass dijual melalui checkout khusus kripto. Kartu kredit, PayPal, atau metode pembayaran fiat lainnya tidak diterima.",
+  "pass_answer_fiat_launched": "Tidak. Pembayaran hanya dengan crypto.",
+  "pass_answer_pricing_launched": "Ya, model harganya tetap dengan struktur sederhana yang sama: Passes berharga $30 untuk 1 year atau $60 untuk 3 years, yaitu sekitar $1.67 per bulan atau kurang dari satu botol soda 20oz.",
+  "pass_answer_nft_launched": "5chan Pass pada dasarnya adalah NFT, yang didukung oleh kontrak open-source <mintPass>MintPass</mintPass>. Setiap pass memiliki tanggal kedaluwarsa sendiri: satu pembelian menambah 1 tahun atau 3 tahun, tergantung paketnya, dan membeli lagi sebelum kedaluwarsa akan menambah sisa waktunya, hingga 10 tahun ke depan. Pass yang kedaluwarsa tidak dihitung sampai diperbarui. Pass tidak dapat dipindahtangankan."
 }

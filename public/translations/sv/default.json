@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass är ett betalt supporterpass för 5chan. Det är <strong>till salu nu</strong>. Det används för katalogröstning, för att posta på <vip>/vip/</vip> och för att hoppa över CAPTCHA eller en liknande challenge på 5chan-boards som stöder 5chan Pass-challengen. Betalning är <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Ja. Du kan köpa eller förnya ett på den här sidan med en webbläsarplånbok och logga in med dess Token och PIN på vilken enhet som helst.",
   "pass_answer_what_not_launched": "5chan Pass kommer inte att ge modereringsbefogenheter, ägande av board, slutlig kontroll över katalogstyrning eller något sätt att ignorera boardspecifika <rules>rules</rules>.",
-  "pass_auth_not_on_sale": "5chan Pass är inte till salu än, så det finns ingen Token och PIN att logga in med."
+  "pass_auth_not_on_sale": "5chan Pass är inte till salu än, så det finns ingen Token och PIN att logga in med.",
+  "pass_answer_what_is_launched": "5chan Pass är ett stödköp för personer som vill finansiera 5chan direkt. Det används för att delta i katalogomröstning, för friktionsfri postning på boards som stöder 5chan Pass challenge, och för att posta på <vip>/vip/</vip>.",
+  "pass_answer_what_does_launched": "5chan Pass låter innehavare delta i directory voting, posta på <vip>/vip/</vip> och hoppa över att skriva en CAPTCHA verification eller liknande posting challenge på alla 5chan boards som stöder pass challenge. Directory voting är en governance-signal, inte en slutlig override enbart för pass-innehavare. Reporting är inte tillgängligt ännu, så passet gäller för närvarande inte för reports.",
+  "pass_answer_payment_launched": "5chan Pass säljs via en checkout endast för krypto. Kreditkort, PayPal eller andra fiat-betalningsmetoder accepteras inte.",
+  "pass_answer_fiat_launched": "Nej. Betalning är endast möjlig med krypto.",
+  "pass_answer_pricing_launched": "Ja, prismodellen har samma enkla struktur: Passes kostar $30 för 1 year eller $60 för 3 years, vilket är ungefär $1.67 per månad eller mindre än en enda 20oz-flaska läsk.",
+  "pass_answer_nft_launched": "5chan Pass är under huven en NFT, driven av det öppna källkodskontraktet <mintPass>MintPass</mintPass>. Varje pass har sitt eget utgångsdatum: ett köp lägger till 1 år eller 3 år beroende på plan, och köper du igen innan det går ut läggs tiden till den återstående tiden, upp till 10 år framåt. Ett utgånget pass räknas inte förrän det förnyas. Ett pass kan inte överlåtas."
 }

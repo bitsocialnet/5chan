@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass అనేది 5chan కోసం చెల్లింపు సపోర్టర్ పాస్. ఇది <strong>ఇప్పుడు అమ్మకానికి ఉంది</strong>. ఇది డైరెక్టరీ ఓటింగ్, <vip>/vip/</vip> లో పోస్ట్ చేయడం, మరియు 5chan Pass challenge‌కు మద్దతిచ్చే 5chan బోర్డులలో CAPTCHA లేదా అలాంటి challenge‌ను దాటవేయడం కోసం. చెక్అవుట్ <strong>crypto only</strong>.",
   "pass_answer_available_launched": "అవును. మీరు ఈ పేజీలో బ్రౌజర్ వాలెట్‌తో దీన్ని కొనవచ్చు లేదా పునరుద్ధరించవచ్చు, మరియు దాని Token మరియు PIN‌తో ఏ పరికరంలోనైనా లాగిన్ కావచ్చు.",
   "pass_answer_what_not_launched": "5chan Pass మోడరేషన్ అధికారాలు, బోర్డు యాజమాన్యం, డైరెక్టరీ పాలనపై తుది నియంత్రణ, లేదా బోర్డు-ప్రత్యేక <rules>rules</rules> ను పట్టించుకోకుండా ఉండే ఏ మార్గాన్నీ ఇవ్వదు.",
-  "pass_auth_not_on_sale": "5chan Pass ఇంకా అమ్మకానికి లేదు, కాబట్టి లాగిన్ కావడానికి Token మరియు PIN లేవు."
+  "pass_auth_not_on_sale": "5chan Pass ఇంకా అమ్మకానికి లేదు, కాబట్టి లాగిన్ కావడానికి Token మరియు PIN లేవు.",
+  "pass_answer_what_is_launched": "5chan Pass అనేది 5chan ను నేరుగా నిధులందించాలనుకునే వారి కోసం ఒక supporter purchase. directory voting లో పాల్గొనడం కోసం, 5chan Pass challenge కు మద్దతు ఇచ్చే బోర్డుల్లో ఎలాంటి ఘర్షణ లేకుండా పోస్టు చేయడం కోసం, మరియు <vip>/vip/</vip> లో పోస్టు చేయడం కోసం ఇది ఉపయోగించబడుతుంది.",
+  "pass_answer_what_does_launched": "5chan Pass దాని హోల్డర్లు directory voting లో పాల్గొనడానికి, <vip>/vip/</vip> లో పోస్ట్ చేయడానికి, అలాగే pass challenge కు మద్దతు ఇచ్చే అన్ని 5chan boards లో CAPTCHA verification లేదా అలాంటి posting challenge టైప్ చేయకుండా దాటివేయడానికి అనుమతిస్తుంది. Directory voting ఒక governance signal, pass-only final override కాదు. Reporting ఇంకా అందుబాటులో లేదు, కాబట్టి pass ప్రస్తుతం reports‌కు వర్తించదు.",
+  "pass_answer_payment_launched": "5chan Pass crypto-only checkout ద్వారా అమ్మబడుతుంది. క్రెడిట్ కార్డులు, PayPal లేదా ఇతర fiat payment methods ఏవీ అంగీకరించబడవు.",
+  "pass_answer_fiat_launched": "కాదు. చెల్లింపు క్రిప్టోతో మాత్రమే ఉంటుంది.",
+  "pass_answer_pricing_launched": "అవును, ధర నమూనా అదే సరళమైన నిర్మాణాన్ని కలిగి ఉంది: Passes ధర 1 year కు $30 లేదా 3 years కు $60, అంటే నెలకు సుమారు $1.67 లేదా ఒక్క 20oz సోడా బాటిల్ కంటే కూడా తక్కువ.",
+  "pass_answer_nft_launched": "5chan Pass లోపలగా ఒక NFT, ఇది ఓపెన్-సోర్స్ <mintPass>MintPass</mintPass> contract ఆధారంగా పనిచేస్తుంది. ప్రతి pass కు దాని స్వంత గడువు తేదీ ఉంటుంది: ప్లాన్‌ను బట్టి ప్రతి కొనుగోలు 1 సంవత్సరం లేదా 3 సంవత్సరాలు జోడిస్తుంది, గడువు ముగియక ముందే మళ్లీ కొంటే అది మిగిలిన సమయానికి కలుస్తుంది, గరిష్ఠంగా 10 సంవత్సరాల ముందు వరకు. గడువు ముగిసిన pass ను renew చేసే వరకు అది పరిగణించబడదు. Pass ను బదిలీ చేయలేరు."
 }

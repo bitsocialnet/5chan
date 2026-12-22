@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass হলো 5chan-এর একটি পেইড সাপোর্টার পাস। এটি <strong>এখন বিক্রি হচ্ছে</strong>। এটি ডিরেক্টরি ভোটিং, <vip>/vip/</vip>-এ পোস্ট করা এবং যেসব 5chan বোর্ড 5chan Pass challenge সমর্থন করে সেখানে CAPTCHA বা অনুরূপ challenge এড়ানোর জন্য। চেকআউট <strong>crypto only</strong>।",
   "pass_answer_available_launched": "হ্যাঁ। আপনি এই পেজে ব্রাউজার ওয়ালেট দিয়ে এটি কিনতে বা নবায়ন করতে পারেন, এবং এর Token ও PIN দিয়ে যেকোনো ডিভাইসে লগ ইন করতে পারেন।",
   "pass_answer_what_not_launched": "5chan Pass মডারেশন ক্ষমতা, বোর্ডের মালিকানা, ডিরেক্টরির চূড়ান্ত শাসন নিয়ন্ত্রণ, বা বোর্ড-নির্দিষ্ট <rules>rules</rules> উপেক্ষা করার কোনো উপায় দেবে না।",
-  "pass_auth_not_on_sale": "5chan Pass এখনো বিক্রি শুরু হয়নি, তাই লগ ইন করার মতো কোনো Token ও PIN নেই।"
+  "pass_auth_not_on_sale": "5chan Pass এখনো বিক্রি শুরু হয়নি, তাই লগ ইন করার মতো কোনো Token ও PIN নেই।",
+  "pass_answer_what_is_launched": "5chan Pass হলো এমন মানুষদের জন্য একটি সহায়ক ক্রয়, যারা সরাসরি 5chan-কে অর্থায়ন করতে চান। ডিরেক্টরি ভোটিংয়ে অংশ নেওয়া, 5chan Pass challenge সমর্থন করে এমন বোর্ডগুলোতে ঝামেলাহীন পোস্ট করা, এবং <vip>/vip/</vip>-এ পোস্ট করার জন্য এটি ব্যবহার করা হয়।",
+  "pass_answer_what_does_launched": "5chan Pass এর ধারকদের directory voting-এ অংশ নিতে, <vip>/vip/</vip>-এ পোস্ট করতে, এবং pass challenge সমর্থন করে এমন সব 5chan board-এ CAPTCHA verification বা একই ধরনের posting challenge টাইপ করা এড়িয়ে যেতে দেয়। Directory voting একটি governance signal, pass-only চূড়ান্ত override নয়। Reporting এখনও উপলব্ধ নয়, তাই pass বর্তমানে report-এর ক্ষেত্রে প্রযোজ্য নয়।",
+  "pass_answer_payment_launched": "5chan Pass শুধুমাত্র ক্রিপ্টো-ভিত্তিক checkout-এর মাধ্যমে বিক্রি হয়। ক্রেডিট কার্ড, PayPal, বা অন্য কোনো fiat payment method গ্রহণ করা হয় না।",
+  "pass_answer_fiat_launched": "না। পেমেন্ট শুধুমাত্র ক্রিপ্টোতে হয়।",
+  "pass_answer_pricing_launched": "হ্যাঁ, মূল্য মডেলটি একই সহজ কাঠামো: Pass-এর দাম 1 year-এর জন্য $30 বা 3 years-এর জন্য $60, যা প্রতি মাসে প্রায় $1.67 বা এক বোতল 20oz সোডার দামেরও কম।",
+  "pass_answer_nft_launched": "ভেতরে ভেতরে 5chan Pass একটি NFT, যা ওপেন-সোর্স <mintPass>MintPass</mintPass> contract দ্বারা চালিত। প্রতিটি pass-এর নিজস্ব মেয়াদ শেষের তারিখ আছে: প্ল্যান অনুযায়ী প্রতিটি ক্রয় 1 বছর বা 3 বছর যোগ করে, আর মেয়াদ শেষ হওয়ার আগে আবার কিনলে তা অবশিষ্ট সময়ের সঙ্গে যোগ হয়, সর্বোচ্চ 10 বছর আগাম পর্যন্ত। মেয়াদোত্তীর্ণ pass নবায়ন না করা পর্যন্ত গণ্য হয় না। Pass হস্তান্তর করা যায় না।"
 }

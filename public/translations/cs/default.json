@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass je placený podporovatelský pass pro 5chan. Je <strong>nyní v prodeji</strong>. Slouží k hlasování v adresáři, k přispívání na <vip>/vip/</vip> a k přeskočení CAPTCHA nebo podobné výzvy na boardech 5chan, které podporují 5chan Pass challenge. Platba je <strong>crypto only</strong>.",
   "pass_answer_available_launched": "Ano. Můžete si jej na této stránce koupit nebo prodloužit pomocí peněženky v prohlížeči a přihlásit se jeho Tokenem a PINem na jakémkoli zařízení.",
   "pass_answer_what_not_launched": "5chan Pass neudělí moderační pravomoci, vlastnictví boardu, konečnou kontrolu nad správou adresáře ani žádný způsob, jak ignorovat pro daný board specifická <rules>rules</rules>.",
-  "pass_auth_not_on_sale": "5chan Pass ještě není v prodeji, takže neexistuje Token a PIN, kterými by se dalo přihlásit."
+  "pass_auth_not_on_sale": "5chan Pass ještě není v prodeji, takže neexistuje Token a PIN, kterými by se dalo přihlásit.",
+  "pass_answer_what_is_launched": "5chan Pass je podpůrný nákup pro lidi, kteří chtějí financovat 5chan přímo. Slouží k účasti v hlasování o adresáři, k bezproblémovému přispívání na boardy, které podporují challenge 5chan Pass, a k přispívání na <vip>/vip/</vip>.",
+  "pass_answer_what_does_launched": "5chan Pass umožňuje svým držitelům účastnit se hlasování v adresáři, přispívat na <vip>/vip/</vip> a obejít psaní ověření CAPTCHA nebo podobné výzvy k odeslání příspěvku na všech boardech 5chan, které podporují pass challenge. Hlasování v adresáři je signál governance, ne konečné přepsání jen pro držitele passu. Reporting zatím není k dispozici, takže se pass momentálně na hlášení nevztahuje.",
+  "pass_answer_payment_launched": "5chan Pass se prodává přes checkout pouze pro kryptoměny. Kreditní karty, PayPal ani žádné jiné fiat platební metody se nepřijímají.",
+  "pass_answer_fiat_launched": "Ne. Platí se pouze kryptem.",
+  "pass_answer_pricing_launched": "Ano, cenový model má stejnou jednoduchou strukturu: Pass stojí $30 za 1 year nebo $60 za 3 years, což je asi $1.67 měsíčně nebo méně než jedna 20oz láhev limonády.",
+  "pass_answer_nft_launched": "5chan Pass je ve své podstatě NFT, poháněné open-source kontraktem <mintPass>MintPass</mintPass>. Každý pass má vlastní datum vypršení platnosti: nákup přidá 1 rok nebo 3 roky podle zvoleného plánu a další nákup před vypršením se přičte ke zbývajícímu času, nejvýše na 10 let dopředu. Pass, kterému vypršela platnost, se nepočítá, dokud není obnoven. Pass nelze převést."
 }

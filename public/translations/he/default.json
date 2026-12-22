@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass הוא pass תומכים בתשלום עבור 5chan. הוא <strong>נמכר עכשיו</strong>. הוא מיועד להצבעה בספרייה, לפרסום ב-<vip>/vip/</vip> ולדילוג על CAPTCHA או אתגר דומה בלוחות 5chan שתומכים באתגר 5chan Pass. התשלום הוא <strong>crypto only</strong>.",
   "pass_answer_available_launched": "כן. אפשר לקנות או לחדש אותו בדף זה עם ארנק דפדפן, ולהתחבר עם ה-Token וה-PIN שלו בכל מכשיר.",
   "pass_answer_what_not_launched": "5chan Pass לא יעניק סמכויות ניהול, בעלות על לוח, שליטה סופית בממשל הספרייה, או כל דרך להתעלם מ-<rules>rules</rules> הספציפיים ללוח.",
-  "pass_auth_not_on_sale": "5chan Pass עדיין לא נמכר, ולכן אין Token ו-PIN להתחבר איתם."
+  "pass_auth_not_on_sale": "5chan Pass עדיין לא נמכר, ולכן אין Token ו-PIN להתחבר איתם.",
+  "pass_answer_what_is_launched": "5chan Pass הוא רכישת תמיכה עבור אנשים שרוצים לממן את 5chan ישירות. הוא משמש להשתתפות בהצבעות הדירקטורי, לפרסום ללא חיכוך בלוחות שתומכים באתגר 5chan Pass, ולפרסום ב-<vip>/vip/</vip>.",
+  "pass_answer_what_does_launched": "5chan Pass מאפשר למחזיקים בו להשתתף בהצבעה על הדירקטורי, לפרסם ב-<vip>/vip/</vip>, ולעקוף הקלדה של אימות CAPTCHA או אתגר פרסום דומה בכל לוחות 5chan שתומכים ב-pass challenge. ההצבעה על הדירקטורי היא אות ממשל, ולא עקיפה סופית שמיועדת רק ל-pass. Reporting עדיין לא זמין, ולכן ה-pass אינו חל כרגע על דיווחים.",
+  "pass_answer_payment_launched": "5chan Pass נמכר דרך checkout לקריפטו בלבד. כרטיסי אשראי, PayPal או אמצעי תשלום אחרים במטבע fiat אינם מתקבלים.",
+  "pass_answer_fiat_launched": "לא. התשלום הוא בקריפטו בלבד.",
+  "pass_answer_pricing_launched": "כן, מודל התמחור שומר על אותו מבנה פשוט: Passes עולים $30 עבור 1 year או $60 עבור 3 years, שזה בערך $1.67 לחודש או פחות מבקבוק סודה אחד של 20oz.",
+  "pass_answer_nft_launched": "5chan Pass הוא מאחורי הקלעים NFT, המופעל על ידי חוזה הקוד הפתוח <mintPass>MintPass</mintPass>. לכל pass יש תאריך תפוגה משלו: רכישה מוסיפה שנה אחת או 3 שנים, לפי התוכנית, ורכישה נוספת לפני התפוגה מתווספת לזמן שנותר, עד 10 שנים קדימה. pass שפג תוקפו אינו נחשב עד שיחודש. אי אפשר להעביר pass לאחר."
 }

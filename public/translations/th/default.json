@@ -670,5 +670,11 @@
   "pass_intro_body_launched": "5chan Pass คือพาสแบบชำระเงินสำหรับผู้สนับสนุน 5chan <strong>วางจำหน่ายแล้ว</strong> ใช้สำหรับการโหวตไดเรกทอรี การโพสต์บน <vip>/vip/</vip> และการข้าม CAPTCHA หรือ challenge ที่คล้ายกันบนบอร์ด 5chan ที่รองรับ 5chan Pass challenge การชำระเงินเป็นแบบ <strong>crypto only</strong>",
   "pass_answer_available_launched": "ใช่ คุณสามารถซื้อหรือต่ออายุได้ในหน้านี้ด้วยกระเป๋าเงินในเบราว์เซอร์ และเข้าสู่ระบบด้วย Token และ PIN ได้บนทุกอุปกรณ์",
   "pass_answer_what_not_launched": "5chan Pass จะไม่ให้สิทธิ์การดูแล, ความเป็นเจ้าของบอร์ด, อำนาจควบคุมขั้นสุดท้ายเหนือการกำกับดูแลไดเรกทอรี, หรือวิธีใด ๆ ในการเพิกเฉยต่อ <rules>rules</rules> เฉพาะของแต่ละบอร์ด",
-  "pass_auth_not_on_sale": "5chan Pass ยังไม่วางจำหน่าย จึงยังไม่มี Token และ PIN สำหรับเข้าสู่ระบบ"
+  "pass_auth_not_on_sale": "5chan Pass ยังไม่วางจำหน่าย จึงยังไม่มี Token และ PIN สำหรับเข้าสู่ระบบ",
+  "pass_answer_what_is_launched": "5chan Pass เป็นการซื้อเพื่อสนับสนุนสำหรับผู้ที่ต้องการสนับสนุนเงินทุนให้ 5chan โดยตรง ใช้สำหรับการเข้าร่วมโหวตไดเรกทอรี การโพสต์แบบไร้แรงเสียดทานบนบอร์ดที่รองรับ 5chan Pass challenge และการโพสต์บน <vip>/vip/</vip>",
+  "pass_answer_what_does_launched": "5chan Pass ช่วยให้ผู้ถือสามารถเข้าร่วม directory voting, โพสต์บน <vip>/vip/</vip>, และข้ามการพิมพ์ CAPTCHA verification หรือ posting challenge ที่คล้ายกันบนทุก 5chan board ที่รองรับ pass challenge ได้ โดย directory voting เป็นสัญญาณด้าน governance ไม่ใช่ final override ที่เป็นของ pass เพียงอย่างเดียว Reporting ยังไม่พร้อมใช้งาน ดังนั้น pass จึงยังไม่ใช้กับ reports ในตอนนี้",
+  "pass_answer_payment_launched": "5chan Pass ขายผ่าน checkout แบบ crypto-only โดยไม่รับบัตรเครดิต, PayPal หรือวิธีชำระเงินแบบ fiat อื่น ๆ",
+  "pass_answer_fiat_launched": "ไม่. การชำระเงินรองรับเฉพาะคริปโตเท่านั้น",
+  "pass_answer_pricing_launched": "ใช่ โมเดลราคายังคงเป็นโครงสร้างที่เรียบง่ายแบบเดิม: Passes มีราคา $30 สำหรับ 1 year หรือ $60 สำหรับ 3 years ซึ่งตกประมาณ $1.67 ต่อเดือน หรือน้อยกว่าน้ำอัดลมขวด 20oz เพียงขวดเดียว",
+  "pass_answer_nft_launched": "5chan Pass ภายในเป็น NFT ที่ขับเคลื่อนด้วยสัญญาโอเพนซอร์ส <mintPass>MintPass</mintPass> แต่ละ pass มีวันหมดอายุของตัวเอง: การซื้อหนึ่งครั้งจะเพิ่มเวลา 1 ปีหรือ 3 ปีตามแพ็กเกจ และการซื้ออีกครั้งก่อนหมดอายุจะบวกเพิ่มจากเวลาที่เหลือ ล่วงหน้าได้สูงสุด 10 ปี pass ที่หมดอายุแล้วจะไม่ถูกนับจนกว่าจะต่ออายุ และไม่สามารถโอน pass ให้ผู้อื่นได้"
 }
