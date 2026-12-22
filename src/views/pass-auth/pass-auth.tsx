@@ -5,8 +5,9 @@ import { useAccount, type Account } from '@bitsocial/bitsocial-react-hooks';
 import { privateKeyToAccount } from 'viem/accounts';
 import PassCode from '../../components/pass-code';
 import { usePassExpiry } from '../../hooks/use-pass-expiry';
+import { useStoredPassCode } from '../../hooks/use-stored-pass';
 import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
-import { getPassCodePrivateKey, getStoredPassCode, parsePassCode } from '../../lib/pass-code';
+import { getPassCodePrivateKey, parsePassCode } from '../../lib/pass-code';
 import { PASS_DEPLOYMENT, readPassExpiry } from '../../lib/pass-contract';
 import { authorizePassCode, logOutOfPass } from '../../lib/posting-pass';
 import { getPassLoginWalletAddress } from '../../lib/utils/pass-wallet-utils';
@@ -34,10 +35,8 @@ const hasSameLoginWallet = (previous: Account, current: Account) =>
 const PassAuth = () => {
   const { t, i18n } = useTranslation();
   const account = useAccount();
-  // Authorizing and logging out change local storage, which no hook watches, so they bump this to render again.
-  const [, setStorageVersion] = useState(0);
-  const passCode = getStoredPassCode(account?.id);
-  const passExpiry = usePassExpiry(PASS_DEPLOYMENT, passCode ? getAccountVoteSigner(account)?.address : undefined);
+  const passCode = useStoredPassCode(account?.id);
+  const passExpiry = usePassExpiry(PASS_DEPLOYMENT, passCode ? getAccountVoteSigner(account, passCode)?.address : undefined);
   // Whether author.wallets.eth is a login is checked against the account's own wallet, which takes a moment.
   const [login, setLogin] = useState<{ account: Account; address?: string; failed?: boolean }>();
   const currentLogin = login && account && hasSameLoginWallet(login.account, account) ? login : undefined;
@@ -100,7 +99,6 @@ const PassAuth = () => {
         await authorizePassCode(account, enteredCode);
         setToken('');
         setPin('');
-        setStorageVersion((version) => version + 1);
       }
     } catch (loginError) {
       console.error(loginError);
@@ -121,7 +119,6 @@ const PassAuth = () => {
     try {
       await logOutOfPass(account);
       setIsConfirmingLogout(false);
-      setStorageVersion((version) => version + 1);
     } catch (saveError) {
       console.error(saveError);
       setError('failed');

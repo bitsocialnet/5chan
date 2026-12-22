@@ -40,18 +40,45 @@ export const parsePassCode = (tokenInput: string, pinInput: string): PassCode | 
 /** The private key of the wallet that holds the pass of this Token and PIN. Changing this derivation orphans every pass sold. */
 export const getPassCodePrivateKey = ({ token, pin }: PassCode): Hex => keccak256(toHex(`5chan-pass-code-v1:${token}:${pin}`));
 
-/** The Token and PIN this device is authorized with, kept per account next to the account's own data. */
-export const getStoredPassCode = (accountId: string | undefined): PassCode | undefined => {
-  if (!accountId) return undefined;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((listener) => listener());
+
+/** Calls `listener` when the stored Token and PIN change, in this tab or another. */
+export const subscribeToPassStorage = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  window.addEventListener('storage', listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', listener);
+  };
+};
+
+const readStorage = (key: string): string => {
   try {
-    const [token, pin] = (localStorage.getItem(STORAGE_KEY_PREFIX + accountId) ?? '').split(':');
-    return parsePassCode(token ?? '', pin ?? '');
+    return localStorage.getItem(key) ?? '';
   } catch {
     // Storage can be blocked; the device is then simply not authorized.
-    return undefined;
+    return '';
   }
 };
 
-export const storePassCode = (accountId: string, { token, pin }: PassCode): void => localStorage.setItem(STORAGE_KEY_PREFIX + accountId, `${token}:${pin}`);
+/** The stored text of an account's Token and PIN: a string, so useSyncExternalStore can compare it. */
+export const readStoredPassCode = (accountId: string | undefined): string => (accountId ? readStorage(STORAGE_KEY_PREFIX + accountId) : '');
 
-export const removeStoredPassCode = (accountId: string): void => localStorage.removeItem(STORAGE_KEY_PREFIX + accountId);
+export const parseStoredPassCode = (stored: string): PassCode | undefined => {
+  const [token, pin] = stored.split(':');
+  return parsePassCode(token ?? '', pin ?? '');
+};
+
+/** The Token and PIN this device is authorized with, kept per account next to the account's own data. */
+export const getStoredPassCode = (accountId: string | undefined): PassCode | undefined => parseStoredPassCode(readStoredPassCode(accountId));
+
+export const storePassCode = (accountId: string, { token, pin }: PassCode): void => {
+  localStorage.setItem(STORAGE_KEY_PREFIX + accountId, `${token}:${pin}`);
+  notify();
+};
+
+export const removeStoredPassCode = (accountId: string): void => {
+  localStorage.removeItem(STORAGE_KEY_PREFIX + accountId);
+  notify();
+};

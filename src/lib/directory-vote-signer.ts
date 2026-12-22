@@ -48,10 +48,10 @@ const getPassCodeVoteSigner = memoize((token: string, pin: string): AccountVoteS
  * Token and PIN the device is authorized with (see pass-code.ts), or the same built-in wallet as
  * getAccountEthWallet while it has none, even during an external Pass login. Either key is on the device,
  * so ballots are signed silently: voting needs no browser wallet and refreshes need no prompt.
+ * A component that follows the stored Token and PIN passes them, so its result changes with them.
  */
-export const getAccountVoteSigner = (account?: Account): AccountVoteSigner | undefined => {
+export const getAccountVoteSigner = (account?: Account, passCode = getStoredPassCode(account?.id)): AccountVoteSigner | undefined => {
   if (!account) return undefined;
-  const passCode = getStoredPassCode(account.id);
   const passCodeVoteSigner = passCode && getPassCodeVoteSigner(passCode.token, passCode.pin);
   if (passCodeVoteSigner) return passCodeVoteSigner;
   const privateKey = account.signer?.privateKey;

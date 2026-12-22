@@ -114,6 +114,13 @@ describe('usePassPurchase', () => {
     expect(getAccountVoteSigner(accountState.account)?.address).toBe(addressOf(passCode));
   });
 
+  it('has the Token and PIN of a first purchase as soon as it lands, without a reload', async () => {
+    expect(state.passCode).toBeUndefined();
+    await act(() => state.buy(0));
+    expect(state.passCode).toEqual(getStoredPassCode('device'));
+    expect(state.passCode).toBeDefined();
+  });
+
   it('renews the pass of the Token and PIN the device already has', async () => {
     await act(async () => root.unmount());
     storePassCode('device', PASS_CODE);

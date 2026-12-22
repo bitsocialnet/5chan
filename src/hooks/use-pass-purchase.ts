@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
-import { getStoredPassCode, type PassCode } from '../lib/pass-code';
+import type { PassCode } from '../lib/pass-code';
 import { ensurePassCode } from '../lib/posting-pass';
 import {
   isUserRejection,
@@ -14,6 +14,7 @@ import {
   type PassPurchaseStep,
   type PassState,
 } from '../lib/pass-contract';
+import { useStoredPassCode } from './use-stored-pass';
 
 export type PassPurchaseStatus =
   | { status: 'idle' }
@@ -41,7 +42,8 @@ const asError = (error: unknown): Error => (error instanceof Error ? error : new
 /** Reads what the pass contract sells and what this account holds, and pays for a plan with the browser wallet. */
 export const usePassPurchase = (deployment: PassDeployment | undefined): PassPurchaseState => {
   const account = useAccount();
-  const holder = getAccountVoteSigner(account)?.address as Address | undefined;
+  const passCode = useStoredPassCode(account?.id);
+  const holder = getAccountVoteSigner(account, passCode)?.address as Address | undefined;
   const [loaded, setLoaded] = useState<{ key: string; pass?: PassState; error?: Error }>();
   const [reloadCount, setReloadCount] = useState(0);
   const [purchase, setPurchase] = useState<PassPurchaseStatus>({ status: 'idle' });
@@ -82,5 +84,5 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
     }
   };
 
-  return { holder, passCode: getStoredPassCode(account?.id), pass: current?.pass, loadError: current?.error, reload, purchase, buy };
+  return { holder, passCode, pass: current?.pass, loadError: current?.error, reload, purchase, buy };
 };
