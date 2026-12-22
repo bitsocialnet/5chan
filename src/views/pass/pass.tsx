@@ -139,14 +139,14 @@ const Pass = () => {
                 <dt id='vip'>{t('pass_question_vip')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_vip'
+                    i18nKey={PASS_DEPLOYMENT ? 'pass_answer_vip_launched' : 'pass_answer_vip'}
                     components={{
                       vip: <Link to='/vip' />,
                     }}
                   />
                 </dd>
                 <dt id='challenge'>{t('pass_question_challenge')}</dt>
-                <dd>{t('pass_answer_challenge')}</dd>
+                <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_challenge_launched' : 'pass_answer_challenge')}</dd>
                 <dt id='payment'>{t('pass_question_payment')}</dt>
                 <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_payment_launched' : 'pass_answer_payment')}</dd>
                 <dt id='pricing'>{t('pass_question_pricing')}</dt>
@@ -174,7 +174,7 @@ const Pass = () => {
                 <dt id='fiat'>{t('pass_question_fiat')}</dt>
                 <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_fiat_launched' : 'pass_answer_fiat')}</dd>
                 <dt id='vpn'>{t('pass_question_vpn')}</dt>
-                <dd>{t('pass_answer_vpn')}</dd>
+                <dd>{t(PASS_DEPLOYMENT ? 'pass_answer_vpn_launched' : 'pass_answer_vpn')}</dd>
                 <dt id='bypass'>{t('pass_question_bypass')}</dt>
                 <dd>{t('pass_answer_bypass')}</dd>
                 <dt id='privileges'>{t('pass_question_privileges')}</dt>
