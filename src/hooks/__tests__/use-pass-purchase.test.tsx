@@ -158,6 +158,18 @@ describe('usePassPurchase', () => {
     expect(state.purchase.status).toBe('purchased');
   });
 
+  it('asks for no payment when the Token and PIN cannot be kept, and can try again', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('The quota has been exceeded');
+    });
+    await act(() => state.buy(0));
+    expect(state.purchase).toMatchObject({ status: 'failed', error: { message: 'The quota has been exceeded' } });
+    expect(paidHolders()).toEqual([]);
+
+    await act(() => state.buy(0));
+    expect(state.purchase.status).toBe('purchased');
+  });
+
   it('shows a first Token and PIN before the payment, and switches the account to them only after it', async () => {
     let finish!: (hash: typeof HASH) => void;
     contractMocks.purchasePass.mockImplementationOnce(({ holder }: PurchaseOptions) => {

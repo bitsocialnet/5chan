@@ -86,8 +86,13 @@ const payForPass = async (run: PaymentRun, planId: number): Promise<PassPurchase
   const { deployment, accountId, onStatus } = run;
   if (!getInjectedWallet()) return { status: 'no-wallet' };
   let sentHash: Hex | undefined;
-  // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
-  const holder = preparePassCode(accountId);
+  let holder: Address;
+  try {
+    // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
+    holder = preparePassCode(accountId);
+  } catch (error) {
+    return { status: 'failed', error: asError(error) };
+  }
   const confirmation = purchasePass({
     deployment,
     holder,
