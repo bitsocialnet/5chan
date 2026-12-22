@@ -7,7 +7,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
-import { getPassCodePrivateKey, getStoredPassCode, storePassCode, type PassCode } from '../../lib/pass-code';
+import { getPassCodePrivateKey, getStoredPassCode, removeStoredPassCode, storePassCode, type PassCode } from '../../lib/pass-code';
 import { PassPurchaseCancelledError, PassPurchaseRevertedError, type PassDeployment, type purchasePass } from '../../lib/pass-contract';
 import { usePassPurchase, type PassPurchaseState } from '../use-pass-purchase';
 
@@ -120,6 +120,15 @@ describe('usePassPurchase', () => {
     await act(() => state.buy(0));
     expect(state.passCode).toEqual(getStoredPassCode('device'));
     expect(state.passCode).toBeDefined();
+  });
+
+  it('follows the stored Token and PIN while the account stays the same', async () => {
+    await act(async () => storePassCode('device', PASS_CODE));
+    expect(state.passCode).toEqual(PASS_CODE);
+    expect(state.holder).toBe(addressOf(PASS_CODE));
+    await act(async () => removeStoredPassCode('device'));
+    expect(state.passCode).toBeUndefined();
+    expect(state.holder).toBe(BUILT_IN_ADDRESS);
   });
 
   it('takes one payment for a double click, and can take another once it is over', async () => {
