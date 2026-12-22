@@ -65,6 +65,15 @@ describe('FAQ', () => {
     expect(document.title).toBe('FAQ - 5chan');
   });
 
+  it('says that pass holders vote on directories now', async () => {
+    deploymentMocks.PASS_DEPLOYMENT_ID = '1:0xpass';
+    await renderFAQ();
+
+    const answer = document.getElementById('submitdirectory')?.nextElementSibling?.textContent;
+    expect(answer).not.toContain('voting is planned');
+    expect(answer).toContain('5chan Pass holders can also submit boards and vote for them');
+  });
+
   it('scrolls to the top when there is no FAQ hash target', async () => {
     await renderFAQ();
 
@@ -91,14 +100,5 @@ describe('FAQ', () => {
       expect(answer?.textContent).toContain('on sale now');
       expect(answer?.querySelector('a[href="/pass"]')).toBeTruthy();
     }
-  });
-
-  it('says that pass holders vote on directories now', async () => {
-    deploymentMocks.PASS_DEPLOYMENT_ID = '1:0xpass';
-    await renderFAQ();
-
-    const answer = document.getElementById('submitdirectory')?.nextElementSibling?.textContent;
-    expect(answer).not.toContain('voting is planned');
-    expect(answer).toContain('5chan Pass holders can also submit boards and vote for them');
   });
 });
