@@ -636,5 +636,7 @@
   "post_retry_browser": "Du kan ikke prøve igen på en sikker måde i denne browser. Kopiér opslaget, før du sletter det.",
   "post_retry_unavailable": "Det var ikke muligt at bekræfte det oprindelige opslag eller nøglen til at poste. Kopiér opslaget, før du sletter det.",
   "retry_publish": "Prøv at sende igen",
-  "remove_local_copy": "Fjern lokal kopi"
+  "remove_local_copy": "Fjern lokal kopi",
+  "post_cancel_save_failed": "Annulleringen kunne ikke gemmes lokalt. Hvis du gemmer kladden igen, bliver opslaget ikke sendt igen.",
+  "try_saving_again": "Prøv at gemme igen"
 }

@@ -2,29 +2,36 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { type Author, createAccount, setActiveAccount, useAccountComment, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
+import { type Author, createAccount, deleteComment, setActiveAccount, useAccountComment, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
 import { Comment, type PKC } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-js/pkc-js-mock.js';
 import database from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js';
 import { resetAccountsDatabaseAndStore, resetAccountsStore } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
+import FailedPublishNotice from '../../components/failed-publish-notice';
+import { hasLocalPublishNotice } from '../../lib/utils/comment-utils';
 import FailedPostRetryPublisher from '../../components/failed-post-retry-publisher';
 import { accountsStore, communitiesStore } from '../../lib/bitsocial-internals/stores';
-import { createTripcodePublishOptions } from '../../lib/tripcode-crypto';
+import * as tripcode from '../../lib/tripcode-crypto';
+import { applyCommunityWordfilters } from '../../lib/bitsocial-internals/utils';
+import { parseTripcodeProof } from '../../lib/utils/tripcode-utils';
+import useCancellationSaveStore from '../../stores/use-cancellation-save-store';
 import useChallengesStore from '../../stores/use-challenges-store';
 import useTripcodeStore from '../../stores/use-tripcode-store';
 import useDeleteFailedPost from '../use-delete-failed-post';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('../../lib/tripcode-crypto', () => ({ createTripcodePublishOptions: vi.fn() }));
+
+const board = { address: 'music.bso', publicKey: 'board-key', updatedAt: 1, challenges: [] };
 
 const draft = { communityAddress: 'music.bso', content: 'reply', parentCid: 'parent', postCid: 'thread' };
 let root: Root;
+let container: HTMLDivElement;
 let actions: ReturnType<typeof useDeleteFailedPost>;
 let accountId: string;
 
-const FailedReply = () => {
-  const reply = useAccountComment({ commentIndex: 0 });
+const FailedReply = ({ index }: { index: number }) => {
+  const reply = useAccountComment({ commentIndex: index });
   actions = useDeleteFailedPost(reply);
-  return null;
+  return hasLocalPublishNotice(reply) ? <FailedPublishNotice post={reply} /> : null;
 };
 
 const history = () => database.getAccountComments(accountId);
@@ -33,12 +40,12 @@ const retryReply = () =>
     await actions.onRetryFailedPost();
   });
 
-const renderReply = (key = 0) =>
+const renderReply = (key = 0, index = 0) =>
   act(async () => {
     root.render(
       <MemoryRouter>
         <FailedPostRetryPublisher />
-        <FailedReply key={key} />
+        <FailedReply key={key} index={index} />
       </MemoryRouter>,
     );
   });
@@ -71,11 +78,16 @@ beforeEach(async () => {
   vi.stubGlobal('navigator', { locks: { request } });
   await resetAccountsDatabaseAndStore();
   accountId = accountsStore.getState().activeAccountId!;
-  communitiesStore.setState({ communities: { [draft.communityAddress]: { address: draft.communityAddress, updatedAt: 1, challenges: [] } } });
-  root = createRoot(document.createElement('div'));
+  communitiesStore.setState({ communities: { [draft.communityAddress]: board } });
+  container = document.createElement('div');
+  root = createRoot(container);
 });
 
 afterEach(async () => {
+  if (vi.isFakeTimers()) {
+    vi.advanceTimersByTime(500);
+    vi.useRealTimers();
+  }
   act(() => root.unmount());
   useTripcodeStore.setState({ inputs: {} });
   await useChallengesStore.getState().abandonCurrentChallenge();
@@ -137,6 +149,200 @@ it.each(['abandoned', 'rejected'])('can retry the replacement after its challeng
   const saved = await history();
   expect(saved).toHaveLength(2);
   expect(saved[0].publishAttemptId).not.toBe(pending.publishAttemptId);
+});
+
+const saveButton = () => Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'try_saving_again');
+
+const failCancellationWrites = (failures: number, gate?: Promise<void>) => {
+  const write = database.addAccountComment.bind(database);
+  let writes = 0;
+  vi.spyOn(database, 'addAccountComment').mockImplementation(async (...args) => {
+    if (typeof args[3] === 'object' && args[3].cancelRetry) {
+      if (++writes > 2) await gate;
+      if (writes <= failures) throw new Error('local storage full');
+    }
+    return write(...args);
+  });
+  return () => writes;
+};
+
+it('uses the SDK’s automatic save retry before offering any manual action', async () => {
+  const { publish } = await mountReply();
+  await retryReply();
+  const writes = failCancellationWrites(1);
+  await act(useChallengesStore.getState().abandonCurrentChallenge);
+  expect(writes()).toBe(2);
+  expect(saveButton()).toBeUndefined();
+  expect(globalThis.alert).not.toHaveBeenCalled();
+  expect(actions.canRetryFailedPost).toBe(true);
+  expect(publish).toHaveBeenCalledOnce();
+});
+
+it('saves a canceled retry from its own notice across remounts and repeat failures without resending', async () => {
+  const { publish } = await mountReply();
+  await retryReply();
+  const [pending, neighbor] = await history();
+  const gate = Promise.withResolvers<void>();
+  const writes = failCancellationWrites(4, gate.promise);
+  const staleCancel = useChallengesStore.getState().challenges[0].onAbandon;
+  await act(useChallengesStore.getState().abandonCurrentChallenge);
+  expect(writes()).toBe(2);
+  expect(await history()).toEqual([pending, neighbor]);
+  await act(async () => staleCancel?.());
+  expect(writes()).toBe(2);
+  expect(actions.canRetryFailedPost).toBe(false);
+  await renderReply(1);
+  expect(container.textContent).toContain('post_cancel_save_failed');
+  expect(container.textContent).not.toContain('retry_publish');
+  const button = saveButton()!;
+  expect(button.type).toBe('button');
+  await act(async () => {
+    button.click();
+    button.click();
+  });
+  expect(button.disabled).toBe(true);
+  expect(writes()).toBe(3);
+  await act(async () => gate.resolve());
+  expect(writes()).toBe(4);
+  expect(saveButton()?.disabled).toBe(false);
+  expect(actions.canRetryFailedPost).toBe(false);
+  await act(async () => saveButton()!.click());
+  expect(writes()).toBe(5);
+  expect(saveButton()).toBeUndefined();
+  expect(actions.canRetryFailedPost).toBe(true);
+  expect((await history())[0]).toMatchObject({ ...draft, publishAttemptId: pending.publishAttemptId, publishingState: 'failed' });
+  expect((await history())[1]).toEqual(neighbor);
+  expect(publish).toHaveBeenCalledOnce();
+  expect(useChallengesStore.getState().challenges).toHaveLength(0);
+  expect(globalThis.alert).not.toHaveBeenCalled();
+});
+
+const tap = (button: HTMLButtonElement, detail = 1) =>
+  act(async () => {
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+  });
+
+it.each([1, 2])('does not publish or delete on a second tap reporting click count %i after a quick save', async (detail) => {
+  const { publish } = await mountReply();
+  await retryReply();
+  const writes = failCancellationWrites(2);
+  await act(useChallengesStore.getState().abandonCurrentChallenge);
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  await tap(saveButton()!);
+  await renderReply(1);
+  const saved = await history();
+  const [retry, remove] = container.querySelectorAll('button');
+  for (const button of [retry, remove]) await tap(button, detail);
+  expect(writes()).toBe(3);
+  expect(publish).toHaveBeenCalledOnce();
+  expect(await history()).toEqual(saved);
+  // A separate keyboard activation is still available immediately.
+  await act(async () => retry.click());
+  expect(publish).toHaveBeenCalledTimes(2);
+});
+
+it('saves only the selected attempt when two retries queue challenges and a deletion shifts the second row', async () => {
+  const { publish } = await mountReply();
+  await retryReply();
+  await renderReply(1, 1);
+  await retryReply();
+  const [first, second] = await history();
+  const queue = useChallengesStore.getState();
+  expect(queue.challenges).toHaveLength(2);
+  const writes = failCancellationWrites(4);
+  await act(queue.abandonCurrentChallenge);
+  expect(saveButton()).toBeUndefined();
+  await act(useChallengesStore.getState().abandonCurrentChallenge);
+  expect(writes()).toBe(4);
+  expect(saveButton()).toBeDefined();
+  await renderReply(2, 0);
+  await act(async () => saveButton()!.click());
+  expect((await history())[0]).toMatchObject({ publishAttemptId: first.publishAttemptId, publishingState: 'failed' });
+  expect((await history())[1]).toEqual(second);
+  await act(async () => deleteComment(0, accountsStore.getState().accounts[accountId].name));
+  await act(async () => saveButton()!.click());
+  expect(await history()).toEqual([expect.objectContaining({ publishAttemptId: second.publishAttemptId, content: 'neighbor', publishingState: 'failed' })]);
+  expect(writes()).toBe(6);
+  expect(publish).toHaveBeenCalledTimes(2);
+});
+
+it('keeps a cancellation with the original owner and invalidates stale actions on replacement', async () => {
+  const { publish } = await mountReply({}, { communityAddress: draft.communityAddress, content: 'thread' });
+  const owner = accountsStore.getState().accounts[accountId].name;
+  await retryReply();
+  const writes = failCancellationWrites(2);
+  await act(useChallengesStore.getState().abandonCurrentChallenge);
+  const stale = useCancellationSaveStore.getState().saves[0].tryAgain;
+  await act(async () => {
+    await createAccount('other');
+    await setActiveAccount('other');
+    await stale();
+  });
+  expect(saveButton()).toBeUndefined();
+  expect(writes()).toBe(2);
+  await act(async () => setActiveAccount(owner));
+  expect(saveButton()).toBeDefined();
+  await act(async () => {
+    const { accountsComments } = accountsStore.getState();
+    const [row, neighbor] = accountsComments[accountId];
+    accountsStore.setState({ accountsComments: { ...accountsComments, [accountId]: [{ ...row, publishAttemptId: 'replacement' }, neighbor] } });
+    await stale();
+  });
+  expect(useCancellationSaveStore.getState().saves).toHaveLength(0);
+  expect(saveButton()).toBeUndefined();
+  expect(writes()).toBe(2);
+  expect(publish).toHaveBeenCalledOnce();
+});
+
+it('does not offer another save or resend when another tab removed the draft', async () => {
+  const { publish } = await mountReply();
+  await retryReply();
+  const [pending, neighbor] = await history();
+  const writes = failCancellationWrites(2);
+  await act(useChallengesStore.getState().abandonCurrentChallenge);
+  await database.deleteAccountComment(accountId, 0, pending);
+  await act(async () => saveButton()!.click());
+  expect(saveButton()).toBeUndefined();
+  expect(container.textContent).toBe('pending');
+  expect(actions.canRetryFailedPost).toBe(false);
+  expect(writes()).toBe(3);
+  expect(await history()).toEqual([{ ...neighbor, index: 0 }]);
+  expect(publish).toHaveBeenCalledOnce();
+});
+
+it('preserves uncertain delivery and guards Remove local copy after a slow save', async () => {
+  const { publish } = await mountReply();
+  publish.mockImplementationOnce(async function (this: Comment) {
+    this.state = 'publishing';
+    this.emit('statechange', this.state);
+    this.emit('challenge', { type: 'CHALLENGE', challenges: {} }, this);
+  });
+  await retryReply();
+  const gate = Promise.withResolvers<void>();
+  const writes = failCancellationWrites(2, gate.promise);
+  await act(useChallengesStore.getState().abandonCurrentChallenge);
+  expect(container.textContent).toContain('post_delivery_unknown');
+  expect(saveButton()).toBeDefined();
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  await tap(saveButton()!);
+  expect(saveButton()?.disabled).toBe(true);
+  vi.advanceTimersByTime(1000);
+  await act(async () => gate.resolve());
+  expect(writes()).toBe(3);
+  expect(saveButton()).toBeUndefined();
+  expect(container.textContent).toContain('post_delivery_unknown');
+  expect(actions.canRetryFailedPost).toBe(false);
+  const [saved, neighbor] = await history();
+  expect(saved.publishingState).toBe('unconfirmed');
+  const remove = container.querySelector('button')!;
+  expect(remove.textContent).toBe('remove_local_copy');
+  vi.advanceTimersByTime(499);
+  await tap(remove);
+  expect(await history()).toEqual([saved, neighbor]);
+  vi.advanceTimersByTime(1);
+  await tap(remove);
+  expect(await history()).toEqual([{ ...neighbor, index: 0 }]);
+  expect(publish).toHaveBeenCalledOnce();
 });
 
 it('keeps one retry with its owner across a row remount and account switch during creation', async () => {
@@ -216,24 +422,64 @@ it.each([
   await expectRetriedAuthor(create.mock.calls.at(-1)?.[0].author, expected);
 });
 
-it('refreshes only the tripcode proof when the account profile changes during signing', async () => {
-  const proof = (signature: string) => `Alice#tc1:n${'A'.repeat(43)}${signature.repeat(86)}`;
-  const { create, publish } = await mountReply({ displayName: proof('B') });
+const mountTripcodeReply = async () => {
+  const displayName = await tripcode.createTripcodeDisplayName({
+    name: 'Alice',
+    secret: { normal: 'example' },
+    fields: { ...draft, communityPublicKey: board.publicKey, timestamp: 1000 },
+    applyWordfilters: applyCommunityWordfilters,
+  });
   useTripcodeStore.setState({ inputs: { [accountId]: '#example' } });
-  const gate = Promise.withResolvers<{ displayName: string; timestamp: number }>();
-  vi.mocked(createTripcodePublishOptions).mockReturnValueOnce(gate.promise);
-  let pending!: Promise<void>;
-  await act(async () => {
-    pending = actions.onRetryFailedPost();
+  return { ...(await mountReply({ displayName })), displayName };
+};
+
+it('refreshes only the tripcode proof when the account profile changes during signing', async () => {
+  const { create, publish, displayName } = await mountTripcodeReply();
+  const sign = tripcode.createTripcodePublishOptions;
+  vi.spyOn(tripcode, 'createTripcodePublishOptions').mockImplementationOnce(async (options) => {
+    const signed = await sign(options);
+    changeProfile();
+    return signed;
   });
-  await vi.waitFor(() => expect(createTripcodePublishOptions).toHaveBeenCalledOnce());
-  changeProfile();
-  await act(async () => {
-    gate.resolve({ displayName: proof('C'), timestamp: Math.floor(Date.now() / 1000) });
-    await pending;
-  });
+  await retryReply();
   expect(publish).toHaveBeenCalledOnce();
-  await expectRetriedAuthor(create.mock.calls.at(-1)?.[0].author, { displayName: proof('C') });
+  const author = create.mock.calls.at(-1)?.[0].author;
+  expect(author.displayName).toMatch(/^Alice#tc1/);
+  expect(author.displayName).not.toBe(displayName);
+  await expectRetriedAuthor(author, { displayName: author.displayName });
+});
+
+it('keeps a signed retry unclaimed if the board key changes inside hooks, then accepts a fresh proof', async () => {
+  // A legacy row makes hooks look up its author after 5chan has signed the retry.
+  vi.spyOn(Comment.prototype, 'update').mockResolvedValue(undefined);
+  await database.addAccountComment(accountId, { ...draft, cid: 'legacy', author: {}, timestamp: 100 });
+  const { create, publish, displayName } = await mountTripcodeReply();
+  await renderReply(0, 1);
+  const original = await history();
+  const account = accountsStore.getState().accounts[accountId];
+  vi.spyOn(account.pkc as PKC, 'getComment').mockImplementation(async () => {
+    communitiesStore.setState({ communities: { [board.address]: { ...board, publicKey: 'changed-key' } } });
+    return new Comment({ cid: 'legacy', author: account.author });
+  });
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await retryReply();
+  expect(window.alert).toHaveBeenCalledOnce();
+  expect(create).not.toHaveBeenCalled();
+  expect(publish).not.toHaveBeenCalled();
+  expect(await history()).toEqual(original);
+  expect(actions.canRetryFailedPost).toBe(true);
+
+  await retryReply();
+  expect(publish).toHaveBeenCalledOnce();
+  const sent = create.mock.calls.at(-1)?.[0];
+  expect(sent).toMatchObject(draft);
+  expect(sent.author.displayName).not.toBe(displayName);
+  const proof = parseTripcodeProof(sent.author.displayName);
+  expect(proof && tripcode.getVerifiedTrip(proof, { ...draft, timestamp: sent.timestamp, communityPublicKey: 'changed-key' })).toBeTruthy();
+  expect(sent).not.toHaveProperty('validatePreparedComment');
+  const [legacy, replacement, neighbor] = await history();
+  expect(replacement.publishAttemptId).not.toBe(original[1].publishAttemptId);
+  expect([legacy, neighbor]).toEqual([original[0], original[2]]);
 });
 
 it('allows local dismissal after a no-response timeout without retrying, even after expiry', async () => {
@@ -299,7 +545,7 @@ it('leaves an ordinary publish alone while the SDK prepares a no-response replay
   let sender!: ReturnType<typeof usePublishComment>;
   const Page = () => {
     sender = usePublishComment(options);
-    return <FailedReply />;
+    return <FailedReply index={0} />;
   };
   await act(async () =>
     root.render(

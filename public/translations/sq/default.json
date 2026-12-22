@@ -636,5 +636,7 @@
   "post_retry_browser": "Në këtë shfletues nuk mund të provosh sërish në mënyrë të sigurt. Kopjoje postimin para se ta fshish.",
   "post_retry_unavailable": "Nuk ishte e mundur të verifikohej postimi origjinal ose çelësi i postimit. Kopjoje postimin para se ta fshish.",
   "retry_publish": "Provo ta postosh sërish",
-  "remove_local_copy": "Hiq kopjen lokale"
+  "remove_local_copy": "Hiq kopjen lokale",
+  "post_cancel_save_failed": "Anulimi nuk u ruajt dot në këtë pajisje. Nëse e ruan sërish draftin, postimi nuk do të dërgohet përsëri.",
+  "try_saving_again": "Provo ta ruash sërish"
 }

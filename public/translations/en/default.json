@@ -656,5 +656,7 @@
   "post_retry_browser": "This browser cannot retry safely. Copy your post before deleting it.",
   "post_retry_unavailable": "The original post or posting key could not be verified. Copy your post before deleting it.",
   "retry_publish": "Retry Publish",
-  "remove_local_copy": "Remove local copy"
+  "remove_local_copy": "Remove local copy",
+  "post_cancel_save_failed": "Could not save the cancellation locally. Saving the draft again won’t resend the post.",
+  "try_saving_again": "Try saving again"
 }

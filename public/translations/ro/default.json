@@ -636,5 +636,7 @@
   "post_retry_browser": "În acest browser nu poți reîncerca în siguranță. Copiază postarea înainte de a o șterge.",
   "post_retry_unavailable": "Nu s-a putut verifica postarea inițială sau cheia de postare. Copiază postarea înainte de a o șterge.",
   "retry_publish": "Încearcă din nou să publici",
-  "remove_local_copy": "Șterge copia locală"
+  "remove_local_copy": "Șterge copia locală",
+  "post_cancel_save_failed": "Anularea nu a putut fi salvată local. Dacă salvezi din nou schița, postarea nu va fi retrimisă.",
+  "try_saving_again": "Încearcă din nou să salvezi"
 }

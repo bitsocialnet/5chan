@@ -14,6 +14,10 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 const testState = vi.hoisted(() => ({
   account: { id: 'account-1' } as Record<string, any>,
   activeAccountId: 'account-1',
+  communities: {} as Record<string, unknown>,
+  loadBoard: vi.fn(),
+  stopBoard: vi.fn(),
+  boardListeners: new Set<() => void>(),
   analyticsMock: vi.fn(),
   abandonPublishMock: vi.fn(async () => undefined),
   directories: [] as Array<Record<string, unknown>>,
@@ -27,6 +31,13 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('../../lib/bitsocial-internals/stores', () => ({
   accountsStore: { getState: () => ({ activeAccountId: testState.activeAccountId }) },
+  communitiesStore: {
+    getState: () => ({ communities: testState.communities, startCommunityAutoUpdate: testState.loadBoard, stopCommunityAutoUpdate: testState.stopBoard }),
+    subscribe: (listener: () => void) => {
+      testState.boardListeners.add(listener);
+      return () => testState.boardListeners.delete(listener);
+    },
+  },
 }));
 
 vi.mock('../use-sign-tripcode', () => ({ default: () => testState.signTripcodeMock }));
@@ -53,6 +64,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 
 vi.mock('../../hooks/use-directories', () => ({
   useDirectories: () => testState.directories,
+  findDirectoryByAddress: () => undefined,
   normalizeBoardAddress: (address?: string) => address?.replace(/(\.bso|\.eth)$/u, ''),
 }));
 
@@ -88,6 +100,9 @@ describe('usePublishReply', () => {
     vi.clearAllMocks();
     testState.account = { id: 'account-1' };
     testState.activeAccountId = 'account-1';
+    testState.communities = { music: { address: 'music.bso', updatedAt: 1 } };
+    testState.loadBoard.mockResolvedValue(undefined);
+    testState.boardListeners.clear();
     testState.directories = [];
     testState.index = 7;
     testState.lastPublishOptions = undefined;
@@ -329,6 +344,84 @@ describe('usePublishReply', () => {
     expect(testState.lastPublishOptions?.content).toBe('Reopened');
   });
 
+  it.each(['parentCid', 'postCid'])('keeps the draft when board rules would redirect the reply via %s', async (field) => {
+    const publicOptions = {
+      'wordfilter/v1/rules': JSON.stringify([{ src: 'parent-cid', dst: 'different-cid' }]),
+      'wordfilter/v1/fieldNames': JSON.stringify([`comment.${field}`]),
+    };
+    testState.communities = { 'music.bso': { address: 'music.bso', challenges: [{ publicOptions }] } };
+    await act(async () => {
+      void latestValue.publishReply({ content: 'draft' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyError).toBe('post_publish_failed');
+    expect(usePublishReplyStore.getState().publishCommentOptions['parent-cid']).toMatchObject({ content: 'draft', parentCid: 'parent-cid', postCid: 'parent-cid' });
+  });
+
+  it.each(['redirect', 'no filters', 'account switch', 'edit', 'close'] as const)('waits for uncached board settings before a reply with %s', async (scenario) => {
+    testState.communities = { 'music.bso': { address: 'music.bso' } };
+    await act(async () => {
+      void latestValue.publishReply({ content: 'draft' });
+      void latestValue.publishReply({ content: 'duplicate' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.loadBoard).toHaveBeenCalledOnce();
+    if (scenario === 'close') act(() => root.unmount());
+    if (scenario === 'edit') act(() => latestValue.setPublishReplyOptions({ content: 'edited' }));
+    if (scenario === 'account switch') testState.activeAccountId = 'account-2';
+    const publicOptions = {
+      'wordfilter/v1/rules': JSON.stringify([{ src: 'parent-cid', dst: 'other-cid' }]),
+      'wordfilter/v1/fieldNames': JSON.stringify(['comment.postCid']),
+    };
+    await act(async () => {
+      testState.communities.key = { name: 'music.bso', updatedAt: 1, ...(scenario === 'redirect' ? { challenges: [{ publicOptions }] } : {}) };
+      testState.boardListeners.forEach((listener) => listener());
+    });
+    expect(testState.publishCommentMock).toHaveBeenCalledTimes(scenario === 'no filters' ? 1 : 0);
+    if (scenario === 'redirect') expect(latestValue.publishReplyError).toBe('post_publish_failed');
+    if (scenario === 'account switch') expect(latestValue.publishReplyError).toBe('account_switched_before_publish');
+    expect(testState.boardListeners.size).toBe(0);
+    expect(testState.stopBoard).toHaveBeenCalledOnce();
+    expect(usePublishReplyStore.getState().publishCommentOptions['parent-cid']?.content).toBe(scenario === 'edit' ? 'edited' : 'draft');
+  });
+
+  it('stops waiting for missing board settings without sending or clearing the draft', async () => {
+    vi.useFakeTimers();
+    try {
+      testState.communities = {};
+      await act(async () => {
+        void latestValue.publishReply({ content: 'draft' });
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000);
+      });
+      expect(testState.boardListeners.size).toBe(0);
+      expect(testState.stopBoard).toHaveBeenCalledOnce();
+      expect(testState.publishCommentMock).not.toHaveBeenCalled();
+      expect(latestValue.publishReplyError).toBe('post_publish_failed');
+      expect(usePublishReplyStore.getState().publishCommentOptions['parent-cid']?.content).toBe('draft');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the draft on a board load failure and lets the author try again', async () => {
+    testState.communities = {};
+    testState.loadBoard.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => {
+      void latestValue.publishReply({ content: 'draft' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyError).toBe('post_publish_failed');
+    expect(testState.boardListeners.size).toBe(0);
+    testState.communities = { music: { publicKey: 'music.bso', challenges: [] } };
+    await act(async () => {
+      void latestValue.publishReply();
+    });
+    expect(testState.publishCommentMock).toHaveBeenCalledOnce();
+    expect(testState.lastPublishOptions?.content).toBe('draft');
+  });
+
   it('keeps waiting for an already dispatched reply when the form closes', async () => {
     const publication = Promise.withResolvers<void>();
     const settled = vi.fn();
@@ -394,6 +487,19 @@ describe('usePublishReply', () => {
 
     expect(testState.lastPublishOptions?.content).toBe('Fresh reply');
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a signed reply if the board rules change before dispatch', async () => {
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName: 'Anon#tc1:proof', timestamp: 1 }, () => 'tripcode_sign_failed');
+      return true;
+    });
+    await act(async () => {
+      void latestValue.publishReply({ content: 'trip reply' }, undefined, { normal: 'pw' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyError).toBe('tripcode_sign_failed');
+    expect(usePublishReplyStore.getState().publishCommentOptions['parent-cid']?.content).toBe('trip reply');
   });
 
   it('publishes a tripcode reply with the proof signed over its final options', async () => {
@@ -489,11 +595,12 @@ describe('usePublishReply', () => {
       author: { displayName: getProofName('1') },
       timestamp: 1_800_000_060,
     };
+    expect(callbacks.validatePreparedComment).toBeTypeOf('function');
     const republished = await callbacks.onBeforeRepublish(published);
 
     expect(testState.signTripcodeMock).toHaveBeenLastCalledWith(expect.objectContaining({ secret: { secure: 'hunter2' } }));
     expect(signedFrom[1]).toEqual({ ...published, author: { displayName: 'Anon' } });
-    expect(republished).toEqual({ ...published, author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
+    expect(republished).toEqual({ ...published, validatePreparedComment: expect.any(Function), author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
 
     await callbacks.onChallengeVerification({ challengeSuccess: true }, { author: { displayName: getProofName('2') } });
     await expect(callbacks.onBeforeRepublish(republished)).resolves.toBe(republished);
@@ -590,6 +697,7 @@ describe('usePublishReply', () => {
 
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
     expect(testState.lastPublishOptions).not.toHaveProperty('onBeforeRepublish');
+    expect(testState.lastPublishOptions).not.toHaveProperty('validatePreparedComment');
   });
 
   it('keeps a one-shot reply pending and ignores duplicate publish calls until it settles', async () => {

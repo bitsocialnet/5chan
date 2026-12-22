@@ -127,7 +127,7 @@ interface CreateTripcodeDisplayNameOptions {
   name: string;
   secret: TripcodeSecret;
   fields: Omit<TripcodeSignedFields, 'communityPublicKey'> & { communityPublicKey?: string };
-  /** The board's challenges, whose wordfilters the publish applies to the name, subject and comment. */
+  /** The board's challenges, including any custom wordfilter paths. */
   challenges?: Parameters<ApplyWordfilters>[2];
   applyWordfilters?: ApplyWordfilters;
 }
@@ -138,15 +138,18 @@ interface CreateTripcodeDisplayNameOptions {
  * the proof, another nonce gives the proof different characters.
  */
 export const createTripcodeDisplayName = async ({ name, secret, fields, challenges, applyWordfilters }: CreateTripcodeDisplayNameOptions): Promise<string> => {
-  const { communityPublicKey } = fields;
+  const { communityPublicKey, timestamp, galleryUrls, ...comment } = fields;
   if (!communityPublicKey) throw new TripcodeSigningError('board_not_loaded');
 
   const kinds = TRIPCODE_KINDS.filter((kind) => secret[kind]);
   const keys = await Promise.all(kinds.map((kind) => deriveTripcodeKey(kind, secret[kind] as string)));
   const filter = <T extends Record<string, unknown>>(publication: T) => (applyWordfilters ? applyWordfilters('comment', publication, challenges) : publication);
-  const filtered = filter({ content: fields.content, title: fields.title, author: { displayName: name } });
-  const signedName: string = filtered.author.displayName ?? '';
-  const signedFields: TripcodeSignedFields = { ...fields, communityPublicKey, content: filtered.content, title: filtered.title };
+  // Custom paths such as comment.gallery.1.url must see the same field names and indices as the publish.
+  const { author, gallery, ...filtered } = filter({ ...comment, gallery: galleryUrls?.map((url) => ({ url })), author: { displayName: name } });
+  // The author chose the reply destination. Never attest to a board-selected replacement.
+  if (filtered.parentCid !== comment.parentCid || filtered.postCid !== comment.postCid) throw new TripcodeSigningError('wordfilter');
+  const signedName = author.displayName ?? '';
+  const signedFields: TripcodeSignedFields = { ...filtered, communityPublicKey, timestamp, galleryUrls: gallery?.map(({ url }) => url).filter(Boolean) };
 
   for (let nonce = 0; nonce <= MAX_TRIPCODE_NONCE; nonce++) {
     const entries: TripcodeProofEntry[] = kinds.map((kind, index) => ({
@@ -203,7 +206,7 @@ export const createTripcodePublishOptions = async ({
       title: publishOptions.title,
       content: publishOptions.content,
       link: publishOptions.link,
-      galleryUrls: publishOptions.gallery?.map((item) => item.url).filter((url): url is string => !!url),
+      galleryUrls: publishOptions.gallery?.map((item) => item.url ?? ''),
     },
   });
   return { displayName, timestamp };

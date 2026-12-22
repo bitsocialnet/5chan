@@ -163,18 +163,38 @@ describe('usePublishPost', () => {
     // The form closes once the post is pending, before any answer to its challenge.
     act(() => root.unmount());
     const published = { communityAddress: 'music.bso', content: 'trip thread', author: { displayName: getProofName('1') }, timestamp: 1_800_000_060 };
+    expect(callbacks.validatePreparedComment).toBeTypeOf('function');
     const republished = await callbacks.onBeforeRepublish(published);
 
     expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
     expect(testState.signTripcodeMock).toHaveBeenLastCalledWith(expect.objectContaining({ secret: { normal: 'hunter2' } }));
     expect(signedFrom[1]).toEqual({ ...published, author: { displayName: 'Anon' } });
-    expect(republished).toEqual({ ...published, author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
+    expect(republished).toEqual({ ...published, validatePreparedComment: expect.any(Function), author: { displayName: getProofName('2') }, timestamp: 1_800_000_002 });
 
     // Accepted: a later republish of the same proof keeps it, and the password is no longer kept.
     await callbacks.onChallengeVerification({ challengeSuccess: true }, { author: { displayName: getProofName('2') } });
     await expect(callbacks.onBeforeRepublish(republished)).resolves.toBe(republished);
     expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
     root = createRoot(container);
+  });
+
+  it('drops a stale proof before returning an automatic republish to the hooks', async () => {
+    const displayName = `Anon#tc1:n${'A'.repeat(43)}${'B'.repeat(86)}`;
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName, timestamp: 1 });
+      return true;
+    });
+    await act(async () => {
+      void latestValue.publishPost({ content: 'trip thread' }, undefined, { normal: 'pw' });
+    });
+    const callbacks = testState.lastPublishOptions as Record<string, any>;
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName, timestamp: 2 }, () => 'tripcode_sign_failed');
+      return true;
+    });
+    await expect(callbacks.onBeforeRepublish(callbacks)).rejects.toThrow('tripcode_sign_failed');
+    await expect(callbacks.onBeforeRepublish(callbacks)).resolves.toBe(callbacks);
+    expect(testState.signTripcodeMock).toHaveBeenCalledTimes(2);
   });
 
   it("drops a tripcode post's password when its publish fails or is abandoned", async () => {
@@ -258,6 +278,20 @@ describe('usePublishPost', () => {
     expect(testState.publishCommentMock).toHaveBeenCalledTimes(1);
     expect(testState.lastPublishOptions).toMatchObject({ author: { displayName: 'Anon' } });
     expect(testState.lastPublishOptions).not.toHaveProperty('onBeforeRepublish');
+    expect(testState.lastPublishOptions).not.toHaveProperty('validatePreparedComment');
+  });
+
+  it('stops before dispatch if the signed post no longer matches the board rules', async () => {
+    testState.signTripcodeMock.mockImplementationOnce(async ({ readOptions, writeOptions }) => {
+      writeOptions({ ...readOptions(), displayName: 'Anon#tc1:proof', timestamp: 1 }, () => 'tripcode_sign_failed');
+      return true;
+    });
+    await act(async () => {
+      void latestValue.publishPost({ content: 'trip thread' }, undefined, { normal: 'pw' });
+    });
+    expect(testState.publishCommentMock).not.toHaveBeenCalled();
+    expect(testState.publishErrorNavigationMock).toHaveBeenCalledWith(new Error('tripcode_sign_failed'));
+    expect(latestValue.publishPostOptions.content).toBe('trip thread');
   });
 
   it('does not publish a tripcode post whose proof cannot be signed', async () => {

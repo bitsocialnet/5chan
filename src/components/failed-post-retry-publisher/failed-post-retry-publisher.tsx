@@ -12,7 +12,12 @@ const Publisher = ({ request }: { request: RetryRequest }) => {
   useEffect(() => {
     if (started.has(request)) return;
     started.add(request);
-    void retryFailedComment(failed)
+    const publish = async () => {
+      const boardError = request.getBoardError?.();
+      if (boardError) throw new Error(boardError);
+      await retryFailedComment(failed);
+    };
+    void publish()
       .catch(options.onError)
       .finally(() => useFailedPostRetryStore.getState().finishRetry(failed.accountId, failed.publishAttemptId));
   }, [failed, options, request, retryFailedComment]);

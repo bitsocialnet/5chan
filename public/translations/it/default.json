@@ -636,5 +636,7 @@
   "post_retry_browser": "Con questo browser non è possibile riprovare in sicurezza. Copia il post prima di eliminarlo.",
   "post_retry_unavailable": "Non è stato possibile verificare il post originale o la chiave di pubblicazione. Copia il post prima di eliminarlo.",
   "retry_publish": "Riprova a pubblicare",
-  "remove_local_copy": "Rimuovi copia locale"
+  "remove_local_copy": "Rimuovi copia locale",
+  "post_cancel_save_failed": "Impossibile salvare l’annullamento su questo dispositivo. Se salvi di nuovo la bozza, il post non verrà reinviato.",
+  "try_saving_again": "Riprova a salvare"
 }

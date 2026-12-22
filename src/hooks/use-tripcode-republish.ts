@@ -1,7 +1,19 @@
 import { createRef, useCallback, useMemo, useRef } from 'react';
-import type { PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
-import type { TripcodeSecret } from '../lib/utils/tripcode-utils';
+import type { PublishCommentOptions, UsePublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
+import { getTripcodeCommentSource, parseTripcodeProof, type TripcodeSecret } from '../lib/utils/tripcode-utils';
 import useSignTripcode from './use-sign-tripcode';
+
+// Hooks can load newer board rules after signing. Check what a reader would see
+// using the key from the same board record that filtered this attempt.
+export const getTripcodeValidator =
+  (displayName: string): NonNullable<UsePublishCommentOptions['validatePreparedComment']> =>
+  async (prepared, communityPublicKey) => {
+    const source = getTripcodeCommentSource(prepared);
+    if (!communityPublicKey || !source || source.displayName !== displayName) return false;
+    const proof = parseTripcodeProof(displayName);
+    const { getVerifiedTrip } = await import('../lib/tripcode-crypto');
+    return !!proof && !!getVerifiedTrip(proof, { ...source.fields, communityPublicKey });
+  };
 
 interface RepublishTripcode {
   /** The proof the post publishes now. */
@@ -51,26 +63,34 @@ const useTripcodeRepublish = (retryPost?: object) => {
       // The same object on every read, so signing does not take the options for changed ones.
       const unsignedOptions = { ...options, author: { ...options.author, displayName: tripcode.name } };
       let resignedOptions: PublishCommentOptions | undefined;
+      let getBoardError: (() => string | undefined) | undefined;
       try {
         await signTripcode({
           secret: tripcode.secret,
           readOptions: () => unsignedOptions,
-          writeOptions: ({ displayName, timestamp }) => {
-            // Not when the publish ended, or another post was kept, while this one was signed.
-            if (tripcodeRef.current === tripcode) tripcodeRef.current = { ...tripcode, displayName };
-            resignedOptions = { ...unsignedOptions, timestamp, author: { ...unsignedOptions.author, displayName } };
+          writeOptions: ({ displayName, timestamp }, checkBoard) => {
+            getBoardError = checkBoard;
+            resignedOptions = {
+              ...unsignedOptions,
+              timestamp,
+              author: { ...unsignedOptions.author, displayName },
+              validatePreparedComment: getTripcodeValidator(displayName),
+            };
           },
           // The hooks drop the result themselves when the publish was abandoned meanwhile.
           isActive: () => true,
         });
+        const boardError = getBoardError?.();
+        if (boardError) throw new Error(boardError);
+        if (!resignedOptions) throw new Error('The tripcode was not signed again before the republish');
+        // An abandoned or superseded attempt must not retain the password again.
+        if (tripcodeRef.current === tripcode) tripcodeRef.current = { ...tripcode, displayName: resignedOptions.author.displayName };
+        return resignedOptions;
       } catch (error) {
         // The hooks end the publish with this error.
         if (tripcodeRef.current === tripcode) tripcodeRef.current = undefined;
         throw error;
       }
-      // Republishing the old proof would show the post without its trip; failing reports the error instead.
-      if (!resignedOptions) throw new Error('The tripcode was not signed again before the republish');
-      return resignedOptions;
     },
     [signTripcode, tripcodeRef],
   );

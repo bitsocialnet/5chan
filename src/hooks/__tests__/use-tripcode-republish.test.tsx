@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyCommunityWordfilters } from '../../lib/bitsocial-internals/utils';
 import { createTripcodePublishOptions, getVerifiedTrip } from '../../lib/tripcode-crypto';
 import { parseTripcodeProof } from '../../lib/utils/tripcode-utils';
-import useTripcodeRepublish from '../use-tripcode-republish';
+import useTripcodeRepublish, { getTripcodeValidator } from '../use-tripcode-republish';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -14,7 +14,14 @@ const BOARD_KEY = '12D3KooWBoardPublicKeyForTripcodeTests';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../lib/bitsocial-internals/stores', () => ({
-  communitiesStore: { getState: () => ({ communities: { 'board.bso': { address: 'board.bso', publicKey: '12D3KooWBoardPublicKeyForTripcodeTests' } } }) },
+  communitiesStore: {
+    getState: () => ({
+      communities: {
+        'board.bso': { address: 'board.bso', publicKey: BOARD_KEY, updatedAt: 1 },
+        'loading.bso': { address: 'loading.bso', publicKey: BOARD_KEY },
+      },
+    }),
+  },
 }));
 
 const secret = { normal: 'hunter2' };
@@ -70,6 +77,25 @@ describe('useTripcodeRepublish', () => {
     vi.restoreAllMocks();
   });
 
+  it('requires the signed name, board, timestamp and ordered media after filtering', async () => {
+    const gallery = [{ url: 'https://example.com/a.png' }, { url: 'https://example.com/b.png' }];
+    const { displayName, timestamp } = await createTripcodePublishOptions({
+      publishOptions: { ...postOptions, gallery },
+      secret,
+      community: { publicKey: BOARD_KEY },
+      applyWordfilters: applyCommunityWordfilters,
+    });
+    const validate = getTripcodeValidator(displayName);
+    const prepared = { ...postOptions, gallery, author: { displayName }, timestamp };
+    expect(await validate(prepared, BOARD_KEY)).toBe(true);
+    expect(await validate(prepared, undefined)).toBe(false);
+    expect(await validate(prepared, 'another board')).toBe(false);
+    expect(await validate({ ...prepared, timestamp: timestamp + 1 }, BOARD_KEY)).toBe(false);
+    expect(await validate({ ...prepared, link: undefined }, BOARD_KEY)).toBe(false);
+    expect(await validate({ ...prepared, gallery: [...gallery].reverse() }, BOARD_KEY)).toBe(false);
+    expect(await validate({ ...prepared, author: { displayName: 'changed' } }, BOARD_KEY)).toBe(false);
+  });
+
   it('signs the proof again over each republish timestamp, keeping the trip', async () => {
     const published = await signFirstPublish();
     const trip = verify(published);
@@ -89,6 +115,9 @@ describe('useTripcodeRepublish', () => {
     const republishedAgain = await tripcodeRepublish.onBeforeRepublish({ ...republished, timestamp: 1_800_000_120 });
     expect(republishedAgain.timestamp).toBe(1_800_000_120);
     expect(verify(republishedAgain)).toBe(trip);
+    expect(await republished.validatePreparedComment(republished, BOARD_KEY)).toBe(true);
+    expect(await republished.validatePreparedComment(republishedAgain, BOARD_KEY)).toBe(false);
+    expect(await republishedAgain.validatePreparedComment(republishedAgain, BOARD_KEY)).toBe(true);
   });
 
   it('leaves a post alone once its publish ended, or when it has no kept tripcode', async () => {
@@ -115,11 +144,10 @@ describe('useTripcodeRepublish', () => {
     expect(latestRepublished.author.displayName).not.toBe(latest.author.displayName);
   });
 
-  it('rejects, rather than republishing the old proof, when the proof cannot be signed again', async () => {
+  it.each(['gone.bso', 'loading.bso'])('rejects a stale proof when %s has no loaded settings', async (communityAddress) => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const published = await signFirstPublish();
-    // A board the client no longer has loaded cannot be signed for.
-    const options = { ...published, communityAddress: 'gone.bso', timestamp: 1_800_000_060 };
+    const options = { ...published, communityAddress, timestamp: 1_800_000_060 };
     tripcodeRepublish.keepTripcode({ displayName: published.author.displayName, secret, name: 'Anon' });
 
     await expect(tripcodeRepublish.onBeforeRepublish(options)).rejects.toThrow('error: tripcode_sign_failed');
