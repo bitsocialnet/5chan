@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Fel Token eller PIN.",
   "pass_auth_code_no_pass": "Detta Token och denna PIN har inget 5chan Pass.",
   "pass_auth_logout_warning": "När du loggar ut tas Token och PIN bort från den här enheten. Spara dem först: de kan inte återställas. Klicka på Logga ut igen för att fortsätta.",
-  "pass_auth_lost": "Ditt Token och din PIN visades när du köpte ditt 5chan Pass. De kan inte återställas."
+  "pass_auth_lost": "Ditt Token och din PIN visades när du köpte ditt 5chan Pass. De kan inte återställas.",
+  "pass_buy_unconfirmed": "Betalningen har skickats men är inte bekräftad än. Betala inte igen: kontrollera transaktionen först.",
+  "pass_buy_check_again": "Kontrollera igen",
+  "pass_buy_forget_payment": "Den avbröts eller försvann, låt mig betala igen"
 }

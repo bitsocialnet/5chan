@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token hoặc PIN không đúng.",
   "pass_auth_code_no_pass": "Token và PIN này không có 5chan Pass.",
   "pass_auth_logout_warning": "Đăng xuất sẽ xóa Token và PIN khỏi thiết bị này. Hãy lưu lại trước: không thể đặt lại chúng. Nhấp Đăng xuất lần nữa để tiếp tục.",
-  "pass_auth_lost": "Token và PIN đã được hiển thị khi bạn mua 5chan Pass. Không thể đặt lại chúng."
+  "pass_auth_lost": "Token và PIN đã được hiển thị khi bạn mua 5chan Pass. Không thể đặt lại chúng.",
+  "pass_buy_unconfirmed": "Thanh toán đã được gửi nhưng chưa được xác nhận. Đừng thanh toán lại: hãy kiểm tra giao dịch trước.",
+  "pass_buy_check_again": "Kiểm tra lại",
+  "pass_buy_forget_payment": "Thanh toán đã bị hủy hoặc bị loại, cho tôi thanh toán lại"
 }

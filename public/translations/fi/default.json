@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Väärä Token tai PIN.",
   "pass_auth_code_no_pass": "Tällä Tokenilla ja PIN-koodilla ei ole 5chan Passia.",
   "pass_auth_logout_warning": "Uloskirjautuminen poistaa Tokenin ja PIN-koodin tältä laitteelta. Tallenna ne ensin: niitä ei voi nollata. Jatka napsauttamalla Kirjaudu ulos uudelleen.",
-  "pass_auth_lost": "Token ja PIN näytettiin, kun ostit 5chan Passin. Niitä ei voi nollata."
+  "pass_auth_lost": "Token ja PIN näytettiin, kun ostit 5chan Passin. Niitä ei voi nollata.",
+  "pass_buy_unconfirmed": "Maksu lähetettiin, mutta sitä ei ole vielä vahvistettu. Älä maksa uudelleen: tarkista ensin transaktio.",
+  "pass_buy_check_again": "Tarkista uudelleen",
+  "pass_buy_forget_payment": "Se peruttiin tai hylättiin, haluan maksaa uudelleen"
 }

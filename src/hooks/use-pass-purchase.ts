@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
-import type { PassCode } from '../lib/pass-code';
+import { readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
 import { authorizePaidPass, preparePassCode } from '../lib/posting-pass';
 import {
+  confirmPassPurchase,
   getInjectedWallet,
   isUserRejection,
   PassPurchaseCancelledError,
+  PassPurchaseRevertedError,
   PassWalletMissingError,
   purchasePass,
   readPassState,
@@ -15,11 +17,14 @@ import {
   type PassPurchaseStep,
   type PassState,
 } from '../lib/pass-contract';
-import { useStoredPassCode, useUnpaidPassCode } from './use-stored-pass';
+import { useStoredPassCode, useStoredPassPayment, useUnpaidPassCode } from './use-stored-pass';
 
 export type PassPurchaseStatus =
   | { status: 'idle' }
-  | { status: 'pending'; step: PassPurchaseStep }
+  /** `hash` is there once the wallet has sent the payment. */
+  | { status: 'pending'; step: PassPurchaseStep; hash?: Hex }
+  /** Sent, but not confirmed: it can still be included, so it is neither a purchase nor a failure. */
+  | ({ status: 'submitted' } & PassPayment)
   | { status: 'purchased'; hash: Hex }
   | { status: 'no-wallet' }
   | { status: 'rejected' }
@@ -36,25 +41,65 @@ export interface PassPurchaseState {
   reload: () => void;
   purchase: PassPurchaseStatus;
   buy: (planId: number) => Promise<void>;
+  /** Looks again for a submitted payment. */
+  checkPayment: () => Promise<void>;
+  /** Drops a submitted payment that the buyer knows will never be included, so that they can pay again. */
+  forgetPayment: () => void;
 }
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
-/** Pays for a plan, and authorizes the device with the pass once the payment is confirmed. Returns how it ended. */
-const payForPass = async (deployment: PassDeployment, accountId: string, planId: number, onStep: (step: PassPurchaseStep) => void): Promise<PassPurchaseStatus> => {
+interface PaymentRun {
+  deployment: PassDeployment;
+  accountId: string;
+  onStatus: (status: PassPurchaseStatus) => void;
+}
+
+/** Waits for a payment, authorizes the device with its pass, and returns how it ended. `sent` is the payment once the wallet has sent it. */
+const settlePayment = async (
+  { deployment, accountId }: PaymentRun,
+  holder: Address,
+  confirmation: Promise<Hex>,
+  sent: () => Hex | undefined,
+): Promise<PassPurchaseStatus> => {
   try {
-    if (!getInjectedWallet()) throw new PassWalletMissingError();
-    // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
-    const holder = preparePassCode(accountId);
-    const hash = await purchasePass({ deployment, holder, planId, onStep });
+    const hash = await confirmation;
     await authorizePaidPass(accountId, holder);
+    removePassPayment(deployment, accountId);
     return { status: 'purchased', hash };
   } catch (error) {
+    const hash = sent();
+    const isCancelled = error instanceof PassPurchaseCancelledError;
+    if (hash && !isCancelled && !(error instanceof PassPurchaseRevertedError)) {
+      console.warn('Could not confirm the 5chan Pass payment', hash, error);
+      return { status: 'submitted', hash, holder };
+    }
+    if (hash) removePassPayment(deployment, accountId);
+    if (isCancelled || isUserRejection(error)) return { status: 'rejected' };
     if (error instanceof PassWalletMissingError) return { status: 'no-wallet' };
-    if (isUserRejection(error) || error instanceof PassPurchaseCancelledError) return { status: 'rejected' };
     console.error('Failed to purchase a 5chan Pass', error);
     return { status: 'failed', error: asError(error) };
   }
+};
+
+const payForPass = async (run: PaymentRun, planId: number): Promise<PassPurchaseStatus> => {
+  const { deployment, accountId, onStatus } = run;
+  if (!getInjectedWallet()) return { status: 'no-wallet' };
+  let sentHash: Hex | undefined;
+  // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
+  const holder = preparePassCode(accountId);
+  const confirmation = purchasePass({
+    deployment,
+    holder,
+    planId,
+    onStep: (step) => onStatus({ status: 'pending', step }),
+    onSent: (hash) => {
+      sentHash = hash;
+      onStatus({ status: 'pending', step: 'mining', hash });
+      storePassPayment(deployment, accountId, { hash, holder });
+    },
+  });
+  return settlePayment(run, holder, confirmation, () => sentHash);
 };
 
 /** Reads what the pass contract sells and what this account holds, and pays for a plan with the browser wallet. */
@@ -65,7 +110,7 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   const holder = getAccountVoteSigner(account, passCode)?.address as Address | undefined;
   const [loaded, setLoaded] = useState<{ key: string; pass?: PassState; error?: Error }>();
   const [reloadCount, setReloadCount] = useState(0);
-  const [purchase, setPurchase] = useState<PassPurchaseStatus>({ status: 'idle' });
+  const [progress, setProgress] = useState<PassPurchaseStatus>({ status: 'idle' });
 
   // A result read for another account or an earlier reload is stale, so it reads as still loading.
   const key = `${holder}:${reloadCount}`;
@@ -86,20 +131,54 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   const reload = () => setReloadCount((count) => count + 1);
 
+  // A payment sent before a reload, or by another tab, is still to be confirmed.
+  const payment = useStoredPassPayment(deployment, account?.id);
+  const purchase: PassPurchaseStatus = payment && progress.status !== 'pending' ? { status: 'submitted', ...payment } : progress;
+
   // The status only blocks a second click once it has rendered, so a double click needs a lock of its own.
   const isPaying = useRef(false);
-  const buy = async (planId: number) => {
+  const run = async (settle: (run: PaymentRun) => Promise<PassPurchaseStatus>, first: PassPurchaseStatus) => {
     if (!deployment || !account?.id || isPaying.current) return;
     isPaying.current = true;
-    setPurchase({ status: 'pending', step: 'connecting' });
-    const result = await payForPass(deployment, account.id, planId, (step) => setPurchase({ status: 'pending', step }));
+    setProgress(first);
+    const result = await settle({ deployment, accountId: account.id, onStatus: setProgress });
     isPaying.current = false;
-    setPurchase(result);
+    setProgress(result);
     if (result.status === 'purchased') reload();
+  };
+
+  const buy = async (planId: number) => {
+    if (readPassPayment(deployment, account?.id)) return;
+    await run((options) => payForPass(options, planId), { status: 'pending', step: 'connecting' });
+  };
+
+  const checkPayment = async () => {
+    if (!deployment || purchase.status !== 'submitted') return;
+    const { hash, holder: paidHolder } = purchase;
+    await run((options) => settlePayment(options, paidHolder, confirmPassPurchase({ deployment, holder: paidHolder, hash }), () => hash), {
+      status: 'pending',
+      step: 'mining',
+      hash,
+    });
+  };
+
+  const forgetPayment = () => {
+    if (deployment && account?.id) removePassPayment(deployment, account.id);
+    setProgress({ status: 'idle' });
   };
 
   // Before a payment, or once it is known not to have happened, they hold nothing and there is nothing to save.
   const mayHavePaid = purchase.status !== 'idle' && purchase.status !== 'rejected' && purchase.status !== 'no-wallet';
 
-  return { holder, passCode: passCode ?? (mayHavePaid ? unpaidPassCode : undefined), pass: current?.pass, loadError: current?.error, reload, purchase, buy };
+  return {
+    holder,
+    passCode: passCode ?? (mayHavePaid ? unpaidPassCode : undefined),
+    pass: current?.pass,
+    loadError: current?.error,
+    reload,
+    purchase,
+    buy,
+    checkPayment,
+    forgetPayment,
+  };
 };

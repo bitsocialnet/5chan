@@ -681,5 +681,8 @@
   "pass_auth_code_invalid": "Incorrect Token or PIN.",
   "pass_auth_code_no_pass": "This Token and PIN have no 5chan Pass.",
   "pass_auth_logout_warning": "Logging out removes the Token and PIN from this device. Save them first: they cannot be reset. Click Logout again to continue.",
-  "pass_auth_lost": "Your Token and PIN were shown when you bought your 5chan Pass. They cannot be reset."
+  "pass_auth_lost": "Your Token and PIN were shown when you bought your 5chan Pass. They cannot be reset.",
+  "pass_buy_unconfirmed": "The payment was sent but is not confirmed yet. Do not pay again: check the transaction first.",
+  "pass_buy_check_again": "Check again",
+  "pass_buy_forget_payment": "It was cancelled or dropped, let me pay again"
 }

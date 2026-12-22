@@ -2,6 +2,7 @@ import { decodeFunctionData, encodeAbiParameters, encodeEventTopics, parseAbi, t
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  confirmPassPurchase,
   getPassPaymentWei,
   getPassTransactionUrl,
   isTestnetPassDeployment,
@@ -176,6 +177,16 @@ describe('purchasePass', () => {
         client: createClient({ receipt: { status: 'reverted', logs: [] } }).client,
       }),
     ).rejects.toBeInstanceOf(PassPurchaseRevertedError);
+  });
+
+  it('hands over the transaction hash as soon as the wallet has sent it, so it survives a wait that fails', async () => {
+    const { client, waitForTransactionReceipt } = createClient();
+    waitForTransactionReceipt.mockRejectedValueOnce(new Error('Timed out while waiting for transaction'));
+    const onSent = vi.fn();
+    await expect(purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client, onSent })).rejects.toThrow('Timed out');
+    expect(onSent).toHaveBeenCalledWith(HASH);
+
+    expect(await confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, client })).toBe(HASH);
   });
 
   // viem resolves with the receipt of whatever transaction took the payment's place in the wallet's queue.

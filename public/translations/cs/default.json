@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Nesprávný Token nebo PIN.",
   "pass_auth_code_no_pass": "K tomuto Tokenu a PINu nepatří žádný 5chan Pass.",
   "pass_auth_logout_warning": "Odhlášení odstraní Token a PIN z tohoto zařízení. Nejdřív si je uložte: nelze je obnovit. Pokračujte dalším kliknutím na Odhlásit.",
-  "pass_auth_lost": "Token a PIN se zobrazily při koupi 5chan Passu. Nelze je obnovit."
+  "pass_auth_lost": "Token a PIN se zobrazily při koupi 5chan Passu. Nelze je obnovit.",
+  "pass_buy_unconfirmed": "Platba byla odeslána, ale ještě není potvrzena. Neplaťte znovu: nejprve zkontrolujte transakci.",
+  "pass_buy_check_again": "Zkontrolovat znovu",
+  "pass_buy_forget_payment": "Byla zrušena nebo zahozena, chci zaplatit znovu"
 }

@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token または PIN が正しくありません。",
   "pass_auth_code_no_pass": "この Token と PIN には 5chan Pass がありません。",
   "pass_auth_logout_warning": "ログアウトすると、このデバイスから Token と PIN が削除されます。先に保存してください。再発行はできません。続けるにはもう一度ログアウトをクリックしてください。",
-  "pass_auth_lost": "Token と PIN は 5chan Pass の購入時に表示されました。再発行はできません。"
+  "pass_auth_lost": "Token と PIN は 5chan Pass の購入時に表示されました。再発行はできません。",
+  "pass_buy_unconfirmed": "支払いは送信されましたが、まだ確認されていません。もう一度支払わず、まずトランザクションを確認してください。",
+  "pass_buy_check_again": "もう一度確認",
+  "pass_buy_forget_payment": "キャンセルまたは破棄されたので、もう一度支払う"
 }

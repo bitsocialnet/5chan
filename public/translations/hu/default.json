@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Hibás Token vagy PIN.",
   "pass_auth_code_no_pass": "Ehhez a Tokenhez és PIN-hez nem tartozik 5chan Pass.",
   "pass_auth_logout_warning": "A kijelentkezés eltávolítja a Tokent és a PIN-t erről az eszközről. Előbb mentsd el őket: nem állíthatók vissza. A folytatáshoz kattints újra a Kijelentkezésre.",
-  "pass_auth_lost": "A Token és a PIN a 5chan Pass megvásárlásakor jelent meg. Nem állíthatók vissza."
+  "pass_auth_lost": "A Token és a PIN a 5chan Pass megvásárlásakor jelent meg. Nem állíthatók vissza.",
+  "pass_buy_unconfirmed": "A fizetés elküldve, de még nincs megerősítve. Ne fizess újra: előbb ellenőrizd a tranzakciót.",
+  "pass_buy_check_again": "Ellenőrzés újra",
+  "pass_buy_forget_payment": "Megszakították vagy eldobták, hadd fizessek újra"
 }

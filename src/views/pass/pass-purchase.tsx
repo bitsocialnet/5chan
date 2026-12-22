@@ -31,43 +31,65 @@ interface PurchaseNoticeProps {
   purchase: PassPurchaseStatus;
   /** The pass's expiry as read after the payment; undefined until that read returns. */
   validUntil?: string;
+  onCheck: () => void;
+  onForget: () => void;
 }
 
-const PurchaseNotice = ({ deployment, purchase, validUntil }: PurchaseNoticeProps) => {
+const PurchaseNotice = ({ deployment, purchase, validUntil, onCheck, onForget }: PurchaseNoticeProps) => {
   const { t } = useTranslation();
+  const transactionUrl = 'hash' in purchase && purchase.hash ? getPassTransactionUrl(deployment, purchase.hash) : undefined;
+  const transactionLink = transactionUrl && (
+    <div>
+      <a href={transactionUrl} target='_blank' rel='noopener noreferrer'>
+        {t('pass_buy_view_transaction')}
+      </a>
+    </div>
+  );
   if (purchase.status === 'idle') return null;
   if (purchase.status === 'pending') {
     const currentIndex = STEPS.indexOf(purchase.step);
     return (
-      <ol className={`${styles.notice} ${styles.steps}`} role='status'>
-        {STEPS.map((step, index) => {
-          const label = t(STEP_KEYS[step]);
-          return index === currentIndex ? (
-            <li key={step} className={styles.currentStep} aria-current='step'>
-              <LoadingEllipsis string={label} />
-            </li>
-          ) : (
-            <li key={step} className={index < currentIndex ? styles.doneStep : styles.upcomingStep}>
-              {label.replace(TRAILING_ELLIPSIS_PATTERN, '')}
-            </li>
-          );
-        })}
-      </ol>
+      <div className={styles.notice} role='status'>
+        <ol className={styles.steps}>
+          {STEPS.map((step, index) => {
+            const label = t(STEP_KEYS[step]);
+            return index === currentIndex ? (
+              <li key={step} className={styles.currentStep} aria-current='step'>
+                <LoadingEllipsis string={label} />
+              </li>
+            ) : (
+              <li key={step} className={index < currentIndex ? styles.doneStep : styles.upcomingStep}>
+                {label.replace(TRAILING_ELLIPSIS_PATTERN, '')}
+              </li>
+            );
+          })}
+        </ol>
+        {transactionLink}
+      </div>
     );
   }
   if (purchase.status === 'purchased') {
-    const transactionUrl = getPassTransactionUrl(deployment, purchase.hash);
     return (
       <div className={styles.notice} role='status'>
         <strong>{t('pass_buy_success')}</strong>
         {validUntil && <div>{validUntil}</div>}
-        {transactionUrl && (
-          <div>
-            <a href={transactionUrl} target='_blank' rel='noopener noreferrer'>
-              {t('pass_buy_view_transaction')}
-            </a>
-          </div>
-        )}
+        {transactionLink}
+      </div>
+    );
+  }
+  if (purchase.status === 'submitted') {
+    return (
+      <div className={styles.notice} role='alert'>
+        <strong>{t('pass_buy_unconfirmed')}</strong>
+        {transactionLink}
+        <div>
+          <button type='button' onClick={onCheck}>
+            {t('pass_buy_check_again')}
+          </button>{' '}
+          <button type='button' onClick={onForget}>
+            {t('pass_buy_forget_payment')}
+          </button>
+        </div>
       </div>
     );
   }
@@ -86,9 +108,10 @@ const PurchaseNotice = ({ deployment, purchase, validUntil }: PurchaseNoticeProp
 
 const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
   const { t, i18n } = useTranslation();
-  const { holder, passCode, pass, loadError, reload, purchase, buy } = usePassPurchase(deployment);
+  const { holder, passCode, pass, loadError, reload, purchase, buy, checkPayment, forgetPayment } = usePassPurchase(deployment);
   const [selectedPlanId, setSelectedPlanId] = useState(0);
-  const isPending = purchase.status === 'pending';
+  // A payment that was sent can still be included, so another one would pay twice.
+  const isLocked = purchase.status === 'pending' || purchase.status === 'submitted';
   const now = Math.floor(Date.now() / 1000);
   const isValid = pass?.expiresAt !== undefined && pass.expiresAt > now;
   const passStatus =
@@ -138,7 +161,7 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
               <p>{t('loading')}...</p>
             ) : (
               <form className={styles.purchaseForm} onSubmit={handleSubmit}>
-                <fieldset disabled={isPending}>
+                <fieldset disabled={isLocked}>
                   <legend>{t('pass_buy_choose_plan')}</legend>
                   {pass.plans.map((plan) => (
                     <label key={plan.id}>
@@ -146,13 +169,19 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
                     </label>
                   ))}
                 </fieldset>
-                <button type='submit' disabled={isPending}>
+                <button type='submit' disabled={isLocked}>
                   {t('pass_buy_button')}
                 </button>
                 <p>{t('pass_buy_payer_note')}</p>
               </form>
             )}
-            <PurchaseNotice deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? passStatus : undefined} />
+            <PurchaseNotice
+              deployment={deployment}
+              purchase={purchase}
+              validUntil={showsStatusInNotice ? passStatus : undefined}
+              onCheck={checkPayment}
+              onForget={forgetPayment}
+            />
             {/* Shown from the moment a payment starts, so they can be saved before the pass depends on them. */}
             {passCode && (pass?.expiresAt !== undefined || purchase.status !== 'idle') && <PassCode passCode={passCode} />}
           </>

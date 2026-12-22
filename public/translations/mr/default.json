@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token किंवा PIN चुकीचा आहे.",
   "pass_auth_code_no_pass": "या Token आणि PIN कडे 5chan Pass नाही.",
   "pass_auth_logout_warning": "लॉग आउट केल्यास या डिव्हाइसवरून Token आणि PIN काढले जातात. आधी ते जतन करा: ते रीसेट करता येत नाहीत. पुढे जाण्यासाठी पुन्हा लॉग आउट वर क्लिक करा.",
-  "pass_auth_lost": "तुमचा Token आणि PIN 5chan Pass खरेदी करताना दाखवले होते. ते रीसेट करता येत नाहीत."
+  "pass_auth_lost": "तुमचा Token आणि PIN 5chan Pass खरेदी करताना दाखवले होते. ते रीसेट करता येत नाहीत.",
+  "pass_buy_unconfirmed": "पेमेंट पाठवले आहे पण अजून निश्चित झालेले नाही. पुन्हा पेमेंट करू नका: आधी व्यवहार तपासा.",
+  "pass_buy_check_again": "पुन्हा तपासा",
+  "pass_buy_forget_payment": "ते रद्द झाले किंवा वगळले गेले, मला पुन्हा पेमेंट करू द्या"
 }

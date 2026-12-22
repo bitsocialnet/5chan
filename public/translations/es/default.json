@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token o PIN incorrecto.",
   "pass_auth_code_no_pass": "Este Token y este PIN no tienen ningún 5chan Pass.",
   "pass_auth_logout_warning": "Cerrar sesión elimina el Token y el PIN de este dispositivo. Guárdalos primero: no se pueden restablecer. Haz clic en Cerrar sesión otra vez para continuar.",
-  "pass_auth_lost": "Tu Token y tu PIN se mostraron cuando compraste tu 5chan Pass. No se pueden restablecer."
+  "pass_auth_lost": "Tu Token y tu PIN se mostraron cuando compraste tu 5chan Pass. No se pueden restablecer.",
+  "pass_buy_unconfirmed": "El pago se envió, pero aún no está confirmado. No pagues otra vez: revisa primero la transacción.",
+  "pass_buy_check_again": "Comprobar de nuevo",
+  "pass_buy_forget_payment": "Se canceló o se descartó, quiero pagar otra vez"
 }

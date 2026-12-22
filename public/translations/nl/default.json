@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Onjuist Token of onjuiste PIN.",
   "pass_auth_code_no_pass": "Dit Token en deze PIN hebben geen 5chan Pass.",
   "pass_auth_logout_warning": "Uitloggen verwijdert het Token en de PIN van dit apparaat. Bewaar ze eerst: ze kunnen niet worden hersteld. Klik nogmaals op Uitloggen om door te gaan.",
-  "pass_auth_lost": "Je Token en PIN zijn getoond toen je je 5chan Pass kocht. Ze kunnen niet worden hersteld."
+  "pass_auth_lost": "Je Token en PIN zijn getoond toen je je 5chan Pass kocht. Ze kunnen niet worden hersteld.",
+  "pass_buy_unconfirmed": "De betaling is verzonden maar nog niet bevestigd. Betaal niet opnieuw: controleer eerst de transactie.",
+  "pass_buy_check_again": "Opnieuw controleren",
+  "pass_buy_forget_payment": "De betaling is geannuleerd of verdwenen, laat me opnieuw betalen"
 }

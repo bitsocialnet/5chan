@@ -192,7 +192,8 @@
 }
 
 .steps {
-  padding-left: 2.25em;
+  margin: 0;
+  padding-left: 1.5em;
 }
 
 .currentStep {

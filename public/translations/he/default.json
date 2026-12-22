@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token או PIN שגויים.",
   "pass_auth_code_no_pass": "ל-Token ול-PIN האלה אין 5chan Pass.",
   "pass_auth_logout_warning": "התנתקות מסירה את ה-Token וה-PIN מהמכשיר הזה. שמרו אותם קודם: אי אפשר לאפס אותם. לחצו שוב על התנתקות כדי להמשיך.",
-  "pass_auth_lost": "ה-Token וה-PIN הוצגו כשקניתם את ה-5chan Pass. אי אפשר לאפס אותם."
+  "pass_auth_lost": "ה-Token וה-PIN הוצגו כשקניתם את ה-5chan Pass. אי אפשר לאפס אותם.",
+  "pass_buy_unconfirmed": "התשלום נשלח אך עדיין לא אושר. אל תשלמו שוב: בדקו קודם את העסקה.",
+  "pass_buy_check_again": "בדיקה חוזרת",
+  "pass_buy_forget_payment": "הוא בוטל או נזרק, אפשרו לי לשלם שוב"
 }

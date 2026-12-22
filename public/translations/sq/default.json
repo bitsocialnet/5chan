@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token ose PIN i pasaktë.",
   "pass_auth_code_no_pass": "Ky Token dhe ky PIN nuk kanë asnjë 5chan Pass.",
   "pass_auth_logout_warning": "Dalja i heq Token-in dhe PIN-in nga kjo pajisje. Ruajini më parë: nuk mund të rivendosen. Klikoni sërish Dil për të vazhduar.",
-  "pass_auth_lost": "Token-i dhe PIN-i u shfaqën kur bletë 5chan Pass. Nuk mund të rivendosen."
+  "pass_auth_lost": "Token-i dhe PIN-i u shfaqën kur bletë 5chan Pass. Nuk mund të rivendosen.",
+  "pass_buy_unconfirmed": "Pagesa u dërgua, por nuk është konfirmuar ende. Mos paguani përsëri: kontrolloni fillimisht transaksionin.",
+  "pass_buy_check_again": "Kontrollo përsëri",
+  "pass_buy_forget_payment": "U anulua ose u hodh poshtë, dua të paguaj përsëri"
 }

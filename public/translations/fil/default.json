@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Maling Token o PIN.",
   "pass_auth_code_no_pass": "Walang 5chan Pass ang Token at PIN na ito.",
   "pass_auth_logout_warning": "Inaalis ng pag-log out ang Token at PIN sa device na ito. I-save muna ang mga ito: hindi ito mare-reset. I-click muli ang Logout para magpatuloy.",
-  "pass_auth_lost": "Ipinakita ang Token at PIN mo noong binili mo ang 5chan Pass. Hindi ito mare-reset."
+  "pass_auth_lost": "Ipinakita ang Token at PIN mo noong binili mo ang 5chan Pass. Hindi ito mare-reset.",
+  "pass_buy_unconfirmed": "Naipadala na ang bayad pero hindi pa nakukumpirma. Huwag munang magbayad ulit: tingnan muna ang transaksyon.",
+  "pass_buy_check_again": "Suriin ulit",
+  "pass_buy_forget_payment": "Kinansela o na-drop ito, hayaan akong magbayad ulit"
 }

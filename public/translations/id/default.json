@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token atau PIN salah.",
   "pass_auth_code_no_pass": "Token dan PIN ini tidak memiliki 5chan Pass.",
   "pass_auth_logout_warning": "Logout menghapus Token dan PIN dari perangkat ini. Simpan dulu: keduanya tidak bisa direset. Klik Logout lagi untuk melanjutkan.",
-  "pass_auth_lost": "Token dan PIN Anda ditampilkan saat Anda membeli 5chan Pass. Keduanya tidak bisa direset."
+  "pass_auth_lost": "Token dan PIN Anda ditampilkan saat Anda membeli 5chan Pass. Keduanya tidak bisa direset.",
+  "pass_buy_unconfirmed": "Pembayaran sudah dikirim tetapi belum dikonfirmasi. Jangan bayar lagi: periksa transaksinya dulu.",
+  "pass_buy_check_again": "Periksa lagi",
+  "pass_buy_forget_payment": "Pembayaran dibatalkan atau hilang, izinkan saya membayar lagi"
 }

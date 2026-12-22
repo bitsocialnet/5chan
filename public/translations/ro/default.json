@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token sau PIN incorect.",
   "pass_auth_code_no_pass": "Acest Token și acest PIN nu au niciun 5chan Pass.",
   "pass_auth_logout_warning": "Deconectarea elimină Tokenul și PIN-ul de pe acest dispozitiv. Salvează-le mai întâi: nu pot fi resetate. Apasă din nou pe Deconectare pentru a continua.",
-  "pass_auth_lost": "Tokenul și PIN-ul au fost afișate când ai cumpărat 5chan Pass. Nu pot fi resetate."
+  "pass_auth_lost": "Tokenul și PIN-ul au fost afișate când ai cumpărat 5chan Pass. Nu pot fi resetate.",
+  "pass_buy_unconfirmed": "Plata a fost trimisă, dar nu este confirmată încă. Nu plăti din nou: verifică mai întâi tranzacția.",
+  "pass_buy_check_again": "Verifică din nou",
+  "pass_buy_forget_payment": "A fost anulată sau abandonată, vreau să plătesc din nou"
 }

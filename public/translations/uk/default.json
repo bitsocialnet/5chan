@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Неправильний Token або PIN.",
   "pass_auth_code_no_pass": "Ці Token і PIN не мають 5chan Pass.",
   "pass_auth_logout_warning": "Вихід видаляє Token і PIN із цього пристрою. Спершу збережіть їх: скинути їх неможливо. Натисніть «Вийти» ще раз, щоб продовжити.",
-  "pass_auth_lost": "Token і PIN було показано під час купівлі 5chan Pass. Скинути їх неможливо."
+  "pass_auth_lost": "Token і PIN було показано під час купівлі 5chan Pass. Скинути їх неможливо.",
+  "pass_buy_unconfirmed": "Платіж надіслано, але ще не підтверджено. Не платіть знову: спочатку перевірте транзакцію.",
+  "pass_buy_check_again": "Перевірити знову",
+  "pass_buy_forget_payment": "Його скасовано або відкинуто, я хочу заплатити знову"
 }

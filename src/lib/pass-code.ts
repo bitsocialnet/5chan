@@ -1,7 +1,7 @@
 // A 5chan Pass is held by a key made only for it, and that key is derived from a Token and PIN the buyer is shown
 // once: 5chan's counterpart of the Token and PIN a 4chan Pass comes with. Whoever has them has the pass, so they
 // authorize any device, and nothing else (no wallet, no account backup) is needed to move a pass.
-import { keccak256, toHex, type Hex } from 'viem';
+import { isAddress, isHash, keccak256, toHex, type Address, type Hex } from 'viem';
 
 export interface PassCode {
   token: string;
@@ -15,6 +15,7 @@ const PIN_LENGTH = 6;
 const TOKEN_PATTERN = new RegExp(`^[${TOKEN_ALPHABET}]{${TOKEN_LENGTH}}$`);
 const PIN_PATTERN = new RegExp(`^[0-9]{${PIN_LENGTH}}$`);
 const STORAGE_KEY_PREFIX = '5chan-pass-code:';
+const PAYMENT_STORAGE_KEY_PREFIX = '5chan-pass-payment:';
 const UNPAID_STORAGE_KEY_PREFIX = '5chan-pass-unpaid-code:';
 
 /** A new random Token (100 bits) and PIN (6 digits). */
@@ -94,5 +95,38 @@ export const storeUnpaidPassCode = (accountId: string, { token, pin }: PassCode)
 
 export const removeUnpaidPassCode = (accountId: string): void => {
   localStorage.removeItem(UNPAID_STORAGE_KEY_PREFIX + accountId);
+  notify();
+};
+
+/** A payment the wallet has sent and nothing has confirmed yet. */
+export interface PassPayment {
+  hash: Hex;
+  /** Who the pass is issued to. */
+  holder: Address;
+}
+
+interface PaymentTarget {
+  chain: { id: number };
+  address: Address;
+}
+
+// Per contract as well as per account: a hash of one chain is never confirmed on another.
+const getPaymentKey = ({ chain, address }: PaymentTarget, accountId: string) => `${PAYMENT_STORAGE_KEY_PREFIX}${chain.id}:${address}:${accountId}`;
+
+export const readPassPayment = (deployment: PaymentTarget | undefined, accountId: string | undefined): string =>
+  deployment && accountId ? readStorage(getPaymentKey(deployment, accountId)) : '';
+
+export const parsePassPayment = (stored: string): PassPayment | undefined => {
+  const [hash, holder] = stored.split(':');
+  return hash && holder && isHash(hash) && isAddress(holder) ? { hash, holder } : undefined;
+};
+
+export const storePassPayment = (deployment: PaymentTarget, accountId: string, { hash, holder }: PassPayment): void => {
+  localStorage.setItem(getPaymentKey(deployment, accountId), `${hash}:${holder}`);
+  notify();
+};
+
+export const removePassPayment = (deployment: PaymentTarget, accountId: string): void => {
+  localStorage.removeItem(getPaymentKey(deployment, accountId));
   notify();
 };

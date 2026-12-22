@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Forkert Token eller PIN.",
   "pass_auth_code_no_pass": "Dette Token og denne PIN har intet 5chan Pass.",
   "pass_auth_logout_warning": "Når du logger ud, fjernes Token og PIN fra denne enhed. Gem dem først: de kan ikke nulstilles. Klik på Log ud igen for at fortsætte.",
-  "pass_auth_lost": "Dit Token og din PIN blev vist, da du købte dit 5chan Pass. De kan ikke nulstilles."
+  "pass_auth_lost": "Dit Token og din PIN blev vist, da du købte dit 5chan Pass. De kan ikke nulstilles.",
+  "pass_buy_unconfirmed": "Betalingen er sendt, men endnu ikke bekræftet. Betal ikke igen: tjek transaktionen først.",
+  "pass_buy_check_again": "Tjek igen",
+  "pass_buy_forget_payment": "Den blev annulleret eller droppet, lad mig betale igen"
 }

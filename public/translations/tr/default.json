@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token veya PIN yanlış.",
   "pass_auth_code_no_pass": "Bu Token ve PIN'in bir 5chan Pass'i yok.",
   "pass_auth_logout_warning": "Çıkış yapmak Token ve PIN'i bu cihazdan kaldırır. Önce bunları kaydedin: sıfırlanamazlar. Devam etmek için Çıkış'a tekrar tıklayın.",
-  "pass_auth_lost": "Token ve PIN'iniz 5chan Pass'i satın aldığınızda gösterildi. Sıfırlanamazlar."
+  "pass_auth_lost": "Token ve PIN'iniz 5chan Pass'i satın aldığınızda gösterildi. Sıfırlanamazlar.",
+  "pass_buy_unconfirmed": "Ödeme gönderildi ancak henüz onaylanmadı. Yeniden ödeme yapmayın: önce işlemi kontrol edin.",
+  "pass_buy_check_again": "Yeniden kontrol et",
+  "pass_buy_forget_payment": "İptal edildi veya düştü, yeniden ödememe izin ver"
 }

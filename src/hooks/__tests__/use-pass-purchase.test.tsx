@@ -8,7 +8,7 @@ import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
 import { getPassCodePrivateKey, getStoredPassCode, storePassCode, type PassCode } from '../../lib/pass-code';
-import { PassPurchaseCancelledError, type PassDeployment, type purchasePass } from '../../lib/pass-contract';
+import { PassPurchaseCancelledError, PassPurchaseRevertedError, type PassDeployment, type purchasePass } from '../../lib/pass-contract';
 import { usePassPurchase, type PassPurchaseState } from '../use-pass-purchase';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -51,7 +51,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
   };
 });
 vi.mock('../../lib/bitsocial-internals/stores', () => ({ accountsStore: { getState: () => ({ accounts: { device: accountState.account } }) } }));
-const contractMocks = vi.hoisted(() => ({ purchasePass: vi.fn(), readPassState: vi.fn() }));
+const contractMocks = vi.hoisted(() => ({ purchasePass: vi.fn(), confirmPassPurchase: vi.fn(), readPassState: vi.fn() }));
 vi.mock('../../lib/pass-contract', async (importActual) => ({ ...(await importActual<typeof import('../../lib/pass-contract')>()), ...contractMocks }));
 
 let root: Root;
@@ -207,6 +207,77 @@ describe('usePassPurchase', () => {
     expect(state.purchase).toEqual({ status: 'no-wallet' });
     expect(localStorage.length).toBe(0);
     expect(setAccount).not.toHaveBeenCalled();
+  });
+
+  describe('once the wallet has sent the payment', () => {
+    const sendWithoutConfirmation = async ({ holder, onSent }: PurchaseOptions) => {
+      onSent!(HASH);
+      // Mined only after the wait gave up.
+      holders.add(holder);
+      throw new Error('Timed out while waiting for transaction');
+    };
+
+    beforeEach(async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      contractMocks.purchasePass.mockImplementationOnce(sendWithoutConfirmation);
+      contractMocks.confirmPassPurchase.mockResolvedValue(HASH);
+      await act(() => state.buy(0));
+    });
+
+    it('does not call a wait that failed a failed payment, and takes no second one', async () => {
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: HASH });
+      expect(addressOf(state.passCode!)).toBe(paidHolders()[0]);
+      await act(() => state.buy(0));
+      expect(paidHolders()).toHaveLength(1);
+      expect(accountState.account.author.wallets.eth.address).toBe(BUILT_IN_ADDRESS);
+    });
+
+    it('remembers the payment through a reload, and authorizes the device when a check confirms it', async () => {
+      await act(async () => root.unmount());
+      await mount();
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: HASH });
+
+      const [holder] = paidHolders();
+      await act(() => state.checkPayment());
+      expect(contractMocks.confirmPassPurchase).toHaveBeenCalledWith({ deployment, holder, hash: HASH });
+      expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
+      expect(state.pass?.expiresAt).toBe(EXPIRES_AT);
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+
+      // Nothing is left to check, so the next payment is a renewal.
+      await act(() => state.buy(0));
+      expect(paidHolders()).toEqual([holder, holder]);
+    });
+
+    it('lets the buyer pay again when the payment reverted, was cancelled or is given up on', async () => {
+      contractMocks.confirmPassPurchase.mockRejectedValueOnce(new PassPurchaseRevertedError(HASH));
+      await act(() => state.checkPayment());
+      expect(state.purchase.status).toBe('failed');
+
+      contractMocks.purchasePass.mockImplementationOnce(sendWithoutConfirmation);
+      await act(() => state.buy(0));
+      contractMocks.confirmPassPurchase.mockRejectedValueOnce(new PassPurchaseCancelledError(HASH));
+      await act(() => state.checkPayment());
+      expect(state.purchase).toEqual({ status: 'rejected' });
+
+      contractMocks.purchasePass.mockImplementationOnce(sendWithoutConfirmation);
+      await act(() => state.buy(0));
+      await act(async () => state.forgetPayment());
+      expect(state.purchase).toEqual({ status: 'idle' });
+
+      await act(() => state.buy(0));
+      expect(state.purchase.status).toBe('purchased');
+      expect(new Set(paidHolders()).size).toBe(1);
+    });
+
+    it('keeps a confirmed payment to check again when the account cannot be saved', async () => {
+      setAccount.mockRejectedValueOnce(new Error('IndexedDB is busy'));
+      await act(() => state.checkPayment());
+      expect(state.purchase.status).toBe('submitted');
+      await act(() => state.checkPayment());
+      expect(state.purchase.status).toBe('purchased');
+      expect(accountState.account.author.wallets.eth.address).toBe(paidHolders()[0]);
+    });
   });
 
   it('renews the pass of the Token and PIN the device already has', async () => {

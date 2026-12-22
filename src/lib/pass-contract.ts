@@ -195,7 +195,26 @@ interface PurchasePassOptions {
   provider?: EIP1193Provider;
   client?: PublicClient;
   onStep?: (step: PassPurchaseStep) => void;
+  /** The wallet has sent the payment: whatever fails after this, it can still be included. */
+  onSent?: (hash: Hex) => void;
 }
+
+/** Wait for a payment the wallet has sent. Resolves with the hash that paid once `holder` has been issued its pass. */
+export const confirmPassPurchase = async ({
+  deployment,
+  holder,
+  hash,
+  client = getPassPublicClient(deployment),
+}: Pick<PurchasePassOptions, 'deployment' | 'holder' | 'client'> & { hash: Hex }): Promise<Hex> => {
+  // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
+  const receipt = await client.waitForTransactionReceipt({ hash });
+  if (receipt.status !== 'success') throw new PassPurchaseRevertedError(receipt.transactionHash);
+  const isPaid = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).some(
+    (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
+  );
+  if (!isPaid) throw new PassPurchaseCancelledError(receipt.transactionHash);
+  return receipt.transactionHash;
+};
 
 /**
  * Buy or renew a pass for `holder`, paid by the browser wallet. Resolves once the transaction is included, with the
@@ -208,6 +227,7 @@ export const purchasePass = async ({
   provider = getInjectedWallet(),
   client = getPassPublicClient(deployment),
   onStep,
+  onSent,
 }: PurchasePassOptions): Promise<Hex> => {
   if (!provider) throw new PassWalletMissingError();
   const wallet = createWalletClient({ chain: deployment.chain, transport: custom(provider) });
@@ -238,14 +258,8 @@ export const purchasePass = async ({
   });
 
   onStep?.('mining');
-  // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
-  const receipt = await client.waitForTransactionReceipt({ hash });
-  if (receipt.status !== 'success') throw new PassPurchaseRevertedError(receipt.transactionHash);
-  const isPaid = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).some(
-    (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
-  );
-  if (!isPaid) throw new PassPurchaseCancelledError(receipt.transactionHash);
-  return receipt.transactionHash;
+  onSent?.(hash);
+  return confirmPassPurchase({ deployment, holder, hash, client });
 };
 
 export const getPassTransactionUrl = (deployment: PassDeployment, hash: Hex): string | undefined => {

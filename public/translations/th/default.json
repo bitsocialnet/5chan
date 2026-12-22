@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token หรือ PIN ไม่ถูกต้อง",
   "pass_auth_code_no_pass": "Token และ PIN นี้ไม่มี 5chan Pass",
   "pass_auth_logout_warning": "การออกจากระบบจะลบ Token และ PIN ออกจากอุปกรณ์นี้ โปรดบันทึกไว้ก่อน เพราะไม่สามารถรีเซ็ตได้ คลิกออกจากระบบอีกครั้งเพื่อดำเนินการต่อ",
-  "pass_auth_lost": "Token และ PIN ของคุณแสดงตอนที่คุณซื้อ 5chan Pass และไม่สามารถรีเซ็ตได้"
+  "pass_auth_lost": "Token และ PIN ของคุณแสดงตอนที่คุณซื้อ 5chan Pass และไม่สามารถรีเซ็ตได้",
+  "pass_buy_unconfirmed": "ส่งการชำระเงินแล้วแต่ยังไม่ได้รับการยืนยัน อย่าจ่ายซ้ำ: ตรวจสอบธุรกรรมก่อน",
+  "pass_buy_check_again": "ตรวจสอบอีกครั้ง",
+  "pass_buy_forget_payment": "รายการถูกยกเลิกหรือหลุดไปแล้ว ขอจ่ายใหม่"
 }

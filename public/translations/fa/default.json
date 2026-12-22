@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Token یا PIN نادرست است.",
   "pass_auth_code_no_pass": "این Token و PIN هیچ 5chan Pass ندارند.",
   "pass_auth_logout_warning": "خروج، Token و PIN را از این دستگاه حذف می‌کند. اول آن‌ها را ذخیره کنید: قابل بازنشانی نیستند. برای ادامه دوباره روی خروج کلیک کنید.",
-  "pass_auth_lost": "Token و PIN شما هنگام خرید 5chan Pass نمایش داده شدند. قابل بازنشانی نیستند."
+  "pass_auth_lost": "Token و PIN شما هنگام خرید 5chan Pass نمایش داده شدند. قابل بازنشانی نیستند.",
+  "pass_buy_unconfirmed": "پرداخت ارسال شد اما هنوز تأیید نشده است. دوباره پرداخت نکنید: ابتدا تراکنش را بررسی کنید.",
+  "pass_buy_check_again": "بررسی دوباره",
+  "pass_buy_forget_payment": "لغو یا حذف شد، بگذارید دوباره پرداخت کنم"
 }

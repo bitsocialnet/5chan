@@ -661,5 +661,8 @@
   "pass_auth_code_invalid": "Feil Token eller PIN.",
   "pass_auth_code_no_pass": "Dette Tokenet og denne PIN-en har ikke noe 5chan Pass.",
   "pass_auth_logout_warning": "Når du logger ut, fjernes Token og PIN fra denne enheten. Lagre dem først: de kan ikke tilbakestilles. Klikk på Logg ut igjen for å fortsette.",
-  "pass_auth_lost": "Token og PIN ble vist da du kjøpte 5chan Pass. De kan ikke tilbakestilles."
+  "pass_auth_lost": "Token og PIN ble vist da du kjøpte 5chan Pass. De kan ikke tilbakestilles.",
+  "pass_buy_unconfirmed": "Betalingen er sendt, men ikke bekreftet ennå. Ikke betal på nytt: sjekk transaksjonen først.",
+  "pass_buy_check_again": "Sjekk igjen",
+  "pass_buy_forget_payment": "Den ble avbrutt eller droppet, la meg betale på nytt"
 }

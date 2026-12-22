@@ -19,6 +19,8 @@ const deployment: PassDeployment = { chain: sepolia, address: '0xe7f1725E7734CE2
 
 const buy = vi.fn(async () => {});
 const reload = vi.fn();
+const checkPayment = vi.fn(async () => {});
+const forgetPayment = vi.fn();
 let hookState: PassPurchaseState;
 
 vi.mock('../../../hooks/use-pass-purchase', () => ({ usePassPurchase: () => hookState }));
@@ -41,6 +43,8 @@ const loadedState = (overrides: Partial<PassPurchaseState> = {}): PassPurchaseSt
   reload,
   purchase: { status: 'idle' },
   buy,
+  checkPayment,
+  forgetPayment,
   ...overrides,
 });
 
@@ -121,6 +125,22 @@ describe('PassPurchase', () => {
 
     await render(loadedState({ purchase: { status: 'failed', error: new Error('insufficient funds') } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: insufficient funds');
+  });
+
+  it('links a sent payment, and offers a check instead of a second payment while it is unconfirmed', async () => {
+    const transactionUrl = `https://sepolia.etherscan.io/tx/${HASH}`;
+    await render(loadedState({ purchase: { status: 'pending', step: 'mining', hash: HASH } }));
+    expect(container.querySelector<HTMLAnchorElement>('[role="status"] a')?.href).toBe(transactionUrl);
+
+    await render(loadedState({ purchase: { status: 'submitted', hash: HASH, holder: HOLDER } }));
+    expect(container.querySelector<HTMLAnchorElement>('[role="alert"] a')?.href).toBe(transactionUrl);
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(strings.pass_buy_unconfirmed);
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    const [check, forget] = container.querySelectorAll<HTMLButtonElement>('[role="alert"] button');
+    await act(async () => check.click());
+    expect(checkPayment).toHaveBeenCalled();
+    await act(async () => forget.click());
+    expect(forgetPayment).toHaveBeenCalled();
   });
 
   it('offers a reload when the prices cannot be read', async () => {
