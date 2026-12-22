@@ -50,6 +50,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
     isAccountEthWallet: vi.fn(),
   };
 });
+vi.mock('../../lib/bitsocial-internals/stores', () => ({ accountsStore: { getState: () => ({ accounts: { device: accountState.account } }) } }));
 const contractMocks = vi.hoisted(() => ({ purchasePass: vi.fn(), readPassState: vi.fn() }));
 vi.mock('../../lib/pass-contract', async (importActual) => ({ ...(await importActual<typeof import('../../lib/pass-contract')>()), ...contractMocks }));
 
@@ -155,6 +156,57 @@ describe('usePassPurchase', () => {
       await buying;
     });
     expect(state.purchase.status).toBe('purchased');
+  });
+
+  it('shows a first Token and PIN before the payment, and switches the account to them only after it', async () => {
+    let finish!: (hash: typeof HASH) => void;
+    contractMocks.purchasePass.mockImplementationOnce(({ holder }: PurchaseOptions) => {
+      holders.add(holder);
+      return new Promise((resolve) => (finish = resolve));
+    });
+    const accountBefore = accountState.account;
+    let buying!: Promise<void>;
+    await act(async () => {
+      buying = state.buy(0);
+    });
+    const passCode = state.passCode!;
+    expect(paidHolders()).toEqual([addressOf(passCode)]);
+    expect(accountState.account).toBe(accountBefore);
+    expect(getAccountVoteSigner(accountState.account)?.address).toBe(BUILT_IN_ADDRESS);
+
+    // A payment can take minutes: an edit made meanwhile must survive the switch.
+    await act(async () => accountState.set({ ...accountBefore, subscriptions: ['music.bso'] }));
+    await act(async () => {
+      finish(HASH);
+      await buying;
+    });
+    expect(state.passCode).toEqual(passCode);
+    expect(accountState.account.subscriptions).toEqual(['music.bso']);
+    expect(accountState.account.author.wallets.eth.address).toBe(addressOf(passCode));
+    expect(getAccountVoteSigner(accountState.account)?.address).toBe(addressOf(passCode));
+  });
+
+  it('leaves the account as it was when nothing was paid, and reuses the unpaid Token and PIN', async () => {
+    const accountBefore = accountState.account;
+    contractMocks.purchasePass.mockRejectedValueOnce(Object.assign(new Error('User rejected the request'), { code: 4001 }));
+    await act(() => state.buy(0));
+    expect(accountState.account).toBe(accountBefore);
+    expect(getAccountVoteSigner(accountState.account)?.address).toBe(BUILT_IN_ADDRESS);
+    expect(getStoredPassCode('device')).toBeUndefined();
+    // They hold nothing, so there is nothing to save.
+    expect(state.passCode).toBeUndefined();
+
+    await act(() => state.buy(0));
+    const [first, second] = paidHolders();
+    expect(second).toBe(first);
+  });
+
+  it('makes no Token and PIN without a browser wallet to pay with', async () => {
+    delete (globalThis as { ethereum?: unknown }).ethereum;
+    await act(() => state.buy(0));
+    expect(state.purchase).toEqual({ status: 'no-wallet' });
+    expect(localStorage.length).toBe(0);
+    expect(setAccount).not.toHaveBeenCalled();
   });
 
   it('renews the pass of the Token and PIN the device already has', async () => {

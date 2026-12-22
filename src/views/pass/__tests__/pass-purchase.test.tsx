@@ -139,5 +139,9 @@ describe('PassPurchase', () => {
     expect(container.textContent).toContain(passCode.token);
     expect(container.textContent).toContain(passCode.pin);
     expect(container.textContent).toContain(strings.pass_code_keep_secret);
+
+    // From the moment a payment starts: the page may not live to see it confirmed.
+    await render(loadedState({ passCode, purchase: { status: 'pending', step: 'confirming' } }));
+    expect(container.textContent).toContain(passCode.token);
   });
 });

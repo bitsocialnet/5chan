@@ -206,6 +206,14 @@ describe('PassAuth', () => {
     await render();
     expect(container.querySelector('form')).not.toBeNull();
     expect(container.textContent).not.toContain('pass_auth_success');
+
+    // Their wallet still signs the device's votes, so there is a way out.
+    await act(async () => getButton('log_out')!.click());
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('pass_auth_logout_warning');
+    expect(container.textContent).toContain(PASS_CODE.token);
+    await act(async () => getButton('log_out')!.click());
+    expect(getStoredPassCode('device')).toBeUndefined();
+    expect(hookMocks.setAccount.mock.lastCall![0].author.wallets.eth).toEqual(builtInWallet);
   });
 
   it('warns before a logout, then removes the Token and PIN and puts the device wallet back', async () => {

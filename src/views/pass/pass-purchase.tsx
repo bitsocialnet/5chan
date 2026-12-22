@@ -153,8 +153,8 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
               </form>
             )}
             <PurchaseNotice deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? passStatus : undefined} />
-            {/* Only a Token and PIN that hold a pass are worth saving; before the first payment lands they hold nothing. */}
-            {passCode && pass?.expiresAt !== undefined && <PassCode passCode={passCode} />}
+            {/* Shown from the moment a payment starts, so they can be saved before the pass depends on them. */}
+            {passCode && (pass?.expiresAt !== undefined || purchase.status !== 'idle') && <PassCode passCode={passCode} />}
           </>
         )}
       </div>

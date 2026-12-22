@@ -15,6 +15,7 @@ const PIN_LENGTH = 6;
 const TOKEN_PATTERN = new RegExp(`^[${TOKEN_ALPHABET}]{${TOKEN_LENGTH}}$`);
 const PIN_PATTERN = new RegExp(`^[0-9]{${PIN_LENGTH}}$`);
 const STORAGE_KEY_PREFIX = '5chan-pass-code:';
+const UNPAID_STORAGE_KEY_PREFIX = '5chan-pass-unpaid-code:';
 
 /** A new random Token (100 bits) and PIN (6 digits). */
 export const generatePassCode = (): PassCode => {
@@ -80,5 +81,18 @@ export const storePassCode = (accountId: string, { token, pin }: PassCode): void
 
 export const removeStoredPassCode = (accountId: string): void => {
   localStorage.removeItem(STORAGE_KEY_PREFIX + accountId);
+  notify();
+};
+
+/** The stored text of the Token and PIN made for a first payment. They authorize nothing until it is confirmed. */
+export const readUnpaidPassCode = (accountId: string | undefined): string => (accountId ? readStorage(UNPAID_STORAGE_KEY_PREFIX + accountId) : '');
+
+export const storeUnpaidPassCode = (accountId: string, { token, pin }: PassCode): void => {
+  localStorage.setItem(UNPAID_STORAGE_KEY_PREFIX + accountId, `${token}:${pin}`);
+  notify();
+};
+
+export const removeUnpaidPassCode = (accountId: string): void => {
+  localStorage.removeItem(UNPAID_STORAGE_KEY_PREFIX + accountId);
   notify();
 };

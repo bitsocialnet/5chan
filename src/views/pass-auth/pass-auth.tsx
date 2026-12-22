@@ -131,6 +131,17 @@ const PassAuth = () => {
       {t('log_out')}
     </button>
   );
+  const passCodeLogout = passCode && (
+    <>
+      <PassCode passCode={passCode} />
+      {isConfirmingLogout && (
+        <p className={styles.passMissing} role='alert'>
+          {t('pass_auth_logout_warning')}
+        </p>
+      )}
+      {logoutButton}
+    </>
+  );
 
   return (
     <div className={styles.content}>
@@ -140,7 +151,7 @@ const PassAuth = () => {
           {t(ERROR_KEYS[error ?? 'failed'])}
         </h3>
       )}
-      {isAuthorized && passCode ? (
+      {isAuthorized ? (
         <div className={styles.authorized}>
           {passExpiry.status !== 'expired' && <h3 className={styles.success}>{t('pass_auth_success')}</h3>}
           {(passExpiry.status === 'valid' || passExpiry.status === 'expired') && (
@@ -150,16 +161,11 @@ const PassAuth = () => {
               })}
             </p>
           )}
-          <PassCode passCode={passCode} />
-          {isConfirmingLogout && (
-            <p className={styles.passMissing} role='alert'>
-              {t('pass_auth_logout_warning')}
-            </p>
-          )}
-          {logoutButton}
+          {passCodeLogout}
         </div>
       ) : isCheckingPass || !currentLogin || currentLogin.failed ? null : (
         <form className={styles.form} onSubmit={handleLogin}>
+          {passCodeLogout && <div className={styles.authorized}>{passCodeLogout}</div>}
           {legacyWalletAddress && (
             <div className={styles.authorized}>
               <p>{t('pass_auth_logged_in', { address: legacyWalletAddress, interpolation: { escapeValue: false } })}</p>

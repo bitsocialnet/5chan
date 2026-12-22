@@ -2,7 +2,19 @@
 import { getAccountEthWallet, setAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
 import { isAddress } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { generatePassCode, getPassCodePrivateKey, getStoredPassCode, removeStoredPassCode, storePassCode, type PassCode } from './pass-code';
+import { accountsStore } from './bitsocial-internals/stores';
+import {
+  generatePassCode,
+  getPassCodePrivateKey,
+  getStoredPassCode,
+  parseStoredPassCode,
+  readUnpaidPassCode,
+  removeStoredPassCode,
+  removeUnpaidPassCode,
+  storePassCode,
+  storeUnpaidPassCode,
+  type PassCode,
+} from './pass-code';
 import { PASS_DEPLOYMENT, readPassExpiry } from './pass-contract';
 import { getPassLoginWalletAddress, getPassWalletMessage } from './utils/pass-wallet-utils';
 
@@ -63,16 +75,28 @@ export const authorizePassCode = async (account: unknown, passCode: PassCode): P
   return wallet.address;
 };
 
-/** The address a purchase on this device is issued to: the wallet of its Token and PIN, which are made here when it has none. */
-export const ensurePassCode = async (account: unknown): Promise<`0x${string}`> => {
-  const postingAccount = account as PostingAccount;
-  const stored = getStoredPassCode(postingAccount.id);
-  if (stored) {
-    const address = privateKeyToAccount(getPassCodePrivateKey(stored)).address;
-    const postingAddress = postingAccount.author?.wallets?.eth?.address;
-    if (typeof postingAddress === 'string' && postingAddress.toLowerCase() === address.toLowerCase()) return address;
-  }
-  return authorizePassCode(account, stored ?? generatePassCode());
+const getPassCodeAddress = (passCode: PassCode) => privateKeyToAccount(getPassCodePrivateKey(passCode)).address;
+
+/**
+ * The address a purchase on this device is issued to: the wallet of its Token and PIN. A device that has none gets
+ * new ones, which are only kept: until authorizePaidPass, the account posts and votes as before.
+ */
+export const preparePassCode = (accountId: string): `0x${string}` => {
+  const existing = getStoredPassCode(accountId) ?? parseStoredPassCode(readUnpaidPassCode(accountId));
+  if (existing) return getPassCodeAddress(existing);
+  const passCode = generatePassCode();
+  storeUnpaidPassCode(accountId, passCode);
+  return getPassCodeAddress(passCode);
+};
+
+/** Authorize this device with the Token and PIN whose wallet, `holder`, was just issued a pass. */
+export const authorizePaidPass = async (accountId: string, holder: `0x${string}`): Promise<void> => {
+  // Read now: the payment can have taken minutes, and saving the account from before it would undo later edits.
+  const account = accountsStore.getState().accounts[accountId] as PostingAccount | undefined;
+  const unpaid = parseStoredPassCode(readUnpaidPassCode(accountId));
+  const passCode = [unpaid, getStoredPassCode(accountId)].find((code) => code && getPassCodeAddress(code) === holder);
+  if (passCode && account?.author?.wallets?.eth?.address !== holder) await authorizePassCode(account, passCode);
+  if (passCode && passCode === unpaid) removeUnpaidPassCode(accountId);
 };
 
 /**

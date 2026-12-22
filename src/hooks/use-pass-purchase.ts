@@ -3,8 +3,9 @@ import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
 import type { PassCode } from '../lib/pass-code';
-import { ensurePassCode } from '../lib/posting-pass';
+import { authorizePaidPass, preparePassCode } from '../lib/posting-pass';
 import {
+  getInjectedWallet,
   isUserRejection,
   PassPurchaseCancelledError,
   PassWalletMissingError,
@@ -14,7 +15,7 @@ import {
   type PassPurchaseStep,
   type PassState,
 } from '../lib/pass-contract';
-import { useStoredPassCode } from './use-stored-pass';
+import { useStoredPassCode, useUnpaidPassCode } from './use-stored-pass';
 
 export type PassPurchaseStatus =
   | { status: 'idle' }
@@ -27,7 +28,7 @@ export type PassPurchaseStatus =
 export interface PassPurchaseState {
   /** The address that holds this device's pass: the wallet of its Token and PIN, or the built-in wallet while it has none. */
   holder?: Address;
-  /** The Token and PIN this device is authorized with; made when the first payment starts. */
+  /** The Token and PIN this device is authorized with, or those a payment under way will be issued to. */
   passCode?: PassCode;
   /** Undefined while the first read is in flight. */
   pass?: PassState;
@@ -39,10 +40,28 @@ export interface PassPurchaseState {
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
+/** Pays for a plan, and authorizes the device with the pass once the payment is confirmed. Returns how it ended. */
+const payForPass = async (deployment: PassDeployment, accountId: string, planId: number, onStep: (step: PassPurchaseStep) => void): Promise<PassPurchaseStatus> => {
+  try {
+    if (!getInjectedWallet()) throw new PassWalletMissingError();
+    // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
+    const holder = preparePassCode(accountId);
+    const hash = await purchasePass({ deployment, holder, planId, onStep });
+    await authorizePaidPass(accountId, holder);
+    return { status: 'purchased', hash };
+  } catch (error) {
+    if (error instanceof PassWalletMissingError) return { status: 'no-wallet' };
+    if (isUserRejection(error) || error instanceof PassPurchaseCancelledError) return { status: 'rejected' };
+    console.error('Failed to purchase a 5chan Pass', error);
+    return { status: 'failed', error: asError(error) };
+  }
+};
+
 /** Reads what the pass contract sells and what this account holds, and pays for a plan with the browser wallet. */
 export const usePassPurchase = (deployment: PassDeployment | undefined): PassPurchaseState => {
   const account = useAccount();
   const passCode = useStoredPassCode(account?.id);
+  const unpaidPassCode = useUnpaidPassCode(account?.id);
   const holder = getAccountVoteSigner(account, passCode)?.address as Address | undefined;
   const [loaded, setLoaded] = useState<{ key: string; pass?: PassState; error?: Error }>();
   const [reloadCount, setReloadCount] = useState(0);
@@ -67,33 +86,20 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   const reload = () => setReloadCount((count) => count + 1);
 
-  const pay = async (planId: number) => {
-    if (!deployment) return;
-    try {
-      // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
-      const hash = await purchasePass({ deployment, holder: await ensurePassCode(account), planId, onStep: (step) => setPurchase({ status: 'pending', step }) });
-      setPurchase({ status: 'purchased', hash });
-      reload();
-    } catch (error) {
-      if (error instanceof PassWalletMissingError) setPurchase({ status: 'no-wallet' });
-      else if (isUserRejection(error) || error instanceof PassPurchaseCancelledError) setPurchase({ status: 'rejected' });
-      else {
-        console.error('Failed to purchase a 5chan Pass', error);
-        setPurchase({ status: 'failed', error: asError(error) });
-      }
-    }
-  };
-
   // The status only blocks a second click once it has rendered, so a double click needs a lock of its own.
   const isPaying = useRef(false);
   const buy = async (planId: number) => {
-    if (!deployment || !holder || isPaying.current) return;
+    if (!deployment || !account?.id || isPaying.current) return;
     isPaying.current = true;
     setPurchase({ status: 'pending', step: 'connecting' });
-    await pay(planId).finally(() => {
-      isPaying.current = false;
-    });
+    const result = await payForPass(deployment, account.id, planId, (step) => setPurchase({ status: 'pending', step }));
+    isPaying.current = false;
+    setPurchase(result);
+    if (result.status === 'purchased') reload();
   };
 
-  return { holder, passCode, pass: current?.pass, loadError: current?.error, reload, purchase, buy };
+  // Before a payment, or once it is known not to have happened, they hold nothing and there is nothing to save.
+  const mayHavePaid = purchase.status !== 'idle' && purchase.status !== 'rejected' && purchase.status !== 'no-wallet';
+
+  return { holder, passCode: passCode ?? (mayHavePaid ? unpaidPassCode : undefined), pass: current?.pass, loadError: current?.error, reload, purchase, buy };
 };
