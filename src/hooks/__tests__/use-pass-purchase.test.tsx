@@ -121,6 +121,42 @@ describe('usePassPurchase', () => {
     expect(state.passCode).toBeDefined();
   });
 
+  it('takes one payment for a double click, and can take another once it is over', async () => {
+    await act(async () => {
+      await Promise.all([state.buy(0), state.buy(0)]);
+    });
+    expect(paidHolders()).toHaveLength(1);
+
+    contractMocks.purchasePass.mockRejectedValueOnce(new Error('insufficient funds'));
+    await act(() => state.buy(0));
+    await act(() => state.buy(0));
+    expect(paidHolders()).toHaveLength(3);
+  });
+
+  it('is pending from the click, while the account is still being prepared', async () => {
+    let finish!: () => void;
+    const preparing = new Promise<void>((resolve) => (finish = resolve));
+    // Whatever runs before the wallet is asked, the form is already locked.
+    setAccount.mockImplementationOnce(async (account: unknown) => {
+      await preparing;
+      accountState.set(account);
+    });
+    contractMocks.purchasePass.mockImplementationOnce(async () => {
+      await preparing;
+      return HASH;
+    });
+    let buying!: Promise<void>;
+    await act(async () => {
+      buying = state.buy(0);
+    });
+    expect(state.purchase).toEqual({ status: 'pending', step: 'connecting' });
+    await act(async () => {
+      finish();
+      await buying;
+    });
+    expect(state.purchase.status).toBe('purchased');
+  });
+
   it('renews the pass of the Token and PIN the device already has', async () => {
     await act(async () => root.unmount());
     storePassCode('device', PASS_CODE);

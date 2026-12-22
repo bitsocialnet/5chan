@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
@@ -67,8 +67,8 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   const reload = () => setReloadCount((count) => count + 1);
 
-  const buy = async (planId: number) => {
-    if (!deployment || !holder || purchase.status === 'pending') return;
+  const pay = async (planId: number) => {
+    if (!deployment) return;
     try {
       // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
       const hash = await purchasePass({ deployment, holder: await ensurePassCode(account), planId, onStep: (step) => setPurchase({ status: 'pending', step }) });
@@ -82,6 +82,17 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
         setPurchase({ status: 'failed', error: asError(error) });
       }
     }
+  };
+
+  // The status only blocks a second click once it has rendered, so a double click needs a lock of its own.
+  const isPaying = useRef(false);
+  const buy = async (planId: number) => {
+    if (!deployment || !holder || isPaying.current) return;
+    isPaying.current = true;
+    setPurchase({ status: 'pending', step: 'connecting' });
+    await pay(planId).finally(() => {
+      isPaying.current = false;
+    });
   };
 
   return { holder, passCode, pass: current?.pass, loadError: current?.error, reload, purchase, buy };
