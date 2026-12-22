@@ -36,7 +36,7 @@ const readCachedPassExpiry = (address: `0x${string}`): Promise<number | undefine
 /** Whether the wallet this account posts with (`author.wallets.eth`) holds a valid 5chan Pass. */
 export const readPostingPass = async (account: unknown): Promise<PostingPass> => {
   const address = (account as PostingAccount | undefined)?.author?.wallets?.eth?.address;
-  const isLoginWallet = getPassLoginWalletAddress(account) !== undefined;
+  const isLoginWallet = (await getPassLoginWalletAddress(account as Account | undefined)) !== undefined;
   if (!PASS_DEPLOYMENT || typeof address !== 'string' || !isAddress(address)) return { isValid: false, isLoginWallet };
   const expiresAt = await readCachedPassExpiry(address);
   return { isValid: expiresAt !== undefined && expiresAt > Math.floor(Date.now() / 1000), isLoginWallet };
