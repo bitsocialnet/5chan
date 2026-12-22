@@ -1,6 +1,6 @@
 import { privateKeyToAccount } from 'viem/accounts';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getAccountVoteSigner, getBuiltInVoteSigner } from '../directory-vote-signer';
+import { getAccountVoteSigner } from '../directory-vote-signer';
 import { generatePassCode, getPassCodePrivateKey, getStoredPassCode, parsePassCode, removeStoredPassCode, storePassCode } from '../pass-code';
 
 const PASS_CODE = { token: '0123456789ABCDEFGHJK', pin: '482913' };
@@ -44,16 +44,22 @@ describe('pass code', () => {
     expect(getStoredPassCode('device')).toBeUndefined();
   });
 
+  // Rewritten for the rebase onto master, where this test was wrong in two ways. It expected the raw-key address
+  // (0x7E5F...) for the built-in wallet, which bitsocial-react-hooks 0.8.0 keeps only for a migrated legacy
+  // account: an account without a wallet generation, like this one, gets the derived wallet
+  // (directory-vote-signer.test.ts covers both). And it read the built-in signer through an export the merged
+  // signer no longer has. The built-in wallet is now checked the way the app reaches it, through
+  // getAccountVoteSigner, before the Token and PIN are stored and after they are removed.
   it('votes with the wallet of the stored Token and PIN, and with the built-in wallet without one', () => {
-    const builtIn = getBuiltInVoteSigner(account)!;
-    expect(builtIn.address).toBe('0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf');
-    expect(getAccountVoteSigner(account)).toBe(builtIn);
+    const builtIn = getAccountVoteSigner(account)!;
+    expect(builtIn.address).toBe('0xdBfdca8C361C5C77B654feb98faa3F52Ec6732Ac');
 
     storePassCode('device', PASS_CODE);
     const passSigner = getAccountVoteSigner(account)!;
     expect(passSigner.address).toBe(privateKeyToAccount(getPassCodePrivateKey(PASS_CODE)).address);
     // Stable across renders, and the built-in wallet is still what a logout goes back to.
     expect(getAccountVoteSigner(account)).toBe(passSigner);
-    expect(getBuiltInVoteSigner(account)).toBe(builtIn);
+    removeStoredPassCode('device');
+    expect(getAccountVoteSigner(account)).toBe(builtIn);
   });
 });
