@@ -11,8 +11,7 @@ import {
 } from '../directory-vote-criteria';
 import { getDirectoryCodeFromContestId } from '../directory-vote-contest-id';
 
-const withUpdatedRandomContest = (suffix: number) =>
-  vendoredManifestSource.replace('"contestId": "5chan-dir-b-vote-test-1"', `"contestId": "5chan-dir-b-vote-test-${suffix}"`);
+const withUpdatedRandomContest = (suffix: number) => vendoredManifestSource.replace('"contestId": "5chan-dir-b-vote-1"', `"contestId": "5chan-dir-b-vote-${suffix}"`);
 
 describe('directory-vote-criteria', () => {
   beforeEach(() => {
@@ -31,8 +30,8 @@ describe('directory-vote-criteria', () => {
     expect(manifest.criteria).toHaveLength(65);
     expect(manifest.criteriaByDirectoryCode.size).toBe(65);
     expect(manifest.directoryCodeByContestId.size).toBe(65);
-    expect(manifest.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-test-1');
-    expect(manifest.criteriaByDirectoryCode.get('r')?.contestId).toBe('5chan-dir-r-vote-test-1');
+    expect(manifest.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-1');
+    expect(manifest.criteriaByDirectoryCode.get('r')?.contestId).toBe('5chan-dir-r-vote-1');
     expect(manifest.criteriaByDirectoryCode.has('trash')).toBe(false);
   });
 
@@ -42,20 +41,20 @@ describe('directory-vote-criteria', () => {
     expect(getDirectoryCodeFromContestId('5chan-dir-g-vote-test-12')).toBe('g');
     expect(getDirectoryCodeFromContestId('5chan-dir-biz-vote-1')).toBe('biz');
     expect(getDirectoryCodeFromContestId('not-a-directory-contest')).toBeUndefined();
-    expect(manifest.directoryCodeByContestId.get('5chan-dir-g-vote-test-1')).toBe('g');
-    expect(manifest.criteriaByDirectoryCode.get('g')?.contestId).toBe('5chan-dir-g-vote-test-1');
+    expect(manifest.directoryCodeByContestId.get('5chan-dir-g-vote-1')).toBe('g');
+    expect(manifest.criteriaByDirectoryCode.get('g')?.contestId).toBe('5chan-dir-g-vote-1');
   });
 
   it('rejects a contest id that does not encode a directory code', () => {
-    const source = vendoredManifestSource.replace('"contestId": "5chan-dir-b-vote-test-1"', '"contestId": "random-board-vote"');
+    const source = vendoredManifestSource.replace('"contestId": "5chan-dir-b-vote-1"', '"contestId": "random-board-vote"');
 
     expect(() => parseDirectoryVoteCriteria(source)).toThrow('does not encode a directory code');
   });
 
   it('rejects two contests that map to the same directory code', () => {
     const manifest = JSON.parse(vendoredManifestSource);
-    const randomContest = manifest.contests.find((contest: { contestId: string }) => contest.contestId === '5chan-dir-b-vote-test-1');
-    manifest.contests.push({ ...randomContest, contestId: '5chan-dir-b-vote-test-2' });
+    const randomContest = manifest.contests.find((contest: { contestId: string }) => contest.contestId === '5chan-dir-b-vote-1');
+    manifest.contests.push({ ...randomContest, contestId: '5chan-dir-b-vote-2' });
 
     expect(() => parseDirectoryVoteCriteria(JSON.stringify(manifest))).toThrow('more than one contest for /b/');
   });
@@ -68,7 +67,7 @@ describe('directory-vote-criteria', () => {
     const remote = await loadDirectoryVoteCriteria();
 
     expect(fetchMock).toHaveBeenCalledWith(DIRECTORY_VOTE_CRITERIA_URL, expect.objectContaining({ cache: 'no-cache', signal: expect.any(AbortSignal) }));
-    expect(remote.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-test-2');
+    expect(remote.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-2');
 
     expect(await loadDirectoryVoteCriteria()).toBe(remote);
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -78,7 +77,7 @@ describe('directory-vote-criteria', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     const cached = await loadDirectoryVoteCriteria();
-    expect(cached.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-test-2');
+    expect(cached.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-2');
   });
 
   it('notifies subscribers only when runtime criteria change', async () => {
@@ -123,7 +122,7 @@ describe('directory-vote-criteria', () => {
     const manifest = await loadDirectoryVoteCriteria();
 
     expect(manifest.criteria).toHaveLength(65);
-    expect(manifest.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-test-1');
+    expect(manifest.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-1');
     expect(getCachedDirectoryVoteCriteria()).toBe(manifest);
   });
 });
