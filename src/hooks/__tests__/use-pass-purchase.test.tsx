@@ -282,6 +282,19 @@ describe('usePassPurchase', () => {
       expect(new Set(paidHolders()).size).toBe(1);
     });
 
+    it('is not locked for good when the record of a settled payment cannot be removed', async () => {
+      contractMocks.confirmPassPurchase.mockRejectedValue(new PassPurchaseCancelledError(HASH));
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {
+        throw new Error('Storage is not available');
+      });
+      await act(() => state.checkPayment());
+      // The record is still there, so it can be checked again or given up on.
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: HASH });
+
+      await act(() => state.checkPayment());
+      expect(state.purchase).toEqual({ status: 'rejected' });
+    });
+
     it('keeps a confirmed payment to check again when the account cannot be saved', async () => {
       setAccount.mockRejectedValueOnce(new Error('IndexedDB is busy'));
       await act(() => state.checkPayment());

@@ -146,7 +146,11 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
     if (!deployment || !account?.id || isPaying.current) return;
     isPaying.current = true;
     setProgress(first);
-    const result = await settle({ deployment, accountId: account.id, onStatus: setProgress });
+    // Nothing may leave the lock taken, so what settling itself throws (storage that went away) ends the run too.
+    const result = await settle({ deployment, accountId: account.id, onStatus: setProgress }).catch((error): PassPurchaseStatus => ({
+      status: 'failed',
+      error: asError(error),
+    }));
     isPaying.current = false;
     setProgress(result);
     if (result.status === 'purchased') reload();
