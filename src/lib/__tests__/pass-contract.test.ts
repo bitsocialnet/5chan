@@ -1,4 +1,4 @@
-import { decodeFunctionData, type EIP1193Provider, type PublicClient } from 'viem';
+import { decodeFunctionData, encodeAbiParameters, encodeEventTopics, parseAbi, type EIP1193Provider, type PublicClient } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -8,6 +8,7 @@ import {
   isUserRejection,
   parsePassDeployment,
   passAbi,
+  PassPurchaseCancelledError,
   PassPurchaseRevertedError,
   PassWalletMissingError,
   purchasePass,
@@ -19,11 +20,22 @@ const PASS = '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512';
 const HOLDER = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
 const PAYER = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 const HASH = `0x${'ab'.repeat(32)}` as const;
+const REPLACEMENT_HASH = `0x${'cd'.repeat(32)}` as const;
 const YEAR = 365 * 24 * 60 * 60;
 
 const deployment: PassDeployment = { chain: sepolia, address: PASS, rpcUrls: ['http://rpc.invalid'] };
 
-const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receiptStatus = 'success' as 'success' | 'reverted' } = {}) => {
+// As MintPass.sol declares it.
+const purchasedAbi = parseAbi([
+  'event Purchased(address indexed payer, address indexed to, uint256 indexed tokenId, uint256 planId, uint256 paidWei, uint256 expiresAt)',
+]);
+const purchasedLog = ({ address = PASS, to = HOLDER }: { address?: string; to?: `0x${string}` } = {}) => ({
+  address,
+  topics: encodeEventTopics({ abi: purchasedAbi, eventName: 'Purchased', args: { payer: PAYER, to, tokenId: BigInt(1) } }),
+  data: encodeAbiParameters([{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }], [BigInt(0), BigInt(1000), BigInt(1_900_000_000)]),
+});
+
+const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {} }: { tokenId?: bigint; expiresAt?: bigint; receipt?: object } = {}) => {
   const readContract = vi.fn(async ({ functionName, args }: { functionName: string; args?: readonly bigint[] }) => {
     if (functionName === 'plans')
       return [
@@ -35,7 +47,7 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receiptStatu
     if (functionName === 'expiresAt') return expiresAt;
     throw new Error(`unexpected read ${functionName}`);
   });
-  const waitForTransactionReceipt = vi.fn(async () => ({ status: receiptStatus }));
+  const waitForTransactionReceipt = vi.fn(async () => ({ status: 'success', transactionHash: HASH, logs: [purchasedLog()], ...receipt }));
   return { client: { readContract, waitForTransactionReceipt } as unknown as PublicClient, readContract, waitForTransactionReceipt };
 };
 
@@ -156,8 +168,29 @@ describe('purchasePass', () => {
       PassWalletMissingError,
     );
     await expect(
-      purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client: createClient({ receiptStatus: 'reverted' }).client }),
+      purchasePass({
+        deployment,
+        holder: HOLDER,
+        planId: 0,
+        provider: createProvider().provider,
+        client: createClient({ receipt: { status: 'reverted', logs: [] } }).client,
+      }),
     ).rejects.toBeInstanceOf(PassPurchaseRevertedError);
+  });
+
+  // viem resolves with the receipt of whatever transaction took the payment's place in the wallet's queue.
+  it('returns the transaction that paid when the wallet sped the payment up', async () => {
+    const { client } = createClient({ receipt: { transactionHash: REPLACEMENT_HASH } });
+    expect(await purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client })).toBe(REPLACEMENT_HASH);
+  });
+
+  it('does not take a payment cancelled in the wallet, or replaced by another transaction, for a purchase', async () => {
+    for (const logs of [[], [purchasedLog({ to: PAYER })], [purchasedLog({ address: PAYER })]]) {
+      const { client } = createClient({ receipt: { transactionHash: REPLACEMENT_HASH, logs } });
+      await expect(purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client })).rejects.toBeInstanceOf(
+        PassPurchaseCancelledError,
+      );
+    }
   });
 });
 

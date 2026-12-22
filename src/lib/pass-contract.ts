@@ -5,6 +5,8 @@ import {
   fallback,
   http,
   isAddress,
+  isAddressEqual,
+  parseEventLogs,
   type Address,
   type Chain,
   type EIP1193Provider,
@@ -66,6 +68,18 @@ export const passAbi = [
       { name: 'planId', type: 'uint256' },
     ],
     outputs: [{ name: 'tokenId', type: 'uint256' }],
+  },
+  {
+    type: 'event',
+    name: 'Purchased',
+    inputs: [
+      { name: 'payer', type: 'address', indexed: true },
+      { name: 'to', type: 'address', indexed: true },
+      { name: 'tokenId', type: 'uint256', indexed: true },
+      { name: 'planId', type: 'uint256' },
+      { name: 'paidWei', type: 'uint256' },
+      { name: 'expiresAt', type: 'uint256' },
+    ],
   },
 ] as const;
 
@@ -155,6 +169,14 @@ export class PassPurchaseRevertedError extends Error {
   }
 }
 
+/** The transaction that took the payment's place in the wallet (its Cancel button, usually) bought nothing. */
+export class PassPurchaseCancelledError extends Error {
+  constructor(public readonly hash: Hex) {
+    super(`The transaction ${hash} was included instead of the payment`);
+    this.name = 'PassPurchaseCancelledError';
+  }
+}
+
 export const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
 
 /** EIP-1193 code 4001, wherever the wallet or viem nests it. */
@@ -176,8 +198,8 @@ interface PurchasePassOptions {
 }
 
 /**
- * Buy or renew a pass for `holder`, paid by the browser wallet. Resolves once the transaction is
- * included; the wallet is asked to switch to the pass's chain first.
+ * Buy or renew a pass for `holder`, paid by the browser wallet. Resolves once the transaction is included, with the
+ * hash that paid; the wallet is asked to switch to the pass's chain first.
  */
 export const purchasePass = async ({
   deployment,
@@ -216,9 +238,14 @@ export const purchasePass = async ({
   });
 
   onStep?.('mining');
+  // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
   const receipt = await client.waitForTransactionReceipt({ hash });
-  if (receipt.status !== 'success') throw new PassPurchaseRevertedError(hash);
-  return hash;
+  if (receipt.status !== 'success') throw new PassPurchaseRevertedError(receipt.transactionHash);
+  const isPaid = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).some(
+    (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
+  );
+  if (!isPaid) throw new PassPurchaseCancelledError(receipt.transactionHash);
+  return receipt.transactionHash;
 };
 
 export const getPassTransactionUrl = (deployment: PassDeployment, hash: Hex): string | undefined => {

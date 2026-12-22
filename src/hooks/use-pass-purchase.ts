@@ -4,7 +4,16 @@ import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
 import { getStoredPassCode, type PassCode } from '../lib/pass-code';
 import { ensurePassCode } from '../lib/posting-pass';
-import { isUserRejection, PassWalletMissingError, purchasePass, readPassState, type PassDeployment, type PassPurchaseStep, type PassState } from '../lib/pass-contract';
+import {
+  isUserRejection,
+  PassPurchaseCancelledError,
+  PassWalletMissingError,
+  purchasePass,
+  readPassState,
+  type PassDeployment,
+  type PassPurchaseStep,
+  type PassState,
+} from '../lib/pass-contract';
 
 export type PassPurchaseStatus =
   | { status: 'idle' }
@@ -65,7 +74,7 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
       reload();
     } catch (error) {
       if (error instanceof PassWalletMissingError) setPurchase({ status: 'no-wallet' });
-      else if (isUserRejection(error)) setPurchase({ status: 'rejected' });
+      else if (isUserRejection(error) || error instanceof PassPurchaseCancelledError) setPurchase({ status: 'rejected' });
       else {
         console.error('Failed to purchase a 5chan Pass', error);
         setPurchase({ status: 'failed', error: asError(error) });

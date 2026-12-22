@@ -8,7 +8,7 @@ import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
 import { getPassCodePrivateKey, getStoredPassCode, storePassCode, type PassCode } from '../../lib/pass-code';
-import type { PassDeployment, purchasePass } from '../../lib/pass-contract';
+import { PassPurchaseCancelledError, type PassDeployment, type purchasePass } from '../../lib/pass-contract';
 import { usePassPurchase, type PassPurchaseState } from '../use-pass-purchase';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -125,6 +125,10 @@ describe('usePassPurchase', () => {
 
   it('tells a payment declined in the wallet from one that failed', async () => {
     contractMocks.purchasePass.mockRejectedValueOnce(Object.assign(new Error('User rejected the request'), { code: 4001 }));
+    await act(() => state.buy(0));
+    expect(state.purchase).toEqual({ status: 'rejected' });
+
+    contractMocks.purchasePass.mockRejectedValueOnce(new PassPurchaseCancelledError(HASH));
     await act(() => state.buy(0));
     expect(state.purchase).toEqual({ status: 'rejected' });
 
