@@ -144,6 +144,19 @@ const getPassPublicClient = (deployment: PassDeployment): PublicClient => {
   return client;
 };
 
+const knownExpiries = new WeakMap<PublicClient, Map<Address, number>>();
+
+/**
+ * The latest expiry this client has seen for `holder`, `expiresAt` included. A read can be answered by a node a block
+ * behind, with the expiry from before a purchase that is already confirmed.
+ */
+const getLatestKnownExpiry = (client: PublicClient, holder: Address, expiresAt = 0): number => {
+  const expiries = knownExpiries.get(client) ?? new Map<Address, number>();
+  const latest = Math.max(expiries.get(holder) ?? 0, expiresAt);
+  knownExpiries.set(client, expiries.set(holder, latest));
+  return latest;
+};
+
 /** The plans on sale with their current price, and the holder's expiry when it has a pass. */
 export const readPassState = async (deployment: PassDeployment, holder: Address | undefined, client = getPassPublicClient(deployment)): Promise<PassState> => {
   const contract = { address: deployment.address, abi: passAbi } as const;
@@ -156,6 +169,7 @@ export const readPassState = async (deployment: PassDeployment, holder: Address 
     // Token ids start at 1; 0 means the holder has no pass.
     tokenId > BigInt(0) ? client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] }) : undefined,
   ]);
+  if (holder) getLatestKnownExpiry(client, holder, Number(expiresAt ?? 0));
   return {
     plans: plans.map((plan, id) => ({ id, durationSeconds: Number(plan.duration), priceUsdCents: Number(plan.priceUsdCents), quoteWei: quotes[id] })),
     expiresAt: expiresAt === undefined ? undefined : Number(expiresAt),
@@ -167,7 +181,9 @@ export const readPassExpiry = async (deployment: PassDeployment, holder: Address
   const contract = { address: deployment.address, abi: passAbi } as const;
   const tokenId = await client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] });
   // Token ids start at 1; 0 means the holder has no pass.
-  return tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
+  const expiresAt = tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
+  getLatestKnownExpiry(client, holder, expiresAt);
+  return expiresAt;
 };
 
 /**
@@ -260,10 +276,11 @@ export const confirmPassPurchase = async ({
     }
   }
   if (receipt.status !== 'success') throw new PassPurchaseRevertedError(receipt.transactionHash);
-  const isPaid = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).some(
+  const purchased = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).find(
     (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
   );
-  if (!isPaid) throw new PassPurchaseCancelledError(receipt.transactionHash);
+  if (!purchased) throw new PassPurchaseCancelledError(receipt.transactionHash);
+  getLatestKnownExpiry(client, holder, Number(purchased.args.expiresAt));
   return receipt.transactionHash;
 };
 
@@ -296,10 +313,11 @@ export const purchasePass = async ({
   }
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
-  const [quoteWei, expiryBefore = 0] = await Promise.all([
+  const [quoteWei, expiresAt] = await Promise.all([
     client.readContract({ address: deployment.address, abi: passAbi, functionName: 'quote', args: [BigInt(planId)] }),
     readPassExpiry(deployment, holder, client),
   ]);
+  const expiryBefore = getLatestKnownExpiry(client, holder, expiresAt);
   const purchase = {
     account: payer,
     address: deployment.address,

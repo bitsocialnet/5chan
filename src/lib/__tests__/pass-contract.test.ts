@@ -262,6 +262,26 @@ describe('purchasePass', () => {
     expect(await confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).toBeUndefined();
   });
 
+  // A node a block behind still answers with the expiry from before the last payment.
+  it.each([
+    ['its receipt', async (client: PublicClient) => purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client })],
+    ['a check of the pass', async (client: PublicClient) => confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })],
+    ["the page's read", async (client: PublicClient) => readPassState(deployment, HOLDER, client)],
+  ])('does not take an expiry already known from %s for a renewal that then reverts', async (source, learnExpiry) => {
+    const pass = { tokenId: BigInt(1), expiresAt: BigInt(1_900_000_000) };
+    const { client, readContract, waitForTransactionReceipt } = createClient(source === 'its receipt' ? {} : pass);
+    const upToDate = createClient(pass).readContract.getMockImplementation()!;
+    await learnExpiry(client);
+
+    readContract.mockImplementation(createClient().readContract.getMockImplementation()!);
+    waitForTransactionReceipt.mockResolvedValue({ status: 'reverted', transactionHash: HASH, logs: [] });
+    const onSent = vi.fn(() => void readContract.mockImplementation(upToDate));
+    await expect(purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client, onSent })).rejects.toBeInstanceOf(
+      PassPurchaseRevertedError,
+    );
+    expect(onSent).toHaveBeenCalledWith({ hash: HASH, holder: HOLDER, expiryBefore: 1_900_000_000 });
+  });
+
   // viem resolves with the receipt of whatever transaction took the payment's place in the wallet's queue.
   it('returns the transaction that paid when the wallet sped the payment up', async () => {
     const { client } = createClient({ receipt: { transactionHash: REPLACEMENT_HASH } });
