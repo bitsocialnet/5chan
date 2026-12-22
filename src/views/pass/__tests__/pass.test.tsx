@@ -116,7 +116,8 @@ describe('Pass', () => {
     await renderPass();
     expect(container.querySelector('[data-testid="purchase"]')).toBeTruthy();
     expect(container.textContent).toContain('on sale now');
-    for (const claim of ['not available yet', 'no live purchase', 'nothing to buy', 'has not launched yet']) expect(container.textContent).not.toContain(claim);
+    // Reporting is still "not available yet", so the pass is named.
+    for (const claim of ['It is not available yet', 'no live purchase', 'nothing to buy', 'has not launched yet']) expect(container.textContent).not.toContain(claim);
     expect(container.querySelector('a[href="/rules"]')?.textContent).toBe('rules');
     expect(container.querySelector('a[href="/vip"]')?.textContent).toBe('/vip/');
   });
