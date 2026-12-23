@@ -375,6 +375,25 @@ describe('usePassPurchase', () => {
       expect(state.purchase).toMatchObject({ status: 'submitted', hash: newerHash });
     });
 
+    it.each([
+      ['lands', async () => HASH],
+      ['is cancelled', async () => Promise.reject(new PassPurchaseCancelledError(HASH))],
+    ])('keeps the record of a payment that another tab sent when this one %s after it', async (_name, end) => {
+      const [holder] = paidHolders();
+      const newerHash = `0x${'cd'.repeat(32)}` as const;
+      contractMocks.confirmPassPurchase.mockImplementationOnce(async () => {
+        storePassPayment(deployment, 'device', { hash: newerHash, holder, expiryBefore: 0 });
+        return end();
+      });
+      await act(() => state.checkPayment());
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: newerHash });
+
+      // The newer payment is settled by its own check.
+      await act(() => state.checkPayment());
+      expect(contractMocks.confirmPassPurchase).toHaveBeenLastCalledWith({ deployment, holder, hash: newerHash, expiryBefore: 0 });
+      expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
+    });
+
     it('is not locked for good when the record of a settled payment cannot be removed', async () => {
       contractMocks.confirmPassPurchase.mockRejectedValue(new PassPurchaseCancelledError(HASH));
       vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {

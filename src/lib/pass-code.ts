@@ -141,7 +141,9 @@ export const assertPassPaymentCanBeStored = (deployment: PaymentTarget, accountI
   localStorage.removeItem(key);
 };
 
-export const removePassPayment = (deployment: PaymentTarget, accountId: string): void => {
+/** Forgets the payment with this hash; a later one that another tab sent meanwhile stays. */
+export const removePassPayment = (deployment: PaymentTarget, accountId: string, hash: Hex): void => {
+  if (parsePassPayment(readPassPayment(deployment, accountId))?.hash !== hash) return;
   localStorage.removeItem(getPaymentKey(deployment, accountId));
   notify();
 };

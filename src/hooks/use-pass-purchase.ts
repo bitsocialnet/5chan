@@ -67,7 +67,8 @@ const settlePayment = async (
   try {
     const hash = await confirmation;
     await authorizePaidPass(accountId, holder);
-    removePassPayment(deployment, accountId);
+    const payment = sent();
+    if (payment) removePassPayment(deployment, accountId, payment.hash);
     return { status: 'purchased', hash };
   } catch (error) {
     const payment = sent();
@@ -76,7 +77,7 @@ const settlePayment = async (
       console.warn('Could not confirm the 5chan Pass payment', payment.hash, error);
       return { status: 'submitted', ...payment };
     }
-    if (payment) removePassPayment(deployment, accountId);
+    if (payment) removePassPayment(deployment, accountId, payment.hash);
     if (isCancelled || isUserRejection(error)) return { status: 'rejected' };
     if (error instanceof PassWalletMissingError) return { status: 'no-wallet' };
     console.error('Failed to purchase a 5chan Pass', error);
