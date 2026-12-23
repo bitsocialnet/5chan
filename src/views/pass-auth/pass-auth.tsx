@@ -64,7 +64,9 @@ const PassAuth = () => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState<LoginError>();
   const [isSaving, setIsSaving] = useState(false);
-  const [isConfirmingLogout, setIsConfirmingLogout] = useState(false);
+  // The Token the logout warning was about: another tab can replace it before the second click.
+  const [confirmingToken, setConfirmingToken] = useState<string>();
+  const isConfirmingLogout = passCode !== undefined && confirmingToken === passCode.token;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -111,14 +113,14 @@ const PassAuth = () => {
     if (!account) return;
     // The Token and PIN leave the device with the logout, so the first click only warns.
     if (passCode && !isConfirmingLogout) {
-      setIsConfirmingLogout(true);
+      setConfirmingToken(passCode.token);
       return;
     }
     setError(undefined);
     setIsSaving(true);
     try {
       await logOutOfPass(account);
-      setIsConfirmingLogout(false);
+      setConfirmingToken(undefined);
     } catch (saveError) {
       console.error(saveError);
       setError('failed');
@@ -175,12 +177,9 @@ const PassAuth = () => {
           )}
           {passCodeLogout}
         </div>
-      ) : isCheckingPass || !currentLogin || currentLogin.failed ? null : !PASS_DEPLOYMENT ? (
-        <div className={styles.form}>
-          {otherLogouts}
-          <p>{t('pass_auth_not_on_sale')}</p>
-        </div>
-      ) : (
+      ) : isCheckingPass ? (
+        <div className={styles.authorized}>{passCodeLogout}</div>
+      ) : !currentLogin || currentLogin.failed ? null : (
         <form className={styles.form} onSubmit={handleLogin}>
           {otherLogouts}
           <table>
@@ -234,7 +233,7 @@ const PassAuth = () => {
       )}
       <div className={styles.footer}>
         <hr />
-        {PASS_DEPLOYMENT && <p>{t('pass_auth_lost')}</p>}
+        <p>{t('pass_auth_lost')}</p>
         <p>
           <Trans i18nKey='pass_auth_no_pass' components={{ 1: <Link to='/pass' /> }} />
         </p>

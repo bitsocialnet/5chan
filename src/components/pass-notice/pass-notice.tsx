@@ -6,7 +6,7 @@ import styles from './pass-notice.module.css';
 /**
  * 4chan's "You are using a 4chan Pass. [Logout]" line of the post form. Shown only once the contract confirms the
  * wallet posts carry holds a valid pass. [Logout] leads to the login page, which warns before it removes the
- * device's Token and PIN. `row` renders it as a row of the post form's table.
+ * device's Token and PIN. `row` renders it as a row of the post form's table, styled like the form's rules.
  */
 const PassNotice = ({ row = false }: { row?: boolean }) => {
   const { t } = useTranslation();
@@ -25,7 +25,7 @@ const PassNotice = ({ row = false }: { row?: boolean }) => {
     </div>
   );
   return row ? (
-    <tr>
+    <tr className='rules'>
       <td colSpan={2}>{notice}</td>
     </tr>
   ) : (

@@ -1,5 +1,6 @@
 // Loaded on demand (see use-posting-pass.ts): this pulls in the contract client and the wallet proof code.
 import { getAccountEthWallet, setAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
+import { getWalletMessageToSign } from '@bitsocial/bitsocial-react-hooks/author-wallet-proof';
 import { isAddress } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { accountsStore } from './bitsocial-internals/stores';
@@ -16,7 +17,7 @@ import {
   type PassCode,
 } from './pass-code';
 import { PASS_DEPLOYMENT, readPassExpiry } from './pass-contract';
-import { getPassLoginWalletAddress, getPassWalletMessage } from './utils/pass-wallet-utils';
+import { getPassLoginWalletAddress } from './utils/pass-wallet-utils';
 
 interface PostingAccount {
   id?: string;
@@ -56,23 +57,28 @@ export const readPostingPass = async (account: unknown): Promise<PostingPass> =>
 
 /**
  * Authorize this device with a Token and PIN: keep them, and put their wallet on the account's posts with the
- * BSIP-22 proof that it agreed to be used by this device. Returns the wallet's address, which holds the pass.
+ * BSIP-22 proof that it agreed to be used by this device.
  */
-export const authorizePassCode = async (account: unknown, passCode: PassCode): Promise<`0x${string}`> => {
+export const authorizePassCode = async (account: unknown, passCode: PassCode): Promise<void> => {
   const postingAccount = account as PostingAccount;
   const authorPublicKey = postingAccount.signer?.address;
   if (!postingAccount.id || !authorPublicKey) throw new Error('The account is not loaded');
   const wallet = privateKeyToAccount(getPassCodePrivateKey(passCode));
   const timestamp = Math.floor(Date.now() / 1000);
-  const message = getPassWalletMessage(authorPublicKey, wallet.address, timestamp);
-  if (!message) throw new Error('The account has no key address to authorize');
+  const message = getWalletMessageToSign(authorPublicKey, wallet.address, timestamp);
   const passWallet = { address: wallet.address, timestamp, signature: { signature: await wallet.signMessage({ message }), type: 'eip191' } };
   await validateEthWallet(passWallet, authorPublicKey);
-  // Stored before the account is saved: a Token and PIN without its wallet is repaired on the next purchase,
-  // while a wallet without its Token and PIN would be a pass nobody can move or vote with.
+  // Stored before the account is saved: a wallet without its Token and PIN would be a pass nobody can move or vote
+  // with. A save that fails puts the previous ones back, so that votes and posts stay with the same wallet.
+  const previousCode = getStoredPassCode(postingAccount.id);
   storePassCode(postingAccount.id, passCode);
-  await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: { ...postingAccount.author?.wallets, eth: passWallet } } } as never);
-  return wallet.address;
+  try {
+    await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: { ...postingAccount.author?.wallets, eth: passWallet } } } as never);
+  } catch (error) {
+    if (previousCode) storePassCode(postingAccount.id, previousCode);
+    else removeStoredPassCode(postingAccount.id);
+    throw error;
+  }
 };
 
 const getPassCodeAddress = (passCode: PassCode) => privateKeyToAccount(getPassCodePrivateKey(passCode)).address;
@@ -97,6 +103,8 @@ export const authorizePaidPass = async (accountId: string, holder: `0x${string}`
   const passCode = [unpaid, getStoredPassCode(accountId)].find((code) => code && getPassCodeAddress(code) === holder);
   if (passCode && account?.author?.wallets?.eth?.address !== holder) await authorizePassCode(account, passCode);
   if (passCode && passCode === unpaid) removeUnpaidPassCode(accountId);
+  // The expiry from before the payment would hide the pass from post forms until it is read again.
+  expiryReads.delete(holder);
 };
 
 /**

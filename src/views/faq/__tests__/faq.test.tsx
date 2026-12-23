@@ -3,10 +3,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-// The answers are built when the module loads, so each state loads its own copy of the page.
-const deploymentMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT_ID: undefined as string | undefined }));
-vi.mock('../../../lib/pass-deployment-id', () => deploymentMocks);
+import FAQ from '../faq';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -28,8 +25,6 @@ let root: Root;
 let scrollIntoViewMock: ReturnType<typeof vi.fn>;
 
 const renderFAQ = async (initialEntry = '/faq') => {
-  vi.resetModules();
-  const { default: FAQ } = await import('../faq');
   await act(async () => {
     root.render(createElement(MemoryRouter, { initialEntries: [initialEntry] }, createElement(FAQ)));
   });
@@ -38,7 +33,6 @@ const renderFAQ = async (initialEntry = '/faq') => {
 describe('FAQ', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    deploymentMocks.PASS_DEPLOYMENT_ID = undefined;
     window.scrollTo = vi.fn();
     scrollIntoViewMock = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoViewMock as unknown as typeof Element.prototype.scrollIntoView;
@@ -88,16 +82,7 @@ describe('FAQ', () => {
     expect(document.title).toBe('FAQ - 5chan');
   });
 
-  it('says that the pass cannot be bought while no pass is on sale', async () => {
-    await renderFAQ();
-
-    expect(document.getElementById('pass')?.nextElementSibling?.textContent).toContain('not available to buy');
-    expect(document.getElementById('donations')?.nextElementSibling?.textContent).toContain('not live yet');
-    expect(container.textContent).not.toContain('on sale now');
-  });
-
-  it('says that the pass is on sale once a deployment is set', async () => {
-    deploymentMocks.PASS_DEPLOYMENT_ID = '1:0xpass';
+  it('says that the pass is on sale', async () => {
     await renderFAQ();
 
     for (const claim of ['not available to buy', 'not live yet', 'planned supporter', 'The current plan']) expect(container.textContent).not.toContain(claim);

@@ -18,6 +18,7 @@ import {
 import { getOrCreateBrowserPubsubVoter, getVotingChainClient, isTestnetVotingChain } from '../lib/pubsub-voter';
 import useDirectoryVotesStore, { getDirectoryVoteKey, type DirectoryVoteCommunity, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
 import { getBrowserHeliaNode, getBrowserNameResolvers } from './use-pubsub-voter';
+import { useStoredPassCode } from './use-stored-pass';
 import type { VoteTallyState } from './use-vote-tally';
 
 export type DirectoryVoteOutcome =
@@ -89,7 +90,7 @@ export const nextDirectoryVoteRecord = (
 
 export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState => {
   const account = useAccount();
-  const voteSigner = getAccountVoteSigner(account);
+  const voteSigner = getAccountVoteSigner(account, useStoredPassCode(account?.id));
   const helia = getBrowserHeliaNode(account);
   const nameResolvers = getBrowserNameResolvers(account);
   const pkc = getAccountPkc(account);

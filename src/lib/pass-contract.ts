@@ -9,6 +9,7 @@ import {
   isAddress,
   isAddressEqual,
   parseEventLogs,
+  TransactionNotFoundError,
   type Address,
   type Chain,
   type EIP1193Provider,
@@ -144,6 +145,19 @@ const getPassPublicClient = (deployment: PassDeployment): PublicClient => {
   return client;
 };
 
+const knownExpiries = new WeakMap<PublicClient, Map<Address, number>>();
+
+/**
+ * The latest expiry this client has seen for `holder`, `expiresAt` included. A read can be answered by a node a block
+ * behind, with the expiry from before a purchase that is already confirmed.
+ */
+const getLatestKnownExpiry = (client: PublicClient, holder: Address, expiresAt = 0): number => {
+  const expiries = knownExpiries.get(client) ?? new Map<Address, number>();
+  const latest = Math.max(expiries.get(holder) ?? 0, expiresAt);
+  knownExpiries.set(client, expiries.set(holder, latest));
+  return latest;
+};
+
 /** The plans on sale with their current price, and the holder's expiry when it has a pass. */
 export const readPassState = async (deployment: PassDeployment, holder: Address | undefined, client = getPassPublicClient(deployment)): Promise<PassState> => {
   const contract = { address: deployment.address, abi: passAbi } as const;
@@ -158,7 +172,7 @@ export const readPassState = async (deployment: PassDeployment, holder: Address 
   ]);
   return {
     plans: plans.map((plan, id) => ({ id, durationSeconds: Number(plan.duration), priceUsdCents: Number(plan.priceUsdCents), quoteWei: quotes[id] })),
-    expiresAt: expiresAt === undefined ? undefined : Number(expiresAt),
+    expiresAt: holder && (getLatestKnownExpiry(client, holder, Number(expiresAt ?? 0)) || undefined),
   };
 };
 
@@ -167,7 +181,8 @@ export const readPassExpiry = async (deployment: PassDeployment, holder: Address
   const contract = { address: deployment.address, abi: passAbi } as const;
   const tokenId = await client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] });
   // Token ids start at 1; 0 means the holder has no pass.
-  return tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
+  const expiresAt = tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
+  return getLatestKnownExpiry(client, holder, expiresAt) || undefined;
 };
 
 /**
@@ -184,7 +199,7 @@ export class PassWalletMissingError extends Error {
 }
 
 export class PassPurchaseRevertedError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The purchase transaction ${hash} reverted`);
     this.name = 'PassPurchaseRevertedError';
   }
@@ -192,7 +207,7 @@ export class PassPurchaseRevertedError extends Error {
 
 /** The transaction that took the payment's place in the wallet (its Cancel button, usually) bought nothing. */
 export class PassPurchaseCancelledError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The transaction ${hash} was included instead of the payment`);
     this.name = 'PassPurchaseCancelledError';
   }
@@ -230,9 +245,20 @@ interface PurchasePassOptions {
 
 type SentPassPurchase = Pick<PurchasePassOptions, 'deployment' | 'client'> & PassPayment;
 
-/** Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. */
-export const hasPassPaymentLanded = async ({ deployment, holder, expiryBefore, client }: SentPassPurchase): Promise<boolean> =>
-  ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
+/**
+ * Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. Throws while
+ * the node still has the payment waiting: a longer pass is then the work of another payment, and this one can follow.
+ * Throws as well when the node cannot be asked, because the payment may be waiting then too.
+ */
+export const hasPassPaymentLanded = async ({ deployment, holder, hash, expiryBefore, client = getPassPublicClient(deployment) }: SentPassPurchase): Promise<boolean> => {
+  // A node that does not know the payment leaves it to the pass: the wallet may have replaced or dropped it.
+  const transaction = await client.getTransaction({ hash }).catch((error: unknown) => {
+    if (error instanceof TransactionNotFoundError) return undefined;
+    throw error;
+  });
+  if (transaction?.blockNumber === null) throw new Error(`The payment ${hash} is still pending`);
+  return ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
+};
 
 /**
  * Wait for a payment the wallet has sent. Resolves once `holder` has been issued its pass, with the hash that paid,
@@ -260,10 +286,11 @@ export const confirmPassPurchase = async ({
     }
   }
   if (receipt.status !== 'success') throw new PassPurchaseRevertedError(receipt.transactionHash);
-  const isPaid = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).some(
+  const purchased = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).find(
     (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
   );
-  if (!isPaid) throw new PassPurchaseCancelledError(receipt.transactionHash);
+  if (!purchased) throw new PassPurchaseCancelledError(receipt.transactionHash);
+  getLatestKnownExpiry(client, holder, Number(purchased.args.expiresAt));
   return receipt.transactionHash;
 };
 
@@ -290,16 +317,17 @@ export const purchasePass = async ({
     } catch (error) {
       // 4902: the wallet does not know the chain yet. Mainnet is always known.
       if (isUserRejection(error)) throw error;
-      await wallet.addChain({ chain: deployment.chain });
+      await wallet.addChain({ chain: { ...deployment.chain, rpcUrls: { default: { http: deployment.rpcUrls } } } });
       await wallet.switchChain({ id: deployment.chain.id });
     }
   }
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
-  const [quoteWei, expiryBefore = 0] = await Promise.all([
+  const [quoteWei, expiresAt] = await Promise.all([
     client.readContract({ address: deployment.address, abi: passAbi, functionName: 'quote', args: [BigInt(planId)] }),
     readPassExpiry(deployment, holder, client),
   ]);
+  const expiryBefore = getLatestKnownExpiry(client, holder, expiresAt);
   const purchase = {
     account: payer,
     address: deployment.address,
