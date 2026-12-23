@@ -244,9 +244,16 @@ interface PurchasePassOptions {
 
 type SentPassPurchase = Pick<PurchasePassOptions, 'deployment' | 'client'> & PassPayment;
 
-/** Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. */
-export const hasPassPaymentLanded = async ({ deployment, holder, expiryBefore, client }: SentPassPurchase): Promise<boolean> =>
-  ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
+/**
+ * Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. Throws while
+ * the node still has the payment waiting: a longer pass is then the work of another payment, and this one can follow.
+ */
+export const hasPassPaymentLanded = async ({ deployment, holder, hash, expiryBefore, client = getPassPublicClient(deployment) }: SentPassPurchase): Promise<boolean> => {
+  // A node that does not know the payment leaves it to the pass: the wallet may have replaced or dropped it.
+  const transaction = await client.getTransaction({ hash }).catch(() => undefined);
+  if (transaction?.blockNumber === null) throw new Error(`The payment ${hash} is still pending`);
+  return ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
+};
 
 /**
  * Wait for a payment the wallet has sent. Resolves once `holder` has been issued its pass, with the hash that paid,

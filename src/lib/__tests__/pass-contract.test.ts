@@ -16,6 +16,7 @@ import {
   getPassPaymentWei,
   getPassPurchaseProblem,
   getPassTransactionUrl,
+  hasPassPaymentLanded,
   isTestnetPassDeployment,
   isUserRejection,
   parsePassDeployment,
@@ -78,9 +79,14 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
   const getTransactionReceipt = vi.fn(async () => {
     throw new Error('The transaction receipt could not be found');
   });
+  // Nor does the node know it: before a payment is settled by the pass, the node is asked whether it is still pending.
+  const getTransaction = vi.fn(async (): Promise<{ blockNumber: bigint | null }> => {
+    throw new Error('The transaction could not be found');
+  });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
-    client: { readContract, simulateContract, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
+    client: { readContract, simulateContract, getTransaction, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
+    getTransaction,
     readContract,
     simulateContract,
     waitForTransactionReceipt,
@@ -269,6 +275,23 @@ describe('purchasePass', () => {
       throw new Error('Timed out while waiting for transaction');
     });
     expect(await confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).toBeUndefined();
+  });
+
+  it('does not settle a payment that is still pending by an expiry that another payment raised', async () => {
+    const { client, getTransaction, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_900_000_000) });
+    getTransaction.mockResolvedValue({ blockNumber: null });
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    const payment = { deployment, holder: HOLDER, hash: HASH, expiryBefore: 1_800_000_000, client } as const;
+    await expect(confirmPassPurchase(payment)).rejects.toThrow('Timed out');
+    // Nor can it be given up on: an answer of "not landed" would allow that.
+    await expect(hasPassPaymentLanded(payment)).rejects.toThrow('still pending');
+
+    // Included, or no longer known because the wallet replaced it: the pass decides again.
+    getTransaction.mockResolvedValueOnce({ blockNumber: BigInt(1) });
+    expect(await hasPassPaymentLanded(payment)).toBe(true);
+    getTransaction.mockRejectedValue(new Error('The transaction could not be found'));
+    expect(await hasPassPaymentLanded(payment)).toBe(true);
+    expect(await confirmPassPurchase(payment)).toBeUndefined();
   });
 
   // A node a block behind still answers with the expiry from before the last payment.
