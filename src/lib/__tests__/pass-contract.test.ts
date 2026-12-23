@@ -6,6 +6,7 @@ import {
   encodeErrorResult,
   encodeEventTopics,
   parseAbi,
+  TransactionNotFoundError,
   type EIP1193Provider,
   type PublicClient,
 } from 'viem';
@@ -16,6 +17,7 @@ import {
   getPassPaymentWei,
   getPassPurchaseProblem,
   getPassTransactionUrl,
+  hasPassPaymentLanded,
   isTestnetPassDeployment,
   isUserRejection,
   parsePassDeployment,
@@ -24,6 +26,7 @@ import {
   PassPurchaseRevertedError,
   PassWalletMissingError,
   purchasePass,
+  readPassExpiry,
   readPassState,
   type PassDeployment,
 } from '../pass-contract';
@@ -77,9 +80,15 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
   const getTransactionReceipt = vi.fn(async () => {
     throw new Error('The transaction receipt could not be found');
   });
+  // Nor does the node know it: before a payment is settled by the pass, the node is asked whether it is still pending.
+  // This is viem's own error for that answer. Any other error is a lookup that failed, which says nothing about the payment.
+  const getTransaction = vi.fn(async (): Promise<{ blockNumber: bigint | null }> => {
+    throw new TransactionNotFoundError({ hash: HASH });
+  });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
-    client: { readContract, simulateContract, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
+    client: { readContract, simulateContract, getTransaction, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
+    getTransaction,
     readContract,
     simulateContract,
     waitForTransactionReceipt,
@@ -184,6 +193,14 @@ describe('purchasePass', () => {
     expect(methods).toContain('eth_sendTransaction');
   });
 
+  it('adds the chain with the RPC URLs of the deployment', async () => {
+    const local = parsePassDeployment(`31337:${PASS}`, 'http://127.0.0.1:9545')!;
+    const { provider, calls } = createProvider({ chainId: mainnet.id, switchError: Object.assign(new Error('Unrecognized chain'), { code: 4902 }) });
+    await purchasePass({ deployment: local, holder: HOLDER, planId: 0, provider, client: createClient().client });
+    const [chain] = calls.find((call) => call.method === 'wallet_addEthereumChain')!.params as [{ chainId: string; rpcUrls: string[] }];
+    expect(chain).toMatchObject({ chainId: '0x7a69', rpcUrls: ['http://127.0.0.1:9545'] });
+  });
+
   it('does not add the chain or pay when the switch is declined', async () => {
     const { provider, calls } = createProvider({ chainId: mainnet.id, switchError: Object.assign(new Error('User rejected'), { code: 4001 }) });
     const error = await purchasePass({ deployment, holder: HOLDER, planId: 0, provider, client: createClient().client }).catch((caught) => caught);
@@ -262,6 +279,36 @@ describe('purchasePass', () => {
     expect(await confirmPassPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).toBeUndefined();
   });
 
+  it('does not settle a payment that is still pending by an expiry that another payment raised', async () => {
+    const { client, getTransaction, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_900_000_000) });
+    getTransaction.mockResolvedValue({ blockNumber: null });
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    const payment = { deployment, holder: HOLDER, hash: HASH, expiryBefore: 1_800_000_000, client } as const;
+    await expect(confirmPassPurchase(payment)).rejects.toThrow('Timed out');
+    // Nor can it be given up on: an answer of "not landed" would allow that.
+    await expect(hasPassPaymentLanded(payment)).rejects.toThrow('still pending');
+
+    // Included, or no longer known because the wallet replaced it: the pass decides again.
+    getTransaction.mockResolvedValueOnce({ blockNumber: BigInt(1) });
+    expect(await hasPassPaymentLanded(payment)).toBe(true);
+    getTransaction.mockRejectedValue(new TransactionNotFoundError({ hash: HASH }));
+    expect(await hasPassPaymentLanded(payment)).toBe(true);
+    expect(await confirmPassPurchase(payment)).toBeUndefined();
+  });
+
+  it.each([
+    ['has not moved', 1_900_000_000],
+    ['is later', 1_800_000_000],
+  ])('does not say whether a payment landed when its lookup fails and the expiry %s', async (_name, expiryBefore) => {
+    const { client, getTransaction } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_900_000_000) });
+    const payment = { deployment, holder: HOLDER, hash: HASH, expiryBefore, client } as const;
+    getTransaction.mockRejectedValueOnce(new Error('429 Too Many Requests'));
+    await expect(hasPassPaymentLanded(payment)).rejects.toThrow('429 Too Many Requests');
+
+    // Once the lookup works and the node does not know the payment, the pass decides.
+    expect(await hasPassPaymentLanded(payment)).toBe(expiryBefore < 1_900_000_000);
+  });
+
   // A node a block behind still answers with the expiry from before the last payment.
   it.each([
     ['its receipt', async (client: PublicClient) => purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client })],
@@ -280,6 +327,17 @@ describe('purchasePass', () => {
       PassPurchaseRevertedError,
     );
     expect(onSent).toHaveBeenCalledWith({ hash: HASH, holder: HOLDER, expiryBefore: 1_900_000_000 });
+  });
+
+  it('reports the expiry of a confirmed purchase although the node that is read is a block behind', async () => {
+    // Its reads never see a pass; only the receipt does.
+    const { client } = createClient();
+    await purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client });
+    expect((await readPassState(deployment, HOLDER, client)).expiresAt).toBe(1_900_000_000);
+    expect(await readPassExpiry(deployment, HOLDER, client)).toBe(1_900_000_000);
+
+    expect((await readPassState(deployment, PAYER, client)).expiresAt).toBeUndefined();
+    expect(await readPassExpiry(deployment, PAYER, client)).toBeUndefined();
   });
 
   // viem resolves with the receipt of whatever transaction took the payment's place in the wallet's queue.

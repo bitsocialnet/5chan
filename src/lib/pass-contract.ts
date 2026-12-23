@@ -9,6 +9,7 @@ import {
   isAddress,
   isAddressEqual,
   parseEventLogs,
+  TransactionNotFoundError,
   type Address,
   type Chain,
   type EIP1193Provider,
@@ -169,10 +170,9 @@ export const readPassState = async (deployment: PassDeployment, holder: Address 
     // Token ids start at 1; 0 means the holder has no pass.
     tokenId > BigInt(0) ? client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] }) : undefined,
   ]);
-  if (holder) getLatestKnownExpiry(client, holder, Number(expiresAt ?? 0));
   return {
     plans: plans.map((plan, id) => ({ id, durationSeconds: Number(plan.duration), priceUsdCents: Number(plan.priceUsdCents), quoteWei: quotes[id] })),
-    expiresAt: expiresAt === undefined ? undefined : Number(expiresAt),
+    expiresAt: holder && (getLatestKnownExpiry(client, holder, Number(expiresAt ?? 0)) || undefined),
   };
 };
 
@@ -182,8 +182,7 @@ export const readPassExpiry = async (deployment: PassDeployment, holder: Address
   const tokenId = await client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] });
   // Token ids start at 1; 0 means the holder has no pass.
   const expiresAt = tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
-  getLatestKnownExpiry(client, holder, expiresAt);
-  return expiresAt;
+  return getLatestKnownExpiry(client, holder, expiresAt) || undefined;
 };
 
 /**
@@ -246,9 +245,20 @@ interface PurchasePassOptions {
 
 type SentPassPurchase = Pick<PurchasePassOptions, 'deployment' | 'client'> & PassPayment;
 
-/** Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. */
-export const hasPassPaymentLanded = async ({ deployment, holder, expiryBefore, client }: SentPassPurchase): Promise<boolean> =>
-  ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
+/**
+ * Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. Throws while
+ * the node still has the payment waiting: a longer pass is then the work of another payment, and this one can follow.
+ * Throws as well when the node cannot be asked, because the payment may be waiting then too.
+ */
+export const hasPassPaymentLanded = async ({ deployment, holder, hash, expiryBefore, client = getPassPublicClient(deployment) }: SentPassPurchase): Promise<boolean> => {
+  // A node that does not know the payment leaves it to the pass: the wallet may have replaced or dropped it.
+  const transaction = await client.getTransaction({ hash }).catch((error: unknown) => {
+    if (error instanceof TransactionNotFoundError) return undefined;
+    throw error;
+  });
+  if (transaction?.blockNumber === null) throw new Error(`The payment ${hash} is still pending`);
+  return ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
+};
 
 /**
  * Wait for a payment the wallet has sent. Resolves once `holder` has been issued its pass, with the hash that paid,
@@ -307,7 +317,7 @@ export const purchasePass = async ({
     } catch (error) {
       // 4902: the wallet does not know the chain yet. Mainnet is always known.
       if (isUserRejection(error)) throw error;
-      await wallet.addChain({ chain: deployment.chain });
+      await wallet.addChain({ chain: { ...deployment.chain, rpcUrls: { default: { http: deployment.rpcUrls } } } });
       await wallet.switchChain({ id: deployment.chain.id });
     }
   }

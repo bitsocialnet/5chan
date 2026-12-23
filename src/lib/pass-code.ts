@@ -132,7 +132,18 @@ export const storePassPayment = (deployment: PaymentTarget, accountId: string, {
   notify();
 };
 
-export const removePassPayment = (deployment: PaymentTarget, accountId: string): void => {
+/** Throws when a payment could not be recorded, which has to be known before the wallet sends one. */
+export const assertPassPaymentCanBeStored = (deployment: PaymentTarget, accountId: string): void => {
+  const key = getPaymentKey(deployment, accountId);
+  // A payment that was given up on is written over, and the new record is no longer than that one.
+  if (localStorage.getItem(key)) return;
+  localStorage.setItem(key, ' '.repeat(160)); // Longer than any record.
+  localStorage.removeItem(key);
+};
+
+/** Forgets the payment with this hash; a later one that another tab sent meanwhile stays. */
+export const removePassPayment = (deployment: PaymentTarget, accountId: string, hash: Hex): void => {
+  if (parsePassPayment(readPassPayment(deployment, accountId))?.hash !== hash) return;
   localStorage.removeItem(getPaymentKey(deployment, accountId));
   notify();
 };

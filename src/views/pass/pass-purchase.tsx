@@ -119,14 +119,14 @@ const PurchaseNotice = ({ deployment, purchase, validUntil, onCheck, onForget }:
 
 const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
   const { t, i18n } = useTranslation();
-  const { holder, passCode, pass, loadError, reload, purchase, buy, checkPayment, forgetPayment } = usePassPurchase(deployment);
+  const { holder, passCode, isRenewable, pass, loadError, reload, purchase, buy, checkPayment, forgetPayment } = usePassPurchase(deployment);
   const [selectedPlanId, setSelectedPlanId] = useState(0);
   // A payment that was sent can still be included, so another one would pay twice.
   const isLocked = purchase.status === 'pending' || purchase.status === 'submitted';
   const now = Math.floor(Date.now() / 1000);
   const isValid = pass?.expiresAt !== undefined && pass.expiresAt > now;
-  const passStatus =
-    pass?.expiresAt === undefined ? undefined : t(isValid ? 'pass_buy_status_valid' : 'pass_buy_status_expired', { date: formatDate(pass.expiresAt, i18n.language) });
+  const statusKey = isRenewable ? (isValid ? 'pass_buy_status_valid' : 'pass_buy_status_expired') : isValid ? 'pass_auth_device_pass' : undefined;
+  const passStatus = pass?.expiresAt === undefined || !statusKey ? undefined : t(statusKey, { date: formatDate(pass.expiresAt, i18n.language) });
   // After a payment the new expiry is the result, so it is shown with the confirmation instead of above the form.
   const showsStatusInNotice = purchase.status === 'purchased' && isValid;
 

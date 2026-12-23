@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
-import { parsePassPayment, readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
+import { assertPassPaymentCanBeStored, parsePassPayment, readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
 import { authorizePaidPass, preparePassCode } from '../lib/posting-pass';
 import {
   confirmPassPurchase,
@@ -37,6 +37,8 @@ export interface PassPurchaseState {
   holder?: Address;
   /** The Token and PIN this device is authorized with, or those a payment under way will be issued to. */
   passCode?: PassCode;
+  /** Whether a purchase extends the holder's pass: one is always issued to a Token and PIN, never to the built-in wallet. */
+  isRenewable: boolean;
   /** Undefined while the first read is in flight. */
   pass?: PassState;
   loadError?: Error;
@@ -67,7 +69,8 @@ const settlePayment = async (
   try {
     const hash = await confirmation;
     await authorizePaidPass(accountId, holder);
-    removePassPayment(deployment, accountId);
+    const payment = sent();
+    if (payment) removePassPayment(deployment, accountId, payment.hash);
     return { status: 'purchased', hash };
   } catch (error) {
     const payment = sent();
@@ -76,7 +79,7 @@ const settlePayment = async (
       console.warn('Could not confirm the 5chan Pass payment', payment.hash, error);
       return { status: 'submitted', ...payment };
     }
-    if (payment) removePassPayment(deployment, accountId);
+    if (payment) removePassPayment(deployment, accountId, payment.hash);
     if (isCancelled || isUserRejection(error)) return { status: 'rejected' };
     if (error instanceof PassWalletMissingError) return { status: 'no-wallet' };
     console.error('Failed to purchase a 5chan Pass', error);
@@ -105,14 +108,23 @@ const giveUpPayment = async (run: PaymentRun, payment: PassPayment): Promise<Pas
 
 const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment | undefined): Promise<PassPurchaseStatus> => {
   const { deployment, accountId, onStatus } = run;
-  const landed = givenUp && (await settleLandedPayment(run, givenUp));
-  if (landed) return landed;
+  if (givenUp) {
+    try {
+      const landed = await settleLandedPayment(run, givenUp);
+      if (landed) return landed;
+    } catch (error) {
+      // It can still be included, so it is shown as unconfirmed again instead of as a purchase that failed.
+      console.warn('Could not tell whether the 5chan Pass payment landed', givenUp.hash, error);
+      return { status: 'submitted', ...givenUp };
+    }
+  }
   if (!getInjectedWallet()) return { status: 'no-wallet' };
   let sentPayment: PassPayment | undefined;
   let holder: Address;
   try {
     // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
     holder = preparePassCode(accountId);
+    assertPassPaymentCanBeStored(deployment, accountId);
   } catch (error) {
     return { status: 'failed', error: asError(error) };
   }
@@ -202,11 +214,12 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   };
 
   // Before a payment, or once it is known not to have happened, they hold nothing and there is nothing to save.
-  const mayHavePaid = purchase.status !== 'idle' && purchase.status !== 'rejected' && purchase.status !== 'no-wallet';
+  const mayHavePaid = purchase.status === 'pending' || purchase.status === 'submitted' || purchase.status === 'purchased';
 
   return {
     holder,
     passCode: passCode ?? (mayHavePaid ? unpaidPassCode : undefined),
+    isRenewable: passCode !== undefined,
     pass: current?.pass,
     loadError: current?.error,
     reload,

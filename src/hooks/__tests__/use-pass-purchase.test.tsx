@@ -180,6 +180,32 @@ describe('usePassPurchase', () => {
     expect(state.purchase.status).toBe('purchased');
   });
 
+  it('asks for no payment when a sent payment could not be recorded, and can try again', async () => {
+    // A renewal: the Token and PIN are already stored, so nothing else is written before the wallet is asked.
+    await act(async () => storePassCode('device', PASS_CODE));
+    const setItem = Storage.prototype.setItem;
+    const fullStorage = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key.startsWith('5chan-pass-payment:')) throw new Error('The quota has been exceeded');
+      setItem.call(this, key, value);
+    });
+    await act(() => state.buy(0));
+    expect(paidHolders()).toEqual([]);
+    expect(state.purchase).toMatchObject({ status: 'failed', error: { message: 'The quota has been exceeded' } });
+
+    fullStorage.mockRestore();
+    contractMocks.purchasePass.mockRejectedValueOnce(Object.assign(new Error('User rejected the request'), { code: 4001 }));
+    await act(() => state.buy(0));
+    expect(state.purchase).toEqual({ status: 'rejected' });
+    // Trying the storage out leaves no record of a payment behind. Read by index: Object.keys(localStorage) is always
+    // empty in this test environment.
+    const storedKeys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+    expect(storedKeys).toContain('5chan-pass-code:device');
+    expect(storedKeys.filter((key) => key?.startsWith('5chan-pass-payment:'))).toEqual([]);
+
+    await act(() => state.buy(0));
+    expect(state.purchase.status).toBe('purchased');
+  });
+
   it('shows a first Token and PIN before the payment, and switches the account to them only after it', async () => {
     let finish!: (hash: typeof HASH) => void;
     contractMocks.purchasePass.mockImplementationOnce(({ holder }: PurchaseOptions) => {
@@ -221,6 +247,18 @@ describe('usePassPurchase', () => {
     await act(() => state.buy(0));
     const [first, second] = paidHolders();
     expect(second).toBe(first);
+  });
+
+  it('shows no Token and PIN when the purchase failed before anything was sent, and reuses them', async () => {
+    contractMocks.purchasePass.mockRejectedValueOnce(new Error('insufficient funds'));
+    await act(() => state.buy(0));
+    expect(state.purchase.status).toBe('failed');
+    expect(state.passCode).toBeUndefined();
+
+    await act(() => state.buy(0));
+    const [first, second] = paidHolders();
+    expect(second).toBe(first);
+    expect(addressOf(state.passCode!)).toBe(first);
   });
 
   it('makes no Token and PIN without a browser wallet to pay with', async () => {
@@ -329,6 +367,29 @@ describe('usePassPurchase', () => {
       expect(paidHolders()).toEqual([holder, holder]);
     });
 
+    it.each([
+      ['is still pending', `The payment ${HASH} is still pending`],
+      ['cannot be looked up', '429 Too Many Requests'],
+    ])('shows a payment given up on as unconfirmed again when the buyer pays again while it %s', async (_name, message) => {
+      const [holder] = paidHolders();
+      const { passCode } = state;
+      holders.delete(holder);
+      await act(() => state.forgetPayment());
+      expect(state.purchase).toEqual({ status: 'idle' });
+
+      contractMocks.hasPassPaymentLanded.mockRejectedValue(new Error(message));
+      await act(() => state.buy(0));
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: HASH, holder });
+      expect(passCode).toBeDefined();
+      expect(state.passCode).toEqual(passCode);
+      expect(paidHolders()).toEqual([holder]);
+
+      // It is checked again like any other sent payment.
+      await act(() => state.checkPayment());
+      expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+    });
+
     it('does not write over a payment that another tab sent while this one was being given up on', async () => {
       const [holder] = paidHolders();
       const newerHash = `0x${'cd'.repeat(32)}` as const;
@@ -338,6 +399,25 @@ describe('usePassPurchase', () => {
       });
       await act(() => state.forgetPayment());
       expect(state.purchase).toMatchObject({ status: 'submitted', hash: newerHash });
+    });
+
+    it.each([
+      ['lands', async () => HASH],
+      ['is cancelled', async () => Promise.reject(new PassPurchaseCancelledError(HASH))],
+    ])('keeps the record of a payment that another tab sent when this one %s after it', async (_name, end) => {
+      const [holder] = paidHolders();
+      const newerHash = `0x${'cd'.repeat(32)}` as const;
+      contractMocks.confirmPassPurchase.mockImplementationOnce(async () => {
+        storePassPayment(deployment, 'device', { hash: newerHash, holder, expiryBefore: 0 });
+        return end();
+      });
+      await act(() => state.checkPayment());
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: newerHash });
+
+      // The newer payment is settled by its own check.
+      await act(() => state.checkPayment());
+      expect(contractMocks.confirmPassPurchase).toHaveBeenLastCalledWith({ deployment, holder, hash: newerHash, expiryBefore: 0 });
+      expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
     });
 
     it('is not locked for good when the record of a settled payment cannot be removed', async () => {
@@ -370,6 +450,17 @@ describe('usePassPurchase', () => {
     await act(() => state.buy(0));
     expect(paidHolders()).toEqual([addressOf(PASS_CODE)]);
     expect(getStoredPassCode('device')).toEqual(PASS_CODE);
+  });
+
+  it('extends only the pass of a stored Token and PIN, not one of the built-in wallet', async () => {
+    await act(async () => root.unmount());
+    holders.add(BUILT_IN_ADDRESS);
+    await mount();
+    expect(state.pass?.expiresAt).toBe(EXPIRES_AT);
+    expect(state.isRenewable).toBe(false);
+    await act(() => state.buy(0));
+    expect(paidHolders()).not.toContain(BUILT_IN_ADDRESS);
+    expect(state.isRenewable).toBe(true);
   });
 
   it('tells a payment declined in the wallet from one that failed', async () => {

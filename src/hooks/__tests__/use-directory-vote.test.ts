@@ -20,7 +20,9 @@ const testState = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
 
 vi.mock('../../lib/directory-vote-signer', () => ({
-  getAccountVoteSigner: (account: unknown) => (account ? { address: '0xvoter', signer: {} } : undefined),
+  // Reads the stored Token and PIN itself only when it is not given them, as the real one does.
+  getAccountVoteSigner: (account: { id?: string } | undefined, passCode: unknown = localStorage.getItem(`5chan-pass-code:${account?.id}`)) =>
+    account ? { address: passCode ? '0xpass' : '0xvoter', signer: {} } : undefined,
 }));
 
 vi.mock('../use-pubsub-voter', () => ({
@@ -112,6 +114,41 @@ describe('useDirectoryVote voteForAddress', () => {
 
     expect(outcome).toEqual({ status: 'voted' });
     expect(useDirectoryVotesStore.getState().votes[key]).toEqual({ ...base, address: '0xvoter', community: other, blockNumber: 2 * 1800 + 3, resignNextBucket: true });
+  });
+});
+
+describe('useDirectoryVote votedCommunity', () => {
+  it('follows a Token and PIN that another tab stores or removes', async () => {
+    const contestId = criteria.contestId;
+    useDirectoryVotesStore.setState({
+      votes: {
+        [`0xvoter:${contestId}`]: { ...base, address: '0xvoter', community: board, blockNumber: 1800 },
+        [`0xpass:${contestId}`]: { ...base, address: '0xpass', community: other, blockNumber: 1800 },
+      },
+    });
+    testState.account = { id: 'device' };
+    const voteTally = { state: 'joining', criteria, contest: { topic: 'topic-a' } } as unknown as VoteTallyState;
+    let state: DirectoryVoteState | undefined;
+    const Harness = () => {
+      state = useDirectoryVote(voteTally);
+      return null;
+    };
+    const root = createRoot(document.createElement('div'));
+    await act(async () => root.render(createElement(Harness)));
+    expect(state!.votedCommunity).toEqual(board);
+
+    // What another tab does: the storage changes, and this tab only gets the event.
+    const key = '5chan-pass-code:device';
+    const changeInOtherTab = (change: () => void) =>
+      act(async () => {
+        change();
+        window.dispatchEvent(new StorageEvent('storage', { key }));
+      });
+    await changeInOtherTab(() => localStorage.setItem(key, '0123456789ABCDEFGHJK:482913'));
+    expect(state!.votedCommunity).toEqual(other);
+    await changeInOtherTab(() => localStorage.removeItem(key));
+    expect(state!.votedCommunity).toEqual(board);
+    act(() => root.unmount());
   });
 });
 

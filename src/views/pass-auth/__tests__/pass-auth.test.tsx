@@ -4,6 +4,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { privateKeyToAccount } from 'viem/accounts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getAccountVoteSigner } from '../../../lib/directory-vote-signer';
 import { getPassCodePrivateKey, getStoredPassCode, storePassCode } from '../../../lib/pass-code';
 import PassAuth from '../pass-auth';
 
@@ -187,6 +188,27 @@ describe('PassAuth', () => {
     expect(container.textContent).toContain('pass_auth_success');
   });
 
+  it('keeps the Token and PIN from before a login whose account cannot be saved', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    hookMocks.setAccount.mockRejectedValue(new Error('IndexedDB is busy'));
+    passExpiryMock.usePassExpiry.mockImplementation((_deployment, address) => ({ status: address === PASS_ADDRESS ? 'valid' : 'none', expiresAt: 1_900_000_000 }));
+    await render();
+    await submitCode(PASS_CODE.token, PASS_CODE.pin);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('error');
+    expect(container.textContent).not.toContain('pass_auth_success');
+    expect(container.querySelector('form')).not.toBeNull();
+    expect(getStoredPassCode('device')).toBeUndefined();
+    // Votes stay with the wallet that posts still carry.
+    expect(getAccountVoteSigner(deviceAccount as never)?.address).toBe(BUILT_IN_ADDRESS);
+
+    const previousCode = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+    await act(async () => storePassCode('device', previousCode));
+    await submitCode(PASS_CODE.token, PASS_CODE.pin);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('error');
+    expect(getStoredPassCode('device')).toEqual(previousCode);
+    consoleError.mockRestore();
+  });
+
   it('shows an authorized device its pass and its Token and PIN', async () => {
     storePassCode('device', PASS_CODE);
     passExpiryMock.usePassExpiry.mockReturnValue({ status: 'valid', expiresAt: 1_900_000_000 });
@@ -200,6 +222,16 @@ describe('PassAuth', () => {
     passExpiryMock.usePassExpiry.mockReturnValue({ status: 'expired', expiresAt: 1_600_000_000 });
     await render();
     expect(container.textContent).toContain('pass_buy_status_expired');
+    expect(container.textContent).not.toContain('pass_auth_success');
+  });
+
+  it('shows the Token and PIN, and a logout, while their pass is still being looked up', async () => {
+    storePassCode('device', PASS_CODE);
+    passExpiryMock.usePassExpiry.mockReturnValue({ status: 'loading' });
+    await render();
+    expect(container.textContent).toContain(PASS_CODE.token);
+    expect(getButton('log_out')).toBeDefined();
+    expect(container.querySelector('form')).toBeNull();
     expect(container.textContent).not.toContain('pass_auth_success');
   });
 
@@ -232,6 +264,23 @@ describe('PassAuth', () => {
     expect(getStoredPassCode('device')).toBeUndefined();
     expect(hookMocks.setAccount.mock.lastCall![0].author.wallets.eth).toEqual(builtInWallet);
     expect(container.querySelector('form')).not.toBeNull();
+  });
+
+  it('warns again when another tab replaced the Token and PIN after the first warning', async () => {
+    const newerCode = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+    storePassCode('device', PASS_CODE);
+    await render();
+    await act(async () => getButton('log_out')!.click());
+    await act(async () => storePassCode('device', newerCode));
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    await act(async () => getButton('log_out')!.click());
+    expect(getStoredPassCode('device')).toEqual(newerCode);
+    expect(hookMocks.setAccount).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('pass_auth_logout_warning');
+
+    await act(async () => getButton('log_out')!.click());
+    expect(getStoredPassCode('device')).toBeUndefined();
   });
 
   it('lets a device logged in with an outside wallet, from before Tokens, log out in one click', async () => {
