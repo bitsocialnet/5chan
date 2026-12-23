@@ -159,10 +159,6 @@
   }
 }
 
-.holderAddress {
-  overflow-wrap: anywhere;
-}
-
 .purchaseForm fieldset {
   margin: 0.5em 0;
   padding: 0;
