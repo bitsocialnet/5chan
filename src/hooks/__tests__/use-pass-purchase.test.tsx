@@ -180,6 +180,29 @@ describe('usePassPurchase', () => {
     expect(state.purchase.status).toBe('purchased');
   });
 
+  it('asks for no payment when a sent payment could not be recorded, and can try again', async () => {
+    // A renewal: the Token and PIN are already stored, so nothing else is written before the wallet is asked.
+    await act(async () => storePassCode('device', PASS_CODE));
+    const setItem = Storage.prototype.setItem;
+    const fullStorage = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key.startsWith('5chan-pass-payment:')) throw new Error('The quota has been exceeded');
+      setItem.call(this, key, value);
+    });
+    await act(() => state.buy(0));
+    expect(paidHolders()).toEqual([]);
+    expect(state.purchase).toMatchObject({ status: 'failed', error: { message: 'The quota has been exceeded' } });
+
+    fullStorage.mockRestore();
+    contractMocks.purchasePass.mockRejectedValueOnce(Object.assign(new Error('User rejected the request'), { code: 4001 }));
+    await act(() => state.buy(0));
+    expect(state.purchase).toEqual({ status: 'rejected' });
+    // Trying the storage out leaves no record of a payment behind.
+    expect(Object.keys(localStorage).filter((key) => key.startsWith('5chan-pass-payment:'))).toEqual([]);
+
+    await act(() => state.buy(0));
+    expect(state.purchase.status).toBe('purchased');
+  });
+
   it('shows a first Token and PIN before the payment, and switches the account to them only after it', async () => {
     let finish!: (hash: typeof HASH) => void;
     contractMocks.purchasePass.mockImplementationOnce(({ holder }: PurchaseOptions) => {

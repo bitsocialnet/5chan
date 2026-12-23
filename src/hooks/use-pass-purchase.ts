@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
-import { parsePassPayment, readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
+import { assertPassPaymentCanBeStored, parsePassPayment, readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
 import { authorizePaidPass, preparePassCode } from '../lib/posting-pass';
 import {
   confirmPassPurchase,
@@ -113,6 +113,7 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
   try {
     // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
     holder = preparePassCode(accountId);
+    assertPassPaymentCanBeStored(deployment, accountId);
   } catch (error) {
     return { status: 'failed', error: asError(error) };
   }
