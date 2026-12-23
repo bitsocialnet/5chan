@@ -105,6 +105,22 @@ describe('directory-vote-criteria', () => {
     unsubscribeChanged();
   });
 
+  it('keeps the contest object of every directory a fetched manifest did not change', async () => {
+    const before = getCachedDirectoryVoteCriteria();
+    const unchangedCodes = [...before.criteriaByDirectoryCode.keys()].filter((code) => code !== 'b');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(withUpdatedRandomContest(2), { status: 200 })));
+
+    const after = await loadDirectoryVoteCriteria();
+
+    // The tally of an open directory page is keyed by this object: a new one for the same contest can stop the page's votes.
+    expect(unchangedCodes.length).toBeGreaterThan(0);
+    for (const code of unchangedCodes) expect(after.criteriaByDirectoryCode.get(code)).toBe(before.criteriaByDirectoryCode.get(code));
+    expect(after.criteria).toEqual([...after.criteriaByDirectoryCode.values()]);
+    expect(after.criteriaByDirectoryCode.get('b')).not.toBe(before.criteriaByDirectoryCode.get('b'));
+    expect(after.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-test-2');
+    expect(after.directoryCodeByContestId.get('5chan-dir-b-vote-test-2')).toBe('b');
+  });
+
   it('falls back to the vendored manifest when storage is blocked and throws on every call', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const blocked = () => {
