@@ -203,7 +203,7 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   };
 
   // Before a payment, or once it is known not to have happened, they hold nothing and there is nothing to save.
-  const mayHavePaid = purchase.status !== 'idle' && purchase.status !== 'rejected' && purchase.status !== 'no-wallet';
+  const mayHavePaid = purchase.status === 'pending' || purchase.status === 'submitted' || purchase.status === 'purchased';
 
   return {
     holder,

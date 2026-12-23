@@ -246,6 +246,18 @@ describe('usePassPurchase', () => {
     expect(second).toBe(first);
   });
 
+  it('shows no Token and PIN when the purchase failed before anything was sent, and reuses them', async () => {
+    contractMocks.purchasePass.mockRejectedValueOnce(new Error('insufficient funds'));
+    await act(() => state.buy(0));
+    expect(state.purchase.status).toBe('failed');
+    expect(state.passCode).toBeUndefined();
+
+    await act(() => state.buy(0));
+    const [first, second] = paidHolders();
+    expect(second).toBe(first);
+    expect(addressOf(state.passCode!)).toBe(first);
+  });
+
   it('makes no Token and PIN without a browser wallet to pay with', async () => {
     delete (globalThis as { ethereum?: unknown }).ethereum;
     await act(() => state.buy(0));
