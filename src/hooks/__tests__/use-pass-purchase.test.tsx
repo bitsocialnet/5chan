@@ -196,8 +196,11 @@ describe('usePassPurchase', () => {
     contractMocks.purchasePass.mockRejectedValueOnce(Object.assign(new Error('User rejected the request'), { code: 4001 }));
     await act(() => state.buy(0));
     expect(state.purchase).toEqual({ status: 'rejected' });
-    // Trying the storage out leaves no record of a payment behind.
-    expect(Object.keys(localStorage).filter((key) => key.startsWith('5chan-pass-payment:'))).toEqual([]);
+    // Trying the storage out leaves no record of a payment behind. Read by index: Object.keys(localStorage) is always
+    // empty in this test environment.
+    const storedKeys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+    expect(storedKeys).toContain('5chan-pass-code:device');
+    expect(storedKeys.filter((key) => key?.startsWith('5chan-pass-payment:'))).toEqual([]);
 
     await act(() => state.buy(0));
     expect(state.purchase.status).toBe('purchased');
