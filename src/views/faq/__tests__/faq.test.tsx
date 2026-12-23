@@ -60,7 +60,6 @@ describe('FAQ', () => {
   });
 
   it('says that pass holders vote on directories now', async () => {
-    deploymentMocks.PASS_DEPLOYMENT_ID = '1:0xpass';
     await renderFAQ();
 
     const answer = document.getElementById('submitdirectory')?.nextElementSibling?.textContent;
