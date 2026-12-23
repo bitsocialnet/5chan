@@ -15,6 +15,7 @@ import {
   type EIP1193Provider,
   type Hex,
   type PublicClient,
+  type TransactionReceipt,
 } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import type { PassPayment } from './pass-code';
@@ -245,10 +246,16 @@ interface PurchasePassOptions {
 
 type SentPassPurchase = Pick<PurchasePassOptions, 'deployment' | 'client'> & PassPayment;
 
+/** The event of the pass a transaction issued to the holder, if it did. */
+const findPurchasedLog = ({ logs }: Pick<TransactionReceipt, 'logs'>, deployment: PassDeployment, holder: Address) =>
+  parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs }).find((log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder));
+
 /**
- * Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. Throws while
- * the node still has the payment waiting: a longer pass is then the work of another payment, and this one can follow.
- * Throws as well when the node cannot be asked, because the payment may be waiting then too.
+ * Whether a sent payment bought the holder's pass. Once it is included, its own receipt says so. When the node does
+ * not know it (replaced in the wallet, or dropped), the pass does, whichever transaction paid: it got longer since
+ * just before the payment. Throws while the node still has the payment waiting: a longer pass is then the work of
+ * another payment, and this one can follow. Throws as well when the node cannot be asked, because the payment may be
+ * waiting then too.
  */
 export const hasPassPaymentLanded = async ({ deployment, holder, hash, expiryBefore, client = getPassPublicClient(deployment) }: SentPassPurchase): Promise<boolean> => {
   // A node that does not know the payment leaves it to the pass: the wallet may have replaced or dropped it.
@@ -257,6 +264,13 @@ export const hasPassPaymentLanded = async ({ deployment, holder, hash, expiryBef
     throw error;
   });
   if (transaction?.blockNumber === null) throw new Error(`The payment ${hash} is still pending`);
+  if (transaction) {
+    // Included: its own receipt says what it bought. The expiry is a separate read, which a node a block behind can answer.
+    const receipt = await client.getTransactionReceipt({ hash });
+    const purchased = receipt.status === 'success' ? findPurchasedLog(receipt, deployment, holder) : undefined;
+    if (purchased) getLatestKnownExpiry(client, holder, Number(purchased.args.expiresAt));
+    return Boolean(purchased);
+  }
   return ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
 };
 
@@ -286,9 +300,7 @@ export const confirmPassPurchase = async ({
     }
   }
   if (receipt.status !== 'success') throw new PassPurchaseRevertedError(receipt.transactionHash);
-  const purchased = parseEventLogs({ abi: passAbi, eventName: 'Purchased', logs: receipt.logs }).find(
-    (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
-  );
+  const purchased = findPurchasedLog(receipt, deployment, holder);
   if (!purchased) throw new PassPurchaseCancelledError(receipt.transactionHash);
   getLatestKnownExpiry(client, holder, Number(purchased.args.expiresAt));
   return receipt.transactionHash;
