@@ -426,6 +426,17 @@ describe('usePassPurchase', () => {
     expect(getStoredPassCode('device')).toEqual(PASS_CODE);
   });
 
+  it('extends only the pass of a stored Token and PIN, not one of the built-in wallet', async () => {
+    await act(async () => root.unmount());
+    holders.add(BUILT_IN_ADDRESS);
+    await mount();
+    expect(state.pass?.expiresAt).toBe(EXPIRES_AT);
+    expect(state.isRenewable).toBe(false);
+    await act(() => state.buy(0));
+    expect(paidHolders()).not.toContain(BUILT_IN_ADDRESS);
+    expect(state.isRenewable).toBe(true);
+  });
+
   it('tells a payment declined in the wallet from one that failed', async () => {
     contractMocks.purchasePass.mockRejectedValueOnce(Object.assign(new Error('User rejected the request'), { code: 4001 }));
     await act(() => state.buy(0));

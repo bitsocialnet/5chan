@@ -35,6 +35,8 @@ vi.mock('react-i18next', () => ({
 
 const loadedState = (overrides: Partial<PassPurchaseState> = {}): PassPurchaseState => ({
   holder: HOLDER,
+  // The usual holder: only a pass that a purchase extends may be said to be extended by one.
+  isRenewable: true,
   pass: {
     plans: [
       { id: 0, durationSeconds: YEAR, priceUsdCents: 3000, quoteWei: BigInt('10000000000000000') },
@@ -96,6 +98,16 @@ describe('PassPurchase', () => {
     // Local noon, so the day shown is the same in every time zone.
     await render(loadedState({ pass: { plans: [], expiresAt: Math.floor(new Date(2023, 10, 14, 12).getTime() / 1000) } }));
     expect(container.textContent).toContain('expired on November 14, 2023');
+  });
+
+  it('does not promise to extend a pass that a purchase would not extend', async () => {
+    await render(loadedState({ isRenewable: false, pass: { plans: [], expiresAt: Math.floor(new Date(2090, 10, 14, 12).getTime() / 1000) } }));
+    expect(container.textContent).toContain('valid until November 14, 2090');
+    expect(container.textContent).not.toContain('Buying again');
+
+    await render(loadedState({ isRenewable: false, pass: { plans: [], expiresAt: Math.floor(new Date(2023, 10, 14, 12).getTime() / 1000) } }));
+    expect(container.textContent).not.toContain('Buying again');
+    expect(container.textContent).not.toContain('expired');
   });
 
   it('locks the form while a payment is pending and shows its step', async () => {

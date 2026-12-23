@@ -37,6 +37,8 @@ export interface PassPurchaseState {
   holder?: Address;
   /** The Token and PIN this device is authorized with, or those a payment under way will be issued to. */
   passCode?: PassCode;
+  /** Whether a purchase extends the holder's pass: one is always issued to a Token and PIN, never to the built-in wallet. */
+  isRenewable: boolean;
   /** Undefined while the first read is in flight. */
   pass?: PassState;
   loadError?: Error;
@@ -209,6 +211,7 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   return {
     holder,
     passCode: passCode ?? (mayHavePaid ? unpaidPassCode : undefined),
+    isRenewable: passCode !== undefined,
     pass: current?.pass,
     loadError: current?.error,
     reload,
