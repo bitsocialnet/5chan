@@ -200,7 +200,7 @@ export class PassWalletMissingError extends Error {
 }
 
 export class PassPurchaseRevertedError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The purchase transaction ${hash} reverted`);
     this.name = 'PassPurchaseRevertedError';
   }
@@ -208,7 +208,7 @@ export class PassPurchaseRevertedError extends Error {
 
 /** The transaction that took the payment's place in the wallet (its Cancel button, usually) bought nothing. */
 export class PassPurchaseCancelledError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The transaction ${hash} was included instead of the payment`);
     this.name = 'PassPurchaseCancelledError';
   }
