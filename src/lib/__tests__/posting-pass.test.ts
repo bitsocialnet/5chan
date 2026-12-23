@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readPostingPass } from '../posting-pass';
+import { authorizePaidPass, readPostingPass } from '../posting-pass';
 
 const BUILT_IN_ADDRESS = '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf';
 const LOGIN_ADDRESS = '0x5050A4F4b3f9338C3472dcC01A87C76A144b3c9c';
@@ -13,6 +13,8 @@ const hookMocks = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => hookMocks);
 const contractMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT: { address: '0xpass' }, readPassExpiry: vi.fn() }));
 vi.mock('../pass-contract', () => contractMocks);
+const accountsState = vi.hoisted(() => ({ accounts: {} as Record<string, unknown> }));
+vi.mock('../bitsocial-internals/stores', () => ({ accountsStore: { getState: () => accountsState } }));
 
 const accountWithWallet = (address: string) => ({ id: 'device', signer: { privateKey: 'key' }, author: { wallets: { eth: { address } } } });
 
@@ -37,5 +39,15 @@ describe('readPostingPass', () => {
     expect((await readPostingPass(accountWithWallet('0x00000000000000000000000000000000000000A1'))).isValid).toBe(false);
     contractMocks.readPassExpiry.mockResolvedValue(Math.floor(Date.now() / 1000) - 1);
     expect((await readPostingPass(accountWithWallet('0x00000000000000000000000000000000000000A2'))).isValid).toBe(false);
+  });
+
+  it('finds an expired pass valid as soon as its renewal is paid', async () => {
+    const holder = '0x00000000000000000000000000000000000000A3';
+    accountsState.accounts.device = accountWithWallet(holder);
+    contractMocks.readPassExpiry.mockResolvedValueOnce(Math.floor(Date.now() / 1000) - 1);
+    expect((await readPostingPass(accountsState.accounts.device)).isValid).toBe(false);
+
+    await authorizePaidPass('device', holder);
+    expect((await readPostingPass(accountsState.accounts.device)).isValid).toBe(true);
   });
 });

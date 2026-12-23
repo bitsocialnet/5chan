@@ -96,6 +96,8 @@ export const authorizePaidPass = async (accountId: string, holder: `0x${string}`
   const passCode = [unpaid, getStoredPassCode(accountId)].find((code) => code && getPassCodeAddress(code) === holder);
   if (passCode && account?.author?.wallets?.eth?.address !== holder) await authorizePassCode(account, passCode);
   if (passCode && passCode === unpaid) removeUnpaidPassCode(accountId);
+  // The expiry from before the payment would hide the pass from post forms until it is read again.
+  expiryReads.delete(holder);
 };
 
 /**
