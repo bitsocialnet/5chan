@@ -72,11 +72,15 @@ describe('usePubsubVoter', () => {
     container.remove();
   });
 
-  it('constructs a persistent voter with the supported Base Sepolia chain', async () => {
+  it.each([
+    { network: 'Ethereum mainnet, as the vendored manifest', bucketChainId: 1 },
+    { network: 'Base Sepolia', bucketChainId: 84532 },
+  ])('constructs a persistent voter with the supported chain: $network', async ({ bucketChainId }) => {
     const voter = createBrowserPubsubVoter({ helia: createHeliaNode() });
-    const criteria = getVendoredDirectoryVoteCriteria().criteriaByDirectoryCode.get('b')!;
+    const criteria = { ...getVendoredDirectoryVoteCriteria().criteriaByDirectoryCode.get('b')!, bucketChainId };
 
-    expect(getVotingChainClient({ chainId: criteria.bucketChainId })).toBe(getVotingChainClient({ chainId: criteria.bucketChainId }));
+    expect(getVotingChainClient({ chainId: bucketChainId })?.chain?.id).toBe(bucketChainId);
+    expect(getVotingChainClient({ chainId: bucketChainId })).toBe(getVotingChainClient({ chainId: bucketChainId }));
     await expect(voter.createContest({ criteria })).resolves.toMatchObject({ criteria });
     await expect(voter.destroy()).resolves.toBeUndefined();
   });

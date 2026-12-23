@@ -70,12 +70,12 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'What are directories?',
         answer: (
           <>
-            Directories are short paths such as <code>/g/</code>, <code>/biz/</code>, or <code>/mu/</code> that point to featured boards. Today they are handpicked
-            through pull requests to the{' '}
+            Directories are short paths such as <code>/g/</code>, <code>/biz/</code>, or <code>/mu/</code> that point to featured boards. The board a short path opens is
+            handpicked through pull requests to the{' '}
             <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' {...externalLinkProps}>
               5chan directory files
-            </a>{' '}
-            until directory voting is available. A board does not need a directory slot to exist or be reachable.
+            </a>
+            . 5chan Pass holders' votes order each directory's page. A board does not need a directory slot to exist or be reachable.
           </>
         ),
       },
@@ -376,8 +376,8 @@ const FAQ_SECTIONS: FAQSection[] = [
             <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' {...externalLinkProps}>
               5chan-directories folder
             </a>{' '}
-            with the board title, address, and NSFW status. Current expectations include high uptime, active use, relevant topic fit, and responsible moderation. Future
-            directory voting is planned for 5chan Pass holders.
+            with the board title, address, and NSFW status. Current expectations include high uptime, active use, relevant topic fit, and responsible moderation.{' '}
+            <Link to='/pass'>5chan Pass</Link> holders can also submit boards and vote for them on each directory's page, which is ordered by votes.
           </>
         ),
       },
