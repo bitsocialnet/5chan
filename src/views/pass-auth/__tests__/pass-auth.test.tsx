@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { verifyAuthorWallet } from '@bitsocial/bitsocial-react-hooks/author-wallet-proof';
 import { createRoot, Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -179,6 +180,7 @@ describe('PassAuth', () => {
     const savedWallet = hookMocks.setAccount.mock.lastCall![0].author.wallets.eth;
     expect(savedWallet.address).toBe(PASS_ADDRESS);
     expect(savedWallet.signature.type).toBe('eip191');
+    expect(verifyAuthorWallet(savedWallet, KEY_ADDRESS)).toEqual({ outcome: 'valid' });
     expect(hookMocks.validateEthWallet).toHaveBeenCalledWith(savedWallet, KEY_ADDRESS);
     // The pass of the Token and PIN's wallet is what the page now reports on.
     expect(passExpiryMock.usePassExpiry.mock.lastCall![1]).toBe(PASS_ADDRESS);
