@@ -4,6 +4,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { privateKeyToAccount } from 'viem/accounts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getAccountVoteSigner } from '../../../lib/directory-vote-signer';
 import { getPassCodePrivateKey, getStoredPassCode, storePassCode } from '../../../lib/pass-code';
 import PassAuth from '../pass-auth';
 
@@ -185,6 +186,27 @@ describe('PassAuth', () => {
     // The pass of the Token and PIN's wallet is what the page now reports on.
     expect(passExpiryMock.usePassExpiry.mock.lastCall![1]).toBe(PASS_ADDRESS);
     expect(container.textContent).toContain('pass_auth_success');
+  });
+
+  it('keeps the Token and PIN from before a login whose account cannot be saved', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    hookMocks.setAccount.mockRejectedValue(new Error('IndexedDB is busy'));
+    passExpiryMock.usePassExpiry.mockImplementation((_deployment, address) => ({ status: address === PASS_ADDRESS ? 'valid' : 'none', expiresAt: 1_900_000_000 }));
+    await render();
+    await submitCode(PASS_CODE.token, PASS_CODE.pin);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('error');
+    expect(container.textContent).not.toContain('pass_auth_success');
+    expect(container.querySelector('form')).not.toBeNull();
+    expect(getStoredPassCode('device')).toBeUndefined();
+    // Votes stay with the wallet that posts still carry.
+    expect(getAccountVoteSigner(deviceAccount as never)?.address).toBe(BUILT_IN_ADDRESS);
+
+    const previousCode = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+    await act(async () => storePassCode('device', previousCode));
+    await submitCode(PASS_CODE.token, PASS_CODE.pin);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('error');
+    expect(getStoredPassCode('device')).toEqual(previousCode);
+    consoleError.mockRestore();
   });
 
   it('shows an authorized device its pass and its Token and PIN', async () => {

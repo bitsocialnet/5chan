@@ -68,10 +68,17 @@ export const authorizePassCode = async (account: unknown, passCode: PassCode): P
   const message = getWalletMessageToSign(authorPublicKey, wallet.address, timestamp);
   const passWallet = { address: wallet.address, timestamp, signature: { signature: await wallet.signMessage({ message }), type: 'eip191' } };
   await validateEthWallet(passWallet, authorPublicKey);
-  // Stored before the account is saved: a Token and PIN without its wallet is repaired on the next purchase,
-  // while a wallet without its Token and PIN would be a pass nobody can move or vote with.
+  // Stored before the account is saved: a wallet without its Token and PIN would be a pass nobody can move or vote
+  // with. A save that fails puts the previous ones back, so that votes and posts stay with the same wallet.
+  const previousCode = getStoredPassCode(postingAccount.id);
   storePassCode(postingAccount.id, passCode);
-  await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: { ...postingAccount.author?.wallets, eth: passWallet } } } as never);
+  try {
+    await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: { ...postingAccount.author?.wallets, eth: passWallet } } } as never);
+  } catch (error) {
+    if (previousCode) storePassCode(postingAccount.id, previousCode);
+    else removeStoredPassCode(postingAccount.id);
+    throw error;
+  }
 };
 
 const getPassCodeAddress = (passCode: PassCode) => privateKeyToAccount(getPassCodePrivateKey(passCode)).address;
