@@ -169,10 +169,9 @@ export const readPassState = async (deployment: PassDeployment, holder: Address 
     // Token ids start at 1; 0 means the holder has no pass.
     tokenId > BigInt(0) ? client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] }) : undefined,
   ]);
-  if (holder) getLatestKnownExpiry(client, holder, Number(expiresAt ?? 0));
   return {
     plans: plans.map((plan, id) => ({ id, durationSeconds: Number(plan.duration), priceUsdCents: Number(plan.priceUsdCents), quoteWei: quotes[id] })),
-    expiresAt: expiresAt === undefined ? undefined : Number(expiresAt),
+    expiresAt: holder && (getLatestKnownExpiry(client, holder, Number(expiresAt ?? 0)) || undefined),
   };
 };
 
@@ -182,8 +181,7 @@ export const readPassExpiry = async (deployment: PassDeployment, holder: Address
   const tokenId = await client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] });
   // Token ids start at 1; 0 means the holder has no pass.
   const expiresAt = tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
-  getLatestKnownExpiry(client, holder, expiresAt);
-  return expiresAt;
+  return getLatestKnownExpiry(client, holder, expiresAt) || undefined;
 };
 
 /**

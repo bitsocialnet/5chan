@@ -24,6 +24,7 @@ import {
   PassPurchaseRevertedError,
   PassWalletMissingError,
   purchasePass,
+  readPassExpiry,
   readPassState,
   type PassDeployment,
 } from '../pass-contract';
@@ -280,6 +281,17 @@ describe('purchasePass', () => {
       PassPurchaseRevertedError,
     );
     expect(onSent).toHaveBeenCalledWith({ hash: HASH, holder: HOLDER, expiryBefore: 1_900_000_000 });
+  });
+
+  it('reports the expiry of a confirmed purchase although the node that is read is a block behind', async () => {
+    // Its reads never see a pass; only the receipt does.
+    const { client } = createClient();
+    await purchasePass({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client });
+    expect((await readPassState(deployment, HOLDER, client)).expiresAt).toBe(1_900_000_000);
+    expect(await readPassExpiry(deployment, HOLDER, client)).toBe(1_900_000_000);
+
+    expect((await readPassState(deployment, PAYER, client)).expiresAt).toBeUndefined();
+    expect(await readPassExpiry(deployment, PAYER, client)).toBeUndefined();
   });
 
   // viem resolves with the receipt of whatever transaction took the payment's place in the wallet's queue.
