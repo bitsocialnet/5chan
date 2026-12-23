@@ -54,6 +54,8 @@ describe('PassNotice', () => {
     const rowRoot = createRoot(tbody);
     act(() => rowRoot.render(<PassNotice row />));
     expect(tbody.querySelector('tr > td[colspan="2"]')?.textContent).toBe('pass_notice_using');
+    // post-form.module.css takes the look of a field's title off the cells of these rows.
+    expect(tbody.querySelector('tr')?.className).toBe('rules');
     act(() => rowRoot.unmount());
   });
 });
