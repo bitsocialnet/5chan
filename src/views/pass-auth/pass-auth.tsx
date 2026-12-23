@@ -179,12 +179,7 @@ const PassAuth = () => {
         </div>
       ) : isCheckingPass ? (
         <div className={styles.authorized}>{passCodeLogout}</div>
-      ) : !currentLogin || currentLogin.failed ? null : !PASS_DEPLOYMENT ? (
-        <div className={styles.form}>
-          {otherLogouts}
-          <p>{t('pass_auth_not_on_sale')}</p>
-        </div>
-      ) : (
+      ) : !currentLogin || currentLogin.failed ? null : (
         <form className={styles.form} onSubmit={handleLogin}>
           {otherLogouts}
           <table>
@@ -238,7 +233,7 @@ const PassAuth = () => {
       )}
       <div className={styles.footer}>
         <hr />
-        {PASS_DEPLOYMENT && <p>{t('pass_auth_lost')}</p>}
+        <p>{t('pass_auth_lost')}</p>
         <p>
           <Trans i18nKey='pass_auth_no_pass' components={{ 1: <Link to='/pass' /> }} />
         </p>
