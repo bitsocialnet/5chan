@@ -305,7 +305,7 @@ export const purchasePass = async ({
     } catch (error) {
       // 4902: the wallet does not know the chain yet. Mainnet is always known.
       if (isUserRejection(error)) throw error;
-      await wallet.addChain({ chain: deployment.chain });
+      await wallet.addChain({ chain: { ...deployment.chain, rpcUrls: { default: { http: deployment.rpcUrls } } } });
       await wallet.switchChain({ id: deployment.chain.id });
     }
   }

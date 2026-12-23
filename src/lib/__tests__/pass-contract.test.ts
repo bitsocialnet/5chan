@@ -185,6 +185,14 @@ describe('purchasePass', () => {
     expect(methods).toContain('eth_sendTransaction');
   });
 
+  it('adds the chain with the RPC URLs of the deployment', async () => {
+    const local = parsePassDeployment(`31337:${PASS}`, 'http://127.0.0.1:9545')!;
+    const { provider, calls } = createProvider({ chainId: mainnet.id, switchError: Object.assign(new Error('Unrecognized chain'), { code: 4902 }) });
+    await purchasePass({ deployment: local, holder: HOLDER, planId: 0, provider, client: createClient().client });
+    const [chain] = calls.find((call) => call.method === 'wallet_addEthereumChain')!.params as [{ chainId: string; rpcUrls: string[] }];
+    expect(chain).toMatchObject({ chainId: '0x7a69', rpcUrls: ['http://127.0.0.1:9545'] });
+  });
+
   it('does not add the chain or pay when the switch is declined', async () => {
     const { provider, calls } = createProvider({ chainId: mainnet.id, switchError: Object.assign(new Error('User rejected'), { code: 4001 }) });
     const error = await purchasePass({ deployment, holder: HOLDER, planId: 0, provider, client: createClient().client }).catch((caught) => caught);
