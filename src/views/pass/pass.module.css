@@ -54,6 +54,10 @@
   color: var(--homepage-box-bar-text-color);
 }
 
+.infoBox .boxContent {
+  color: var(--homepage-infobox-text-color);
+}
+
 .infoBox .boxContent a,
 .infoBox .boxContent a:visited {
   color: var(--homepage-infobox-link-text-color);
