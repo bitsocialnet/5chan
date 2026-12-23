@@ -108,8 +108,16 @@ const giveUpPayment = async (run: PaymentRun, payment: PassPayment): Promise<Pas
 
 const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment | undefined): Promise<PassPurchaseStatus> => {
   const { deployment, accountId, onStatus } = run;
-  const landed = givenUp && (await settleLandedPayment(run, givenUp));
-  if (landed) return landed;
+  if (givenUp) {
+    try {
+      const landed = await settleLandedPayment(run, givenUp);
+      if (landed) return landed;
+    } catch (error) {
+      // It can still be included, so it is shown as unconfirmed again instead of as a purchase that failed.
+      console.warn('Could not tell whether the 5chan Pass payment landed', givenUp.hash, error);
+      return { status: 'submitted', ...givenUp };
+    }
+  }
   if (!getInjectedWallet()) return { status: 'no-wallet' };
   let sentPayment: PassPayment | undefined;
   let holder: Address;

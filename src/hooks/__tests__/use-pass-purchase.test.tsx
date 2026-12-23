@@ -364,6 +364,29 @@ describe('usePassPurchase', () => {
       expect(paidHolders()).toEqual([holder, holder]);
     });
 
+    it.each([
+      ['is still pending', `The payment ${HASH} is still pending`],
+      ['cannot be looked up', '429 Too Many Requests'],
+    ])('shows a payment given up on as unconfirmed again when the buyer pays again while it %s', async (_name, message) => {
+      const [holder] = paidHolders();
+      const { passCode } = state;
+      holders.delete(holder);
+      await act(() => state.forgetPayment());
+      expect(state.purchase).toEqual({ status: 'idle' });
+
+      contractMocks.hasPassPaymentLanded.mockRejectedValue(new Error(message));
+      await act(() => state.buy(0));
+      expect(state.purchase).toMatchObject({ status: 'submitted', hash: HASH, holder });
+      expect(passCode).toBeDefined();
+      expect(state.passCode).toEqual(passCode);
+      expect(paidHolders()).toEqual([holder]);
+
+      // It is checked again like any other sent payment.
+      await act(() => state.checkPayment());
+      expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+    });
+
     it('does not write over a payment that another tab sent while this one was being given up on', async () => {
       const [holder] = paidHolders();
       const newerHash = `0x${'cd'.repeat(32)}` as const;
