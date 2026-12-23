@@ -266,6 +266,23 @@ describe('PassAuth', () => {
     expect(container.querySelector('form')).not.toBeNull();
   });
 
+  it('warns again when another tab replaced the Token and PIN after the first warning', async () => {
+    const newerCode = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+    storePassCode('device', PASS_CODE);
+    await render();
+    await act(async () => getButton('log_out')!.click());
+    await act(async () => storePassCode('device', newerCode));
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    await act(async () => getButton('log_out')!.click());
+    expect(getStoredPassCode('device')).toEqual(newerCode);
+    expect(hookMocks.setAccount).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('pass_auth_logout_warning');
+
+    await act(async () => getButton('log_out')!.click());
+    expect(getStoredPassCode('device')).toBeUndefined();
+  });
+
   it('lets a device logged in with an outside wallet, from before Tokens, log out in one click', async () => {
     hookMocks.useAccount.mockReturnValue(outsideWalletAccount);
     await render();
