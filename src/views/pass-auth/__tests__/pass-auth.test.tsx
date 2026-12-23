@@ -225,6 +225,16 @@ describe('PassAuth', () => {
     expect(container.textContent).not.toContain('pass_auth_success');
   });
 
+  it('shows the Token and PIN, and a logout, while their pass is still being looked up', async () => {
+    storePassCode('device', PASS_CODE);
+    passExpiryMock.usePassExpiry.mockReturnValue({ status: 'loading' });
+    await render();
+    expect(container.textContent).toContain(PASS_CODE.token);
+    expect(getButton('log_out')).toBeDefined();
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.textContent).not.toContain('pass_auth_success');
+  });
+
   it('still asks for a Token and PIN when the stored ones hold no pass', async () => {
     storePassCode('device', PASS_CODE);
     passExpiryMock.usePassExpiry.mockReturnValue({ status: 'none' });

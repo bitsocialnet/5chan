@@ -175,7 +175,9 @@ const PassAuth = () => {
           )}
           {passCodeLogout}
         </div>
-      ) : isCheckingPass || !currentLogin || currentLogin.failed ? null : !PASS_DEPLOYMENT ? (
+      ) : isCheckingPass ? (
+        <div className={styles.authorized}>{passCodeLogout}</div>
+      ) : !currentLogin || currentLogin.failed ? null : !PASS_DEPLOYMENT ? (
         <div className={styles.form}>
           {otherLogouts}
           <p>{t('pass_auth_not_on_sale')}</p>
