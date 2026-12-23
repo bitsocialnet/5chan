@@ -9,6 +9,7 @@ import {
   isAddress,
   isAddressEqual,
   parseEventLogs,
+  TransactionNotFoundError,
   type Address,
   type Chain,
   type EIP1193Provider,
@@ -247,10 +248,14 @@ type SentPassPurchase = Pick<PurchasePassOptions, 'deployment' | 'client'> & Pas
 /**
  * Whether the holder's pass got longer since just before the payment, whichever transaction paid for it. Throws while
  * the node still has the payment waiting: a longer pass is then the work of another payment, and this one can follow.
+ * Throws as well when the node cannot be asked, because the payment may be waiting then too.
  */
 export const hasPassPaymentLanded = async ({ deployment, holder, hash, expiryBefore, client = getPassPublicClient(deployment) }: SentPassPurchase): Promise<boolean> => {
   // A node that does not know the payment leaves it to the pass: the wallet may have replaced or dropped it.
-  const transaction = await client.getTransaction({ hash }).catch(() => undefined);
+  const transaction = await client.getTransaction({ hash }).catch((error: unknown) => {
+    if (error instanceof TransactionNotFoundError) return undefined;
+    throw error;
+  });
   if (transaction?.blockNumber === null) throw new Error(`The payment ${hash} is still pending`);
   return ((await readPassExpiry(deployment, holder, client)) ?? 0) > expiryBefore;
 };

@@ -6,6 +6,7 @@ import {
   encodeErrorResult,
   encodeEventTopics,
   parseAbi,
+  TransactionNotFoundError,
   type EIP1193Provider,
   type PublicClient,
 } from 'viem';
@@ -80,8 +81,9 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
     throw new Error('The transaction receipt could not be found');
   });
   // Nor does the node know it: before a payment is settled by the pass, the node is asked whether it is still pending.
+  // This is viem's own error for that answer. Any other error is a lookup that failed, which says nothing about the payment.
   const getTransaction = vi.fn(async (): Promise<{ blockNumber: bigint | null }> => {
-    throw new Error('The transaction could not be found');
+    throw new TransactionNotFoundError({ hash: HASH });
   });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
@@ -289,9 +291,22 @@ describe('purchasePass', () => {
     // Included, or no longer known because the wallet replaced it: the pass decides again.
     getTransaction.mockResolvedValueOnce({ blockNumber: BigInt(1) });
     expect(await hasPassPaymentLanded(payment)).toBe(true);
-    getTransaction.mockRejectedValue(new Error('The transaction could not be found'));
+    getTransaction.mockRejectedValue(new TransactionNotFoundError({ hash: HASH }));
     expect(await hasPassPaymentLanded(payment)).toBe(true);
     expect(await confirmPassPurchase(payment)).toBeUndefined();
+  });
+
+  it.each([
+    ['has not moved', 1_900_000_000],
+    ['is later', 1_800_000_000],
+  ])('does not say whether a payment landed when its lookup fails and the expiry %s', async (_name, expiryBefore) => {
+    const { client, getTransaction } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_900_000_000) });
+    const payment = { deployment, holder: HOLDER, hash: HASH, expiryBefore, client } as const;
+    getTransaction.mockRejectedValueOnce(new Error('429 Too Many Requests'));
+    await expect(hasPassPaymentLanded(payment)).rejects.toThrow('429 Too Many Requests');
+
+    // Once the lookup works and the node does not know the payment, the pass decides.
+    expect(await hasPassPaymentLanded(payment)).toBe(expiryBefore < 1_900_000_000);
   });
 
   // A node a block behind still answers with the expiry from before the last payment.
