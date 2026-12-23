@@ -89,6 +89,7 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
   return {
     client: { readContract, simulateContract, getTransaction, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
     getTransaction,
+    getTransactionReceipt,
     readContract,
     simulateContract,
     waitForTransactionReceipt,
@@ -288,12 +289,30 @@ describe('purchasePass', () => {
     // Nor can it be given up on: an answer of "not landed" would allow that.
     await expect(hasPassPaymentLanded(payment)).rejects.toThrow('still pending');
 
-    // Included, or no longer known because the wallet replaced it: the pass decides again.
-    getTransaction.mockResolvedValueOnce({ blockNumber: BigInt(1) });
-    expect(await hasPassPaymentLanded(payment)).toBe(true);
+    // No longer known because the wallet replaced it: the pass decides again. This test used to expect the same of an
+    // included payment, which was wrong: another payment's expiry would settle it. The next test covers that case.
     getTransaction.mockRejectedValue(new TransactionNotFoundError({ hash: HASH }));
     expect(await hasPassPaymentLanded(payment)).toBe(true);
     expect(await confirmPassPurchase(payment)).toBeUndefined();
+  });
+
+  // The expiry is a separate read of the latest block, which a node that is a block behind can answer.
+  it("goes by an included payment's own receipt, whatever expiry is read", async () => {
+    const stale = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_800_000_000) });
+    stale.getTransaction.mockResolvedValue({ blockNumber: BigInt(5) });
+    stale.getTransactionReceipt.mockResolvedValue({ status: 'success', transactionHash: HASH, logs: [purchasedLog()] } as never);
+    const payment = { deployment, holder: HOLDER, hash: HASH, expiryBefore: 1_800_000_000 } as const;
+    expect(await hasPassPaymentLanded({ ...payment, client: stale.client })).toBe(true);
+
+    // A reverted payment bought nothing, also when another payment has raised the expiry since.
+    const other = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_900_000_000) });
+    other.getTransaction.mockResolvedValue({ blockNumber: BigInt(5) });
+    other.getTransactionReceipt.mockResolvedValue({ status: 'reverted', transactionHash: HASH, logs: [] } as never);
+    expect(await hasPassPaymentLanded({ ...payment, client: other.client })).toBe(false);
+
+    // Included, but the receipt cannot be read: nothing says that it is unpaid.
+    other.getTransactionReceipt.mockRejectedValue(new Error('429 Too Many Requests'));
+    await expect(hasPassPaymentLanded({ ...payment, client: other.client })).rejects.toThrow('429 Too Many Requests');
   });
 
   it.each([
