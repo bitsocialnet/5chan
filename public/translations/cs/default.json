@@ -638,5 +638,6 @@
   "retry_publish": "Zkusit odeslat znovu",
   "remove_local_copy": "Odstranit místní kopii",
   "post_cancel_save_failed": "Zrušení se nepodařilo uložit do tohoto zařízení. Když koncept znovu uložíš, příspěvek se znovu neodešle.",
-  "try_saving_again": "Zkusit uložit znovu"
+  "try_saving_again": "Zkusit uložit znovu",
+  "change_address_confirm": "Změna adresy z {{oldAddress}} na {{newAddress}} skryje všechny příspěvky vytvořené pod {{oldAddress}}. Příspěvky se nesmažou a po návratu k původní adrese se znovu zobrazí. Lidé, kteří otevírají {{oldAddress}}, budou potřebovat novou adresu.\n\nZměnit adresu?"
 }

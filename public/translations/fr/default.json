@@ -638,5 +638,6 @@
   "retry_publish": "Réessayer de publier",
   "remove_local_copy": "Supprimer la copie locale",
   "post_cancel_save_failed": "Impossible d’enregistrer l’annulation sur cet appareil. Si tu enregistres à nouveau le brouillon, le post ne sera pas renvoyé.",
-  "try_saving_again": "Réessayer d’enregistrer"
+  "try_saving_again": "Réessayer d’enregistrer",
+  "change_address_confirm": "Changer l’adresse de {{oldAddress}} en {{newAddress}} masque toutes les publications faites sous {{oldAddress}}. Elles ne sont pas supprimées et réapparaissent si vous revenez à l’ancienne adresse. Les personnes qui ouvrent {{oldAddress}} auront besoin de la nouvelle adresse.\n\nChanger l’adresse ?"
 }

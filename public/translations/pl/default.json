@@ -638,5 +638,6 @@
   "retry_publish": "Ponów publikację",
   "remove_local_copy": "Usuń lokalną kopię",
   "post_cancel_save_failed": "Nie udało się zapisać informacji o anulowaniu na tym urządzeniu. Ponowne zapisanie wersji roboczej nie spowoduje ponownego wysłania posta.",
-  "try_saving_again": "Ponów próbę zapisu"
+  "try_saving_again": "Ponów próbę zapisu",
+  "change_address_confirm": "Zmiana adresu z {{oldAddress}} na {{newAddress}} ukryje wszystkie posty napisane pod {{oldAddress}}. Posty nie zostaną usunięte i pojawią się ponownie po powrocie do starego adresu. Osoby otwierające {{oldAddress}} będą potrzebować nowego adresu.\n\nZmienić adres?"
 }

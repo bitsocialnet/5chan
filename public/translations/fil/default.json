@@ -638,5 +638,6 @@
   "retry_publish": "Subukang i-post muli",
   "remove_local_copy": "Alisin ang lokal na kopya",
   "post_cancel_save_failed": "Hindi na-save sa device na ito ang pagkansela. Hindi muling ipapadala ang post kapag na-save ulit ang draft.",
-  "try_saving_again": "Subukang i-save muli"
+  "try_saving_again": "Subukang i-save muli",
+  "change_address_confirm": "Kapag pinalitan ang address mula {{oldAddress}} tungong {{newAddress}}, maitatago ang lahat ng post na ginawa sa ilalim ng {{oldAddress}}. Hindi mabubura ang mga post, at lilitaw ulit ang mga ito kapag ibinalik ang dating address. Kakailanganin ng mga nagbubukas ng {{oldAddress}} ang bagong address.\n\nPalitan ang address?"
 }

@@ -638,5 +638,6 @@
   "retry_publish": "Opnieuw plaatsen",
   "remove_local_copy": "Lokale kopie verwijderen",
   "post_cancel_save_failed": "De annulering kon niet lokaal worden opgeslagen. Als je het concept opnieuw opslaat, wordt het bericht niet opnieuw verzonden.",
-  "try_saving_again": "Opnieuw opslaan"
+  "try_saving_again": "Opnieuw opslaan",
+  "change_address_confirm": "Als je het adres wijzigt van {{oldAddress}} naar {{newAddress}}, worden alle berichten verborgen die onder {{oldAddress}} zijn geplaatst. De berichten worden niet verwijderd en verschijnen weer als je teruggaat naar het oude adres. Mensen die {{oldAddress}} openen, hebben het nieuwe adres nodig.\n\nAdres wijzigen?"
 }

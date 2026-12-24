@@ -638,5 +638,6 @@
   "retry_publish": "Coba kirim lagi",
   "remove_local_copy": "Hapus salinan lokal",
   "post_cancel_save_failed": "Pembatalan tidak dapat disimpan di perangkat ini. Menyimpan ulang draf tidak akan mengirim ulang postingan.",
-  "try_saving_again": "Coba simpan lagi"
+  "try_saving_again": "Coba simpan lagi",
+  "change_address_confirm": "Mengubah alamat dari {{oldAddress}} ke {{newAddress}} akan menyembunyikan semua postingan yang dibuat dengan {{oldAddress}}. Postingan itu tidak dihapus dan akan muncul lagi jika Anda kembali ke alamat lama. Orang yang membuka {{oldAddress}} akan memerlukan alamat baru.\n\nUbah alamat?"
 }

@@ -10,6 +10,7 @@ import {
   getBoardSettingsEdit,
   getEditableBoardKeys,
   getEditableBoardSettings,
+  replacesBoardName,
 } from '../../lib/utils/board-settings-utils';
 import { isCommunitySyncTerminal } from '../../lib/utils/community-freshness-utils';
 import { isRecord } from '../../lib/utils/directory-list-utils';
@@ -145,6 +146,12 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
     }
     if (Object.keys(editResult.edit).length === 0) {
       setSaveStatus({ type: 'error', message: t('board_settings_no_changes') });
+      return;
+    }
+    const oldAddress = editBaseline.address ?? communityAddress;
+    const newAddress = editResult.edit.address;
+    if (replacesBoardName(oldAddress, newAddress) && !window.confirm(t('change_address_confirm', { oldAddress, newAddress, interpolation: { escapeValue: false } }))) {
+      setSaveStatus({ type: 'idle' });
       return;
     }
     setSaveStatus({ type: 'saving' });
