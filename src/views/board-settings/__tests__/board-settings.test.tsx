@@ -364,7 +364,7 @@ describe('BoardSettings', () => {
     confirmSpy.mockRestore();
   });
 
-  it('asks before changing back right after a rename, while the board record still shows the previous name', async () => {
+  it('asks about the last saved name until the board record changes, then about the record', async () => {
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
     testState.account = { author: { address: 'owner-address' } };
     testState.community = { ...remoteBoard, address: 'tech.bso' };
@@ -374,7 +374,18 @@ describe('BoardSettings', () => {
     await setEditorValue(JSON.stringify({ address: 'tech.bso' }));
     await clickButton('save_changes');
     expect(confirmSpy).toHaveBeenLastCalledWith('change_address_confirm:technology.bso:tech.bso');
-    expect(testState.publishCommunityEditMock).toHaveBeenCalledTimes(2);
+    await setEditorValue(JSON.stringify({ address: 'technology.bso' }));
+    await clickButton('save_changes');
+    await setEditorValue(JSON.stringify({ address: 'science.bso' }));
+    await clickButton('save_changes');
+    expect(confirmSpy).toHaveBeenLastCalledWith('change_address_confirm:technology.bso:science.bso');
+
+    testState.community = { ...remoteBoard, address: 'elsewhere.bso', updatedAt: 3 };
+    await render();
+    await setEditorValue(JSON.stringify({ address: 'tech.bso' }));
+    await clickButton('save_changes');
+    expect(confirmSpy).toHaveBeenLastCalledWith('change_address_confirm:elsewhere.bso:tech.bso');
+    expect(testState.publishCommunityEditMock).toHaveBeenCalledTimes(5);
     confirmSpy.mockRestore();
   });
 
