@@ -148,9 +148,11 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
       setSaveStatus({ type: 'error', message: t('board_settings_no_changes') });
       return;
     }
-    const oldAddress = editBaseline.address ?? communityAddress;
     const newAddress = editResult.edit.address;
-    if (replacesBoardName(oldAddress, newAddress) && !window.confirm(t('change_address_confirm', { oldAddress, newAddress, interpolation: { escapeValue: false } }))) {
+    // The board can be renamed elsewhere while the draft is open, so its current name comes first. The draft's own
+    // starting name still counts: after a save, the board record shows the previous name until its next update.
+    const oldAddress = [editedCommunity?.address ?? communityAddress, editBaseline.address].find((address) => replacesBoardName(address, newAddress));
+    if (oldAddress && !window.confirm(t('change_address_confirm', { oldAddress, newAddress, interpolation: { escapeValue: false } }))) {
       setSaveStatus({ type: 'idle' });
       return;
     }
