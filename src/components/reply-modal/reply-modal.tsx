@@ -58,6 +58,7 @@ import BbcodeEditorToolbar, { BbcodePreview } from '../bbcode-editor-toolbar';
 import BoardOfflineAlert from '../board-offline-alert';
 import LoadingEllipsis from '../loading-ellipsis';
 import OekakiDrawingControls from '../oekaki-drawing-controls';
+import PassNotice from '../pass-notice';
 import PostOptionsErrorMessage from '../post-options-error-message';
 import TexLogo from '../tex-logo';
 import TexPreviewModal from '../tex-preview-modal';
@@ -988,6 +989,7 @@ const ReplyModal = ({ closeModal, locationDraftKey, showReplyModal, parentCid, p
             {t('post')}
           </button>
         </div>
+        <PassNotice />
         {moderationPostingWarning ? <div className={styles.error}>{moderationPostingWarning}</div> : null}
         {thumbnailConversionNotice ? (
           <div className={styles.error} aria-live='polite'>
