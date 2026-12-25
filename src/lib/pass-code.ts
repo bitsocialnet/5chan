@@ -141,6 +141,26 @@ export const assertPassPaymentCanBeStored = (deployment: PaymentTarget, accountI
   localStorage.removeItem(key);
 };
 
+/**
+ * Runs `ask`, which settles once the wallet has answered, unless another tab is asking the wallet to pay for this
+ * account: then `onWait` is called, and this resolves once that tab has its answer. A payment is only recorded once
+ * the wallet has sent it, so until then nothing else tells a second tab that the wallet is already asking. A tab
+ * whose wallet never answers holds the lock until it is closed or reloaded. A browser without Web Locks asks
+ * unguarded.
+ */
+export const withPassPaymentLock = async (deployment: PaymentTarget, accountId: string, ask: () => Promise<void>, onWait: () => void): Promise<void> => {
+  const locks: LockManager | undefined = navigator.locks;
+  if (!locks) return ask();
+  const name = getPaymentKey(deployment, accountId);
+  const isAsking: boolean = await locks.request(name, { ifAvailable: true }, async (lock) => {
+    if (lock) await ask();
+    return lock !== null;
+  });
+  if (isAsking) return;
+  onWait();
+  await locks.request(name, () => {});
+};
+
 /** Forgets the payment with this hash; a later one that another tab sent meanwhile stays. */
 export const removePassPayment = (deployment: PaymentTarget, accountId: string, hash: Hex): void => {
   if (parsePassPayment(readPassPayment(deployment, accountId))?.hash !== hash) return;

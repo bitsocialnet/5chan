@@ -98,6 +98,19 @@ const PurchaseNotice = ({ deployment, purchase, validUntil, onCheck, onForget }:
       </div>
     );
   }
+  if (purchase.status === 'unauthorized') {
+    return (
+      <div className={styles.notice} role='alert'>
+        <strong>{t('pass_buy_unauthorized', { error: purchase.error.message, interpolation: { escapeValue: false } })}</strong>
+        {transactionLink}
+        <div>
+          <button type='button' onClick={onCheck}>
+            {t('pass_buy_check_again')}
+          </button>
+        </div>
+      </div>
+    );
+  }
   const problem = purchase.status === 'failed' ? getPassPurchaseProblem(purchase.error) : undefined;
   return (
     <div className={styles.notice} role='alert'>
@@ -121,8 +134,8 @@ const PassPurchase = ({ deployment }: { deployment: PassDeployment }) => {
   const { t, i18n } = useTranslation();
   const { holder, passCode, isRenewable, pass, loadError, reload, purchase, buy, checkPayment, forgetPayment } = usePassPurchase(deployment);
   const [selectedPlanId, setSelectedPlanId] = useState(0);
-  // A payment that was sent can still be included, so another one would pay twice.
-  const isLocked = purchase.status === 'pending' || purchase.status === 'submitted';
+  // A payment that was sent can still be included, so another one would pay twice. One that is paid needs no other.
+  const isLocked = purchase.status === 'pending' || purchase.status === 'submitted' || purchase.status === 'unauthorized';
   const now = Math.floor(Date.now() / 1000);
   const isValid = pass?.expiresAt !== undefined && pass.expiresAt > now;
   const statusKey = isRenewable ? (isValid ? 'pass_buy_status_valid' : 'pass_buy_status_expired') : isValid ? 'pass_auth_device_pass' : undefined;

@@ -55,6 +55,9 @@ export const readPostingPass = async (account: unknown): Promise<PostingPass> =>
   return { isValid: expiresAt !== undefined && expiresAt > Math.floor(Date.now() / 1000), isLoginWallet };
 };
 
+const isSamePassCode = (a: PassCode | undefined, b: PassCode | undefined) => a !== undefined && a.token === b?.token && a.pin === b.pin;
+const isUnpaidPassCode = (accountId: string, passCode: PassCode) => isSamePassCode(parseStoredPassCode(readUnpaidPassCode(accountId)), passCode);
+
 /**
  * Authorize this device with a Token and PIN: keep them, and put their wallet on the account's posts with the
  * BSIP-22 proof that it agreed to be used by this device.
@@ -71,14 +74,22 @@ export const authorizePassCode = async (account: unknown, passCode: PassCode): P
   // Stored before the account is saved: a wallet without its Token and PIN would be a pass nobody can move or vote
   // with. A save that fails puts the previous ones back, so that votes and posts stay with the same wallet.
   const previousCode = getStoredPassCode(postingAccount.id);
+  const wasUnpaid = isUnpaidPassCode(postingAccount.id, passCode);
   storePassCode(postingAccount.id, passCode);
   try {
     await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: { ...postingAccount.author?.wallets, eth: passWallet } } } as never);
   } catch (error) {
-    if (previousCode) storePassCode(postingAccount.id, previousCode);
-    else removeStoredPassCode(postingAccount.id);
+    // Only what this call stored is undone: another tab can have authorized the device with other ones meanwhile.
+    // Nor is it undone when another tab saved the account with these and dropped the unpaid copy: that would remove
+    // the last copy of a Token and PIN that nobody has typed in.
+    const isStillOwn = isSamePassCode(getStoredPassCode(postingAccount.id), passCode) && (!wasUnpaid || isUnpaidPassCode(postingAccount.id, passCode));
+    if (isStillOwn && previousCode) storePassCode(postingAccount.id, previousCode);
+    else if (isStillOwn) removeStoredPassCode(postingAccount.id);
     throw error;
   }
+  // The device's own from here on, so a copy kept from before their payment would log it in again after a logout.
+  // Kept while another tab stored other ones meanwhile: it is then the only copy.
+  if (isSamePassCode(getStoredPassCode(postingAccount.id), passCode) && isUnpaidPassCode(postingAccount.id, passCode)) removeUnpaidPassCode(postingAccount.id);
 };
 
 const getPassCodeAddress = (passCode: PassCode) => privateKeyToAccount(getPassCodePrivateKey(passCode)).address;
@@ -95,14 +106,29 @@ export const preparePassCode = (accountId: string): `0x${string}` => {
   return getPassCodeAddress(passCode);
 };
 
+/**
+ * The wallet of the Token and PIN that this device made for a first payment and is not authorized with. A pass on it
+ * was paid for without this device learning of it. Undefined once the device has another Token and PIN of its own:
+ * its purchases are issued to those. Stored as the device's own they still count, since they are stored before the
+ * account is saved with them, and a page closed in between has not authorized it.
+ */
+export const getUnpaidPassHolder = (accountId: string): `0x${string}` | undefined => {
+  const unpaid = parseStoredPassCode(readUnpaidPassCode(accountId));
+  const stored = getStoredPassCode(accountId);
+  return unpaid && (!stored || isSamePassCode(stored, unpaid)) ? getPassCodeAddress(unpaid) : undefined;
+};
+
 /** Authorize this device with the Token and PIN whose wallet, `holder`, was just issued a pass. */
 export const authorizePaidPass = async (accountId: string, holder: `0x${string}`): Promise<void> => {
   // Read now: the payment can have taken minutes, and saving the account from before it would undo later edits.
   const account = accountsStore.getState().accounts[accountId] as PostingAccount | undefined;
   const unpaid = parseStoredPassCode(readUnpaidPassCode(accountId));
-  const passCode = [unpaid, getStoredPassCode(accountId)].find((code) => code && getPassCodeAddress(code) === holder);
-  if (passCode && account?.author?.wallets?.eth?.address !== holder) await authorizePassCode(account, passCode);
-  if (passCode && passCode === unpaid) removeUnpaidPassCode(accountId);
+  const stored = getStoredPassCode(accountId);
+  const passCode = [unpaid, stored].find((code) => code && getPassCodeAddress(code) === holder);
+  // An account that another tab saved with them is still not this device's until they are stored as its own.
+  if (passCode && (account?.author?.wallets?.eth?.address !== holder || !isSamePassCode(stored, passCode))) await authorizePassCode(account, passCode);
+  // A copy left beside the same ones stored: the unpaid ones are never dropped while they are the only copy.
+  else if (passCode && isUnpaidPassCode(accountId, passCode)) removeUnpaidPassCode(accountId);
   // The expiry from before the payment would hide the pass from post forms until it is read again.
   expiryReads.delete(holder);
 };
@@ -115,6 +141,11 @@ export const logOutOfPass = async (account: unknown): Promise<void> => {
   const postingAccount = account as PostingAccount;
   const builtInWallet = postingAccount.signer?.privateKey ? await getAccountEthWallet(account as Account) : undefined;
   const { eth: _loggedInWallet, ...otherWallets } = postingAccount.author?.wallets ?? {};
+  const loggedOut = getStoredPassCode(postingAccount.id);
   await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: builtInWallet ? { ...otherWallets, eth: builtInWallet } : otherWallets } } as never);
-  if (postingAccount.id) removeStoredPassCode(postingAccount.id);
+  if (!postingAccount.id || !loggedOut) return;
+  // Only the ones this logout was for: another tab can have authorized the device with other ones during the save.
+  if (isSamePassCode(getStoredPassCode(postingAccount.id), loggedOut)) removeStoredPassCode(postingAccount.id);
+  // A copy kept from before their payment would log the device in again.
+  if (isUnpaidPassCode(postingAccount.id, loggedOut)) removeUnpaidPassCode(postingAccount.id);
 };

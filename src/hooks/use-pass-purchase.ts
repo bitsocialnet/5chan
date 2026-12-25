@@ -1,9 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
-import { assertPassPaymentCanBeStored, parsePassPayment, readPassPayment, removePassPayment, storePassPayment, type PassCode, type PassPayment } from '../lib/pass-code';
-import { authorizePaidPass, preparePassCode } from '../lib/posting-pass';
+import {
+  assertPassPaymentCanBeStored,
+  parsePassPayment,
+  readPassPayment,
+  removePassPayment,
+  storePassPayment,
+  withPassPaymentLock,
+  type PassCode,
+  type PassPayment,
+} from '../lib/pass-code';
+import { authorizePaidPass, getUnpaidPassHolder, preparePassCode } from '../lib/posting-pass';
 import {
   confirmPassPurchase,
   getInjectedWallet,
@@ -13,6 +22,7 @@ import {
   PassPurchaseRevertedError,
   PassWalletMissingError,
   purchasePass,
+  readPassExpiry,
   readPassState,
   type PassDeployment,
   type PassPurchaseStep,
@@ -28,6 +38,8 @@ export type PassPurchaseStatus =
   | ({ status: 'submitted' } & PassPayment)
   /** Without a `hash` when the payment landed under one this device never saw. */
   | { status: 'purchased'; hash?: Hex }
+  /** Paid, and issued to `holder`, but this device could not be set up to post and vote with it. `payment` is its record, when this device sent it. */
+  | { status: 'unauthorized'; holder: Address; error: Error; hash?: Hex; payment?: PassPayment }
   | { status: 'no-wallet' }
   | { status: 'rejected' }
   | { status: 'failed'; error: Error };
@@ -45,13 +57,17 @@ export interface PassPurchaseState {
   reload: () => void;
   purchase: PassPurchaseStatus;
   buy: (planId: number) => Promise<void>;
-  /** Looks again for a submitted payment. */
+  /** Looks again for a submitted payment, or tries again to authorize the device with a pass that is paid. */
   checkPayment: () => Promise<void>;
   /** Gives up on a submitted payment that the buyer says will never be included, so that they can pay again unless their pass shows that it was. */
   forgetPayment: () => Promise<void>;
 }
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
+const asFailed = (error: unknown): PassPurchaseStatus => ({ status: 'failed', error: asError(error) });
+
+/** Whether `holder` holds a pass that has not run out. Throws when the contract cannot be read. */
+const holdsPass = async (deployment: PassDeployment, holder: Address): Promise<boolean> => ((await readPassExpiry(deployment, holder)) ?? 0) > Date.now() / 1000;
 
 interface PaymentRun {
   deployment: PassDeployment;
@@ -66,12 +82,9 @@ const settlePayment = async (
   confirmation: Promise<Hex | undefined>,
   sent: () => PassPayment | undefined,
 ): Promise<PassPurchaseStatus> => {
+  let hash: Hex | undefined;
   try {
-    const hash = await confirmation;
-    await authorizePaidPass(accountId, holder);
-    const payment = sent();
-    if (payment) removePassPayment(deployment, accountId, payment.hash);
-    return { status: 'purchased', hash };
+    hash = await confirmation;
   } catch (error) {
     const payment = sent();
     const isCancelled = error instanceof PassPurchaseCancelledError;
@@ -85,6 +98,17 @@ const settlePayment = async (
     console.error('Failed to purchase a 5chan Pass', error);
     return { status: 'failed', error: asError(error) };
   }
+  // The pass is issued from here on, so a device that cannot be set up for it is not a payment still to be confirmed.
+  // The payment's record stays until it is set up: that is what keeps another tab and a reload from paying again.
+  try {
+    await authorizePaidPass(accountId, holder);
+  } catch (error) {
+    console.error('Could not authorize this device with its 5chan Pass', error);
+    return { status: 'unauthorized', holder, error: asError(error), hash, payment: sent() };
+  }
+  const payment = sent();
+  if (payment) removePassPayment(deployment, accountId, payment.hash);
+  return { status: 'purchased', hash };
 };
 
 /** Ends a payment that its holder's pass shows to have landed; undefined when the pass does not. Throws when it cannot be read. */
@@ -106,7 +130,8 @@ const giveUpPayment = async (run: PaymentRun, payment: PassPayment): Promise<Pas
   }
 };
 
-const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment | undefined): Promise<PassPurchaseStatus> => {
+/** `onAnswer` is called once the wallet has sent the payment and it is recorded. */
+const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment | undefined, onAnswer: () => void): Promise<PassPurchaseStatus> => {
   const { deployment, accountId, onStatus } = run;
   if (givenUp) {
     try {
@@ -118,6 +143,14 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
       return { status: 'submitted', ...givenUp };
     }
   }
+  // A pass on the wallet of the unpaid Token and PIN is a payment that this device has no record of, so it is not
+  // paid for again. While the contract cannot say, nothing is paid either.
+  const unpaidHolder = getUnpaidPassHolder(accountId);
+  try {
+    if (unpaidHolder && (await holdsPass(deployment, unpaidHolder))) return await settlePayment(run, unpaidHolder, Promise.resolve(undefined), () => undefined);
+  } catch (error) {
+    return asFailed(error);
+  }
   if (!getInjectedWallet()) return { status: 'no-wallet' };
   let sentPayment: PassPayment | undefined;
   let holder: Address;
@@ -126,7 +159,7 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
     holder = preparePassCode(accountId);
     assertPassPaymentCanBeStored(deployment, accountId);
   } catch (error) {
-    return { status: 'failed', error: asError(error) };
+    return asFailed(error);
   }
   const confirmation = purchasePass({
     deployment,
@@ -137,9 +170,31 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
       sentPayment = payment;
       onStatus({ status: 'pending', step: 'mining', hash: payment.hash });
       storePassPayment(deployment, accountId, payment);
+      onAnswer();
     },
   });
   return settlePayment(run, holder, confirmation, () => sentPayment);
+};
+
+/**
+ * Pays for a pass, unless another tab is asking the wallet to pay for this account. Then it waits for the wallet's
+ * answer to that tab and pays nothing: the buyer sees what came of it, and asks again if it was nothing.
+ */
+const payOnce = async (run: PaymentRun, planId: number): Promise<PassPurchaseStatus> => {
+  let paid: Promise<PassPurchaseStatus> | undefined;
+  await withPassPaymentLock(
+    run.deployment,
+    run.accountId,
+    () =>
+      new Promise<void>((answered) => {
+        // Read under the lock: the tab that held it before can have sent a payment meanwhile.
+        const sent = parsePassPayment(readPassPayment(run.deployment, run.accountId));
+        if (sent && !sent.isGivenUp) return answered();
+        paid = payForPass(run, planId, sent, answered).catch(asFailed).finally(answered);
+      }),
+    () => run.onStatus({ status: 'pending', step: 'confirming' }),
+  );
+  return paid ?? { status: 'idle' };
 };
 
 /** Reads what the pass contract sells and what this account holds, and pays for a plan with the browser wallet. */
@@ -173,7 +228,9 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   // A payment sent before a reload, or by another tab, is still to be confirmed.
   const payment = useStoredPassPayment(deployment, account?.id);
-  const purchase: PassPurchaseStatus = payment && !payment.isGivenUp && progress.status !== 'pending' ? { status: 'submitted', ...payment } : progress;
+  // What this tab is doing, or found out about the device, says more than that record does.
+  const isSettling = progress.status === 'pending' || progress.status === 'unauthorized';
+  const purchase: PassPurchaseStatus = payment && !payment.isGivenUp && !isSettling ? { status: 'submitted', ...payment } : progress;
 
   // The status only blocks a second click once it has rendered, so a double click needs a lock of its own.
   const isPaying = useRef(false);
@@ -182,22 +239,51 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
     isPaying.current = true;
     setProgress(first);
     // Nothing may leave the lock taken, so what settling itself throws (storage that went away) ends the run too.
-    const result = await settle({ deployment, accountId: account.id, onStatus: setProgress }).catch((error): PassPurchaseStatus => ({
-      status: 'failed',
-      error: asError(error),
-    }));
+    const result = await settle({ deployment, accountId: account.id, onStatus: setProgress }).catch(asFailed);
     isPaying.current = false;
     setProgress(result);
     if (result.status === 'purchased') reload();
   };
 
-  const buy = async (planId: number) => {
-    const sent = parsePassPayment(readPassPayment(deployment, account?.id));
-    if (sent && !sent.isGivenUp) return;
-    await run((options) => payForPass(options, planId, sent), { status: 'pending', step: 'connecting' });
-  };
+  // The wallet of the unpaid Token and PIN. While the device has no others, a purchase is issued to it. Stored as
+  // the device's own they still count: they are stored before the account is saved with them, and taken back when
+  // that fails, which must not look like a new unpaid Token and PIN each time.
+  const unpaidAddress = unpaidPassCode && (getAccountVoteSigner(account, unpaidPassCode)?.address as Address | undefined);
+  const unpaidHolder = passCode && holder !== unpaidAddress ? undefined : unpaidAddress;
+
+  // A pass on that wallet is a payment this device has no record of: the page was reloaded while the wallet was
+  // asking, the wallet sent it without saying so, or the device could not be authorized when it was confirmed. It is
+  // settled like a payment that a check finds to have landed.
+  const settleUnrecordedPayment = useEffectEvent((paidHolder: Address) => {
+    // One that is still to be confirmed is settled by its own check. A device that could not be authorized waits for
+    // the buyer to try again: what other tabs store must not start one attempt after another.
+    if ((payment && !payment.isGivenUp) || purchase.status === 'unauthorized') return;
+    // The record of one that was given up on is this payment's, and goes with it.
+    const givenUp = payment?.holder === paidHolder ? payment : undefined;
+    void run((options) => settlePayment(options, paidHolder, Promise.resolve(undefined), () => givenUp), { status: 'pending', step: 'mining' });
+  });
+  useEffect(() => {
+    if (!deployment || !unpaidHolder) return;
+    let cancelled = false;
+    holdsPass(deployment, unpaidHolder).then(
+      (isPaid) => !cancelled && isPaid && settleUnrecordedPayment(unpaidHolder),
+      // Not known this time, so nothing changes. The next load asks again, and so does the next purchase.
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [deployment, unpaidHolder, reloadCount]);
+
+  const buy = (planId: number) => run((options) => payOnce(options, planId), { status: 'pending', step: 'connecting' });
 
   const checkPayment = async () => {
+    if (purchase.status === 'unauthorized') {
+      // Its own record goes once the device is authorized, not the one of a payment that another tab sent since.
+      const { holder: paidHolder, hash, payment: recorded } = purchase;
+      await run((options) => settlePayment(options, paidHolder, Promise.resolve(hash), () => recorded), { status: 'pending', step: 'mining', hash });
+      return;
+    }
     if (!deployment || purchase.status !== 'submitted') return;
     const { status: _status, ...sentPayment } = purchase;
     await run((options) => settlePayment(options, sentPayment.holder, confirmPassPurchase({ deployment, ...sentPayment }), () => sentPayment), {
@@ -214,11 +300,15 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   };
 
   // Before a payment, or once it is known not to have happened, they hold nothing and there is nothing to save.
-  const mayHavePaid = purchase.status === 'pending' || purchase.status === 'submitted' || purchase.status === 'purchased';
+  const mayHavePaid = purchase.status === 'pending' || purchase.status === 'submitted' || purchase.status === 'purchased' || purchase.status === 'unauthorized';
+
+  // Shown before the ones the device is logged in with: nothing else shows them until it is authorized with them.
+  const isIssuedToUnpaid = (purchase.status === 'unauthorized' || purchase.status === 'submitted') && purchase.holder === unpaidAddress;
+  const paidPassCode = isIssuedToUnpaid ? unpaidPassCode : undefined;
 
   return {
     holder,
-    passCode: passCode ?? (mayHavePaid ? unpaidPassCode : undefined),
+    passCode: paidPassCode ?? passCode ?? (mayHavePaid ? unpaidPassCode : undefined),
     isRenewable: passCode !== undefined,
     pass: current?.pass,
     loadError: current?.error,

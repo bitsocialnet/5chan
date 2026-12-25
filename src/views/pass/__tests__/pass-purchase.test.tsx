@@ -172,6 +172,23 @@ describe('PassPurchase', () => {
     expect(forgetPayment).toHaveBeenCalled();
   });
 
+  it('says that a confirmed payment could not authorize the device, with the Token and PIN and a way to try again', async () => {
+    const passCode = { token: '0123456789ABCDEFGHJK', pin: '482913' };
+    await render(loadedState({ passCode, purchase: { status: 'unauthorized', holder: HOLDER, hash: HASH, error: new Error('IndexedDB is busy') } }));
+    const alert = container.querySelector('[role="alert"]')!;
+    expect(alert.textContent).toContain(strings.pass_buy_unauthorized.replace('{{error}}', 'IndexedDB is busy'));
+    // Neither unconfirmed nor failed: it was paid, and paying again would not help.
+    expect(alert.textContent).not.toContain(strings.pass_buy_unconfirmed);
+    expect(alert.textContent).not.toContain('The payment failed');
+    expect(alert.querySelector<HTMLAnchorElement>('a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);
+    expect(container.textContent).toContain(passCode.token);
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    const buttons = alert.querySelectorAll<HTMLButtonElement>('button');
+    expect(buttons).toHaveLength(1);
+    await act(async () => buttons[0].click());
+    expect(checkPayment).toHaveBeenCalled();
+  });
+
   it('offers a reload when the prices cannot be read', async () => {
     await render(loadedState({ pass: undefined, loadError: new Error('rpc down') }));
     expect(container.querySelector('form')).toBeNull();
