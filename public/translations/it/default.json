@@ -632,6 +632,7 @@
   "remove_local_copy": "Rimuovi copia locale",
   "post_cancel_save_failed": "Impossibile salvare l’annullamento su questo dispositivo. Se salvi di nuovo la bozza, il post non verrà reinviato.",
   "try_saving_again": "Riprova a salvare",
+  "change_address_confirm": "Cambiare l’indirizzo da {{oldAddress}} a {{newAddress}} nasconde tutti i post fatti con {{oldAddress}}. I post non vengono eliminati e riappaiono se torni al vecchio indirizzo. Chi apre {{oldAddress}} avrà bisogno del nuovo indirizzo.\n\nCambiare l’indirizzo?",
   "pass_buy_heading": "Acquista un 5chan Pass",
   "pass_buy_testnet": "Questa è una versione di test su {{network}}. Paga solo con ETH di test.",
   "pass_buy_status_valid": "Questo dispositivo ha un 5chan Pass valido fino al {{date}}. Un nuovo acquisto lo estende.",

@@ -632,6 +632,7 @@
   "remove_local_copy": "Odstranit místní kopii",
   "post_cancel_save_failed": "Zrušení se nepodařilo uložit do tohoto zařízení. Když koncept znovu uložíš, příspěvek se znovu neodešle.",
   "try_saving_again": "Zkusit uložit znovu",
+  "change_address_confirm": "Změna adresy z {{oldAddress}} na {{newAddress}} skryje všechny příspěvky vytvořené pod {{oldAddress}}. Příspěvky se nesmažou a po návratu k původní adrese se znovu zobrazí. Lidé, kteří otevírají {{oldAddress}}, budou potřebovat novou adresu.\n\nZměnit adresu?",
   "pass_buy_heading": "Koupit 5chan Pass",
   "pass_buy_testnet": "Toto je testovací nasazení na síti {{network}}. Plaťte pouze testovacím ETH.",
   "pass_buy_status_valid": "Toto zařízení má 5chan Pass platný do {{date}}. Dalším nákupem jej prodloužíte.",

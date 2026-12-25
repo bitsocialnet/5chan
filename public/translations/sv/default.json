@@ -632,6 +632,7 @@
   "remove_local_copy": "Ta bort lokal kopia",
   "post_cancel_save_failed": "Det gick inte att spara lokalt att du avbröt publiceringen. Om du sparar utkastet igen skickas inte inlägget på nytt.",
   "try_saving_again": "Försök spara igen",
+  "change_address_confirm": "Om du ändrar adressen från {{oldAddress}} till {{newAddress}} döljs alla inlägg som har skrivits under {{oldAddress}}. Inläggen raderas inte och visas igen om du byter tillbaka. De som öppnar {{oldAddress}} behöver den nya adressen.\n\nVill du ändra adressen?",
   "pass_buy_heading": "Köp ett 5chan Pass",
   "pass_buy_testnet": "Det här är en testdriftsättning på {{network}}. Betala endast med test-ETH.",
   "pass_buy_status_valid": "Den här enheten har ett 5chan Pass som är giltigt till {{date}}. Ett nytt köp förlänger det.",

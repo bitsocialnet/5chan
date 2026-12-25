@@ -632,6 +632,7 @@
   "remove_local_copy": "로컬 사본 삭제",
   "post_cancel_save_failed": "취소 내역을 이 기기에 저장하지 못했습니다. 초안을 다시 저장해도 게시물이 다시 전송되지 않습니다.",
   "try_saving_again": "저장 재시도",
+  "change_address_confirm": "주소를 {{oldAddress}}에서 {{newAddress}}(으)로 변경하면 {{oldAddress}}(으)로 작성된 게시물이 모두 숨겨집니다. 게시물은 삭제되지 않으며, 이전 주소로 되돌리면 다시 표시됩니다. {{oldAddress}}을(를) 여는 사람들은 새 주소가 필요합니다.\n\n주소를 변경할까요?",
   "pass_buy_heading": "5chan Pass 구매",
   "pass_buy_testnet": "{{network}}의 테스트 배포입니다. 테스트 ETH로만 결제하세요.",
   "pass_buy_status_valid": "이 기기에는 {{date}}까지 유효한 5chan Pass가 있습니다. 다시 구매하면 기간이 연장됩니다.",

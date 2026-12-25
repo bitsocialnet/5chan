@@ -632,6 +632,7 @@
   "remove_local_copy": "Hiq kopjen lokale",
   "post_cancel_save_failed": "Anulimi nuk u ruajt dot në këtë pajisje. Nëse e ruan sërish draftin, postimi nuk do të dërgohet përsëri.",
   "try_saving_again": "Provo ta ruash sërish",
+  "change_address_confirm": "Ndryshimi i adresës nga {{oldAddress}} në {{newAddress}} i bën të padukshme të gjitha postimet e bëra me {{oldAddress}}. Postimet mbeten të ruajtura dhe shfaqen përsëri nëse ktheheni te adresa e vjetër. Kush hap {{oldAddress}} do të ketë nevojë për adresën e re.\n\nTë ndryshohet adresa?",
   "pass_buy_heading": "Blini një 5chan Pass",
   "pass_buy_testnet": "Ky është një version testimi në {{network}}. Paguani vetëm me ETH testimi.",
   "pass_buy_status_valid": "Kjo pajisje ka një 5chan Pass të vlefshëm deri më {{date}}. Blerja përsëri e zgjat atë.",

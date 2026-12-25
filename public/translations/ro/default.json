@@ -632,6 +632,7 @@
   "remove_local_copy": "Șterge copia locală",
   "post_cancel_save_failed": "Anularea nu a putut fi salvată local. Dacă salvezi din nou schița, postarea nu va fi retrimisă.",
   "try_saving_again": "Încearcă din nou să salvezi",
+  "change_address_confirm": "Schimbarea adresei din {{oldAddress}} în {{newAddress}} ascunde toate postările făcute sub {{oldAddress}}. Postările nu sunt șterse și reapar dacă reveniți la vechea adresă. Cei care deschid {{oldAddress}} vor avea nevoie de noua adresă.\n\nSchimbați adresa?",
   "pass_buy_heading": "Cumpără un 5chan Pass",
   "pass_buy_testnet": "Aceasta este o implementare de test pe {{network}}. Plătește doar cu ETH de test.",
   "pass_buy_status_valid": "Acest dispozitiv are un 5chan Pass valabil până la {{date}}. O nouă cumpărare îl prelungește.",

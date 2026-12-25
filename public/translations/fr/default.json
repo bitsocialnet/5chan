@@ -632,6 +632,7 @@
   "remove_local_copy": "Supprimer la copie locale",
   "post_cancel_save_failed": "Impossible d’enregistrer l’annulation sur cet appareil. Si tu enregistres à nouveau le brouillon, le post ne sera pas renvoyé.",
   "try_saving_again": "Réessayer d’enregistrer",
+  "change_address_confirm": "Changer l’adresse de {{oldAddress}} en {{newAddress}} masque toutes les publications faites sous {{oldAddress}}. Elles ne sont pas supprimées et réapparaissent si vous revenez à l’ancienne adresse. Les personnes qui ouvrent {{oldAddress}} auront besoin de la nouvelle adresse.\n\nChanger l’adresse ?",
   "pass_buy_heading": "Acheter un 5chan Pass",
   "pass_buy_testnet": "Ceci est un déploiement de test sur {{network}}. Payez uniquement avec de l'ETH de test.",
   "pass_buy_status_valid": "Cet appareil dispose d'un 5chan Pass valable jusqu'au {{date}}. Un nouvel achat le prolonge.",

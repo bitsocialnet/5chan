@@ -632,6 +632,7 @@
   "remove_local_copy": "Helyi másolat eltávolítása",
   "post_cancel_save_failed": "Nem sikerült helyben menteni a küldés megszakítását. Ha újra mented a piszkozatot, a posztot nem küldjük el újra.",
   "try_saving_again": "Mentés újrapróbálása",
+  "change_address_confirm": "Ha a címet erről: {{oldAddress}} erre módosítod: {{newAddress}}, minden olyan bejegyzés rejtetté válik, amely a régi cím alatt született. A bejegyzések nem törlődnek, és újra megjelennek, ha visszaváltasz. Akik a régi címet ({{oldAddress}}) nyitják meg, azoknak az új címre lesz szükségük.\n\nMódosítod a címet?",
   "pass_buy_heading": "5chan Pass vásárlása",
   "pass_buy_testnet": "Ez egy tesztverzió a(z) {{network}} hálózaton. Csak teszt ETH-val fizess.",
   "pass_buy_status_valid": "Ezen az eszközön van egy 5chan Pass, amely eddig érvényes: {{date}}. Az újbóli vásárlás meghosszabbítja.",

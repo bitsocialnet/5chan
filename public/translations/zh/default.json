@@ -632,6 +632,7 @@
   "remove_local_copy": "移除本地副本",
   "post_cancel_save_failed": "无法在本地保存取消发帖的记录。再次保存草稿不会重新发送帖子。",
   "try_saving_again": "重试保存",
+  "change_address_confirm": "将地址从 {{oldAddress}} 更改为 {{newAddress}} 会隐藏以 {{oldAddress}} 发布的所有帖子。帖子不会被删除，改回旧地址后会重新显示。打开 {{oldAddress}} 的人需要使用新地址。\n\n要更改地址吗？",
   "pass_buy_heading": "购买 5chan Pass",
   "pass_buy_testnet": "这是 {{network}} 上的测试部署。请仅使用测试 ETH 支付。",
   "pass_buy_status_valid": "此设备拥有有效期至 {{date}} 的 5chan Pass。再次购买可延长有效期。",

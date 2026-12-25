@@ -632,6 +632,7 @@
   "remove_local_copy": "Alisin ang lokal na kopya",
   "post_cancel_save_failed": "Hindi na-save sa device na ito ang pagkansela. Hindi muling ipapadala ang post kapag na-save ulit ang draft.",
   "try_saving_again": "Subukang i-save muli",
+  "change_address_confirm": "Kapag pinalitan ang address mula {{oldAddress}} tungong {{newAddress}}, maitatago ang lahat ng post na ginawa sa ilalim ng {{oldAddress}}. Hindi mabubura ang mga post, at lilitaw ulit ang mga ito kapag ibinalik ang dating address. Kakailanganin ng mga nagbubukas ng {{oldAddress}} ang bagong address.\n\nPalitan ang address?",
   "pass_buy_heading": "Bumili ng 5chan Pass",
   "pass_buy_testnet": "Isa itong test deployment sa {{network}}. Test ETH lang ang ibayad.",
   "pass_buy_status_valid": "May 5chan Pass ang device na ito na valid hanggang {{date}}. Mae-extend ito kapag bumili ulit.",

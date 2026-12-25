@@ -632,6 +632,7 @@
   "remove_local_copy": "Fjern lokal kopi",
   "post_cancel_save_failed": "Kunne ikke lagre lokalt at du avbrøt publiseringen. Hvis du lagrer utkastet på nytt, blir ikke innlegget sendt på nytt.",
   "try_saving_again": "Prøv å lagre på nytt",
+  "change_address_confirm": "Hvis du endrer adressen fra {{oldAddress}} til {{newAddress}}, skjules alle innlegg skrevet under {{oldAddress}}. Innleggene slettes ikke og vises igjen hvis du bytter tilbake. Folk som åpner {{oldAddress}}, trenger den nye adressen.\n\nVil du endre adressen?",
   "pass_buy_heading": "Kjøp et 5chan Pass",
   "pass_buy_testnet": "Dette er en testutrulling på {{network}}. Betal kun med test-ETH.",
   "pass_buy_status_valid": "Denne enheten har et 5chan Pass som er gyldig til {{date}}. Et nytt kjøp forlenger det.",

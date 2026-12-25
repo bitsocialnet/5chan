@@ -632,6 +632,7 @@
   "remove_local_copy": "Hapus salinan lokal",
   "post_cancel_save_failed": "Pembatalan tidak dapat disimpan di perangkat ini. Menyimpan ulang draf tidak akan mengirim ulang postingan.",
   "try_saving_again": "Coba simpan lagi",
+  "change_address_confirm": "Mengubah alamat dari {{oldAddress}} ke {{newAddress}} akan menyembunyikan semua postingan yang dibuat dengan {{oldAddress}}. Postingan itu tidak dihapus dan akan muncul lagi jika Anda kembali ke alamat lama. Orang yang membuka {{oldAddress}} akan memerlukan alamat baru.\n\nUbah alamat?",
   "pass_buy_heading": "Beli 5chan Pass",
   "pass_buy_testnet": "Ini adalah deployment uji coba di {{network}}. Bayar hanya dengan ETH uji coba.",
   "pass_buy_status_valid": "Perangkat ini memiliki 5chan Pass yang berlaku hingga {{date}}. Membeli lagi akan memperpanjangnya.",

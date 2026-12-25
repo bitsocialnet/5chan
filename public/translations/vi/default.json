@@ -632,6 +632,7 @@
   "remove_local_copy": "Xóa bản sao trên thiết bị",
   "post_cancel_save_failed": "Không thể lưu thông tin hủy gửi trên thiết bị này. Khi bạn lưu lại bản nháp, bài viết sẽ không được gửi lại.",
   "try_saving_again": "Thử lưu lại",
+  "change_address_confirm": "Đổi địa chỉ từ {{oldAddress}} sang {{newAddress}} sẽ ẩn mọi bài viết được đăng dưới {{oldAddress}}. Các bài viết không bị xóa và sẽ hiện lại nếu bạn đổi về địa chỉ cũ. Những người mở {{oldAddress}} sẽ cần địa chỉ mới.\n\nĐổi địa chỉ?",
   "pass_buy_heading": "Mua 5chan Pass",
   "pass_buy_testnet": "Đây là bản triển khai thử nghiệm trên {{network}}. Chỉ thanh toán bằng ETH thử nghiệm.",
   "pass_buy_status_valid": "Thiết bị này có 5chan Pass có hiệu lực đến {{date}}. Mua lại sẽ gia hạn.",

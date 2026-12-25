@@ -632,6 +632,7 @@
   "remove_local_copy": "Yerel kopyayı kaldır",
   "post_cancel_save_failed": "İptal işlemi bu cihaza kaydedilemedi. Taslağı tekrar kaydettiğinde gönderi yeniden gönderilmez.",
   "try_saving_again": "Yeniden kaydetmeyi dene",
+  "change_address_confirm": "Adresi {{oldAddress}} yerine {{newAddress}} yapmak, {{oldAddress}} adıyla yazılan tüm gönderileri gizler. Gönderiler silinmez ve eski adrese dönerseniz yeniden görünür. {{oldAddress}} adresini açanların yeni adrese ihtiyacı olacak.\n\nAdres değiştirilsin mi?",
   "pass_buy_heading": "5chan Pass satın alın",
   "pass_buy_testnet": "Bu, {{network}} üzerinde bir test dağıtımıdır. Yalnızca test ETH ile ödeyin.",
   "pass_buy_status_valid": "Bu cihazın {{date}} tarihine kadar geçerli bir 5chan Pass'i var. Yeniden satın almak süresini uzatır.",

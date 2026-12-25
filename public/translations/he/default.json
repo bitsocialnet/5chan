@@ -632,6 +632,7 @@
   "remove_local_copy": "הסרת העותק המקומי",
   "post_cancel_save_failed": "לא ניתן היה לשמור את הביטול במכשיר הזה. שמירה חוזרת של הטיוטה לא תשלח את הפוסט שוב.",
   "try_saving_again": "נסה לשמור שוב",
+  "change_address_confirm": "שינוי הכתובת מ־{{oldAddress}} ל־{{newAddress}} מסתיר את כל הפוסטים שנכתבו תחת {{oldAddress}}. הפוסטים לא נמחקים, והם יופיעו שוב אם תחזרו לכתובת הקודמת. מי שפותח את {{oldAddress}} יצטרך את הכתובת החדשה.\n\nלשנות את הכתובת?",
   "pass_buy_heading": "רכישת 5chan Pass",
   "pass_buy_testnet": "זוהי פריסת בדיקה ברשת {{network}}. שלם רק ב-ETH לבדיקות.",
   "pass_buy_status_valid": "למכשיר זה יש 5chan Pass בתוקף עד {{date}}. רכישה נוספת מאריכה אותו.",
