@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "Tidak. 5chan Pass adalah NFT yang disimpan di wallet milik Token dan PIN Anda, sehingga tidak bergantung pada alamat IP tetap. Menggunakan VPN atau proxy, atau berganti jaringan, tidak memengaruhi keabsahannya.",
   "pass_answer_vip_launched": "<vip>/vip/</vip> adalah board untuk pemegang 5chan Pass. Seperti di board mana pun, pemiliknya menentukan apakah memposting di sana dibatasi untuk pemegang pass, dan dapat mengubahnya.",
   "pass_answer_challenge_launched": "Di board yang pemiliknya mengaktifkan challenge 5chan Pass, pemegang pass tidak perlu mengetik verifikasi CAPTCHA atau challenge serupa sebelum memposting. Ini mirip secara konsep dengan cara 4chan Pass mengurangi hambatan saat memposting, kecuali laporan 5chan belum tersedia.",
-  "pass_buy_unauthorized": "Pembayaran dikonfirmasi, tetapi perangkat ini tidak dapat diotorisasi: {{error}}"
+  "pass_buy_unauthorized": "Pembayaran dikonfirmasi, tetapi perangkat ini tidak dapat diotorisasi: {{error}}",
+  "pass_buy_paid_earlier": "Pembayaran sebelumnya untuk 5chan Pass telah dikonfirmasi. Tidak ada yang dibayar sekarang."
 }

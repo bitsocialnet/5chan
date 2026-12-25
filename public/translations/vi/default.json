@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "Không. 5chan Pass là một NFT nằm trong ví gắn với Token và PIN của bạn, nên không phụ thuộc vào một địa chỉ IP cố định. Việc dùng VPN hoặc proxy, hay thay đổi mạng, không ảnh hưởng đến hiệu lực của pass.",
   "pass_answer_vip_launched": "<vip>/vip/</vip> là board dành cho người giữ 5chan Pass. Như trên mọi board, chủ sở hữu quyết định việc đăng bài ở đó có bị giới hạn cho người giữ pass hay không và có thể thay đổi điều đó.",
   "pass_answer_challenge_launched": "Trên các board mà chủ sở hữu bật challenge 5chan Pass, người giữ pass không phải nhập CAPTCHA verification hoặc challenge tương tự trước khi đăng bài. Về tinh thần, điều này giống với cách 4chan Pass giảm bớt trở ngại khi đăng bài, ngoại trừ việc reports của 5chan vẫn chưa có sẵn.",
-  "pass_buy_unauthorized": "Đã xác nhận thanh toán, nhưng không thể ủy quyền thiết bị này: {{error}}"
+  "pass_buy_unauthorized": "Đã xác nhận thanh toán, nhưng không thể ủy quyền thiết bị này: {{error}}",
+  "pass_buy_paid_earlier": "Một khoản thanh toán trước đó cho 5chan Pass đã được xác nhận. Lần này chưa có khoản nào được thanh toán."
 }

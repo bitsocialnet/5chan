@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "Hayır. 5chan Pass, Token ve PIN'inize ait cüzdanda duran bir NFT'dir, bu yüzden sabit bir IP adresine bağlı değildir. VPN veya proxy kullanmak ya da ağ değiştirmek geçerliliğini etkilemez.",
   "pass_answer_vip_launched": "<vip>/vip/</vip>, 5chan Pass sahipleri için bir board'dur. Her board'da olduğu gibi, orada paylaşım yapmanın pass sahipleriyle sınırlı olup olmadığına sahibi karar verir ve bunu değiştirebilir.",
   "pass_answer_challenge_launched": "Sahiplerinin 5chan Pass challenge'ını etkinleştirdiği board'larda, pass sahiplerinin gönderi paylaşmadan önce CAPTCHA verification veya benzer bir challenge yazması gerekmez. Bu, 4chan Pass'in gönderi paylaşma sürtünmesini azaltmasına ruhen benzer, ancak 5chan reports henüz mevcut değildir.",
-  "pass_buy_unauthorized": "Ödeme onaylandı, ancak bu cihaz yetkilendirilemedi: {{error}}"
+  "pass_buy_unauthorized": "Ödeme onaylandı, ancak bu cihaz yetkilendirilemedi: {{error}}",
+  "pass_buy_paid_earlier": "5chan Pass için önceki bir ödeme onaylandı. Şimdi hiçbir ödeme yapılmadı."
 }

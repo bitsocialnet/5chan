@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "Nem. Az 5chan Pass egy NFT, amelyet a Tokenedhez és a PIN-edhez tartozó tárca őriz, ezért nem függ fix IP-címtől. A VPN vagy proxy használata, illetve a hálózatváltás nem befolyásolja az érvényességét.",
   "pass_answer_vip_launched": "A <vip>/vip/</vip> a 5chan Pass birtokosainak szánt board. Mint minden boardon, itt is a tulajdonos dönti el, hogy a posztolás a pass birtokosaira van-e korlátozva, és ezen változtathat.",
   "pass_answer_challenge_launched": "Azokon a boardokon, amelyek tulajdonosai bekapcsolják az 5chan Pass challenge-et, a pass birtokosainak posztolás előtt nem kell CAPTCHA-ellenőrzést vagy hasonló challenge-et begépelniük. Ez szellemiségében hasonló ahhoz, ahogyan a 4chan Pass csökkenti a posztolás súrlódását, azzal a különbséggel, hogy az 5chan-jelentések még nem érhetők el.",
-  "pass_buy_unauthorized": "A fizetés megerősítve, de ezt az eszközt nem sikerült hitelesíteni: {{error}}"
+  "pass_buy_unauthorized": "A fizetés megerősítve, de ezt az eszközt nem sikerült hitelesíteni: {{error}}",
+  "pass_buy_paid_earlier": "Egy korábbi fizetés megerősítve ehhez: 5chan Pass. Most nem történt fizetés."
 }

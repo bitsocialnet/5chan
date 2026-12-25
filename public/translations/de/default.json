@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "Nein. 5chan Pass ist ein NFT in der Wallet, die zu deinem Token und deiner PIN gehört, und hängt daher nicht von einer festen IP-Adresse ab. Die Nutzung von VPN oder Proxys oder ein Netzwerkwechsel hat keinen Einfluss darauf, ob er gültig ist.",
   "pass_answer_vip_launched": "<vip>/vip/</vip> ist ein Board für Inhaber von 5chan Pass. Wie auf jedem Board entscheidet der Eigentümer, ob das Posten dort auf Pass-Inhaber beschränkt ist, und kann das ändern.",
   "pass_answer_challenge_launched": "Auf Boards, deren Eigentümer die 5chan Pass-Challenge aktivieren, müssen Pass-Inhaber vor dem Posten keine CAPTCHA-Verifizierung oder ähnliche Herausforderung eintippen. Das ist vom Grundgedanken her ähnlich dazu, wie 4chan Pass die Reibung beim Posten verringert, außer dass 5chan-Meldungen noch nicht verfügbar sind.",
-  "pass_buy_unauthorized": "Zahlung bestätigt, aber dieses Gerät konnte nicht autorisiert werden: {{error}}"
+  "pass_buy_unauthorized": "Zahlung bestätigt, aber dieses Gerät konnte nicht autorisiert werden: {{error}}",
+  "pass_buy_paid_earlier": "Eine frühere Zahlung für 5chan Pass wurde bestätigt. Jetzt wurde nichts bezahlt."
 }

@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "Hindi. Ang 5chan Pass ay isang NFT na hawak ng wallet na katumbas ng iyong Token at PIN, kaya hindi ito nakadepende sa isang fixed na IP address. Hindi naaapektuhan ng paggamit ng VPN o proxy, o ng pagpapalit ng network, ang bisa nito.",
   "pass_answer_vip_launched": "Ang <vip>/vip/</vip> ay isang board para sa mga may hawak ng 5chan Pass. Tulad sa anumang board, ang may-ari nito ang nagpapasya kung limitado sa mga may hawak ng pass ang pagpo-post doon, at maaari niya itong baguhin.",
   "pass_answer_challenge_launched": "Sa mga board na ang may-ari ay nag-enable ng 5chan Pass challenge, hindi na kailangang mag-type ng CAPTCHA verification o katulad na challenge ang mga pass holder bago mag-post. Katulad ito sa diwa ng paraan kung paano binabawasan ng 4chan Pass ang hirap sa pag-post, maliban na hindi pa available ang mga report sa 5chan.",
-  "pass_buy_unauthorized": "Nakumpirma ang bayad, pero hindi ma-awtorisa ang device na ito: {{error}}"
+  "pass_buy_unauthorized": "Nakumpirma ang bayad, pero hindi ma-awtorisa ang device na ito: {{error}}",
+  "pass_buy_paid_earlier": "Nakumpirma ang naunang bayad para sa 5chan Pass. Walang nabayaran ngayon."
 }

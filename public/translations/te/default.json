@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "లేదు. 5chan Pass అనేది మీ Token మరియు PIN కు చెందిన wallet లో ఉండే NFT, కాబట్టి అది స్థిరమైన IP address పై ఆధారపడదు. VPN లేదా proxy వాడటం, లేదా నెట్‌వర్క్ మారడం దాని చెల్లుబాటును ప్రభావితం చేయదు.",
   "pass_answer_vip_launched": "<vip>/vip/</vip> అనేది 5chan Pass holder‌ల కోసం ఉద్దేశించిన board. ఏ board లోనైనా ఉన్నట్లే, అక్కడ పోస్ట్ చేయడం pass holder‌లకే పరిమితమా కాదా అనేది దాని యజమాని నిర్ణయిస్తారు, దాన్ని మార్చగలరు కూడా.",
   "pass_answer_challenge_launched": "యజమానులు 5chan Pass challenge ను ప్రారంభించిన బోర్డులపై, pass holders పోస్ట్ చేయడానికి ముందు CAPTCHA verification లేదా ఇలాంటి challenge ను టైప్ చేయాల్సిన అవసరం లేదు. ఇది భావపరంగా 4chan Pass పోస్టింగ్‌లోని ఇబ్బందిని తగ్గించే విధానానికి సమానంగా ఉంటుంది, అయితే 5chan reports ఇంకా అందుబాటులో లేవు.",
-  "pass_buy_unauthorized": "చెల్లింపు నిర్ధారించబడింది, కానీ ఈ పరికరాన్ని అధీకృతం చేయడం సాధ్యపడలేదు: {{error}}"
+  "pass_buy_unauthorized": "చెల్లింపు నిర్ధారించబడింది, కానీ ఈ పరికరాన్ని అధీకృతం చేయడం సాధ్యపడలేదు: {{error}}",
+  "pass_buy_paid_earlier": "5chan Pass కోసం మునుపటి చెల్లింపు నిర్ధారించబడింది. ఇప్పుడు ఏమీ చెల్లించబడలేదు."
 }

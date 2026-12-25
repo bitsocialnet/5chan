@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "नहीं। 5chan Pass एक NFT है जो आपके Token और PIN से जुड़े wallet में रहता है, इसलिए यह किसी स्थिर IP address पर निर्भर नहीं करता। VPN या proxy का उपयोग करने, या नेटवर्क बदलने से इसकी वैधता पर कोई असर नहीं पड़ता।",
   "pass_answer_vip_launched": "<vip>/vip/</vip> 5chan Pass holders के लिए बना बोर्ड है। किसी भी बोर्ड की तरह, वहां पोस्ट करना pass holders तक सीमित है या नहीं, यह उसका मालिक तय करता है और वह इसे बदल सकता है।",
   "pass_answer_challenge_launched": "जिन बोर्ड्स के मालिक 5chan Pass challenge चालू करते हैं, वहां pass holders को पोस्ट करने से पहले CAPTCHA verification या इसी तरह का challenge टाइप नहीं करना पड़ता। भावना के स्तर पर यह वैसा ही है जैसे 4chan Pass पोस्ट करने की रुकावट कम करता है, बस 5chan reports अभी उपलब्ध नहीं हैं।",
-  "pass_buy_unauthorized": "भुगतान की पुष्टि हो गई, लेकिन इस डिवाइस को अधिकृत नहीं किया जा सका: {{error}}"
+  "pass_buy_unauthorized": "भुगतान की पुष्टि हो गई, लेकिन इस डिवाइस को अधिकृत नहीं किया जा सका: {{error}}",
+  "pass_buy_paid_earlier": "5chan Pass के लिए एक पिछले भुगतान की पुष्टि हो गई। अभी कोई भुगतान नहीं हुआ।"
 }

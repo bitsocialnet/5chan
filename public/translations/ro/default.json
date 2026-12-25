@@ -679,5 +679,6 @@
   "pass_answer_vpn_launched": "Nu. 5chan Pass este un NFT păstrat în portofelul asociat Tokenului și PIN-ului tău, așa că nu depinde de o adresă IP fixă. Folosirea unui VPN sau a unui proxy ori schimbarea rețelei nu îi afectează valabilitatea.",
   "pass_answer_vip_launched": "<vip>/vip/</vip> este un board destinat deținătorilor de 5chan Pass. Ca pe orice board, proprietarul decide dacă postarea acolo este limitată la deținătorii de pass și poate schimba acest lucru.",
   "pass_answer_challenge_launched": "Pe boardurile ai căror proprietari activează challenge-ul 5chan Pass, deținătorii pass-ului nu trebuie să tasteze o verificare CAPTCHA sau o provocare similară înainte de a posta. Acest lucru este similar ca idee cu modul în care 4chan Pass reduce fricțiunea la postare, cu excepția faptului că rapoartele 5chan nu sunt încă disponibile.",
-  "pass_buy_unauthorized": "Plată confirmată, dar acest dispozitiv nu a putut fi autorizat: {{error}}"
+  "pass_buy_unauthorized": "Plată confirmată, dar acest dispozitiv nu a putut fi autorizat: {{error}}",
+  "pass_buy_paid_earlier": "O plată anterioară pentru 5chan Pass a fost confirmată. Acum nu s-a plătit nimic."
 }
