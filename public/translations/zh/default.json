@@ -678,5 +678,6 @@
   "pass_answer_nft_launched": "5chan Pass 在底层是一个 NFT，由开源的 <mintPass>MintPass</mintPass> 合约提供支持。每个 pass 都有自己的到期日：每次购买会根据方案增加 1 年或 3 年，在到期前再次购买会累加到剩余时间上，最多可提前续到 10 年后。过期的 pass 在续期之前不再有效。pass 不可转让。",
   "pass_answer_vpn_launched": "不会。5chan Pass 是一个 NFT，由与你的 Token 和 PIN 对应的钱包持有，因此不依赖固定的 IP 地址。使用 VPN 或代理，或更换网络，都不会影响它的有效性。",
   "pass_answer_vip_launched": "<vip>/vip/</vip> 是面向 5chan Pass 持有者的版面。与任何版面一样，是否只允许 pass 持有者发帖由其所有者决定，并且可以更改。",
-  "pass_answer_challenge_launched": "在所有者启用了 5chan Pass challenge 的 boards 上，pass 持有者发帖前无需输入 CAPTCHA verification 或类似的 challenge。从理念上讲，这与 4chan Pass 减少发帖阻力的方式相似，只是 5chan reports 目前还不可用。"
+  "pass_answer_challenge_launched": "在所有者启用了 5chan Pass challenge 的 boards 上，pass 持有者发帖前无需输入 CAPTCHA verification 或类似的 challenge。从理念上讲，这与 4chan Pass 减少发帖阻力的方式相似，只是 5chan reports 目前还不可用。",
+  "pass_buy_unauthorized": "付款已确认，但无法授权此设备：{{error}}"
 }
