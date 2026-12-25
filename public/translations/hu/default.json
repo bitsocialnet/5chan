@@ -638,5 +638,6 @@
   "retry_publish": "Küldés újra",
   "remove_local_copy": "Helyi másolat eltávolítása",
   "post_cancel_save_failed": "Nem sikerült helyben menteni a küldés megszakítását. Ha újra mented a piszkozatot, a posztot nem küldjük el újra.",
-  "try_saving_again": "Mentés újrapróbálása"
+  "try_saving_again": "Mentés újrapróbálása",
+  "change_address_confirm": "Ha a címet erről: {{oldAddress}} erre módosítod: {{newAddress}}, minden olyan bejegyzés rejtetté válik, amely a régi cím alatt született. A bejegyzések nem törlődnek, és újra megjelennek, ha visszaváltasz. Akik a régi címet ({{oldAddress}}) nyitják meg, azoknak az új címre lesz szükségük.\n\nMódosítod a címet?"
 }

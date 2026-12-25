@@ -638,5 +638,6 @@
   "retry_publish": "Yeniden göndermeyi dene",
   "remove_local_copy": "Yerel kopyayı kaldır",
   "post_cancel_save_failed": "İptal işlemi bu cihaza kaydedilemedi. Taslağı tekrar kaydettiğinde gönderi yeniden gönderilmez.",
-  "try_saving_again": "Yeniden kaydetmeyi dene"
+  "try_saving_again": "Yeniden kaydetmeyi dene",
+  "change_address_confirm": "Adresi {{oldAddress}} yerine {{newAddress}} yapmak, {{oldAddress}} adıyla yazılan tüm gönderileri gizler. Gönderiler silinmez ve eski adrese dönerseniz yeniden görünür. {{oldAddress}} adresini açanların yeni adrese ihtiyacı olacak.\n\nAdres değiştirilsin mi?"
 }

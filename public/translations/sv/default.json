@@ -638,5 +638,6 @@
   "retry_publish": "Försök publicera igen",
   "remove_local_copy": "Ta bort lokal kopia",
   "post_cancel_save_failed": "Det gick inte att spara lokalt att du avbröt publiceringen. Om du sparar utkastet igen skickas inte inlägget på nytt.",
-  "try_saving_again": "Försök spara igen"
+  "try_saving_again": "Försök spara igen",
+  "change_address_confirm": "Om du ändrar adressen från {{oldAddress}} till {{newAddress}} döljs alla inlägg som har skrivits under {{oldAddress}}. Inläggen raderas inte och visas igen om du byter tillbaka. De som öppnar {{oldAddress}} behöver den nya adressen.\n\nVill du ändra adressen?"
 }

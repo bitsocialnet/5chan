@@ -638,5 +638,6 @@
   "retry_publish": "Yritä lähettää uudelleen",
   "remove_local_copy": "Poista paikallinen kopio",
   "post_cancel_save_failed": "Peruutusta ei voitu tallentaa tälle laitteelle. Kun tallennat luonnoksen uudelleen, viestiä ei lähetetä uudelleen.",
-  "try_saving_again": "Yritä tallentaa uudelleen"
+  "try_saving_again": "Yritä tallentaa uudelleen",
+  "change_address_confirm": "Osoitteen vaihtaminen ({{oldAddress}} → {{newAddress}}) piilottaa kaikki julkaisut, jotka on tehty osoitteella {{oldAddress}}. Julkaisuja ei poisteta, ja ne näkyvät taas, jos palaat vanhaan osoitteeseen. Osoitteen {{oldAddress}} avaavat tarvitsevat uuden osoitteen.\n\nVaihdetaanko osoite?"
 }

@@ -638,5 +638,6 @@
   "retry_publish": "もう一度投稿",
   "remove_local_copy": "ローカルのコピーを削除",
   "post_cancel_save_failed": "キャンセルしたことをこの端末に保存できませんでした。下書きを保存し直しても、投稿が再送されることはありません。",
-  "try_saving_again": "保存を再試行"
+  "try_saving_again": "保存を再試行",
+  "change_address_confirm": "アドレスを {{oldAddress}} から {{newAddress}} に変更すると、{{oldAddress}} で書かれた投稿はすべて非表示になります。投稿は削除されず、元のアドレスに戻すと再び表示されます。{{oldAddress}} を開いている人には新しいアドレスが必要になります。\n\nアドレスを変更しますか？"
 }

@@ -638,5 +638,6 @@
   "retry_publish": "Încearcă din nou să publici",
   "remove_local_copy": "Șterge copia locală",
   "post_cancel_save_failed": "Anularea nu a putut fi salvată local. Dacă salvezi din nou schița, postarea nu va fi retrimisă.",
-  "try_saving_again": "Încearcă din nou să salvezi"
+  "try_saving_again": "Încearcă din nou să salvezi",
+  "change_address_confirm": "Schimbarea adresei din {{oldAddress}} în {{newAddress}} ascunde toate postările făcute sub {{oldAddress}}. Postările nu sunt șterse și reapar dacă reveniți la vechea adresă. Cei care deschid {{oldAddress}} vor avea nevoie de noua adresă.\n\nSchimbați adresa?"
 }

@@ -110,6 +110,14 @@ export const getBoardSettingsEdit = (
   return { ok: true, edit };
 };
 
+const isName = (address: unknown): address is string => typeof address === 'string' && address.includes('.');
+
+/**
+ * Whether an edit replaces the board's name with another one. Posts are signed for the name they were made under, so
+ * the board then hides them. A first name, or going back to the public key, hides nothing.
+ */
+export const replacesBoardName = (address: unknown, newAddress: unknown): boolean => isName(address) && isName(newAddress) && address !== newAddress;
+
 export type BoardStaffRole = 'moderator' | 'admin';
 
 /** What a board copies from a directory's published defaults to compete for that directory. */
