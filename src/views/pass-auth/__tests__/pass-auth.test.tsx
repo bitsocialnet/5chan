@@ -292,15 +292,13 @@ describe('PassAuth', () => {
     expect(hookMocks.setAccount.mock.lastCall![0].author.wallets.eth).toEqual(builtInWallet);
   });
 
-  it('says the pass is not on sale instead of asking for a Token and PIN nobody can have, and still logs an outside wallet out', async () => {
+  it('answers a Token and PIN with an error when a development build has no usable deployment', async () => {
     contractMocks.PASS_DEPLOYMENT = undefined;
-    hookMocks.useAccount.mockReturnValue(outsideWalletAccount);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     await render();
-    expect(container.querySelector('form')).toBeNull();
-    expect(container.textContent).toContain('pass_auth_not_on_sale');
-    expect(container.textContent).not.toContain('pass_auth_lost');
-
-    await act(async () => getButton('log_out')!.click());
-    expect(hookMocks.setAccount.mock.lastCall![0].author.wallets.eth).toEqual(builtInWallet);
+    await submitCode(PASS_CODE.token, PASS_CODE.pin);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('error');
+    expect(getStoredPassCode('device')).toBeUndefined();
+    consoleError.mockRestore();
   });
 });
