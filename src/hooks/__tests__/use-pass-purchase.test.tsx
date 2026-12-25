@@ -388,7 +388,9 @@ describe('usePassPurchase', () => {
       expect(paidHolders()).toHaveLength(1);
     });
 
-    it('takes no second payment when the one given up on lands before the buyer pays again', async () => {
+    // The pass getting longer is all the page can see, whether the payment given up on landed after all or another
+    // device renewed the pass. Either way this click paid nothing, and it used to be reported as a confirmed payment.
+    it('takes no second payment when the pass got longer after a payment was given up on, and says that this click paid nothing', async () => {
       const [holder] = paidHolders();
       holders.delete(holder);
       await act(() => state.forgetPayment());
@@ -400,7 +402,7 @@ describe('usePassPurchase', () => {
       holders.add(holder);
       await act(() => state.buy(0));
       expect(paidHolders()).toEqual([holder]);
-      expect(state.purchase).toEqual({ status: 'purchased', hash: undefined });
+      expect(state.purchase).toEqual({ status: 'purchased', hash: undefined, isEarlier: true });
       expect(accountState.account.author.wallets.eth.address).toBe(holder);
 
       // That payment is settled, so the next one is a renewal.
@@ -728,9 +730,15 @@ describe('usePassPurchase', () => {
 
       await act(() => state.buy(0));
       expect(paidHolders()).toEqual([holder]);
-      expect(state.purchase.status).toBe('purchased');
+      // Not a payment that this click made.
+      expect(state.purchase).toEqual({ status: 'purchased', hash: undefined, isEarlier: true });
       expect(accountState.account.author.wallets.eth.address).toBe(holder);
       expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+
+      // The payment that follows is this click's own.
+      await act(() => state.buy(0));
+      expect(paidHolders()).toEqual([holder, holder]);
+      expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
     });
 
     it('asks for no payment while the contract cannot say whether they were issued a pass', async () => {

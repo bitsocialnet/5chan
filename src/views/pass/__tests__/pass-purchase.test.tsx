@@ -133,6 +133,11 @@ describe('PassPurchase', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain('valid until');
     expect(container.textContent!.split('valid until')).toHaveLength(2);
 
+    // A click that found an earlier payment paid nothing, and is not shown as a payment that was confirmed.
+    await render(loadedState({ purchase: { status: 'purchased', isEarlier: true } }));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('An earlier payment for your 5chan Pass was confirmed. Nothing was paid now.');
+    expect(container.querySelector('[role="status"]')?.textContent).not.toContain(strings.pass_buy_success);
+
     await render(loadedState({ purchase: { status: 'no-wallet' } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.pass_buy_no_wallet);
 

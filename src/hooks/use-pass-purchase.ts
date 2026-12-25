@@ -36,8 +36,11 @@ export type PassPurchaseStatus =
   | { status: 'pending'; step: PassPurchaseStep; hash?: Hex }
   /** Sent, but not confirmed: it can still be included, so it is neither a purchase nor a failure. */
   | ({ status: 'submitted' } & PassPayment)
-  /** Without a `hash` when the payment landed under one this device never saw. */
-  | { status: 'purchased'; hash?: Hex }
+  /**
+   * Without a `hash` when the payment landed under one this device never saw. `isEarlier` when a click on Buy found
+   * the pass already paid for and asked the wallet for nothing.
+   */
+  | { status: 'purchased'; hash?: Hex; isEarlier?: true }
   /** Paid, and issued to `holder`, but this device could not be set up to post and vote with it. `payment` is its record, when this device sent it. */
   | { status: 'unauthorized'; holder: Address; error: Error; hash?: Hex; payment?: PassPayment }
   | { status: 'no-wallet' }
@@ -65,6 +68,12 @@ export interface PassPurchaseState {
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 const asFailed = (error: unknown): PassPurchaseStatus => ({ status: 'failed', error: asError(error) });
+
+/**
+ * How a click on Buy ends when it finds the pass paid for and pays nothing. The pass getting longer does not say
+ * which payment did it, so the click is not reported as a payment that was confirmed.
+ */
+const asEarlier = (status: PassPurchaseStatus): PassPurchaseStatus => (status.status === 'purchased' ? { ...status, isEarlier: true } : status);
 
 /** Whether `holder` holds a pass that has not run out. Throws when the contract cannot be read. */
 const holdsPass = async (deployment: PassDeployment, holder: Address): Promise<boolean> => ((await readPassExpiry(deployment, holder)) ?? 0) > Date.now() / 1000;
@@ -136,7 +145,7 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
   if (givenUp) {
     try {
       const landed = await settleLandedPayment(run, givenUp);
-      if (landed) return landed;
+      if (landed) return asEarlier(landed);
     } catch (error) {
       // It can still be included, so it is shown as unconfirmed again instead of as a purchase that failed.
       console.warn('Could not tell whether the 5chan Pass payment landed', givenUp.hash, error);
@@ -147,7 +156,8 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
   // paid for again. While the contract cannot say, nothing is paid either.
   const unpaidHolder = getUnpaidPassHolder(accountId);
   try {
-    if (unpaidHolder && (await holdsPass(deployment, unpaidHolder))) return await settlePayment(run, unpaidHolder, Promise.resolve(undefined), () => undefined);
+    if (unpaidHolder && (await holdsPass(deployment, unpaidHolder)))
+      return asEarlier(await settlePayment(run, unpaidHolder, Promise.resolve(undefined), () => undefined));
   } catch (error) {
     return asFailed(error);
   }
