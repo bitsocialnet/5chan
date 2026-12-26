@@ -32,9 +32,12 @@ export const generatePassCode = (): PassCode => {
   return { token, pin };
 };
 
-/** What a person typed or pasted as a Token and PIN, or undefined when it cannot be one. */
+/**
+ * What a person typed or pasted as a Token and PIN, or undefined when it cannot be one. A typed O is read as 0, and
+ * I or L as 1, as Crockford base32 decodes them: no Token contains those letters.
+ */
 export const parsePassCode = (tokenInput: string, pinInput: string): PassCode | undefined => {
-  const token = tokenInput.replace(/[\s-]/g, '').toUpperCase();
+  const token = tokenInput.replace(/[\s-]/g, '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
   const pin = pinInput.replace(/[\s-]/g, '');
   return TOKEN_PATTERN.test(token) && PIN_PATTERN.test(pin) ? { token, pin } : undefined;
 };
