@@ -26,12 +26,13 @@
   color: red;
 }
 
+/* The theme's green for an approved state; no theme has a variable for status text. */
 .success {
-  color: green;
+  color: var(--mod-queue-approve-color-hover, green);
 }
 
 .passValid {
-  color: green;
+  color: var(--mod-queue-approve-color-hover, green);
   font-weight: 700;
 }
 
@@ -61,14 +62,15 @@
   width: 190px;
   height: 20px;
   padding: 0 4px;
-  border: 1px solid #aaa;
+  /* The post form's field borders, which a theme without them leaves to the browser. */
+  border: var(--post-form-field-input-border, revert);
+  outline: var(--post-form-field-input-outline, revert);
   font-family: monospace;
   font-size: 13px;
 }
 
 .form input:focus {
-  border: 1px solid #1d8dc4;
-  outline: none;
+  border: var(--post-form-field-input-focus-border, revert);
 }
 
 .rowSpace td {
@@ -96,11 +98,9 @@
   font-size: 11px;
 }
 
+/* The line itself is the theme's hr (index.css). */
 .footer hr {
-  height: 0;
   margin: 10px 0;
-  border: 0;
-  border-bottom: 1px solid #d2d4d3;
 }
 
 .footer p {
