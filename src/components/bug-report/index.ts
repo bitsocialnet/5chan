@@ -1,1 +1,1 @@
-export { default } from './bug-report-button';
+export { default, BugReportProvider } from './bug-report-button';
