@@ -647,7 +647,7 @@
   "bug_attach": "Bifoga skärmbilder",
   "bug_attachments": "Högst 4 bilder i PNG-, JPEG- eller WebP-format, max 10 MB per bild. När du skickar rapporten laddas bilderna upp offentligt på Forge, även om rapporten inte går att skicka.",
   "bug_details": "Uppgifter som skickas med rapporten",
-  "bug_discuss": "För diskussioner, gå till <1>Synpunkter</1>.",
+  "bug_discuss": "För diskussioner, gå till <1>/q/</1>.",
   "bug_cancel": "Avbryt",
   "bug_send": "Skicka",
   "bug_sending": "Skickar… Om du stänger fönstret återkallas inte en rapport som redan har skickats.",

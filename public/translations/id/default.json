@@ -647,7 +647,7 @@
   "bug_attach": "Lampirkan tangkapan layar",
   "bug_attachments": "Maksimal 4 gambar PNG, JPEG, atau WebP, masing-masing hingga 10 MB. Saat Anda menekan Kirim, gambar diunggah ke Forge dan dapat dilihat siapa saja meskipun laporan gagal dikirim.",
   "bug_details": "Detail yang dikirim bersama laporan ini",
-  "bug_discuss": "Untuk berdiskusi, kunjungi <1>Masukan</1>.",
+  "bug_discuss": "Untuk berdiskusi, kunjungi <1>/q/</1>.",
   "bug_cancel": "Batal",
   "bug_send": "Kirim",
   "bug_sending": "Mengirim… Menutup jendela ini tidak akan menarik kembali laporan yang sudah dikirim.",

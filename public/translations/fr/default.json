@@ -647,7 +647,7 @@
   "bug_attach": "Joindre des captures d’écran",
   "bug_attachments": "Jusqu’à 4 images PNG, JPEG ou WebP de 10 Mo maximum chacune. Lors de l’envoi, les images sont mises en ligne publiquement sur Forge, même si l’envoi du rapport échoue.",
   "bug_details": "Informations envoyées avec ce rapport",
-  "bug_discuss": "Pour en discuter, consultez la rubrique <1>Avis et suggestions</1>.",
+  "bug_discuss": "Pour en discuter, consultez la rubrique <1>/q/</1>.",
   "bug_cancel": "Annuler",
   "bug_send": "Envoyer",
   "bug_sending": "Envoi en cours… Fermer la fenêtre ne retire pas un rapport déjà envoyé.",

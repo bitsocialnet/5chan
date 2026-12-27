@@ -647,7 +647,7 @@
   "bug_attach": "Anexar capturas de tela",
   "bug_attachments": "Até 4 imagens PNG, JPEG ou WebP de no máximo 10 MB cada. Ao clicar em Enviar, as imagens são carregadas no Forge e ficam públicas, mesmo que o envio do relato falhe.",
   "bug_details": "Dados enviados com este relato",
-  "bug_discuss": "Para discutir o assunto, acesse <1>Comentários e sugestões</1>.",
+  "bug_discuss": "Para discutir o assunto, acesse <1>/q/</1>.",
   "bug_cancel": "Cancelar",
   "bug_send": "Enviar",
   "bug_sending": "Enviando… Fechar esta janela não cancela um relato já enviado.",

@@ -647,7 +647,7 @@
   "bug_attach": "Maglakip ng mga screenshot",
   "bug_attachments": "Hanggang 4 na larawang PNG, JPEG o WebP, na hanggang 10 MB bawat isa. Kapag nagpadala ka, ia-upload sa Forge ang mga larawan at makikita ng lahat kahit mabigong maipadala ang ulat.",
   "bug_details": "Mga detalyeng ipapadala kasama ng ulat na ito",
-  "bug_discuss": "Para makipagtalakayan, pumunta sa <1>Mga puna at mungkahi</1>.",
+  "bug_discuss": "Para makipagtalakayan, pumunta sa <1>/q/</1>.",
   "bug_cancel": "Kanselahin",
   "bug_send": "Ipadala",
   "bug_sending": "Ipinapadala… Hindi mababawi ang naipadala nang ulat kapag isinara mo ang window.",

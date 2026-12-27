@@ -647,7 +647,7 @@
   "bug_attach": "Legg ved skjermbilder",
   "bug_attachments": "Opptil 4 bilder i PNG-, JPEG- eller WebP-format, maks 10 MB per bilde. Når du trykker på Send, lastes bildene opp på Forge og blir offentlig tilgjengelige selv om rapporten ikke blir sendt.",
   "bug_details": "Opplysninger som sendes med denne rapporten",
-  "bug_discuss": "Gå til <1>Tilbakemeldinger</1> for å diskutere.",
+  "bug_discuss": "Gå til <1>/q/</1> for å diskutere.",
   "bug_cancel": "Avbryt",
   "bug_send": "Send",
   "bug_sending": "Sender… En rapport som allerede er sendt, trekkes ikke tilbake når du lukker vinduet.",

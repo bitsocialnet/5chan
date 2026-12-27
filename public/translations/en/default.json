@@ -667,7 +667,7 @@
   "bug_attach": "Attach screenshots",
   "bug_attachments": "Up to 4 PNG, JPEG or WebP images, 10 MB each. Sending uploads them publicly to Forge, even if the report fails.",
   "bug_details": "Details sent with this report",
-  "bug_discuss": "For discussion, visit <1>Feedback</1>.",
+  "bug_discuss": "For discussion, visit <1>/q/</1>.",
   "bug_cancel": "Cancel",
   "bug_send": "Send",
   "bug_sending": "Sending… Closing won’t retract a report already sent.",

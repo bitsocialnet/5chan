@@ -647,7 +647,7 @@
   "bug_attach": "Schermafbeeldingen bijvoegen",
   "bug_attachments": "Maximaal 4 PNG-, JPEG- of WebP-afbeeldingen van elk maximaal 10 MB. Bij het verzenden worden ze naar Forge geüpload en openbaar gemaakt, ook als het verzenden van de melding mislukt.",
   "bug_details": "Gegevens die met deze melding worden meegestuurd",
-  "bug_discuss": "Ga voor discussie naar <1>Opmerkingen en suggesties</1>.",
+  "bug_discuss": "Ga voor discussie naar <1>/q/</1>.",
   "bug_cancel": "Annuleren",
   "bug_send": "Verzenden",
   "bug_sending": "Bezig met verzenden… Als je dit venster sluit, blijft een al verzonden melding staan.",

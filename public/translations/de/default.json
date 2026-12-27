@@ -647,7 +647,7 @@
   "bug_attach": "Screenshots anhängen",
   "bug_attachments": "Bis zu 4 Bilder im Format PNG, JPEG oder WebP mit jeweils höchstens 10 MB. Beim Senden werden die Bilder öffentlich auf Forge hochgeladen, auch wenn der Versand des Berichts fehlschlägt.",
   "bug_details": "Daten, die mit diesem Bericht gesendet werden",
-  "bug_discuss": "Diskutiere im Bereich <1>Rückmeldungen</1> mit.",
+  "bug_discuss": "Diskutiere im Bereich <1>/q/</1> mit.",
   "bug_cancel": "Abbrechen",
   "bug_send": "Senden",
   "bug_sending": "Wird gesendet… Durch Schließen des Fensters lässt sich ein bereits gesendeter Bericht nicht zurückziehen.",

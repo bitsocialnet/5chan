@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useActiveAccountField } from '../../hooks/use-active-account-field';
+import useBugReportDraftStore from '../../stores/use-bug-report-draft-store';
 import ModalFrame from '../modal-frame';
 import { getDetails, inbox, makeReport } from './report';
 import { publishReport, spamOrigin, type Check, type Receipt } from './publish';
@@ -81,9 +82,7 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const pkc = useActiveAccountField((account) => account?.pkc);
-  const [message, setMessage] = useState('');
-  const [screenshots, setScreenshots] = useState<{ id: number; file: File }[]>([]);
-  const nextId = useRef(0);
+  const { message, setMessage, screenshots, addScreenshots, removeScreenshot, clearDraft } = useBugReportDraftStore();
   const files = screenshots.map((item) => item.file);
   const [state, setState] = useState<State>({ kind: 'edit' });
   const [details] = useState(() => getDetails(pathname));
@@ -93,7 +92,7 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
   // Keep Escape and Tab inside ModalFrame, including above Settings.
   useLayoutEffect(() => {
     if (document.activeElement === document.body) body.current?.closest('dialog')?.focus();
-  }, [files, state.kind]);
+  }, [screenshots, state.kind]);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
 
@@ -139,7 +138,10 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
           },
         });
       });
-      if (!signal.aborted) setState({ kind: 'done', receipt });
+      if (!signal.aborted) {
+        clearDraft();
+        setState({ kind: 'done', receipt });
+      }
     } catch (error) {
       if (signal.aborted) return;
       const key = uploading ? 'upload_failed' : error instanceof Error && error.message === 'declined' ? 'bug_declined' : 'bug_unconfirmed';
@@ -152,7 +154,14 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
   };
 
   return (
-    <ModalFrame title={t('report_a_bug')} titleId='bug-report-title' closeLabel={t('close')} onClose={close} backdropClassName={styles.backdrop}>
+    <ModalFrame
+      title={t('report_a_bug')}
+      titleId='bug-report-title'
+      closeLabel={t('close')}
+      onClose={close}
+      backdropClassName={styles.backdrop}
+      closeOnBackdropClick={false}
+    >
       <div ref={body} className={styles.body}>
         {state.kind === 'edit' ? (
           <form
@@ -187,7 +196,7 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
                 event.currentTarget.value = '';
                 if (!validScreenshots([...files, ...added])) return setState({ kind: 'edit', error: 'bug_attachments' });
                 setState({ kind: 'edit' });
-                setScreenshots([...screenshots, ...added.map((file) => ({ file, id: nextId.current++ }))]);
+                addScreenshots(added);
               }}
             />
             <div>
@@ -200,7 +209,7 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
               <>
                 <div className={styles.images}>
                   {screenshots.map(({ file, id }) => (
-                    <Screenshot key={id} file={file} remove={() => setScreenshots(screenshots.filter((item) => item.id !== id))} />
+                    <Screenshot key={id} file={file} remove={() => removeScreenshot(id)} />
                   ))}
                 </div>
                 <p>{t('bug_attachments')}</p>

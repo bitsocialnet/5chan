@@ -647,7 +647,7 @@
   "bug_attach": "Dołącz zrzuty ekranu",
   "bug_attachments": "Maksymalnie 4 obrazy PNG, JPEG lub WebP, każdy do 10 MB. Po kliknięciu przycisku Wyślij obrazy zostaną przesłane do serwisu Forge i udostępnione publicznie, nawet jeśli wysłanie zgłoszenia się nie powiedzie.",
   "bug_details": "Dane wysyłane wraz ze zgłoszeniem",
-  "bug_discuss": "Aby dołączyć do dyskusji, przejdź do sekcji <1>Opinie</1>.",
+  "bug_discuss": "Aby dołączyć do dyskusji, przejdź do sekcji <1>/q/</1>.",
   "bug_cancel": "Anuluj",
   "bug_send": "Wyślij",
   "bug_sending": "Wysyłanie… Zamknięcie okna nie wycofa wysłanego już zgłoszenia.",

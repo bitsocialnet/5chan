@@ -647,7 +647,7 @@
   "bug_attach": "Képernyőképek csatolása",
   "bug_attachments": "Legfeljebb 4 PNG-, JPEG- vagy WebP-kép, egyenként legfeljebb 10 MB. Küldéskor a képek nyilvánosan elérhetővé válnak a Forge-on akkor is, ha a bejelentés elküldése sikertelen.",
   "bug_details": "A bejelentéssel együtt elküldött adatok",
-  "bug_discuss": "A téma megvitatásához keresd fel a <1>Visszajelzések</1> oldalt.",
+  "bug_discuss": "A téma megvitatásához keresd fel a <1>/q/</1> oldalt.",
   "bug_cancel": "Mégse",
   "bug_send": "Küldés",
   "bug_sending": "Küldés… Az ablak bezárásával nem vonhatod vissza a már elküldött bejelentést.",

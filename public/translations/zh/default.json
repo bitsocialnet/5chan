@@ -647,7 +647,7 @@
   "bug_attach": "添加截图",
   "bug_attachments": "最多可添加 4 张 PNG、JPEG 或 WebP 图片，每张不超过 10 MB。点击发送后，图片会公开上传到 Forge，即使报告发送失败也会如此。",
   "bug_details": "随此报告一起发送的详细信息",
-  "bug_discuss": "如需讨论，请前往<1>意见反馈</1>。",
+  "bug_discuss": "如需讨论，请前往<1>/q/</1>。",
   "bug_cancel": "取消",
   "bug_send": "发送",
   "bug_sending": "正在发送… 关闭窗口不会撤回已发送的报告。",

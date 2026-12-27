@@ -647,7 +647,7 @@
   "bug_attach": "Ekran görüntüsü ekle",
   "bug_attachments": "Her biri en fazla 10 MB olan 4 adede kadar PNG, JPEG veya WebP görseli ekleyebilirsiniz. Gönder’e bastığınızda rapor gönderilemese bile görseller Forge’a herkese açık olarak yüklenir.",
   "bug_details": "Bu raporla birlikte gönderilen bilgiler",
-  "bug_discuss": "Konuyu tartışmak için <1>Geri bildirim</1> bölümüne gidin.",
+  "bug_discuss": "Konuyu tartışmak için <1>/q/</1> bölümüne gidin.",
   "bug_cancel": "İptal",
   "bug_send": "Gönder",
   "bug_sending": "Gönderiliyor… Pencereyi kapatmak, gönderilmiş bir raporu geri almaz.",

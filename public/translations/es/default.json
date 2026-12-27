@@ -647,7 +647,7 @@
   "bug_attach": "Adjuntar capturas de pantalla",
   "bug_attachments": "Hasta 4 imágenes PNG, JPEG o WebP de 10 MB como máximo cada una. Al enviar el informe, las imágenes se suben a Forge y quedan visibles para todos aunque falle el envío.",
   "bug_details": "Datos que se envían con este informe",
-  "bug_discuss": "Para participar en la conversación, visita <1>Comentarios y sugerencias</1>.",
+  "bug_discuss": "Para participar en la conversación, visita <1>/q/</1>.",
   "bug_cancel": "Cancelar",
   "bug_send": "Enviar",
   "bug_sending": "Enviando… Cerrar la ventana no retira un informe que ya se ha enviado.",

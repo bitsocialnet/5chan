@@ -647,7 +647,7 @@
   "bug_attach": "Đính kèm ảnh chụp màn hình",
   "bug_attachments": "Tối đa 4 ảnh PNG, JPEG hoặc WebP, mỗi ảnh không quá 10 MB. Khi bạn nhấn gửi, ảnh sẽ được tải công khai lên Forge ngay cả khi gửi báo cáo không thành công.",
   "bug_details": "Thông tin gửi kèm báo cáo này",
-  "bug_discuss": "Để thảo luận, hãy vào mục <1>Góp ý</1>.",
+  "bug_discuss": "Để thảo luận, hãy vào mục <1>/q/</1>.",
   "bug_cancel": "Hủy",
   "bug_send": "Gửi",
   "bug_sending": "Đang gửi… Đóng cửa sổ sẽ không thu hồi báo cáo đã gửi.",

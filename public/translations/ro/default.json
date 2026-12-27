@@ -647,7 +647,7 @@
   "bug_attach": "Atașează capturi de ecran",
   "bug_attachments": "Cel mult 4 imagini PNG, JPEG sau WebP, de maximum 10 MB fiecare. Când trimiți raportul, imaginile sunt încărcate public pe Forge, chiar dacă trimiterea raportului eșuează.",
   "bug_details": "Detalii trimise împreună cu raportul",
-  "bug_discuss": "Pentru discuții, mergi la <1>Sugestii și opinii</1>.",
+  "bug_discuss": "Pentru discuții, mergi la <1>/q/</1>.",
   "bug_cancel": "Anulează",
   "bug_send": "Trimite",
   "bug_sending": "Se trimite… Închiderea ferestrei nu va retrage un raport deja trimis.",

@@ -647,7 +647,7 @@
   "bug_attach": "Přiložit snímky obrazovky",
   "bug_attachments": "Nejvýše 4 obrázky ve formátu PNG, JPEG nebo WebP, každý do 10 MB. Při odesílání se obrázky veřejně nahrají na Forge, i když se hlášení nepodaří odeslat.",
   "bug_details": "Údaje odesílané s tímto hlášením",
-  "bug_discuss": "Diskutovat můžete v sekci <1>Zpětná vazba</1>.",
+  "bug_discuss": "Diskutovat můžete v sekci <1>/q/</1>.",
   "bug_cancel": "Zrušit",
   "bug_send": "Odeslat",
   "bug_sending": "Odesílání… Zavřením okna už odeslané hlášení neodvoláte.",

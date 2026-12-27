@@ -647,7 +647,7 @@
   "bug_attach": "Bashkëngjit pamje të ekranit",
   "bug_attachments": "Deri në 4 imazhe PNG, JPEG ose WebP, secili deri në 10 MB. Kur shtyp butonin e dërgimit, imazhet ngarkohen publikisht në Forge, edhe nëse dërgimi i raportit dështon.",
   "bug_details": "Hollësitë që dërgohen bashkë me raportin",
-  "bug_discuss": "Për diskutime, shko te <1>Mendime dhe sugjerime</1>.",
+  "bug_discuss": "Për diskutime, shko te <1>/q/</1>.",
   "bug_cancel": "Anulo",
   "bug_send": "Dërgo",
   "bug_sending": "Po dërgohet… Mbyllja e dritares nuk e tërheq një raport të dërguar tashmë.",
