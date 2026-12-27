@@ -7,7 +7,16 @@ const uploads = new WeakMap<File, string>();
 export const uploadScreenshots = async (files: File[], signal: AbortSignal) => {
   if (!validScreenshots(files)) throw new Error('upload');
   if (!files.length) return [];
-  const [{ stripMediaMetadata }, { uploadToForge }] = await Promise.all([import('../../lib/media-metadata/strip-media-metadata'), import('../../lib/utils/forge-utils')]);
+  // The provider times the transfer separately for each file. Bound the
+  // lazy imports without limiting the time to complete an interactive check.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('upload')), 60000);
+  });
+  const [{ stripMediaMetadata }, { uploadToForge }] = await Promise.race([
+    Promise.all([import('../../lib/media-metadata/strip-media-metadata'), import('../../lib/utils/forge-utils')]),
+    timeout,
+  ]).finally(() => clearTimeout(timer));
   const urls = [];
   // Each Forge upload can open a Turnstile prompt. Run one at a time and
   // stop at the first failure instead of publishing the remaining files.
