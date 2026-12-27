@@ -1,6 +1,7 @@
 import { useReducer, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import capitalize from 'lodash/capitalize';
+import { recordReportError } from '../../lib/bug-report';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
 import { formatErrorForDisplay, serializeErrorForClipboard } from '../../lib/utils/error-utils';
 import styles from './error-display.module.css';
@@ -27,6 +28,10 @@ const ErrorDisplay = ({ error, displayMessage, inline = false, showImmediately =
   const [state, dispatch] = useReducer(reducer, { showAfterDelay: showImmediately, feedbackMessageKey: null });
 
   const hasError = error !== null && error !== undefined && error !== '';
+
+  useEffect(() => {
+    if (hasError) recordReportError('app', error);
+  }, [hasError, error]);
 
   useEffect(() => {
     if (!hasError) {

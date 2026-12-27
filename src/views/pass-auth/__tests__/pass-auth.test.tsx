@@ -209,6 +209,26 @@ describe('PassAuth', () => {
     consoleError.mockRestore();
   });
 
+  it('refuses the login, and says so, when the device was authorized with another Token and PIN after the form was submitted', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const paidCode = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+    let endExpiryRead!: (expiresAt: number) => void;
+    contractMocks.readPassExpiry.mockReturnValue(new Promise<number>((resolve) => (endExpiryRead = resolve)));
+    passExpiryMock.usePassExpiry.mockImplementation((_deployment, address) => ({ status: address ? 'valid' : 'none', expiresAt: 1_900_000_000 }));
+    await render();
+    await submitCode(PASS_CODE.token, PASS_CODE.pin);
+    // A payment made on this device is confirmed while the login is still reading the contract.
+    await act(async () => storePassCode('device', paidCode));
+    await act(async () => endExpiryRead(1_900_000_000));
+    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toBe('pass_auth_replaced'));
+    expect(getStoredPassCode('device')).toEqual(paidCode);
+    expect(hookMocks.setAccount).not.toHaveBeenCalled();
+    // The device is authorized, but not by what was typed.
+    expect(container.textContent).toContain(paidCode.token);
+    expect(container.textContent).not.toContain('pass_auth_success');
+    consoleError.mockRestore();
+  });
+
   it('shows an authorized device its pass and its Token and PIN', async () => {
     storePassCode('device', PASS_CODE);
     passExpiryMock.usePassExpiry.mockReturnValue({ status: 'valid', expiresAt: 1_900_000_000 });

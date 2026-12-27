@@ -10,6 +10,7 @@ import {
   getBoardSettingsEdit,
   getEditableBoardKeys,
   getEditableBoardSettings,
+  replacesBoardName,
 } from '../../lib/utils/board-settings-utils';
 import { isCommunitySyncTerminal } from '../../lib/utils/community-freshness-utils';
 import { isRecord } from '../../lib/utils/directory-list-utils';
@@ -31,7 +32,9 @@ import styles from './board-settings.module.css';
 type SaveStatus = { type: 'idle' } | { type: 'saving' } | { type: 'saved' } | { type: 'error'; message: string };
 // The draft keeps the settings it was started from, so a board update that arrives while editing is
 // neither reverted by the save nor reported as a removal the user never made.
-type Draft = { text: string; baseline: EditableBoardSettings };
+// `renamedOver` is the address the board record had when the draft last saved a new one: until the record changes, it is
+// behind that save.
+type Draft = { text: string; baseline: EditableBoardSettings; renamedOver?: unknown };
 
 type PageState = 'loading' | 'offline' | 'not-allowed' | 'editor';
 // A cached record can predate a role change, so access is denied only after a fresh fetch or a settled lookup.
@@ -94,7 +97,8 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
     () => getBoardSettingsEdit(editBaseline, text, editableKeys, isHostedOnConnectedNode),
     [editBaseline, text, editableKeys, isHostedOnConnectedNode],
   );
-  const handleEditorChange = (nextText: string) => setDraft((current) => ({ text: nextText, baseline: current?.baseline ?? baseline }));
+  const handleEditorChange = (nextText: string) => setDraft((current) => ({ ...current, text: nextText, baseline: current?.baseline ?? baseline }));
+  const recordAddress = editedCommunity?.address ?? communityAddress;
 
   const [saveStatus, setSaveStatus] = useState<SaveStatus>({ type: 'idle' });
 
@@ -114,9 +118,13 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
   );
   // The editor is read-only while saving, so the draft text is what was saved; later edits diff against it.
   const markSaved = useCallback(() => {
-    setDraft((current) => current && { text: current.text, baseline: { ...current.baseline, ...JSON.parse(current.text) } });
+    setDraft((current) => {
+      if (!current) return current;
+      const saved: EditableBoardSettings = { ...current.baseline, ...JSON.parse(current.text) };
+      return { text: current.text, baseline: saved, renamedOver: saved.address === current.baseline.address ? current.renamedOver : recordAddress };
+    });
     setSaveStatus({ type: 'saved' });
-  }, []);
+  }, [recordAddress]);
   const onChallengeVerification = useCallback(
     async (challengeVerification: ChallengeVerification) => {
       if (challengeVerification?.challengeSuccess) {
@@ -145,6 +153,13 @@ const BoardSettings = ({ boardIdentifier, communityAddress }: { boardIdentifier:
     }
     if (Object.keys(editResult.edit).length === 0) {
       setSaveStatus({ type: 'error', message: t('board_settings_no_changes') });
+      return;
+    }
+    const newAddress = editResult.edit.address;
+    // The board can be renamed elsewhere while the draft is open, so this is not always the address the draft began with.
+    const oldAddress = draft?.renamedOver === recordAddress ? editBaseline.address : recordAddress;
+    if (replacesBoardName(oldAddress, newAddress) && !window.confirm(t('change_address_confirm', { oldAddress, newAddress, interpolation: { escapeValue: false } }))) {
+      setSaveStatus({ type: 'idle' });
       return;
     }
     setSaveStatus({ type: 'saving' });

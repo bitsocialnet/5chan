@@ -32,9 +32,12 @@ export const generatePassCode = (): PassCode => {
   return { token, pin };
 };
 
-/** What a person typed or pasted as a Token and PIN, or undefined when it cannot be one. */
+/**
+ * What a person typed or pasted as a Token and PIN, or undefined when it cannot be one. A typed O is read as 0, and
+ * I or L as 1, as Crockford base32 decodes them: no Token contains those letters.
+ */
 export const parsePassCode = (tokenInput: string, pinInput: string): PassCode | undefined => {
-  const token = tokenInput.replace(/[\s-]/g, '').toUpperCase();
+  const token = tokenInput.replace(/[\s-]/g, '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
   const pin = pinInput.replace(/[\s-]/g, '');
   return TOKEN_PATTERN.test(token) && PIN_PATTERN.test(pin) ? { token, pin } : undefined;
 };
@@ -139,6 +142,26 @@ export const assertPassPaymentCanBeStored = (deployment: PaymentTarget, accountI
   if (localStorage.getItem(key)) return;
   localStorage.setItem(key, ' '.repeat(160)); // Longer than any record.
   localStorage.removeItem(key);
+};
+
+/**
+ * Runs `ask`, which settles once the wallet has answered, unless another tab is asking the wallet to pay for this
+ * account: then `onWait` is called, and this resolves once that tab has its answer. A payment is only recorded once
+ * the wallet has sent it, so until then nothing else tells a second tab that the wallet is already asking. A tab
+ * whose wallet never answers holds the lock until it is closed or reloaded. A browser without Web Locks asks
+ * unguarded.
+ */
+export const withPassPaymentLock = async (deployment: PaymentTarget, accountId: string, ask: () => Promise<void>, onWait: () => void): Promise<void> => {
+  const locks: LockManager | undefined = navigator.locks;
+  if (!locks) return ask();
+  const name = getPaymentKey(deployment, accountId);
+  const isAsking: boolean = await locks.request(name, { ifAvailable: true }, async (lock) => {
+    if (lock) await ask();
+    return lock !== null;
+  });
+  if (isAsking) return;
+  onWait();
+  await locks.request(name, () => {});
 };
 
 /** Forgets the payment with this hash; a later one that another tab sent meanwhile stays. */

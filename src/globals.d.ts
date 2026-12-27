@@ -40,7 +40,8 @@ declare global {
         mimeType: string;
         bytes: number[];
       }) => Promise<{ url: string; provider: ProviderId }>;
-      getForgeTurnstileToken?: (sitekey: string) => Promise<string>;
+      getForgeTurnstileToken?: (sitekey: string, requestId?: string) => Promise<string>;
+      cancelForgeTurnstileToken?: (requestId: string) => void;
       downloadAndInstallUpdate?: (options: { url: string; fileName: string }) => Promise<void>;
       getPathForFile?: (file: File) => string | null;
     };

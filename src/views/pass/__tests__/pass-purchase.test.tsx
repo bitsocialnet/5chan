@@ -133,6 +133,17 @@ describe('PassPurchase', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain('valid until');
     expect(container.textContent!.split('valid until')).toHaveLength(2);
 
+    // A click that found an earlier payment paid nothing, and is not shown as a payment that was confirmed.
+    await render(loadedState({ purchase: { status: 'purchased', isEarlier: true } }));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('An earlier payment for your 5chan Pass was confirmed. Nothing was paid now.');
+    expect(container.querySelector('[role="status"]')?.textContent).not.toContain(strings.pass_buy_success);
+
+    // A login with another Token and PIN that the paid ones replaced is not replaced silently.
+    expect(container.querySelector('[role="status"]')?.textContent).not.toContain('logged in with another Token and PIN');
+    await render(loadedState({ purchase: { status: 'purchased', hash: HASH, replacedLogin: true } }));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(strings.pass_buy_success);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('This device was logged in with another Token and PIN.');
+
     await render(loadedState({ purchase: { status: 'no-wallet' } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.pass_buy_no_wallet);
 
@@ -170,6 +181,23 @@ describe('PassPurchase', () => {
     expect(checkPayment).toHaveBeenCalled();
     await act(async () => forget.click());
     expect(forgetPayment).toHaveBeenCalled();
+  });
+
+  it('says that a confirmed payment could not authorize the device, with the Token and PIN and a way to try again', async () => {
+    const passCode = { token: '0123456789ABCDEFGHJK', pin: '482913' };
+    await render(loadedState({ passCode, purchase: { status: 'unauthorized', holder: HOLDER, hash: HASH, error: new Error('IndexedDB is busy') } }));
+    const alert = container.querySelector('[role="alert"]')!;
+    expect(alert.textContent).toContain(strings.pass_buy_unauthorized.replace('{{error}}', 'IndexedDB is busy'));
+    // Neither unconfirmed nor failed: it was paid, and paying again would not help.
+    expect(alert.textContent).not.toContain(strings.pass_buy_unconfirmed);
+    expect(alert.textContent).not.toContain('The payment failed');
+    expect(alert.querySelector<HTMLAnchorElement>('a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);
+    expect(container.textContent).toContain(passCode.token);
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    const buttons = alert.querySelectorAll<HTMLButtonElement>('button');
+    expect(buttons).toHaveLength(1);
+    await act(async () => buttons[0].click());
+    expect(checkPayment).toHaveBeenCalled();
   });
 
   it('offers a reload when the prices cannot be read', async () => {
