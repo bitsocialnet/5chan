@@ -96,8 +96,9 @@ function showWidgetContainer(container: HTMLDivElement) {
  * Cloudflare demands interaction, and is removed once the token (or an error)
  * arrives. Rejects on script load failure, widget error, expiry or timeout.
  */
-export async function getTurnstileToken(sitekey: string): Promise<string> {
+export async function getTurnstileToken(sitekey: string, signal?: AbortSignal): Promise<string> {
   const turnstile = await loadTurnstile();
+  signal?.throwIfAborted();
 
   return new Promise<string>((resolve, reject) => {
     const container = createWidgetContainer();
@@ -114,10 +115,14 @@ export async function getTurnstileToken(sitekey: string): Promise<string> {
       }
     };
 
+    const abort = () => finish(new DOMException('Verification cancelled', 'AbortError'));
+    signal?.addEventListener('abort', abort, { once: true });
+
     function finish(error: Error | null, token?: string) {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeoutId);
+      signal?.removeEventListener('abort', abort);
       removeWidget();
       container.remove();
       if (error) {

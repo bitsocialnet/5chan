@@ -682,5 +682,22 @@
   "pass_buy_unauthorized": "Zahlung bestätigt, aber dieses Gerät konnte nicht autorisiert werden: {{error}}",
   "pass_buy_paid_earlier": "Eine frühere Zahlung für 5chan Pass wurde bestätigt. Jetzt wurde nichts bezahlt.",
   "pass_auth_replaced": "Dieses Gerät wurde während deiner Anmeldung mit einem anderen Token und einer anderen PIN autorisiert, deshalb wurden deine hier nicht gespeichert. Um deine zu verwenden, melde dich zuerst ab.",
-  "pass_buy_login_replaced": "Dieses Gerät war mit einem anderen Token und einer anderen PIN angemeldet. Es verwendet jetzt Token und PIN des 5chan Pass, der auf diesem Gerät bezahlt wurde. Um die anderen wieder zu verwenden, melde dich ab und mit ihnen wieder an."
+  "pass_buy_login_replaced": "Dieses Gerät war mit einem anderen Token und einer anderen PIN angemeldet. Es verwendet jetzt Token und PIN des 5chan Pass, der auf diesem Gerät bezahlt wurde. Um die anderen wieder zu verwenden, melde dich ab und mit ihnen wieder an.",
+  "report_a_bug": "Fehler melden",
+  "report_bug_load_error": "Das Formular für Fehlermeldungen konnte nicht geladen werden. Bitte versuche es erneut.",
+  "bug_description": "Was ist passiert?",
+  "bug_public": "Fehlerberichte sind auf Bitsocial öffentlich und können auf GitHub kopiert werden. Gib keine persönlichen Daten, Passwörter oder privaten Schlüssel an.",
+  "bug_attach": "Screenshots anhängen",
+  "bug_attachments": "Bis zu 4 Bilder im Format PNG, JPEG oder WebP mit jeweils höchstens 10 MB. Beim Senden werden die Bilder öffentlich auf Forge hochgeladen, auch wenn der Versand des Berichts fehlschlägt.",
+  "bug_details": "Daten, die mit diesem Bericht gesendet werden",
+  "bug_discuss": "Diskutiere im Bereich <1>/q/</1> mit.",
+  "bug_cancel": "Abbrechen",
+  "bug_send": "Senden",
+  "bug_sending": "Wird gesendet… Durch Schließen des Fensters lässt sich ein bereits gesendeter Bericht nicht zurückziehen.",
+  "bug_sent": "Bericht veröffentlicht",
+  "bug_pending": "Bericht eingegangen. Die Freigabe durch die Moderation steht noch aus.",
+  "bug_unconfirmed": "Zustellung unbestätigt. Sieh vor dem erneuten Senden im Forum für Fehlerberichte nach.",
+  "bug_invalid": "Prüfe, ob die Nachricht private Schlüssel, Passwörter oder nicht unterstützte Zeichen enthält.",
+  "bug_privacy": "SpamBlocker speichert deinen Bericht und deine IP-Adresse und gibt deine IP-Adresse weiter, um Missbrauch zu erkennen. Wenn du dich anmeldest, wird dein Konto mit dem Bericht verknüpft.",
+  "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut."
 }

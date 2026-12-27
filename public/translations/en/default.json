@@ -702,5 +702,22 @@
   "pass_buy_unauthorized": "Payment confirmed, but this device could not be authorized: {{error}}",
   "pass_buy_paid_earlier": "An earlier payment for your 5chan Pass was confirmed. Nothing was paid now.",
   "pass_auth_replaced": "This device was authorized with another Token and PIN, so yours were not saved. To use them, log out first.",
-  "pass_buy_login_replaced": "This device was logged in with another Token and PIN. It now uses the ones of the 5chan Pass paid for here. To use the others, log out and log in with them."
+  "pass_buy_login_replaced": "This device was logged in with another Token and PIN. It now uses the ones of the 5chan Pass paid for here. To use the others, log out and log in with them.",
+  "report_a_bug": "Report a bug",
+  "report_bug_load_error": "The bug report form could not load. Please try again.",
+  "bug_description": "What happened?",
+  "bug_public": "Reports are public on Bitsocial and may be copied to GitHub. Leave out personal details, passwords and private keys.",
+  "bug_attach": "Attach screenshots",
+  "bug_attachments": "Up to 4 PNG, JPEG or WebP images, 10 MB each. Sending uploads them publicly to Forge, even if the report fails.",
+  "bug_details": "Details sent with this report",
+  "bug_discuss": "For discussion, visit <1>/q/</1>.",
+  "bug_cancel": "Cancel",
+  "bug_send": "Send",
+  "bug_sending": "Sending… Closing won’t retract a report already sent.",
+  "bug_sent": "Report published",
+  "bug_pending": "Report received. Waiting for moderator approval.",
+  "bug_unconfirmed": "Delivery unconfirmed. Check the reports board before sending again.",
+  "bug_invalid": "Check the message for private keys, passwords or unsupported characters.",
+  "bug_privacy": "SpamBlocker stores your report and IP address and shares your IP for abuse checks. Signing in links your account to the report.",
+  "bug_declined": "The community declined this report. Check your message and try again."
 }

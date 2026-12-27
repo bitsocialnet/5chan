@@ -682,5 +682,22 @@
   "pass_buy_unauthorized": "Pagamento confermato, ma non è stato possibile autorizzare questo dispositivo: {{error}}",
   "pass_buy_paid_earlier": "Un pagamento precedente per il tuo 5chan Pass è stato confermato. Ora non è stato pagato nulla.",
   "pass_auth_replaced": "Questo dispositivo è stato autorizzato con un altro Token e un altro PIN mentre effettuavi l'accesso, quindi i tuoi non sono stati salvati qui. Per usare i tuoi, esci prima.",
-  "pass_buy_login_replaced": "Questo dispositivo aveva effettuato l'accesso con un altro Token e un altro PIN. Ora usa il Token e il PIN del 5chan Pass pagato su questo dispositivo. Per usare di nuovo gli altri, esci e accedi con quelli."
+  "pass_buy_login_replaced": "Questo dispositivo aveva effettuato l'accesso con un altro Token e un altro PIN. Ora usa il Token e il PIN del 5chan Pass pagato su questo dispositivo. Per usare di nuovo gli altri, esci e accedi con quelli.",
+  "report_a_bug": "Segnala un bug",
+  "report_bug_load_error": "Impossibile caricare il modulo per la segnalazione di bug. Riprova.",
+  "bug_description": "Cos’è successo?",
+  "bug_public": "Le segnalazioni sono pubbliche su Bitsocial e potrebbero essere copiate su GitHub. Non includere dati personali, password o chiavi private.",
+  "bug_attach": "Allega screenshot",
+  "bug_attachments": "Fino a 4 immagini PNG, JPEG o WebP da massimo 10 MB ciascuna. Quando premi Invia, le immagini vengono caricate su Forge e rese pubbliche anche se l’invio della segnalazione non va a buon fine.",
+  "bug_details": "Dati inviati insieme alla segnalazione",
+  "bug_discuss": "Per discuterne, vai su <1>/q/</1>.",
+  "bug_cancel": "Annulla",
+  "bug_send": "Invia",
+  "bug_sending": "Invio in corso… Chiudere la finestra non annulla una segnalazione già inviata.",
+  "bug_sent": "Segnalazione pubblicata",
+  "bug_pending": "Segnalazione ricevuta, in attesa di approvazione da parte di un moderatore.",
+  "bug_unconfirmed": "Consegna non confermata. Controlla la board delle segnalazioni prima di inviare di nuovo.",
+  "bug_invalid": "Controlla se il messaggio contiene chiavi private, password o caratteri non supportati.",
+  "bug_privacy": "SpamBlocker conserva la segnalazione e il tuo indirizzo IP e condivide l’IP per verificare eventuali abusi. Se accedi, il tuo account viene associato alla segnalazione.",
+  "bug_declined": "La community ha rifiutato la segnalazione. Controlla il messaggio e riprova."
 }

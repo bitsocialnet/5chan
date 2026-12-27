@@ -682,5 +682,22 @@
   "pass_buy_unauthorized": "A fizetés megerősítve, de ezt az eszközt nem sikerült hitelesíteni: {{error}}",
   "pass_buy_paid_earlier": "Egy korábbi fizetés megerősítve ehhez: 5chan Pass. Most nem történt fizetés.",
   "pass_auth_replaced": "Ezt az eszközt a bejelentkezésed közben egy másik Tokennel és PIN-nel hitelesítették, ezért a tieid nem lettek itt elmentve. A sajátjaid használatához előbb jelentkezz ki.",
-  "pass_buy_login_replaced": "Ez az eszköz egy másik Tokennel és PIN-nel volt bejelentkezve. Mostantól az ezen az eszközön kifizetett 5chan Pass Tokenjét és PIN-jét használja. A másikak újbóli használatához jelentkezz ki, majd jelentkezz be azokkal."
+  "pass_buy_login_replaced": "Ez az eszköz egy másik Tokennel és PIN-nel volt bejelentkezve. Mostantól az ezen az eszközön kifizetett 5chan Pass Tokenjét és PIN-jét használja. A másikak újbóli használatához jelentkezz ki, majd jelentkezz be azokkal.",
+  "report_a_bug": "Hiba bejelentése",
+  "report_bug_load_error": "Nem sikerült betölteni a hibabejelentő űrlapot. Próbáld újra.",
+  "bug_description": "Mi történt?",
+  "bug_public": "A bejelentések nyilvánosak a Bitsocialon, és a GitHubra is átmásolhatják őket. Ne adj meg személyes adatokat, jelszavakat vagy privát kulcsokat.",
+  "bug_attach": "Képernyőképek csatolása",
+  "bug_attachments": "Legfeljebb 4 PNG-, JPEG- vagy WebP-kép, egyenként legfeljebb 10 MB. Küldéskor a képek nyilvánosan elérhetővé válnak a Forge-on akkor is, ha a bejelentés elküldése sikertelen.",
+  "bug_details": "A bejelentéssel együtt elküldött adatok",
+  "bug_discuss": "A téma megvitatásához keresd fel a <1>/q/</1> oldalt.",
+  "bug_cancel": "Mégse",
+  "bug_send": "Küldés",
+  "bug_sending": "Küldés… Az ablak bezárásával nem vonhatod vissza a már elküldött bejelentést.",
+  "bug_sent": "A bejelentés megjelent",
+  "bug_pending": "A bejelentés beérkezett. Moderátori jóváhagyásra vár.",
+  "bug_unconfirmed": "A kézbesítésről nem érkezett visszaigazolás. Újraküldés előtt nézd meg a bejelentések fórumát.",
+  "bug_invalid": "Ellenőrizd, hogy az üzenet nem tartalmaz-e privát kulcsot, jelszót vagy nem támogatott karaktert.",
+  "bug_privacy": "A SpamBlocker tárolja a bejelentésedet és az IP-címedet, és a visszaélések kiszűréséhez megosztja az IP-címedet. Ha bejelentkezel, a fiókod összekapcsolódik a bejelentéssel.",
+  "bug_declined": "A közösség elutasította ezt a bejelentést. Ellenőrizd az üzenetedet, és próbáld újra."
 }

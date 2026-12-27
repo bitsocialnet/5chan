@@ -1,0 +1,117 @@
+/* Settings can open the report while its own dialog stays mounted below. */
+body > .backdrop {
+  z-index: 1003;
+}
+
+.backdrop > dialog {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+}
+
+.body {
+  padding: 5px 8px 7px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.body p {
+  margin: 6px 0 9px;
+}
+
+.body textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 3px 4px;
+  font:
+    13.3333px Arial,
+    sans-serif;
+  color: var(--post-form-field-input-color);
+  background-color: var(--post-form-field-input-background-color, revert);
+  border: var(--post-form-field-input-border, revert);
+}
+
+.body textarea:focus {
+  border: var(--post-form-field-input-focus-border, revert);
+}
+
+.body button {
+  filter: var(--filter80);
+}
+
+.body button:enabled,
+.body summary {
+  cursor: pointer;
+}
+
+.body details {
+  margin: 10px 0;
+}
+
+.body summary {
+  font-weight: bold;
+}
+
+.body dl {
+  margin: 5px 0;
+  font: 12px/1.5 monospace;
+  text-align: left;
+}
+
+.body dl div {
+  display: grid;
+  grid-template-columns: 11ch 1fr;
+}
+
+.body dd {
+  margin: 0;
+}
+
+.body a {
+  color: var(--post-link-text-color);
+  text-decoration: var(--post-content-link-text-decoration);
+}
+
+.body a:hover {
+  color: var(--post-link-text-color-hover);
+  text-decoration: var(--post-content-link-text-decoration-hover);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  border-top: var(--settings-modal-header-border-bottom);
+  padding-top: 7px;
+}
+
+.actions {
+  display: flex;
+  gap: 5px;
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
+
+.images {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.images img {
+  display: block;
+  width: 75px;
+  height: 65px;
+  object-fit: contain;
+  margin-bottom: 3px;
+}
+
+.body iframe {
+  width: 100%;
+  height: min(52vh, 500px);
+  border: 0;
+}

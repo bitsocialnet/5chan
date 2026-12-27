@@ -682,5 +682,22 @@
   "pass_buy_unauthorized": "Betalingen er bekræftet, men denne enhed kunne ikke godkendes: {{error}}",
   "pass_buy_paid_earlier": "En tidligere betaling for 5chan Pass er bekræftet. Intet blev betalt nu.",
   "pass_auth_replaced": "Denne enhed blev godkendt med et andet Token og en anden PIN, mens du loggede ind, så dine blev ikke gemt her. Log ud først for at bruge dine.",
-  "pass_buy_login_replaced": "Denne enhed var logget ind med et andet Token og en anden PIN. Den bruger nu Token og PIN fra det 5chan Pass, der blev betalt på denne enhed. Hvis du vil bruge de andre igen, skal du logge ud og logge ind med dem."
+  "pass_buy_login_replaced": "Denne enhed var logget ind med et andet Token og en anden PIN. Den bruger nu Token og PIN fra det 5chan Pass, der blev betalt på denne enhed. Hvis du vil bruge de andre igen, skal du logge ud og logge ind med dem.",
+  "report_a_bug": "Rapportér en fejl",
+  "report_bug_load_error": "Fejlrapportformularen kunne ikke indlæses. Prøv igen.",
+  "bug_description": "Hvad skete der?",
+  "bug_public": "Fejlrapporter er offentlige på Bitsocial og kan blive kopieret til GitHub. Undlad personlige oplysninger, adgangskoder og private nøgler.",
+  "bug_attach": "Vedhæft skærmbilleder",
+  "bug_attachments": "Op til 4 billeder i PNG-, JPEG- eller WebP-format på højst 10 MB hver. Når du sender, bliver billederne lagt offentligt på Forge, selv hvis rapporten ikke går igennem.",
+  "bug_details": "Oplysninger, der sendes med denne rapport",
+  "bug_discuss": "Deltag i diskussionen under <1>/q/</1>.",
+  "bug_cancel": "Annuller",
+  "bug_send": "Send",
+  "bug_sending": "Sender… Hvis du lukker vinduet, trækkes en allerede afsendt rapport ikke tilbage.",
+  "bug_sent": "Rapporten er offentliggjort",
+  "bug_pending": "Rapporten er modtaget og afventer godkendelse fra en moderator.",
+  "bug_unconfirmed": "Modtagelsen er ikke bekræftet. Tjek forummet for fejlrapporter, før du sender igen.",
+  "bug_invalid": "Tjek, om beskeden indeholder private nøgler, adgangskoder eller tegn, der ikke understøttes.",
+  "bug_privacy": "SpamBlocker gemmer din rapport og IP-adresse og deler din IP-adresse for at opdage misbrug. Hvis du logger ind, knyttes din konto til rapporten.",
+  "bug_declined": "Fællesskabet har afvist denne rapport. Tjek din besked, og prøv igen."
 }

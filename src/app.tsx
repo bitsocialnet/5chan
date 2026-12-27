@@ -8,6 +8,7 @@ import { preloadThemeAssets, preloadUiIcons } from './lib/utils/preload-utils';
 import { createStartupPreloader } from './startup-preloads';
 import { hasModQueueAccessRole } from './lib/utils/mod-access';
 import type { PostProps } from './lib/utils/post-props';
+import { BugReportProvider } from './components/bug-report';
 import useCreateBoardModalStore from './stores/use-create-board-modal-store';
 import useImageFiltersStore from './stores/use-image-filters-store';
 import usePendingUploadPostStore from './stores/use-pending-upload-post-store';
@@ -434,7 +435,9 @@ const App = () => {
   return (
     <div className={styles.app}>
       <QuotePreviewPostContext.Provider value={renderQuotePreviewPost}>
-        <Routes>{appRoutes}</Routes>
+        <BugReportProvider>
+          <Routes>{appRoutes}</Routes>
+        </BugReportProvider>
       </QuotePreviewPostContext.Provider>
     </div>
   );

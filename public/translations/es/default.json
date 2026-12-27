@@ -682,5 +682,22 @@
   "pass_buy_unauthorized": "Pago confirmado, pero no se pudo autorizar este dispositivo: {{error}}",
   "pass_buy_paid_earlier": "Se confirmó un pago anterior de tu 5chan Pass. No se pagó nada ahora.",
   "pass_auth_replaced": "Este dispositivo se autorizó con otro Token y otro PIN mientras iniciabas sesión, así que los tuyos no se guardaron aquí. Para usar los tuyos, cierra sesión primero.",
-  "pass_buy_login_replaced": "Este dispositivo tenía la sesión iniciada con otro Token y otro PIN. Ahora usa el Token y el PIN del 5chan Pass que se pagó en este dispositivo. Para volver a usar los otros, cierra sesión e inicia sesión con ellos."
+  "pass_buy_login_replaced": "Este dispositivo tenía la sesión iniciada con otro Token y otro PIN. Ahora usa el Token y el PIN del 5chan Pass que se pagó en este dispositivo. Para volver a usar los otros, cierra sesión e inicia sesión con ellos.",
+  "report_a_bug": "Informar de un error",
+  "report_bug_load_error": "No se pudo cargar el formulario para informar de un error. Inténtalo de nuevo.",
+  "bug_description": "¿Qué ha pasado?",
+  "bug_public": "Los informes son públicos en Bitsocial y pueden copiarse a GitHub. No incluyas datos personales, contraseñas ni claves privadas.",
+  "bug_attach": "Adjuntar capturas de pantalla",
+  "bug_attachments": "Hasta 4 imágenes PNG, JPEG o WebP de 10 MB como máximo cada una. Al enviar el informe, las imágenes se suben a Forge y quedan visibles para todos aunque falle el envío.",
+  "bug_details": "Datos que se envían con este informe",
+  "bug_discuss": "Para participar en la conversación, visita <1>/q/</1>.",
+  "bug_cancel": "Cancelar",
+  "bug_send": "Enviar",
+  "bug_sending": "Enviando… Cerrar la ventana no retira un informe que ya se ha enviado.",
+  "bug_sent": "Informe publicado",
+  "bug_pending": "Informe recibido. Pendiente de aprobación por parte de un moderador.",
+  "bug_unconfirmed": "No se ha confirmado la entrega. Consulta el foro de informes de errores antes de volver a enviarlo.",
+  "bug_invalid": "Comprueba si el mensaje contiene claves privadas, contraseñas o caracteres no admitidos.",
+  "bug_privacy": "SpamBlocker guarda tu informe y tu dirección IP y comparte tu IP para detectar abusos. Si inicias sesión, tu cuenta quedará vinculada al informe.",
+  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo."
 }

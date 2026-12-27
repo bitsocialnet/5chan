@@ -682,5 +682,22 @@
   "pass_buy_unauthorized": "Paiement confirmé, mais cet appareil n'a pas pu être autorisé : {{error}}",
   "pass_buy_paid_earlier": "Un paiement antérieur pour votre 5chan Pass a été confirmé. Rien n'a été payé cette fois.",
   "pass_auth_replaced": "Cet appareil a été autorisé avec un autre Token et un autre PIN pendant votre connexion, les vôtres n'ont donc pas été enregistrés ici. Pour utiliser les vôtres, déconnectez-vous d'abord.",
-  "pass_buy_login_replaced": "Cet appareil était connecté avec un autre Token et un autre PIN. Il utilise maintenant le Token et le PIN du 5chan Pass payé sur cet appareil. Pour utiliser de nouveau les autres, déconnectez-vous, puis connectez-vous avec ceux-ci."
+  "pass_buy_login_replaced": "Cet appareil était connecté avec un autre Token et un autre PIN. Il utilise maintenant le Token et le PIN du 5chan Pass payé sur cet appareil. Pour utiliser de nouveau les autres, déconnectez-vous, puis connectez-vous avec ceux-ci.",
+  "report_a_bug": "Signaler un bug",
+  "report_bug_load_error": "Impossible de charger le formulaire de signalement de bug. Réessayez.",
+  "bug_description": "Que s’est-il passé ?",
+  "bug_public": "Les rapports sont publics sur Bitsocial et peuvent être copiés sur GitHub. N’incluez ni données personnelles, ni mots de passe, ni clés privées.",
+  "bug_attach": "Joindre des captures d’écran",
+  "bug_attachments": "Jusqu’à 4 images PNG, JPEG ou WebP de 10 Mo maximum chacune. Lors de l’envoi, les images sont mises en ligne publiquement sur Forge, même si l’envoi du rapport échoue.",
+  "bug_details": "Informations envoyées avec ce rapport",
+  "bug_discuss": "Pour en discuter, consultez la rubrique <1>/q/</1>.",
+  "bug_cancel": "Annuler",
+  "bug_send": "Envoyer",
+  "bug_sending": "Envoi en cours… Fermer la fenêtre ne retire pas un rapport déjà envoyé.",
+  "bug_sent": "Rapport publié",
+  "bug_pending": "Rapport reçu. En attente de l’approbation d’un modérateur.",
+  "bug_unconfirmed": "Réception non confirmée. Consultez le forum des rapports de bugs avant de renvoyer le rapport.",
+  "bug_invalid": "Vérifiez que le message ne contient ni clés privées, ni mots de passe, ni caractères non pris en charge.",
+  "bug_privacy": "SpamBlocker conserve votre rapport et votre adresse IP et partage votre adresse IP pour détecter les abus. Si vous vous connectez, votre compte sera associé au rapport.",
+  "bug_declined": "La communauté a refusé ce rapport. Vérifiez votre message et réessayez."
 }
