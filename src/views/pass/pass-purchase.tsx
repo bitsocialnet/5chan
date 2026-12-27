@@ -78,6 +78,7 @@ const PurchaseNotice = ({ deployment, purchase, validUntil, onCheck, onForget }:
       <div className={styles.notice} role='status'>
         <strong>{t(purchase.isEarlier ? 'pass_buy_paid_earlier' : 'pass_buy_success')}</strong>
         {validUntil && <div>{validUntil}</div>}
+        {purchase.replacedLogin && <div>{t('pass_buy_login_replaced')}</div>}
         {transactionLink}
       </div>
     );

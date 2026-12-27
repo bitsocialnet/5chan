@@ -21,7 +21,7 @@ import {
   type PassPayment,
 } from '../../lib/pass-code';
 import { PassPurchaseCancelledError, PassPurchaseRevertedError, type PassDeployment, type purchasePass } from '../../lib/pass-contract';
-import { authorizePaidPass, authorizePassCode, logOutOfPass } from '../../lib/posting-pass';
+import { authorizePaidPass, authorizePassCode, logOutOfPass, PassCodeReplacedError } from '../../lib/posting-pass';
 import { usePassPurchase, type PassPurchaseState } from '../use-pass-purchase';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -770,19 +770,56 @@ describe('usePassPurchase', () => {
       expect(state.purchase.status).toBe('purchased');
     });
 
-    it('leaves a login made with another Token and PIN alone on load, and keeps the unpaid ones', async () => {
+    // Until 2026-12-27 this test expected the opposite: the login stayed, and the paid Token and PIN were kept unseen.
+    // The maintainer decided that a paid Token and PIN replaces the login here too.
+    it('replaces a login made with another Token and PIN on load, says so, and does not go back to it on a later load', async () => {
       contractMocks.purchasePass.mockRejectedValueOnce(new Error('Request timed out'));
       await act(() => state.buy(0));
       const [holder] = paidHolders();
       holders.add(holder);
       await act(async () => root.unmount());
       await authorizePassCode(accountState.account, PASS_CODE);
+      // The login it replaces has a valid pass of its own.
+      holders.add(addressOf(PASS_CODE));
+      await mount();
+      expect(state.purchase).toEqual({ status: 'purchased', hash: undefined, replacedLogin: true });
+      expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+      expect(readUnpaidPassCode('device')).toBe('');
+
+      await act(async () => root.unmount());
+      const savesBefore = setAccount.mock.calls.length;
       await mount();
       expect(state.purchase).toEqual({ status: 'idle' });
+      expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+      expect(setAccount).toHaveBeenCalledTimes(savesBefore);
+    });
+
+    it('takes no payment for the login when a click finds them paid, and replaces the login', async () => {
+      contractMocks.purchasePass.mockRejectedValueOnce(new Error('Request timed out'));
+      await act(() => state.buy(0));
+      const [holder] = paidHolders();
+      await authorizePassCode(accountState.account, PASS_CODE);
+      holders.add(addressOf(PASS_CODE));
+      // Paid without a reload, so only the click can find it.
+      holders.add(holder);
+      await act(() => state.buy(0));
+      expect(contractMocks.purchasePass).toHaveBeenCalledTimes(1);
+      expect(state.purchase).toEqual({ status: 'purchased', hash: undefined, isEarlier: true, replacedLogin: true });
+      expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+      expect(accountState.account.author.wallets.eth.address).toBe(holder);
+    });
+
+    it('still renews the pass of the login when the unpaid Token and PIN hold none', async () => {
+      contractMocks.purchasePass.mockRejectedValueOnce(new Error('Request timed out'));
+      await act(() => state.buy(0));
+      await authorizePassCode(accountState.account, PASS_CODE);
+      holders.add(addressOf(PASS_CODE));
+      await act(() => state.buy(0));
+      expect(paidHolders()[1]).toBe(addressOf(PASS_CODE));
+      expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
       expect(getStoredPassCode('device')).toEqual(PASS_CODE);
-      expect(accountState.account.author.wallets.eth.address).toBe(addressOf(PASS_CODE));
-      // Still on the device: nothing else holds the Token and PIN of that pass.
-      expect(addressOf(parseStoredPassCode(readUnpaidPassCode('device'))!)).toBe(holder);
     });
 
     it('stays logged out after a logout when the buyer had logged in with them by hand', async () => {
@@ -912,6 +949,99 @@ describe('usePassPurchase', () => {
         expect(kept()).not.toHaveLength(0);
       });
 
+      // The login page passes the Token and PIN it showed when the form was submitted (none here).
+      it('refuses a login that was submitted before the device was authorized with them, and saves nothing', async () => {
+        const login = authorizePassCode(accountState.account, PASS_CODE, { shown: undefined }).catch((error: Error) => error);
+        // The login is still signing its proof when the tab that took the payment stores them as the device's own.
+        storePassCode('device', parseStoredPassCode(readUnpaidPassCode('device'))!);
+        expect(await login).toBeInstanceOf(PassCodeReplacedError);
+        expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+        expect(setAccount).not.toHaveBeenCalled();
+        expect(accountState.account.author.wallets.eth.address).toBe(BUILT_IN_ADDRESS);
+      });
+
+      it('puts their wallet back on the account when the save of such a login lands after the save that authorized the device with them', async () => {
+        const saves = holdSaves();
+        const login = authorizePassCode(accountState.account, PASS_CODE, { shown: undefined }).catch((error: Error) => error);
+        await vi.waitFor(() => expect(saves).toHaveLength(1));
+        const authorizing = authorizePaidPass('device', holder);
+        await vi.waitFor(() => expect(saves).toHaveLength(2));
+        saves[1].succeed();
+        await authorizing;
+        saves[0].succeed();
+        // The login's save put the typed ones' wallet on the account: one more save undoes that.
+        await vi.waitFor(() => expect(saves).toHaveLength(3));
+        expect(accountState.account.author.wallets.eth.address).toBe(addressOf(PASS_CODE));
+        saves[2].succeed();
+        expect(await login).toBeInstanceOf(PassCodeReplacedError);
+        expect(accountState.account.author.wallets.eth.address).toBe(holder);
+        expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+      });
+
+      it('does not store the ones it puts back on the account over paid ones that were stored while it was doing so', async () => {
+        const other = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+        const { validateEthWallet } = await import('@bitsocial/bitsocial-react-hooks');
+        const saves = holdSaves();
+        const login = authorizePassCode(accountState.account, PASS_CODE, { shown: undefined }).catch((error: Error) => error);
+        await vi.waitFor(() => expect(saves).toHaveLength(1));
+        // Another tab logs in with other ones during the save, so the login puts those back on the account. While it
+        // signs their proof, the payment is confirmed and the paid ones are stored.
+        storePassCode('device', other);
+        vi.mocked(validateEthWallet).mockImplementationOnce(async () => storePassCode('device', parseStoredPassCode(readUnpaidPassCode('device'))!));
+        saves[0].succeed();
+        expect(await login).toBeInstanceOf(PassCodeReplacedError);
+        expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+        expect(saves).toHaveLength(1);
+      });
+
+      it('keeps them, unseen by nobody for long, when a login stores over them because its page read no pass for them yet', async () => {
+        await authorizePaidPass('device', holder);
+        expect(readUnpaidPassCode('device')).toBe('');
+        const paid = getStoredPassCode('device')!;
+        // A node one block behind: the login page showed them without a pass, above its form.
+        await authorizePassCode(accountState.account, PASS_CODE, { shown: paid });
+        expect(getStoredPassCode('device')).toEqual(PASS_CODE);
+        expect(kept()).toEqual([paid]);
+        // The next visit to the pass page finds their pass and authorizes the device with them again.
+        await mount();
+        expect(state.purchase).toEqual({ status: 'purchased', hash: undefined, replacedLogin: true });
+        expect(getStoredPassCode('device')).toEqual(paid);
+        expect(accountState.account.author.wallets.eth.address).toBe(holder);
+      });
+
+      it('says that the login was replaced, and has the next visit put their wallet on the account, when that could not be saved after a late login save', async () => {
+        const saves = holdSaves();
+        const login = authorizePassCode(accountState.account, PASS_CODE, { shown: undefined }).catch((error: Error) => error);
+        await vi.waitFor(() => expect(saves).toHaveLength(1));
+        const authorizing = authorizePaidPass('device', holder);
+        await vi.waitFor(() => expect(saves).toHaveLength(2));
+        saves[1].succeed();
+        await authorizing;
+        saves[0].succeed();
+        await vi.waitFor(() => expect(saves).toHaveLength(3));
+        saves[2].fail();
+        expect(await login).toBeInstanceOf(PassCodeReplacedError);
+        expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+        expect(accountState.account.author.wallets.eth.address).toBe(addressOf(PASS_CODE));
+
+        setAccount.mockImplementation(async (account: unknown) => accountState.set(account));
+        await mount();
+        expect(accountState.account.author.wallets.eth.address).toBe(holder);
+        expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+        expect(readUnpaidPassCode('device')).toBe('');
+      });
+
+      it('still logs in over a Token and PIN that the login page showed, and with the ones another tab stored meanwhile', async () => {
+        const shown = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+        storePassCode('device', shown);
+        await authorizePassCode(accountState.account, PASS_CODE, { shown });
+        expect(getStoredPassCode('device')).toEqual(PASS_CODE);
+        // Another tab logged in with the same ones first.
+        await authorizePassCode(accountState.account, PASS_CODE, { shown });
+        expect(getStoredPassCode('device')).toEqual(PASS_CODE);
+        expect(accountState.account.author.wallets.eth.address).toBe(addressOf(PASS_CODE));
+      });
+
       it('keeps them when a logout that began before the device was authorized with them ends after', async () => {
         await authorizePassCode(accountState.account, PASS_CODE);
         const saves = holdSaves();
@@ -999,6 +1129,31 @@ describe('usePassPurchase', () => {
     expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
     expect(accountState.account.author.wallets.eth.address).toBe(holder);
     expect(addressOf(state.passCode!)).toBe(holder);
+    expect(state.purchase).toEqual({ status: 'purchased', hash: HASH, replacedLogin: true });
+  });
+
+  it('does not say that a login was replaced when the pass paid for is one whose Token and PIN left the device meanwhile', async () => {
+    const renewed = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+    await act(() => authorizePassCode(accountState.account, renewed));
+    holders.add(addressOf(renewed));
+    let finish!: (hash: typeof HASH) => void;
+    contractMocks.purchasePass.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    let buying!: Promise<void>;
+    await act(async () => {
+      buying = state.buy(0);
+    });
+    expect(paidHolders()).toEqual([addressOf(renewed)]);
+    // Logged out and logged in with other ones while the renewal was pending.
+    await act(async () => {
+      storePassCode('device', PASS_CODE);
+      accountState.set({ ...accountState.account, author: { ...accountState.account.author, wallets: { eth: { address: addressOf(PASS_CODE) } } } });
+    });
+    await act(async () => {
+      finish(HASH);
+      await buying;
+    });
+    expect(state.purchase).toEqual({ status: 'purchased', hash: HASH });
+    expect(getStoredPassCode('device')).toEqual(PASS_CODE);
   });
 
   it('shows the paid Token and PIN, not the ones the device is logged in with, when it could not be authorized with them', async () => {

@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> adalah board untuk pemegang 5chan Pass. Seperti di board mana pun, pemiliknya menentukan apakah memposting di sana dibatasi untuk pemegang pass, dan dapat mengubahnya.",
   "pass_answer_challenge_launched": "Di board yang pemiliknya mengaktifkan challenge 5chan Pass, pemegang pass tidak perlu mengetik verifikasi CAPTCHA atau challenge serupa sebelum memposting. Ini mirip secara konsep dengan cara 4chan Pass mengurangi hambatan saat memposting, kecuali laporan 5chan belum tersedia.",
   "pass_buy_unauthorized": "Pembayaran dikonfirmasi, tetapi perangkat ini tidak dapat diotorisasi: {{error}}",
-  "pass_buy_paid_earlier": "Pembayaran sebelumnya untuk 5chan Pass telah dikonfirmasi. Tidak ada yang dibayar sekarang."
+  "pass_buy_paid_earlier": "Pembayaran sebelumnya untuk 5chan Pass telah dikonfirmasi. Tidak ada yang dibayar sekarang.",
+  "pass_auth_replaced": "Perangkat ini diotorisasi dengan Token dan PIN lain saat Anda sedang login, jadi Token dan PIN Anda tidak disimpan di sini. Untuk menggunakan milik Anda, logout dulu.",
+  "pass_buy_login_replaced": "Perangkat ini sebelumnya masuk dengan Token dan PIN lain. Sekarang perangkat ini menggunakan Token dan PIN dari 5chan Pass yang dibayar di perangkat ini. Untuk menggunakan Token dan PIN yang lain itu lagi, logout lalu login dengan keduanya."
 }

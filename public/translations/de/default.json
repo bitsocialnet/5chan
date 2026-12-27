@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> ist ein Board für Inhaber von 5chan Pass. Wie auf jedem Board entscheidet der Eigentümer, ob das Posten dort auf Pass-Inhaber beschränkt ist, und kann das ändern.",
   "pass_answer_challenge_launched": "Auf Boards, deren Eigentümer die 5chan Pass-Challenge aktivieren, müssen Pass-Inhaber vor dem Posten keine CAPTCHA-Verifizierung oder ähnliche Herausforderung eintippen. Das ist vom Grundgedanken her ähnlich dazu, wie 4chan Pass die Reibung beim Posten verringert, außer dass 5chan-Meldungen noch nicht verfügbar sind.",
   "pass_buy_unauthorized": "Zahlung bestätigt, aber dieses Gerät konnte nicht autorisiert werden: {{error}}",
-  "pass_buy_paid_earlier": "Eine frühere Zahlung für 5chan Pass wurde bestätigt. Jetzt wurde nichts bezahlt."
+  "pass_buy_paid_earlier": "Eine frühere Zahlung für 5chan Pass wurde bestätigt. Jetzt wurde nichts bezahlt.",
+  "pass_auth_replaced": "Dieses Gerät wurde während deiner Anmeldung mit einem anderen Token und einer anderen PIN autorisiert, deshalb wurden deine hier nicht gespeichert. Um deine zu verwenden, melde dich zuerst ab.",
+  "pass_buy_login_replaced": "Dieses Gerät war mit einem anderen Token und einer anderen PIN angemeldet. Es verwendet jetzt Token und PIN des 5chan Pass, der auf diesem Gerät bezahlt wurde. Um die anderen wieder zu verwenden, melde dich ab und mit ihnen wieder an."
 }

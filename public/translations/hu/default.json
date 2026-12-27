@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "A <vip>/vip/</vip> a 5chan Pass birtokosainak szánt board. Mint minden boardon, itt is a tulajdonos dönti el, hogy a posztolás a pass birtokosaira van-e korlátozva, és ezen változtathat.",
   "pass_answer_challenge_launched": "Azokon a boardokon, amelyek tulajdonosai bekapcsolják az 5chan Pass challenge-et, a pass birtokosainak posztolás előtt nem kell CAPTCHA-ellenőrzést vagy hasonló challenge-et begépelniük. Ez szellemiségében hasonló ahhoz, ahogyan a 4chan Pass csökkenti a posztolás súrlódását, azzal a különbséggel, hogy az 5chan-jelentések még nem érhetők el.",
   "pass_buy_unauthorized": "A fizetés megerősítve, de ezt az eszközt nem sikerült hitelesíteni: {{error}}",
-  "pass_buy_paid_earlier": "Egy korábbi fizetés megerősítve ehhez: 5chan Pass. Most nem történt fizetés."
+  "pass_buy_paid_earlier": "Egy korábbi fizetés megerősítve ehhez: 5chan Pass. Most nem történt fizetés.",
+  "pass_auth_replaced": "Ezt az eszközt a bejelentkezésed közben egy másik Tokennel és PIN-nel hitelesítették, ezért a tieid nem lettek itt elmentve. A sajátjaid használatához előbb jelentkezz ki.",
+  "pass_buy_login_replaced": "Ez az eszköz egy másik Tokennel és PIN-nel volt bejelentkezve. Mostantól az ezen az eszközön kifizetett 5chan Pass Tokenjét és PIN-jét használja. A másikak újbóli használatához jelentkezz ki, majd jelentkezz be azokkal."
 }

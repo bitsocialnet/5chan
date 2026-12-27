@@ -700,5 +700,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> is a board meant for 5chan Pass holders. As on any board, its owner decides whether posting there is restricted to pass holders, and can change that.",
   "pass_answer_challenge_launched": "On boards whose owners enable the 5chan Pass challenge, pass holders skip typing a CAPTCHA verification or similar challenge before posting. This is similar in spirit to how 4chan Pass reduces posting friction, except 5chan reports are not available yet.",
   "pass_buy_unauthorized": "Payment confirmed, but this device could not be authorized: {{error}}",
-  "pass_buy_paid_earlier": "An earlier payment for your 5chan Pass was confirmed. Nothing was paid now."
+  "pass_buy_paid_earlier": "An earlier payment for your 5chan Pass was confirmed. Nothing was paid now.",
+  "pass_auth_replaced": "This device was authorized with another Token and PIN, so yours were not saved. To use them, log out first.",
+  "pass_buy_login_replaced": "This device was logged in with another Token and PIN. It now uses the ones of the 5chan Pass paid for here. To use the others, log out and log in with them."
 }

@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip>, 5chan Pass sahipleri için bir board'dur. Her board'da olduğu gibi, orada paylaşım yapmanın pass sahipleriyle sınırlı olup olmadığına sahibi karar verir ve bunu değiştirebilir.",
   "pass_answer_challenge_launched": "Sahiplerinin 5chan Pass challenge'ını etkinleştirdiği board'larda, pass sahiplerinin gönderi paylaşmadan önce CAPTCHA verification veya benzer bir challenge yazması gerekmez. Bu, 4chan Pass'in gönderi paylaşma sürtünmesini azaltmasına ruhen benzer, ancak 5chan reports henüz mevcut değildir.",
   "pass_buy_unauthorized": "Ödeme onaylandı, ancak bu cihaz yetkilendirilemedi: {{error}}",
-  "pass_buy_paid_earlier": "5chan Pass için önceki bir ödeme onaylandı. Şimdi hiçbir ödeme yapılmadı."
+  "pass_buy_paid_earlier": "5chan Pass için önceki bir ödeme onaylandı. Şimdi hiçbir ödeme yapılmadı.",
+  "pass_auth_replaced": "Siz giriş yaparken bu cihaz başka bir Token ve PIN ile yetkilendirildi, bu yüzden sizinkiler buraya kaydedilmedi. Kendi Token ve PIN'inizi kullanmak için önce çıkış yapın.",
+  "pass_buy_login_replaced": "Bu cihaz başka bir Token ve PIN ile giriş yapmış durumdaydı. Artık bu cihazda ödemesi yapılan 5chan Pass'in Token ve PIN'ini kullanıyor. Diğerlerini yeniden kullanmak için çıkış yapın ve onlarla giriş yapın."
 }

@@ -138,6 +138,12 @@ describe('PassPurchase', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain('An earlier payment for your 5chan Pass was confirmed. Nothing was paid now.');
     expect(container.querySelector('[role="status"]')?.textContent).not.toContain(strings.pass_buy_success);
 
+    // A login with another Token and PIN that the paid ones replaced is not replaced silently.
+    expect(container.querySelector('[role="status"]')?.textContent).not.toContain('logged in with another Token and PIN');
+    await render(loadedState({ purchase: { status: 'purchased', hash: HASH, replacedLogin: true } }));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(strings.pass_buy_success);
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('This device was logged in with another Token and PIN.');
+
     await render(loadedState({ purchase: { status: 'no-wallet' } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.pass_buy_no_wallet);
 

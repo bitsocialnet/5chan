@@ -58,11 +58,23 @@ export const readPostingPass = async (account: unknown): Promise<PostingPass> =>
 const isSamePassCode = (a: PassCode | undefined, b: PassCode | undefined) => a !== undefined && a.token === b?.token && a.pin === b.pin;
 const isUnpaidPassCode = (accountId: string, passCode: PassCode) => isSamePassCode(parseStoredPassCode(readUnpaidPassCode(accountId)), passCode);
 
+/** A login was refused or undone: the device was authorized with another Token and PIN after its form was submitted. */
+export class PassCodeReplacedError extends Error {
+  constructor() {
+    super('This device was authorized with another Token and PIN meanwhile');
+    this.name = 'PassCodeReplacedError';
+  }
+}
+
 /**
  * Authorize this device with a Token and PIN: keep them, and put their wallet on the account's posts with the
  * BSIP-22 proof that it agreed to be used by this device.
+ *
+ * A login by hand passes `login`, with the Token and PIN the device showed when its form was submitted, if any. It
+ * gives way to ones stored since, which can be those of a payment confirmed meanwhile: a paid Token and PIN that
+ * nobody has written down must not be stored over. It throws PassCodeReplacedError then.
  */
-export const authorizePassCode = async (account: unknown, passCode: PassCode): Promise<void> => {
+export const authorizePassCode = async (account: unknown, passCode: PassCode, login?: { shown: PassCode | undefined }): Promise<void> => {
   const postingAccount = account as PostingAccount;
   const authorPublicKey = postingAccount.signer?.address;
   if (!postingAccount.id || !authorPublicKey) throw new Error('The account is not loaded');
@@ -74,7 +86,13 @@ export const authorizePassCode = async (account: unknown, passCode: PassCode): P
   // Stored before the account is saved: a wallet without its Token and PIN would be a pass nobody can move or vote
   // with. A save that fails puts the previous ones back, so that votes and posts stay with the same wallet.
   const previousCode = getStoredPassCode(postingAccount.id);
+  // Checked and stored without a wait in between. Two tabs can still do both in the same instant.
+  if (login && previousCode && !isSamePassCode(previousCode, login.shown) && !isSamePassCode(previousCode, passCode)) throw new PassCodeReplacedError();
   const wasUnpaid = isUnpaidPassCode(postingAccount.id, passCode);
+  // The ones a login stores over go back where a device keeps ones without a pass, unless others are there: its page
+  // can have read no pass for a paid Token and PIN from a node that is a block behind, and nothing else holds those.
+  // A pass found on them later authorizes the device with them again.
+  if (login && previousCode && !isSamePassCode(previousCode, passCode) && !readUnpaidPassCode(postingAccount.id)) storeUnpaidPassCode(postingAccount.id, previousCode);
   storePassCode(postingAccount.id, passCode);
   try {
     await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: { ...postingAccount.author?.wallets, eth: passWallet } } } as never);
@@ -86,6 +104,24 @@ export const authorizePassCode = async (account: unknown, passCode: PassCode): P
     if (isStillOwn && previousCode) storePassCode(postingAccount.id, previousCode);
     else if (isStillOwn) removeStoredPassCode(postingAccount.id);
     throw error;
+  }
+  // Other ones were stored during the save, and this save can have landed after theirs: posts would carry the wallet
+  // of this login while the device holds theirs. The account as it is now is saved with theirs once more, as a login
+  // itself, so that it stores over nothing that was stored while it signed its proof.
+  const replacement = login && getStoredPassCode(postingAccount.id);
+  if (replacement && !isSamePassCode(replacement, passCode)) {
+    try {
+      await authorizePassCode(accountsStore.getState().accounts[postingAccount.id], replacement, { shown: replacement });
+    } catch (error) {
+      // Not saved: kept as the ones a pass is looked for on, so that the next visit to the pass page saves the
+      // account with a paid one's wallet.
+      if (!(error instanceof PassCodeReplacedError)) {
+        console.error('Could not save the account with the Token and PIN that replaced a login', error);
+        if (isSamePassCode(getStoredPassCode(postingAccount.id), replacement) && !readUnpaidPassCode(postingAccount.id))
+          storeUnpaidPassCode(postingAccount.id, replacement);
+      }
+    }
+    throw new PassCodeReplacedError();
   }
   // The device's own from here on, so a copy kept from before their payment would log it in again after a logout.
   // Kept while another tab stored other ones meanwhile: it is then the only copy.
@@ -107,19 +143,21 @@ export const preparePassCode = (accountId: string): `0x${string}` => {
 };
 
 /**
- * The wallet of the Token and PIN that this device made for a first payment and is not authorized with. A pass on it
- * was paid for without this device learning of it. Undefined once the device has another Token and PIN of its own:
- * its purchases are issued to those. Stored as the device's own they still count, since they are stored before the
- * account is saved with them, and a page closed in between has not authorized it.
+ * The wallet of the Token and PIN that this device made for a first payment and keeps as unpaid. A pass on it was
+ * paid for without this device learning of it, and the device is then authorized with them, also when it is logged
+ * in with other ones: a paid Token and PIN replaces a login. Stored as the device's own they still count, since they
+ * are stored before the account is saved with them, and a page closed in between has not authorized it.
  */
 export const getUnpaidPassHolder = (accountId: string): `0x${string}` | undefined => {
   const unpaid = parseStoredPassCode(readUnpaidPassCode(accountId));
-  const stored = getStoredPassCode(accountId);
-  return unpaid && (!stored || isSamePassCode(stored, unpaid)) ? getPassCodeAddress(unpaid) : undefined;
+  return unpaid && getPassCodeAddress(unpaid);
 };
 
-/** Authorize this device with the Token and PIN whose wallet, `holder`, was just issued a pass. */
-export const authorizePaidPass = async (accountId: string, holder: `0x${string}`): Promise<void> => {
+/**
+ * Authorize this device with the Token and PIN whose wallet, `holder`, was just issued a pass. Resolves to whether
+ * they replaced a login with another Token and PIN.
+ */
+export const authorizePaidPass = async (accountId: string, holder: `0x${string}`): Promise<boolean> => {
   // Read now: the payment can have taken minutes, and saving the account from before it would undo later edits.
   const account = accountsStore.getState().accounts[accountId] as PostingAccount | undefined;
   const unpaid = parseStoredPassCode(readUnpaidPassCode(accountId));
@@ -131,6 +169,7 @@ export const authorizePaidPass = async (accountId: string, holder: `0x${string}`
   else if (passCode && isUnpaidPassCode(accountId, passCode)) removeUnpaidPassCode(accountId);
   // The expiry from before the payment would hide the pass from post forms until it is read again.
   expiryReads.delete(holder);
+  return passCode !== undefined && stored !== undefined && !isSamePassCode(stored, passCode);
 };
 
 /**

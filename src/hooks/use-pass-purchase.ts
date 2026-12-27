@@ -38,9 +38,10 @@ export type PassPurchaseStatus =
   | ({ status: 'submitted' } & PassPayment)
   /**
    * Without a `hash` when the payment landed under one this device never saw. `isEarlier` when a click on Buy found
-   * the pass already paid for and asked the wallet for nothing.
+   * the pass already paid for and asked the wallet for nothing. `replacedLogin` when the device was logged in with
+   * another Token and PIN, which the paid ones replaced.
    */
-  | { status: 'purchased'; hash?: Hex; isEarlier?: true }
+  | { status: 'purchased'; hash?: Hex; isEarlier?: true; replacedLogin?: true }
   /** Paid, and issued to `holder`, but this device could not be set up to post and vote with it. `payment` is its record, when this device sent it. */
   | { status: 'unauthorized'; holder: Address; error: Error; hash?: Hex; payment?: PassPayment }
   | { status: 'no-wallet' }
@@ -109,15 +110,17 @@ const settlePayment = async (
   }
   // The pass is issued from here on, so a device that cannot be set up for it is not a payment still to be confirmed.
   // The payment's record stays until it is set up: that is what keeps another tab and a reload from paying again.
+  let replacedLogin = false;
   try {
-    await authorizePaidPass(accountId, holder);
+    // A paid Token and PIN replaces the ones the device is logged in with, and the buyer is told.
+    replacedLogin = await authorizePaidPass(accountId, holder);
   } catch (error) {
     console.error('Could not authorize this device with its 5chan Pass', error);
     return { status: 'unauthorized', holder, error: asError(error), hash, payment: sent() };
   }
   const payment = sent();
   if (payment) removePassPayment(deployment, accountId, payment.hash);
-  return { status: 'purchased', hash };
+  return { status: 'purchased', hash, ...(replacedLogin && { replacedLogin: true as const }) };
 };
 
 /** Ends a payment that its holder's pass shows to have landed; undefined when the pass does not. Throws when it cannot be read. */
@@ -257,9 +260,9 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   // The wallet of the unpaid Token and PIN. While the device has no others, a purchase is issued to it. Stored as
   // the device's own they still count: they are stored before the account is saved with them, and taken back when
-  // that fails, which must not look like a new unpaid Token and PIN each time.
-  const unpaidAddress = unpaidPassCode && (getAccountVoteSigner(account, unpaidPassCode)?.address as Address | undefined);
-  const unpaidHolder = passCode && holder !== unpaidAddress ? undefined : unpaidAddress;
+  // that fails, which must not look like a new unpaid Token and PIN each time. They count beside a login with other
+  // ones too: once paid, they replace it.
+  const unpaidHolder = unpaidPassCode && (getAccountVoteSigner(account, unpaidPassCode)?.address as Address | undefined);
 
   // A pass on that wallet is a payment this device has no record of: the page was reloaded while the wallet was
   // asking, the wallet sent it without saying so, or the device could not be authorized when it was confirmed. It is
@@ -313,7 +316,7 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
   const mayHavePaid = purchase.status === 'pending' || purchase.status === 'submitted' || purchase.status === 'purchased' || purchase.status === 'unauthorized';
 
   // Shown before the ones the device is logged in with: nothing else shows them until it is authorized with them.
-  const isIssuedToUnpaid = (purchase.status === 'unauthorized' || purchase.status === 'submitted') && purchase.holder === unpaidAddress;
+  const isIssuedToUnpaid = (purchase.status === 'unauthorized' || purchase.status === 'submitted') && purchase.holder === unpaidHolder;
   const paidPassCode = isIssuedToUnpaid ? unpaidPassCode : undefined;
 
   return {

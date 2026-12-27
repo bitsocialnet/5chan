@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> 5chan Pass holders کے لیے بنایا گیا board ہے۔ ہر board کی طرح، وہاں پوسٹ کرنا pass holders تک محدود ہے یا نہیں، یہ اس کا مالک طے کرتا ہے اور وہ اسے بدل سکتا ہے۔",
   "pass_answer_challenge_launched": "جن boards کے مالکان 5chan Pass challenge فعال کرتے ہیں، وہاں pass holders کو پوسٹ کرنے سے پہلے CAPTCHA verification یا اسی طرح کا challenge ٹائپ نہیں کرنا پڑتا۔ تصور کے لحاظ سے یہ اس بات سے ملتا جلتا ہے کہ 4chan Pass پوسٹنگ کی رکاوٹ کم کرتا ہے، سوائے اس کے کہ 5chan reports ابھی دستیاب نہیں ہیں۔",
   "pass_buy_unauthorized": "ادائیگی کی تصدیق ہو گئی، لیکن اس آلے کو مجاز نہیں بنایا جا سکا: {{error}}",
-  "pass_buy_paid_earlier": "5chan Pass کے لیے ایک سابقہ ادائیگی کی تصدیق ہو گئی۔ ابھی کوئی ادائیگی نہیں ہوئی۔"
+  "pass_buy_paid_earlier": "5chan Pass کے لیے ایک سابقہ ادائیگی کی تصدیق ہو گئی۔ ابھی کوئی ادائیگی نہیں ہوئی۔",
+  "pass_auth_replaced": "آپ کے لاگ ان کرنے کے دوران یہ ڈیوائس کسی دوسرے Token اور PIN سے مجاز ہو گئی، اس لیے آپ کے Token اور PIN یہاں محفوظ نہیں کیے گئے۔ اپنے Token اور PIN استعمال کرنے کے لیے پہلے لاگ آؤٹ کریں۔",
+  "pass_buy_login_replaced": "یہ ڈیوائس کسی دوسرے Token اور PIN کے ساتھ لاگ ان تھی۔ اب یہ اس 5chan Pass کے Token اور PIN استعمال کرتی ہے جس کی ادائیگی اس ڈیوائس پر کی گئی تھی۔ پہلے والے Token اور PIN دوبارہ استعمال کرنے کے لیے لاگ آؤٹ کریں اور ان کے ساتھ لاگ ان کریں۔"
 }

@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip>는 5chan Pass 보유자를 위한 보드입니다. 다른 모든 보드와 마찬가지로, 글쓰기를 pass 보유자로 제한할지는 보드 소유자가 정하며 변경할 수 있습니다.",
   "pass_answer_challenge_launched": "소유자가 5chan Pass challenge를 활성화한 board에서는 pass 보유자가 글을 올리기 전에 CAPTCHA verification이나 비슷한 challenge를 입력하지 않아도 됩니다. 이는 4chan Pass가 게시 마찰을 줄이는 방식과 취지는 비슷하지만, 5chan reports는 아직 사용할 수 없습니다.",
   "pass_buy_unauthorized": "결제가 확인되었지만 이 기기를 인증하지 못했습니다: {{error}}",
-  "pass_buy_paid_earlier": "5chan Pass에 대한 이전 결제가 확인되었습니다. 이번에는 결제된 금액이 없습니다."
+  "pass_buy_paid_earlier": "5chan Pass에 대한 이전 결제가 확인되었습니다. 이번에는 결제된 금액이 없습니다.",
+  "pass_auth_replaced": "로그인하는 동안 이 기기가 다른 Token과 PIN으로 인증되어 입력하신 Token과 PIN은 여기에 저장되지 않았습니다. 입력하신 것을 사용하려면 먼저 로그아웃하세요.",
+  "pass_buy_login_replaced": "이 기기는 다른 Token과 PIN으로 로그인되어 있었습니다. 이제 이 기기에서 결제한 5chan Pass의 Token과 PIN을 사용합니다. 이전 Token과 PIN을 다시 사용하려면 로그아웃한 후 그 Token과 PIN으로 로그인하세요."
 }

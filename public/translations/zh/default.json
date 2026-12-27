@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> 是面向 5chan Pass 持有者的版面。与任何版面一样，是否只允许 pass 持有者发帖由其所有者决定，并且可以更改。",
   "pass_answer_challenge_launched": "在所有者启用了 5chan Pass challenge 的 boards 上，pass 持有者发帖前无需输入 CAPTCHA verification 或类似的 challenge。从理念上讲，这与 4chan Pass 减少发帖阻力的方式相似，只是 5chan reports 目前还不可用。",
   "pass_buy_unauthorized": "付款已确认，但无法授权此设备：{{error}}",
-  "pass_buy_paid_earlier": "此前为 5chan Pass 支付的一笔款项已确认。本次未支付任何款项。"
+  "pass_buy_paid_earlier": "此前为 5chan Pass 支付的一笔款项已确认。本次未支付任何款项。",
+  "pass_auth_replaced": "在你登录期间，此设备已使用另一组 Token 和 PIN 获得授权，因此你的 Token 和 PIN 未保存在此处。要使用你自己的，请先退出登录。",
+  "pass_buy_login_replaced": "此设备之前使用另一组 Token 和 PIN 登录。现在它使用在此设备上付款购买的 5chan Pass 的 Token 和 PIN。要再次使用之前那组，请退出登录，然后用它们重新登录。"
 }

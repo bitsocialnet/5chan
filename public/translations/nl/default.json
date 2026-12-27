@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> is een board voor houders van een 5chan Pass. Zoals op elk board bepaalt de eigenaar of posten daar beperkt is tot pashouders, en die kan dat veranderen.",
   "pass_answer_challenge_launched": "Op boards waarvan de eigenaar de 5chan Pass-challenge inschakelt, hoeven pashouders geen CAPTCHA-verificatie of vergelijkbare challenge in te typen voordat ze posten. Dit is qua opzet vergelijkbaar met hoe 4chan Pass de wrijving bij het posten vermindert, behalve dat 5chan-meldingen nog niet beschikbaar zijn.",
   "pass_buy_unauthorized": "Betaling bevestigd, maar dit apparaat kon niet worden geautoriseerd: {{error}}",
-  "pass_buy_paid_earlier": "Een eerdere betaling voor je 5chan Pass is bevestigd. Er is nu niets betaald."
+  "pass_buy_paid_earlier": "Een eerdere betaling voor je 5chan Pass is bevestigd. Er is nu niets betaald.",
+  "pass_auth_replaced": "Dit apparaat is tijdens het inloggen geautoriseerd met een ander Token en een andere PIN, dus die van jou zijn hier niet opgeslagen. Log eerst uit om die van jou te gebruiken.",
+  "pass_buy_login_replaced": "Dit apparaat was ingelogd met een ander Token en een andere PIN. Het gebruikt nu het Token en de PIN van de 5chan Pass die op dit apparaat is betaald. Log uit en log in met de andere om die weer te gebruiken."
 }

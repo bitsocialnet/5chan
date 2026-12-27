@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> on 5chan Passin haltijoille tarkoitettu board. Kuten kaikilla boardeilla, sen omistaja päättää, onko siellä postaaminen rajoitettu passin haltijoille, ja voi muuttaa sitä.",
   "pass_answer_challenge_launched": "Laudoilla, joiden omistajat ottavat 5chan Pass -haasteen käyttöön, passin haltijoiden ei tarvitse kirjoittaa CAPTCHA-vahvistusta tai vastaavaa haastetta ennen postaamista. Tämä on perusajatukseltaan samanlainen kuin se, miten 4chan Pass vähentää postaamisen kitkaa, paitsi että 5chan-ilmoitukset eivät ole vielä saatavilla.",
   "pass_buy_unauthorized": "Maksu vahvistettu, mutta tätä laitetta ei voitu valtuuttaa: {{error}}",
-  "pass_buy_paid_earlier": "Aiempi maksu tuotteesta 5chan Pass on vahvistettu. Nyt ei maksettu mitään."
+  "pass_buy_paid_earlier": "Aiempi maksu tuotteesta 5chan Pass on vahvistettu. Nyt ei maksettu mitään.",
+  "pass_auth_replaced": "Tämä laite valtuutettiin toisella Tokenilla ja PIN-koodilla, kun olit kirjautumassa sisään, joten omiasi ei tallennettu tänne. Jos haluat käyttää omiasi, kirjaudu ensin ulos.",
+  "pass_buy_login_replaced": "Tämä laite oli kirjautunut sisään toisella Tokenilla ja PIN-koodilla. Se käyttää nyt tällä laitteella maksetun 5chan Passin Tokenia ja PIN-koodia. Jos haluat käyttää taas niitä toisia, kirjaudu ulos ja kirjaudu sisään niillä."
 }

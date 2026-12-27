@@ -680,5 +680,7 @@
   "pass_answer_vip_launched": "<vip>/vip/</vip> este un board destinat deținătorilor de 5chan Pass. Ca pe orice board, proprietarul decide dacă postarea acolo este limitată la deținătorii de pass și poate schimba acest lucru.",
   "pass_answer_challenge_launched": "Pe boardurile ai căror proprietari activează challenge-ul 5chan Pass, deținătorii pass-ului nu trebuie să tasteze o verificare CAPTCHA sau o provocare similară înainte de a posta. Acest lucru este similar ca idee cu modul în care 4chan Pass reduce fricțiunea la postare, cu excepția faptului că rapoartele 5chan nu sunt încă disponibile.",
   "pass_buy_unauthorized": "Plată confirmată, dar acest dispozitiv nu a putut fi autorizat: {{error}}",
-  "pass_buy_paid_earlier": "O plată anterioară pentru 5chan Pass a fost confirmată. Acum nu s-a plătit nimic."
+  "pass_buy_paid_earlier": "O plată anterioară pentru 5chan Pass a fost confirmată. Acum nu s-a plătit nimic.",
+  "pass_auth_replaced": "Acest dispozitiv a fost autorizat cu un alt Token și un alt PIN în timp ce te conectai, așa că ale tale nu au fost salvate aici. Pentru a le folosi pe ale tale, deconectează-te mai întâi.",
+  "pass_buy_login_replaced": "Acest dispozitiv era autentificat cu un alt Token și un alt PIN. Acum folosește Tokenul și PIN-ul 5chan Pass-ului plătit pe acest dispozitiv. Pentru a le folosi din nou pe celelalte, deconectează-te și conectează-te cu ele."
 }
