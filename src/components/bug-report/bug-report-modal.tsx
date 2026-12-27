@@ -86,7 +86,7 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
   const pkc = useActiveAccountField((account) => account?.pkc);
   const { message, setMessage, screenshots, addScreenshots, removeScreenshot, clearDraft } = useBugReportDraftStore();
   const files = screenshots.map((item) => item.file);
-  const [state, setState] = useState<State>({ kind: 'edit' });
+  const [state, setState] = useState<State>(() => ({ kind: 'edit', error: useBugReportDraftStore.getState().unconfirmed ? 'bug_unconfirmed' : undefined }));
   const [details] = useState(() => getDetails(pathname));
   const canAttach = getRuntimeProviders(getMediaHostingRuntime()).some((provider) => provider.id === 'forge');
   const fileInput = useRef<HTMLInputElement>(null);
@@ -126,7 +126,13 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
         request.current = null;
       }, 210000);
     };
-    signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
+    // Once delivery starts, closing the dialog cannot retract the report.
+    let awaitingReceipt = false;
+    const onAbort = () => {
+      clearTimeout(timeout);
+      if (awaitingReceipt) useBugReportDraftStore.setState({ unconfirmed: true });
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
     try {
       const urls = await uploadScreenshots(files, signal);
       signal.throwIfAborted();
@@ -134,15 +140,18 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
       if (!report) throw new Error('upload');
       uploading = false;
       startDeadline();
+      awaitingReceipt = true;
       const receipt = await publishReport(pkc, report, signal, (check, answer) => {
         if (signal.aborted) return;
         clearTimeout(timeout);
+        awaitingReceipt = false;
         setState({
           kind: 'check',
           challenge: {
             check,
             answer(value) {
               if (signal.aborted) return;
+              awaitingReceipt = true;
               startDeadline();
               setState({ kind: 'sending' });
               answer(value);
@@ -159,6 +168,7 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
       const key = uploading ? 'upload_failed' : error instanceof Error && error.message === 'declined' ? 'bug_declined' : 'bug_unconfirmed';
       setState({ kind: 'edit', error: key });
     } finally {
+      signal.removeEventListener('abort', onAbort);
       clearTimeout(timeout);
       controller.abort();
       if (request.current === controller) request.current = null;
