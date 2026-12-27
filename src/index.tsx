@@ -3,6 +3,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter as Router, parsePath } from 'react-router-dom';
 import './lib/init-translations';
+// Capture sanitized error categories even before a visitor opens the lazy report form.
+import './lib/bug-report';
 import './index.css';
 import './themes.css';
 import AppUpdateRegistration from './components/app-update-registration';

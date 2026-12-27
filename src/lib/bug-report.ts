@@ -1,21 +1,36 @@
-import i18next from 'i18next';
-import { currentAppVersion as version } from './app-version';
+// Never hold raw error objects, messages, URLs or stacks for public reports.
+// Only keep a short in-memory trail of fixed categories from this tab.
+const recent: string[] = [];
+const codes = new Set([
+  'ERR_ALL_PUBSUB_PROVIDERS_THROW_ERRORS',
+  'ERR_FAILED_TO_FETCH_COMMENT_IPFS_FROM_GATEWAYS',
+  'ERR_FAILED_TO_FETCH_COMMENT_UPDATE_FROM_GATEWAYS',
+  'ERR_FAILED_TO_FETCH_COMMUNITY_FROM_GATEWAYS',
+]);
 
-// Enable only on builds that ship the first-party reporter alongside the app.
-export const bugReportingEnabled = import.meta.env.VITE_BUG_REPORTS === '1';
-
-let loading = false;
-export async function openBugReport() {
-  if (!bugReportingEnabled || loading) return;
-  loading = true;
+export const recordReportError = (source: 'app' | 'runtime' | 'promise', error: unknown) => {
+  let kind = 'Error';
   try {
-    const script = new URL(import.meta.env.BASE_URL + 'bug-report.js', document.baseURI);
-    if (script.origin !== window.location.origin) throw new Error();
-    const reporter = await import(/* @vite-ignore */ script.href);
-    reporter.openReport({ client: '5chan', version, build: import.meta.env.VITE_COMMIT_REF });
+    const code = (error as { code?: unknown } | null)?.code;
+    const name = error instanceof Error ? error.name : '';
+    if (typeof code === 'string' && codes.has(code)) kind = code;
+    else if (typeof name === 'string' && /^(Type|Range|Reference|Syntax|Network|Timeout|Abort|QuotaExceeded)Error$/.test(name)) kind = name;
   } catch {
-    window.alert(i18next.t('report_bug_load_error'));
-  } finally {
-    loading = false;
+    // An arbitrary rejection reason (including a Proxy) need not be readable.
   }
+  recent.push(source + '/' + kind);
+  if (recent.length > 6) recent.shift();
+};
+
+export const reportLog = () => recent.join(', ') || 'none';
+
+if (typeof window !== 'undefined') {
+  const onError = (event: ErrorEvent) => recordReportError('runtime', event.error);
+  const onRejection = (event: PromiseRejectionEvent) => recordReportError('promise', event.reason);
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onRejection);
+  import.meta.hot?.dispose(() => {
+    window.removeEventListener('error', onError);
+    window.removeEventListener('unhandledrejection', onRejection);
+  });
 }

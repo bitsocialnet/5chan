@@ -209,8 +209,3 @@ android/app/build/
 # Local React performance captures and separate instrumented builds
 /.react-perf/
 /build-profile/
-
-# Optional static assets built by @bitsocial/bug-reporter
-/public/bug-report.js
-/public/bug-report.css
-/public/bug-network.js

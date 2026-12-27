@@ -49,6 +49,7 @@ export function getTurnstileFailureReasonKey(message: string): string {
 }
 
 interface ForgeUploadOptions {
+  signal?: AbortSignal;
   authorizeUpload?: ForgeUploadAuthorizer;
   /** Returns a fresh single-use Turnstile token. Defaults to the Turnstile widget for this runtime. */
   getToken?: () => Promise<string>;
@@ -225,6 +226,7 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     authorizeUpload,
   } = options;
 
+  options.signal?.throwIfAborted();
   let token: string;
   try {
     token = await getToken();
@@ -233,6 +235,7 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     throw new ForgeUploadError(`Turnstile check failed: ${detail}`, 'blocked', getTurnstileFailureReasonKey(detail));
   }
 
+  options.signal?.throwIfAborted();
   let authorization: string | undefined;
   try {
     authorization = await authorizeUpload?.(file);
@@ -241,6 +244,7 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     throw new SpamBlockerAuthorizationError(getErrorMessage(error));
   }
 
+  options.signal?.throwIfAborted();
   const formData = new FormData();
   // Text fields go before the file part so the API can reject a bad token
   // without reading the whole body. The authorization header is verified before parsing multipart.
@@ -248,6 +252,8 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
   formData.append('file', file);
 
   const controller = new AbortController();
+  const abort = () => controller.abort();
+  options.signal?.addEventListener('abort', abort, { once: true });
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   const timeoutError = () => new ForgeUploadError(`Upload timed out after ${Math.round(timeoutMs / 1000)}s`, 'timeout');
 
@@ -278,6 +284,7 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     if (controller.signal.aborted) throw timeoutError();
     throw new ForgeUploadError(`Network error: ${getErrorMessage(error)}`, 'unknown');
   } finally {
+    options.signal?.removeEventListener('abort', abort);
     clearTimeout(timeoutId);
   }
 

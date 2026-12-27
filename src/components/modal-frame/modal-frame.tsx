@@ -5,6 +5,7 @@ import styles from './modal-frame.module.css';
 interface ModalFrameProps {
   title: ReactNode;
   titleId: string;
+  backdropClassName?: string;
   /** The label of the backdrop, which closes the modal too. */
   closeLabel: string;
   onClose: () => void;
@@ -33,6 +34,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 // Escape closes, and Tab wraps between the dialog's first and last controls instead of leaving for the browser.
 const handleDialogKeyDown = (event: KeyboardEvent<HTMLDialogElement>, onClose: () => void) => {
   if (event.key === 'Escape') {
+    // The Settings dialog behind a frame also listens for Escape on document.
+    event.stopPropagation();
     onClose();
     return;
   }
@@ -49,9 +52,9 @@ const handleDialogKeyDown = (event: KeyboardEvent<HTMLDialogElement>, onClose: (
 };
 
 /** The imageboard utility modal: a dimmed backdrop, a centered dialog with a title bar and close icon, and a scrolling body. */
-const ModalFrame = ({ title, titleId, closeLabel, onClose, children }: ModalFrameProps) =>
+const ModalFrame = ({ title, titleId, closeLabel, onClose, children, backdropClassName }: ModalFrameProps) =>
   createPortal(
-    <div className={styles.backdrop}>
+    <div className={backdropClassName ? `${styles.backdrop} ${backdropClassName}` : styles.backdrop}>
       <button
         type='button'
         tabIndex={-1}
