@@ -639,5 +639,22 @@
   "remove_local_copy": "Ta bort lokal kopia",
   "post_cancel_save_failed": "Det gick inte att spara lokalt att du avbröt publiceringen. Om du sparar utkastet igen skickas inte inlägget på nytt.",
   "try_saving_again": "Försök spara igen",
-  "change_address_confirm": "Om du ändrar adressen från {{oldAddress}} till {{newAddress}} döljs alla inlägg som har skrivits under {{oldAddress}}. Inläggen raderas inte och visas igen om du byter tillbaka. De som öppnar {{oldAddress}} behöver den nya adressen.\n\nVill du ändra adressen?"
+  "change_address_confirm": "Om du ändrar adressen från {{oldAddress}} till {{newAddress}} döljs alla inlägg som har skrivits under {{oldAddress}}. Inläggen raderas inte och visas igen om du byter tillbaka. De som öppnar {{oldAddress}} behöver den nya adressen.\n\nVill du ändra adressen?",
+  "report_a_bug": "Rapportera ett fel",
+  "report_bug_load_error": "Det gick inte att läsa in formuläret för felrapporter. Försök igen.",
+  "bug_description": "Vad hände?",
+  "bug_public": "Rapporter är offentliga på Bitsocial och kan kopieras till GitHub. Ta inte med personuppgifter, lösenord eller privata nycklar.",
+  "bug_attach": "Bifoga skärmbilder",
+  "bug_attachments": "Högst 4 bilder i PNG-, JPEG- eller WebP-format, max 10 MB per bild. När du skickar rapporten laddas bilderna upp offentligt på Forge, även om rapporten inte går att skicka.",
+  "bug_details": "Uppgifter som skickas med rapporten",
+  "bug_discuss": "För diskussioner, gå till <1>/q/</1>.",
+  "bug_cancel": "Avbryt",
+  "bug_send": "Skicka",
+  "bug_sending": "Skickar… Om du stänger fönstret återkallas inte en rapport som redan har skickats.",
+  "bug_sent": "Rapporten har publicerats",
+  "bug_pending": "Rapporten har tagits emot och väntar på godkännande av en moderator.",
+  "bug_unconfirmed": "Leveransen har inte bekräftats. Kontrollera forumet för felrapporter innan du skickar igen.",
+  "bug_invalid": "Kontrollera om meddelandet innehåller privata nycklar, lösenord eller tecken som inte stöds.",
+  "bug_privacy": "SpamBlocker sparar din rapport och din IP-adress och delar IP-adressen för att upptäcka missbruk. Om du loggar in kopplas ditt konto till rapporten.",
+  "bug_declined": "Gemenskapen avvisade rapporten. Kontrollera ditt meddelande och försök igen."
 }

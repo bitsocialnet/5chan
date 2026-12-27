@@ -639,5 +639,22 @@
   "remove_local_copy": "Remover cópia local",
   "post_cancel_save_failed": "Não foi possível salvar o cancelamento neste dispositivo. Se você salvar o rascunho de novo, o post não será reenviado.",
   "try_saving_again": "Tentar salvar de novo",
-  "change_address_confirm": "Mudar o endereço de {{oldAddress}} para {{newAddress}} oculta todas as publicações feitas com {{oldAddress}}. As publicações não são excluídas e voltam a aparecer se você retornar ao endereço antigo. Quem abre {{oldAddress}} vai precisar do novo endereço.\n\nMudar o endereço?"
+  "change_address_confirm": "Mudar o endereço de {{oldAddress}} para {{newAddress}} oculta todas as publicações feitas com {{oldAddress}}. As publicações não são excluídas e voltam a aparecer se você retornar ao endereço antigo. Quem abre {{oldAddress}} vai precisar do novo endereço.\n\nMudar o endereço?",
+  "report_a_bug": "Relatar um erro",
+  "report_bug_load_error": "Não foi possível carregar o formulário para relatar erros. Tente novamente.",
+  "bug_description": "O que aconteceu?",
+  "bug_public": "Os relatos são públicos no Bitsocial e podem ser copiados para o GitHub. Não inclua dados pessoais, senhas ou chaves privadas.",
+  "bug_attach": "Anexar capturas de tela",
+  "bug_attachments": "Até 4 imagens PNG, JPEG ou WebP de no máximo 10 MB cada. Ao clicar em Enviar, as imagens são carregadas no Forge e ficam públicas, mesmo que o envio do relato falhe.",
+  "bug_details": "Dados enviados com este relato",
+  "bug_discuss": "Para discutir o assunto, acesse <1>/q/</1>.",
+  "bug_cancel": "Cancelar",
+  "bug_send": "Enviar",
+  "bug_sending": "Enviando… Fechar esta janela não cancela um relato já enviado.",
+  "bug_sent": "Relato publicado",
+  "bug_pending": "Relato recebido. Aguardando a aprovação de um moderador.",
+  "bug_unconfirmed": "Recebimento não confirmado. Confira o fórum de relatos antes de enviar novamente.",
+  "bug_invalid": "Verifique se a mensagem contém chaves privadas, senhas ou caracteres incompatíveis.",
+  "bug_privacy": "O SpamBlocker armazena seu relato e seu endereço IP e compartilha seu IP para verificar se houve abuso. Ao entrar, sua conta é vinculada ao relato.",
+  "bug_declined": "A comunidade recusou este relato. Verifique a mensagem e tente novamente."
 }

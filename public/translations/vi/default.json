@@ -639,5 +639,22 @@
   "remove_local_copy": "Xóa bản sao trên thiết bị",
   "post_cancel_save_failed": "Không thể lưu thông tin hủy gửi trên thiết bị này. Khi bạn lưu lại bản nháp, bài viết sẽ không được gửi lại.",
   "try_saving_again": "Thử lưu lại",
-  "change_address_confirm": "Đổi địa chỉ từ {{oldAddress}} sang {{newAddress}} sẽ ẩn mọi bài viết được đăng dưới {{oldAddress}}. Các bài viết không bị xóa và sẽ hiện lại nếu bạn đổi về địa chỉ cũ. Những người mở {{oldAddress}} sẽ cần địa chỉ mới.\n\nĐổi địa chỉ?"
+  "change_address_confirm": "Đổi địa chỉ từ {{oldAddress}} sang {{newAddress}} sẽ ẩn mọi bài viết được đăng dưới {{oldAddress}}. Các bài viết không bị xóa và sẽ hiện lại nếu bạn đổi về địa chỉ cũ. Những người mở {{oldAddress}} sẽ cần địa chỉ mới.\n\nĐổi địa chỉ?",
+  "report_a_bug": "Báo lỗi",
+  "report_bug_load_error": "Không thể tải biểu mẫu báo lỗi. Vui lòng thử lại.",
+  "bug_description": "Đã xảy ra chuyện gì?",
+  "bug_public": "Báo cáo được công khai trên Bitsocial và có thể được sao chép sang GitHub. Đừng đưa thông tin cá nhân, mật khẩu hoặc khóa riêng tư vào báo cáo.",
+  "bug_attach": "Đính kèm ảnh chụp màn hình",
+  "bug_attachments": "Tối đa 4 ảnh PNG, JPEG hoặc WebP, mỗi ảnh không quá 10 MB. Khi bạn nhấn gửi, ảnh sẽ được tải công khai lên Forge ngay cả khi gửi báo cáo không thành công.",
+  "bug_details": "Thông tin gửi kèm báo cáo này",
+  "bug_discuss": "Để thảo luận, hãy vào mục <1>/q/</1>.",
+  "bug_cancel": "Hủy",
+  "bug_send": "Gửi",
+  "bug_sending": "Đang gửi… Đóng cửa sổ sẽ không thu hồi báo cáo đã gửi.",
+  "bug_sent": "Đã đăng báo cáo",
+  "bug_pending": "Đã nhận báo cáo. Đang chờ kiểm duyệt viên phê duyệt.",
+  "bug_unconfirmed": "Chưa thể xác nhận báo cáo đã đến nơi. Hãy kiểm tra diễn đàn báo lỗi trước khi gửi lại.",
+  "bug_invalid": "Kiểm tra xem tin nhắn có chứa khóa riêng tư, mật khẩu hoặc ký tự không được hỗ trợ hay không.",
+  "bug_privacy": "SpamBlocker lưu báo cáo và địa chỉ IP của bạn, đồng thời chia sẻ địa chỉ IP để kiểm tra hành vi lạm dụng. Khi bạn đăng nhập, tài khoản của bạn sẽ được liên kết với báo cáo.",
+  "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại."
 }

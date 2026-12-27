@@ -50,5 +50,16 @@ describe('SiteLegalMeta', () => {
     expect(bitsocialLink?.previousSibling?.textContent).toContain('Bitsocial');
     expect(bitsocialLink?.querySelector('img')?.getAttribute('src')).toBe('assets/logo/bitsocial.png');
     expect(bitsocialLink?.querySelector('img')?.getAttribute('width')).toBe('18');
+    expect(container.textContent).toContain('v1.0.0 • report_a_bug • Contributors');
+  });
+
+  it('shows only the report action between version and contributors', () => {
+    act(() => {
+      root.render(createElement(MemoryRouter, null, createElement(SiteLegalMeta)));
+    });
+
+    expect(container.querySelector('a[href="/q"]')).toBeNull();
+    const report = container.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+    expect(report?.textContent).toBe('report_a_bug');
   });
 });

@@ -3,6 +3,16 @@
   align-items: center;
 }
 
+.reportBug {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--post-link-text-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .bitsocialLogoLink {
   display: block;
   flex: 0 0 auto;
