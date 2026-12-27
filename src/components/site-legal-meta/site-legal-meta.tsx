@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { bugReportingEnabled, openBugReport } from '../../lib/bug-report';
 import Version from '../version';
 import styles from './site-legal-meta.module.css';
 
@@ -31,6 +32,14 @@ const VersionFeedbackContributors = memo(() => {
   return (
     <>
       <Version /> • <Link to='/q'>Feedback</Link> •{' '}
+      {bugReportingEnabled && (
+        <>
+          <button type='button' className={styles.reportBug} aria-haspopup='dialog' onClick={openBugReport}>
+            {t('report_a_bug')}
+          </button>{' '}
+          •{' '}
+        </>
+      )}
       <a href='https://github.com/bitsocialnet/5chan/graphs/contributors' target='_blank' rel='noopener noreferrer'>
         {t('site_legal_meta_contributors_link')}
       </a>

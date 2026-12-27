@@ -639,5 +639,7 @@
   "remove_local_copy": "Yerel kopyayı kaldır",
   "post_cancel_save_failed": "İptal işlemi bu cihaza kaydedilemedi. Taslağı tekrar kaydettiğinde gönderi yeniden gönderilmez.",
   "try_saving_again": "Yeniden kaydetmeyi dene",
-  "change_address_confirm": "Adresi {{oldAddress}} yerine {{newAddress}} yapmak, {{oldAddress}} adıyla yazılan tüm gönderileri gizler. Gönderiler silinmez ve eski adrese dönerseniz yeniden görünür. {{oldAddress}} adresini açanların yeni adrese ihtiyacı olacak.\n\nAdres değiştirilsin mi?"
+  "change_address_confirm": "Adresi {{oldAddress}} yerine {{newAddress}} yapmak, {{oldAddress}} adıyla yazılan tüm gönderileri gizler. Gönderiler silinmez ve eski adrese dönerseniz yeniden görünür. {{oldAddress}} adresini açanların yeni adrese ihtiyacı olacak.\n\nAdres değiştirilsin mi?",
+  "report_a_bug": "Hata bildir",
+  "report_bug_load_error": "Hata bildirim formu yüklenemedi. Tekrar deneyin."
 }

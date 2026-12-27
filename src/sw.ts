@@ -16,6 +16,9 @@ const scopePath = (path: string) => new URL(path, scopeRoot).pathname;
 const apiPath = scopePath('api');
 const apiPathPrefix = scopePath('api/');
 const internalPathPrefix = scopePath('_(');
+// The opt-in reporter is distributed separately under stable filenames.
+// Always fetch the current destination, privacy notice and publisher together.
+const reportAssets = new Set(['bug-report.js', 'bug-report.css', 'bug-network.js'].map(scopePath));
 const runtimeAssetPathPrefixes = ['assets/', 'translations/'].map(scopePath);
 const isApiPath = (pathname: string) => pathname === apiPath || pathname.startsWith(apiPathPrefix);
 
@@ -50,6 +53,7 @@ if (import.meta.env.PROD) {
   registerRoute(
     ({ request, url }) =>
       url.origin === self.location.origin &&
+      !reportAssets.has(url.pathname) &&
       (runtimeAssetDestinations.has(request.destination) || runtimeAssetPathPrefixes.some((prefix) => url.pathname.startsWith(prefix))),
     new StaleWhileRevalidate({
       cacheName: 'runtime-static-assets',

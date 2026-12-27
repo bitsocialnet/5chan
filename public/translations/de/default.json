@@ -639,5 +639,7 @@
   "remove_local_copy": "Lokale Kopie entfernen",
   "post_cancel_save_failed": "Der Abbruch konnte nicht lokal gespeichert werden. Wenn du den Entwurf erneut speicherst, wird der Beitrag nicht noch einmal gesendet.",
   "try_saving_again": "Erneut speichern",
-  "change_address_confirm": "Wenn du die Adresse von {{oldAddress}} zu {{newAddress}} änderst, werden alle Beiträge ausgeblendet, die unter {{oldAddress}} entstanden sind. Sie werden nicht gelöscht und erscheinen wieder, wenn du zur alten Adresse zurückkehrst. Wer {{oldAddress}} öffnet, braucht die neue Adresse.\n\nAdresse ändern?"
+  "change_address_confirm": "Wenn du die Adresse von {{oldAddress}} zu {{newAddress}} änderst, werden alle Beiträge ausgeblendet, die unter {{oldAddress}} entstanden sind. Sie werden nicht gelöscht und erscheinen wieder, wenn du zur alten Adresse zurückkehrst. Wer {{oldAddress}} öffnet, braucht die neue Adresse.\n\nAdresse ändern?",
+  "report_a_bug": "Fehler melden",
+  "report_bug_load_error": "Das Formular für Fehlermeldungen konnte nicht geladen werden. Bitte versuche es erneut."
 }

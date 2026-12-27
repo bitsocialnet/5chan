@@ -5,6 +5,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SiteLegalMeta from '../site-legal-meta';
 
+const reporter = vi.hoisted(() => ({ bugReportingEnabled: false, openBugReport: vi.fn() }));
+vi.mock('../../../lib/bug-report', () => reporter);
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -28,6 +31,8 @@ let container: HTMLDivElement;
 
 describe('SiteLegalMeta', () => {
   beforeEach(() => {
+    reporter.bugReportingEnabled = false;
+    reporter.openBugReport.mockClear();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -50,5 +55,20 @@ describe('SiteLegalMeta', () => {
     expect(bitsocialLink?.previousSibling?.textContent).toContain('Bitsocial');
     expect(bitsocialLink?.querySelector('img')?.getAttribute('src')).toBe('assets/logo/bitsocial.png');
     expect(bitsocialLink?.querySelector('img')?.getAttribute('width')).toBe('18');
+    expect(container.querySelector('button[aria-haspopup="dialog"]')).toBeNull();
+    expect(container.textContent).toContain('Feedback • Contributors');
+  });
+
+  it('keeps /q/ separate from the report dialog', () => {
+    reporter.bugReportingEnabled = true;
+    act(() => {
+      root.render(createElement(MemoryRouter, null, createElement(SiteLegalMeta)));
+    });
+
+    expect(container.querySelector('a[href="/q"]')?.textContent).toBe('Feedback');
+    const report = container.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+    expect(report?.textContent).toBe('report_a_bug');
+    report?.click();
+    expect(reporter.openBugReport).toHaveBeenCalledOnce();
   });
 });
