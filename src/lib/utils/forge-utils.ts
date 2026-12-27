@@ -195,9 +195,9 @@ async function waitUntilServes(url: string, maxWaitMs: number, canLoad: (url: st
  * Electron's packaged renderer loads from file://, which has no hostname Turnstile
  * accepts, so the main process runs the widget in its own window there.
  */
-function getForgeTurnstileToken(): Promise<string> {
+function getForgeTurnstileToken(signal?: AbortSignal): Promise<string> {
   const getElectronToken = window.electronApi?.getForgeTurnstileToken;
-  return getElectronToken ? getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY) : getTurnstileToken(FORGE_IMAGES_TURNSTILE_SITEKEY);
+  return getElectronToken ? getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY) : getTurnstileToken(FORGE_IMAGES_TURNSTILE_SITEKEY, signal);
 }
 
 /**
@@ -217,7 +217,7 @@ function getForgeTurnstileToken(): Promise<string> {
  */
 export async function uploadToForge(file: File, options: ForgeUploadOptions = {}): Promise<UploadedMedia> {
   const {
-    getToken = getForgeTurnstileToken,
+    getToken = () => getForgeTurnstileToken(options.signal),
     timeoutMs = FORGE_UPLOAD_TIMEOUT_MS,
     pendingServeWaitMs = PENDING_SERVE_WAIT_MS,
     pendingVideoServeWaitMs = PENDING_VIDEO_SERVE_WAIT_MS,
@@ -231,6 +231,7 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
   try {
     token = await getToken();
   } catch (error) {
+    options.signal?.throwIfAborted();
     const detail = getErrorMessage(error);
     throw new ForgeUploadError(`Turnstile check failed: ${detail}`, 'blocked', getTurnstileFailureReasonKey(detail));
   }

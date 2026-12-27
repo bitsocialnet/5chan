@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useActiveAccountField } from '../../hooks/use-active-account-field';
+import { getRuntimeProviders } from '../../lib/media-hosting/providers';
+import { getMediaHostingRuntime } from '../../lib/media-hosting/show-upload-controls';
 import useBugReportDraftStore from '../../stores/use-bug-report-draft-store';
 import ModalFrame from '../modal-frame';
 import { getDetails, inbox, makeReport } from './report';
@@ -86,6 +88,7 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
   const files = screenshots.map((item) => item.file);
   const [state, setState] = useState<State>({ kind: 'edit' });
   const [details] = useState(() => getDetails(pathname));
+  const canAttach = getRuntimeProviders(getMediaHostingRuntime()).some((provider) => provider.id === 'forge');
   const fileInput = useRef<HTMLInputElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // A removed thumbnail or a new phase can take the focused button away.
@@ -185,26 +188,32 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
               }}
             />
             <p>{t('bug_public')}</p>
-            <input
-              ref={fileInput}
-              hidden
-              type='file'
-              accept={screenshotTypes.join(',')}
-              multiple
-              onChange={(event) => {
-                const added = Array.from(event.currentTarget.files ?? []);
-                event.currentTarget.value = '';
-                if (!validScreenshots([...files, ...added])) return setState({ kind: 'edit', error: 'bug_attachments' });
-                setState({ kind: 'edit' });
-                addScreenshots(added);
-              }}
-            />
-            <div>
-              <button type='button' disabled={files.length >= 4} onClick={() => fileInput.current?.click()}>
-                {t('bug_attach')}
-              </button>{' '}
-              ({t('optional')})
-            </div>
+            {canAttach ? (
+              <>
+                <input
+                  ref={fileInput}
+                  hidden
+                  type='file'
+                  accept={screenshotTypes.join(',')}
+                  multiple
+                  onChange={(event) => {
+                    const added = Array.from(event.currentTarget.files ?? []);
+                    event.currentTarget.value = '';
+                    if (!validScreenshots([...files, ...added])) return setState({ kind: 'edit', error: 'bug_attachments' });
+                    setState({ kind: 'edit' });
+                    addScreenshots(added);
+                  }}
+                />
+                <div>
+                  <button type='button' disabled={files.length >= 4} onClick={() => fileInput.current?.click()}>
+                    {t('bug_attach')}
+                  </button>{' '}
+                  ({t('optional')})
+                </div>
+              </>
+            ) : (
+              <p>{t('media_hosting_unavailable_on_site')}</p>
+            )}
             {files.length > 0 && (
               <>
                 <div className={styles.images}>
