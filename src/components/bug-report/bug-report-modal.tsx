@@ -115,11 +115,17 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
     request.current = controller;
     setState({ kind: 'sending' });
     let uploading = files.length > 0;
-    const timeout = setTimeout(() => {
-      controller.abort();
-      setState({ kind: 'edit', error: uploading ? 'upload_failed' : 'bug_unconfirmed' });
-      request.current = null;
-    }, 210000);
+    // Give each network phase its own deadline. Reading consent and
+    // answering the community challenge should not consume that time.
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const startDeadline = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        controller.abort();
+        setState({ kind: 'edit', error: 'bug_unconfirmed' });
+        request.current = null;
+      }, 210000);
+    };
     signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
     try {
       const urls = await uploadScreenshots(files, signal);
@@ -127,14 +133,17 @@ const BugReportModal = ({ onClose }: { onClose: () => void }) => {
       const report = makeReport(message, details, urls);
       if (!report) throw new Error('upload');
       uploading = false;
+      startDeadline();
       const receipt = await publishReport(pkc, report, signal, (check, answer) => {
         if (signal.aborted) return;
+        clearTimeout(timeout);
         setState({
           kind: 'check',
           challenge: {
             check,
             answer(value) {
               if (signal.aborted) return;
+              startDeadline();
               setState({ kind: 'sending' });
               answer(value);
             },
