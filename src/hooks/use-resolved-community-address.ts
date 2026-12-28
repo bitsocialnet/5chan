@@ -4,7 +4,7 @@ import type { CommunitySyncState } from '@bitsocial/bitsocial-react-hooks';
 import { useDirectories } from './use-directories';
 import { getDirectoryCodeForBoardAddress, pickDirectoryWinner, useDirectoryList, type DirectoryListBoard } from './use-directory-list';
 import type { DirectoryList } from '../lib/utils/directory-list-utils';
-import { getDirectoryBoardEligibility, type DirectoryBoardRecord } from '../lib/directory-board-requirements';
+import { getDirectoryBoardEligibility, type DirectoryBoardRecord, type DirectoryBoardRequirement } from '../lib/directory-board-requirements';
 import { useDirectoryBoardRequirements } from './use-directory-board-requirements';
 import useCommunityOfflineStore from '../stores/use-community-offline-store';
 import { areSameBoardAddress, getCommunityAddress, getBoardPath, isDirectoryRoute } from '../lib/utils/route-utils';
@@ -93,11 +93,11 @@ const getCommunityLifecycleState = (
   };
 };
 
-const getDirectoryBoardLifecycleState = (
-  communities: StoredCommunities | undefined,
-  syncStatuses: CommunitySyncStatuses | undefined,
-  board: DirectoryListBoard,
-): CommunityLifecycleState => {
+const getDirectoryBoardLifecycleState = (board: DirectoryListBoard): CommunityLifecycleState => {
+  const { communities, syncStatuses } = useCommunitiesStore.getState() as {
+    communities?: StoredCommunities;
+    syncStatuses?: CommunitySyncStatuses;
+  };
   if (cachedCommunities !== communities || cachedSyncStatuses !== syncStatuses) {
     cachedCommunities = communities;
     cachedSyncStatuses = syncStatuses;
@@ -114,31 +114,36 @@ const getDirectoryBoardLifecycleState = (
   return lifecycleState;
 };
 
-const getDirectoryBoardFreshnessState = (
-  communities: StoredCommunities | undefined,
-  syncStatuses: CommunitySyncStatuses | undefined,
-  offlineState: CommunityFreshnessState | undefined,
-  board: DirectoryListBoard,
-): CommunityFreshnessState => {
-  const lifecycleState = getDirectoryBoardLifecycleState(communities, syncStatuses, board);
+/** Whether a directory board is known to be offline now. */
+export const isDirectoryBoardOffline = (board: DirectoryListBoard): boolean => {
+  const lifecycleState = getDirectoryBoardLifecycleState(board);
+  const offlineState: CommunityFreshnessState | undefined = useCommunityOfflineStore.getState().communityOfflineState[board.address];
   const updatedAts = [lifecycleState.updatedAt, offlineState?.updatedAt].filter((updatedAt): updatedAt is number => updatedAt !== undefined);
 
-  return {
-    state: lifecycleState.state === 'failed' || offlineState?.state === 'failed' ? 'failed' : (lifecycleState.state ?? offlineState?.state),
-    syncState: lifecycleState.syncState,
-    updatedAt: updatedAts.length > 0 ? Math.max(...updatedAts) : undefined,
-    lastSuccessfulFetchAt: lifecycleState.syncStatus?.lastSuccessfulFetchAt,
-    lastRetriableError: lifecycleState.syncStatus?.lastRetriableError,
-    stoppedUntilUsed: lifecycleState.syncStatus?.stoppedUntilUsed,
-  };
+  return isCommunityKnownOffline(
+    {
+      state: lifecycleState.state === 'failed' || offlineState?.state === 'failed' ? 'failed' : (lifecycleState.state ?? offlineState?.state),
+      syncState: lifecycleState.syncState,
+      updatedAt: updatedAts.length > 0 ? Math.max(...updatedAts) : undefined,
+      lastSuccessfulFetchAt: lifecycleState.syncStatus?.lastSuccessfulFetchAt,
+      lastRetriableError: lifecycleState.syncStatus?.lastRetriableError,
+      stoppedUntilUsed: lifecycleState.syncStatus?.stoppedUntilUsed,
+    },
+    Date.now() / 1000,
+  );
 };
+
+/** Whether the record loaded for a directory board meets the directory's requirements. */
+export const getLoadedBoardEligibility = (requirements: DirectoryBoardRequirement[], board: DirectoryListBoard) =>
+  getDirectoryBoardEligibility(requirements, getDirectoryBoardLifecycleState(board).record);
 
 const directoryWinnerListeners = new Set<() => void>();
 let unsubscribeDirectoryWinnerSources: (() => void) | undefined;
 
 const notifyDirectoryWinnerListeners = () => directoryWinnerListeners.forEach((listener) => listener());
 
-const subscribeDirectoryWinner = (listener: () => void) => {
+/** Calls the listener whenever a directory's winner may have changed: a record or a board's state did, or time passed. */
+export const subscribeDirectoryWinner = (listener: () => void) => {
   directoryWinnerListeners.add(listener);
   if (directoryWinnerListeners.size === 1) {
     const unsubscribeCommunities = useCommunitiesStore.subscribe(notifyDirectoryWinnerListeners);
@@ -187,19 +192,7 @@ const useDirectoryWinnerAddress = (list: DirectoryList | null, enabled: boolean)
       return undefined;
     }
 
-    const { communities, syncStatuses } = useCommunitiesStore.getState() as {
-      communities?: StoredCommunities;
-      syncStatuses?: CommunitySyncStatuses;
-    };
-    const offlineStates = useCommunityOfflineStore.getState().communityOfflineState;
-    const nowSeconds = Date.now() / 1000;
-    const winner = pickDirectoryWinner(
-      boards,
-      (board) => isCommunityKnownOffline(getDirectoryBoardFreshnessState(communities, syncStatuses, offlineStates?.[board.address], board), nowSeconds),
-      (board) => getDirectoryBoardEligibility(requirements, getDirectoryBoardLifecycleState(communities, syncStatuses, board).record),
-    );
-
-    return winner?.address;
+    return pickDirectoryWinner(boards, isDirectoryBoardOffline, (board) => getLoadedBoardEligibility(requirements, board))?.address;
   }, [boards, enabled, requirements]);
 
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
