@@ -46,6 +46,59 @@ describe('publishDirectoryVote', () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
+  it('signs nothing when it is cancelled during the eligibility check', async () => {
+    const { voter, createContestVote, checkEligibility } = createVoter(true);
+    let cancelled = false;
+    checkEligibility.mockImplementationOnce(async () => {
+      cancelled = true;
+      return { eligible: true };
+    });
+
+    await expect(
+      publishDirectoryVote({ voter, criteria, signer, address: '0xabc', community: { publicKey: PUBLIC_KEY }, isCancelled: () => cancelled }),
+    ).resolves.toEqual({ status: 'cancelled' });
+    expect(createContestVote).not.toHaveBeenCalled();
+  });
+
+  it('signs nothing when it is cancelled after the publish began, before the ballot reaches the signer', async () => {
+    const { voter, createContestVote } = createVoter(true);
+    const signBallot = vi.fn(async () => ({ signature: '0x', type: 'eip712' }));
+    let cancelled = false;
+    // The library reads the chain head between publish() and the signature, and may wrap what the signer throws.
+    createContestVote.mockImplementation((async (options: { signer: VoteSigner }) => ({
+      publish: async () => {
+        cancelled = true;
+        try {
+          await options.signer.signBallot({} as Parameters<VoteSigner['signBallot']>[0]);
+        } catch (cause) {
+          throw new Error('publish failed', { cause });
+        }
+        return { bundle: { blockNumber: 3600 } };
+      },
+    })) as never);
+
+    await expect(
+      publishDirectoryVote({
+        voter,
+        criteria,
+        signer: { address: () => '0xabc', signBallot } as unknown as VoteSigner,
+        address: '0xabc',
+        community: { publicKey: PUBLIC_KEY },
+        isCancelled: () => cancelled,
+      }),
+    ).resolves.toEqual({ status: 'cancelled' });
+    expect(signBallot).not.toHaveBeenCalled();
+  });
+
+  it('still reports a publish that fails for another reason', async () => {
+    const { voter, publish } = createVoter(true);
+    publish.mockRejectedValueOnce(new Error('no peers'));
+
+    await expect(publishDirectoryVote({ voter, criteria, signer, address: '0xabc', community: { publicKey: PUBLIC_KEY }, isCancelled: () => false })).rejects.toThrow(
+      'no peers',
+    );
+  });
+
   it('withdraws with an empty ballot without an eligibility read', async () => {
     const { voter, createContestVote, checkEligibility } = createVoter(false);
 
@@ -117,6 +170,14 @@ describe('resolveDirectoryBoard', () => {
 
     await expect(resolveDirectoryBoard(' /Board.bso/ ', resolvers)).resolves.toEqual({ status: 'resolved', target: { name: 'board.bso', publicKey: PUBLIC_KEY } });
     expect(resolvers[0]?.resolve).toHaveBeenCalledWith({ name: 'board.bso', log: expect.any(Function) });
+  });
+
+  it('lets the caller cancel the lookup', async () => {
+    const resolvers = [createResolver({ 'board.bso': PUBLIC_KEY })];
+    const { signal } = new AbortController();
+
+    await resolveDirectoryBoard('board.bso', resolvers, signal);
+    expect(resolvers[0]?.resolve).toHaveBeenCalledWith(expect.objectContaining({ abortSignal: signal }));
   });
 
   it('accepts a raw public key without resolving it', async () => {

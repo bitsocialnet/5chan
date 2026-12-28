@@ -1,4 +1,4 @@
-import { CommunitySchema, republishIntervalBuckets, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
+import { CommunitySchema, republishIntervalBuckets, type Contest, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
 import PKCLogger from '@pkcprotocol/pkc-logger';
 
 const log = PKCLogger({ namespace: '5chan:directory-vote' });
@@ -8,7 +8,7 @@ export interface DirectoryVoteTarget {
   publicKey: string;
 }
 
-export type DirectoryVotePublishResult = { status: 'published'; topic: string; blockNumber: number } | { status: 'ineligible'; error: string };
+export type DirectoryVotePublishResult = { status: 'published'; topic: string; blockNumber: number } | { status: 'ineligible'; error: string } | { status: 'cancelled' };
 
 interface PublishDirectoryVoteOptions {
   voter: PubsubVoter;
@@ -17,22 +17,65 @@ interface PublishDirectoryVoteOptions {
   address: string;
   /** The board to vote for; `undefined` publishes an empty ballot, which withdraws the vote. */
   community: DirectoryVoteTarget | undefined;
+  /** Asked once the slow checks are done, and again right before the ballot is signed; true signs and broadcasts nothing. */
+  isCancelled?: () => boolean;
 }
 
+const publishesByContest = new WeakMap<Contest, Promise<unknown>>();
+
 /**
- * Sign and broadcast one directory ballot. Eligibility is checked first because gossipsub gives
- * no acceptance feedback: a vote from a wallet without the Pass would look published and never count.
+ * Settles once every ballot being published to this contest has; undefined when there is none. Stopping the contest
+ * before that loses the ballot: the page that cast it and the publish share one contest, and a stopped one sends nothing.
  */
-export const publishDirectoryVote = async ({ voter, criteria, signer, address, community }: PublishDirectoryVoteOptions): Promise<DirectoryVotePublishResult> => {
-  const contest = await voter.createContest({ criteria });
+export const getPendingDirectoryVotePublishes = (contest: Contest): Promise<unknown> | undefined => publishesByContest.get(contest);
+
+const trackDirectoryVotePublish = <T>(contest: Contest, publishing: Promise<T>): Promise<T> => {
+  const settled = Promise.allSettled([publishesByContest.get(contest), publishing]).then(() => {
+    if (publishesByContest.get(contest) === settled) publishesByContest.delete(contest);
+  });
+  publishesByContest.set(contest, settled);
+  return publishing;
+};
+
+const publishToContest = async (
+  contest: Contest,
+  { voter, criteria, signer, address, community, isCancelled }: PublishDirectoryVoteOptions,
+): Promise<DirectoryVotePublishResult> => {
   if (community) {
     const eligibility = await contest.checkEligibility({ address });
     if (!eligibility.eligible) return { status: 'ineligible', error: eligibility.error };
   }
 
-  const vote = await voter.createContestVote({ criteria, votes: community ? [{ community, vote: 1 }] : [], signer });
-  const { bundle } = await vote.publish();
-  return { status: 'published', topic: contest.topic, blockNumber: bundle.blockNumber };
+  if (isCancelled?.()) return { status: 'cancelled' };
+  // publish() still joins the topic and reads the chain head before it asks for the signature.
+  let isSigningCancelled = false;
+  const cancellableSigner: VoteSigner = {
+    address: () => signer.address(),
+    signBallot: (typedData) => {
+      if (isCancelled?.()) {
+        isSigningCancelled = true;
+        throw new Error('The vote was cancelled before it was signed');
+      }
+      return signer.signBallot(typedData);
+    },
+  };
+  try {
+    const vote = await voter.createContestVote({ criteria, votes: community ? [{ community, vote: 1 }] : [], signer: isCancelled ? cancellableSigner : signer });
+    const { bundle } = await vote.publish();
+    return { status: 'published', topic: contest.topic, blockNumber: bundle.blockNumber };
+  } catch (error) {
+    if (isSigningCancelled) return { status: 'cancelled' };
+    throw error;
+  }
+};
+
+/**
+ * Sign and broadcast one directory ballot. Eligibility is checked first because gossipsub gives
+ * no acceptance feedback: a vote from a wallet without the Pass would look published and never count.
+ */
+export const publishDirectoryVote = async (options: PublishDirectoryVoteOptions): Promise<DirectoryVotePublishResult> => {
+  const contest = await options.voter.createContest({ criteria: options.criteria });
+  return trackDirectoryVotePublish(contest, publishToContest(contest, options));
 };
 
 const directoryVoteLocks = new Map<string, Promise<unknown>>();
@@ -56,8 +99,18 @@ export const withDirectoryVoteLock = <T>(key: string, operation: () => Promise<T
   return result;
 };
 
-export const isSameDirectoryVoteBucket = (criteria: Criteria, firstBlock: number, secondBlock: number): boolean =>
-  Math.floor(firstBlock / criteria.blocksPerBucket) === Math.floor(secondBlock / criteria.blocksPerBucket);
+/**
+ * Let one tab at a time re-read and write the stored votes. Each write saves the whole map, and tabs handling
+ * different contests hold different locks above, so one could erase what the other just saved.
+ * Never hold it across a publish. This narrows the race and does not close it: a browser can show another tab's
+ * write a moment after it grants the lock, and without Web Locks the tabs cannot exclude each other at all.
+ */
+export const withStoredDirectoryVotesLock = <T>(operation: () => Promise<T>): Promise<T> =>
+  typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request('5chan-directory-votes', operation) : operation();
+
+/** Whether a ballot was signed in a later bucket than another, the only order in which it is sure to replace it. */
+export const isLaterDirectoryVoteBucket = (criteria: Criteria, block: number, previousBlock: number): boolean =>
+  Math.floor(block / criteria.blocksPerBucket) > Math.floor(previousBlock / criteria.blocksPerBucket);
 
 /**
  * A vote expires `voteExpiryBuckets` after it was signed; re-sign it once half of that has passed.
@@ -77,7 +130,11 @@ export const isDirectoryVoteExpired = (criteria: Criteria, blockNumber: number, 
 export type DirectoryBoardResolution = { status: 'resolved'; target: DirectoryVoteTarget } | { status: 'invalid' | 'not-found' };
 
 /** Turn a typed board address (`name.bso`, `/name.bso/`, or a raw public key) into a vote target. */
-export const resolveDirectoryBoard = async (input: string, nameResolvers: readonly NameResolver[] | undefined): Promise<DirectoryBoardResolution> => {
+export const resolveDirectoryBoard = async (
+  input: string,
+  nameResolvers: readonly NameResolver[] | undefined,
+  abortSignal?: AbortSignal,
+): Promise<DirectoryBoardResolution> => {
   const address = input.trim().replace(/^\/+|\/+$/g, '');
   if (!address) return { status: 'invalid' };
 
@@ -89,7 +146,7 @@ export const resolveDirectoryBoard = async (input: string, nameResolvers: readon
   const resolver = nameResolvers?.find((candidate) => candidate.canResolve({ name }));
   if (!resolver) return { status: 'invalid' };
 
-  const record = await resolver.resolve({ name, log });
+  const record = await resolver.resolve({ name, abortSignal, log });
   if (!record?.publicKey) return { status: 'not-found' };
 
   const target = { name, publicKey: record.publicKey };
