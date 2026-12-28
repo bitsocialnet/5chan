@@ -36,8 +36,15 @@ vi.mock('react-router-hash-link', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  Trans: ({ components, i18nKey }: { components?: Record<string, React.ReactElement>; i18nKey: string }) =>
-    createElement(Fragment, {}, renderTransTemplate((en as Record<string, string>)[i18nKey] ?? i18nKey, components)),
+  Trans: ({ components, i18nKey, values }: { components?: Record<string, React.ReactElement>; i18nKey: string; values?: Record<string, string> }) =>
+    createElement(
+      Fragment,
+      {},
+      renderTransTemplate(
+        ((en as Record<string, string>)[i18nKey] ?? i18nKey).replace(/{{(\w+)}}/g, (_match, name: string) => values?.[name] ?? ''),
+        components,
+      ),
+    ),
   useTranslation: () => ({
     t: (key: string) => (en as Record<string, string>)[key] ?? key,
   }),
@@ -107,6 +114,14 @@ describe('Pass', () => {
     expect(container.querySelector('a[href="https://github.com/bitsocialnet/mintpass"]')?.textContent).toBe('MintPass');
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     expect(document.title).toBe((en as Record<string, string>).pass_document_title);
+  });
+
+  it('names the wallet the proceeds go to and who controls it', async () => {
+    await renderPass();
+
+    const safe = '0x442A54b2AFEe1db441Df5aA825059d663c96AA6E';
+    expect(container.querySelector(`a[href="https://etherscan.io/address/${safe}"]`)?.textContent).toBe(safe);
+    expect(container.textContent).toContain("controlled by Bitsocial's core developers, not by Bitsocial Forge");
   });
 
   it('does not say the pass is unavailable', async () => {

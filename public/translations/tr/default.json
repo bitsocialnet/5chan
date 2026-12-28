@@ -686,5 +686,6 @@
   "bug_unconfirmed": "Raporun ulaştığı doğrulanamadı. Tekrar göndermeden önce hata raporları forumunu kontrol edin.",
   "bug_invalid": "Mesajınızda özel anahtar, parola veya desteklenmeyen karakter olup olmadığını kontrol edin.",
   "bug_privacy": "SpamBlocker raporunuzu ve IP adresinizi saklar. Kötüye kullanımı tespit etmek için IP adresinizi paylaşır. Oturum açarsanız hesabınız raporla ilişkilendirilir.",
-  "bug_declined": "Topluluk bu raporu reddetti. Mesajınızı kontrol edip tekrar deneyin."
+  "bug_declined": "Topluluk bu raporu reddetti. Mesajınızı kontrol edip tekrar deneyin.",
+  "pass_answer_proceeds_safe": "Her ödeme sözleşmeden doğrudan <safe>{{address}}</safe> adresine gider. Bu, Ethereum üzerinde Bitsocial Forge'un değil, Bitsocial'ın çekirdek geliştiricilerinin kontrol ettiği bir multisig cüzdandır. Tüm Bitsocial pass'lerinin ödemeleri aynı cüzdana gider."
 }

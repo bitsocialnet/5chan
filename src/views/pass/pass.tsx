@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import HomeFooter from '../../components/home-footer';
 import HomeLogo from '../../components/home-logo';
 import { PASS_DEPLOYMENT } from '../../lib/pass-contract';
+import { PASS_PAYOUT_ADDRESS } from '../../lib/pass-deployment-id';
 import PassPurchase from './pass-purchase';
 import styles from './pass.module.css';
 
@@ -161,7 +162,24 @@ const Pass = () => {
                   />
                 </dd>
                 <dt id='proceeds'>{t('pass_question_proceeds')}</dt>
-                <dd>{t('pass_answer_proceeds')}</dd>
+                <dd>
+                  {t('pass_answer_proceeds')}{' '}
+                  <Trans
+                    i18nKey='pass_answer_proceeds_safe'
+                    values={{ address: PASS_PAYOUT_ADDRESS }}
+                    components={{
+                      safe: (
+                        <a
+                          href={`https://etherscan.io/address/${PASS_PAYOUT_ADDRESS}`}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          aria-label={PASS_PAYOUT_ADDRESS}
+                          className={styles.address}
+                        />
+                      ),
+                    }}
+                  />
+                </dd>
                 <dt id='faq'>{t('pass_question_need')}</dt>
                 <dd id='needpass'>
                   <Trans

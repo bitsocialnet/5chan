@@ -222,3 +222,7 @@
 .passExpired {
   color: red;
 }
+
+.address {
+  overflow-wrap: anywhere;
+}

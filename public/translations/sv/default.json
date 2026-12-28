@@ -686,5 +686,6 @@
   "bug_unconfirmed": "Leveransen har inte bekräftats. Kontrollera forumet för felrapporter innan du skickar igen.",
   "bug_invalid": "Kontrollera om meddelandet innehåller privata nycklar, lösenord eller tecken som inte stöds.",
   "bug_privacy": "SpamBlocker sparar din rapport och din IP-adress och delar IP-adressen för att upptäcka missbruk. Om du loggar in kopplas ditt konto till rapporten.",
-  "bug_declined": "Gemenskapen avvisade rapporten. Kontrollera ditt meddelande och försök igen."
+  "bug_declined": "Gemenskapen avvisade rapporten. Kontrollera ditt meddelande och försök igen.",
+  "pass_answer_proceeds_safe": "Varje betalning går direkt från kontraktet till <safe>{{address}}</safe>, en multisig-plånbok på Ethereum som kontrolleras av Bitsocials kärnutvecklare, inte av Bitsocial Forge. Alla Bitsocial-pass betalar till samma plånbok."
 }
