@@ -1,5 +1,7 @@
 import type { ContestTally } from '@bitsocial/pubsub-voting';
-import { type DirectoryListBoard, sortByDirectoryRank, sortDirectoryBoardsByRank } from './utils/directory-list-utils';
+import { isSpecialBoardAddress } from './special-boards';
+import type { VotedBoards } from './voted-boards';
+import { type DirectoryList, type DirectoryListBoard, sortByDirectoryRank, sortDirectoryBoardsByRank } from './utils/directory-list-utils';
 
 export interface RankedDirectoryVoteBoard {
   board: DirectoryListBoard;
@@ -25,10 +27,11 @@ export const rankDirectoryBoardsByVoteTally = (
 ): RankedDirectoryVoteBoard[] => {
   if (!tally) return sortDirectoryBoardsByRank(boards).map((board) => ({ board }));
 
-  // Live ties ignore the file's manual scores; without vote ordering the file's full ranking applies.
-  const fallbackOrder = orderByVotes
-    ? sortByDirectoryRank(boards, (board) => ({ id: board.address, owner: board.owner, addedAt: board.addedAt }))
-    : sortDirectoryBoardsByRank(boards);
+  // Live ties ignore the file's manual scores; without vote ordering, or until somebody votes, the file's full ranking applies.
+  const fallbackOrder =
+    orderByVotes && tally.ranking.some((row) => row.weight > BigInt(0))
+      ? sortByDirectoryRank(boards, (board) => ({ id: board.address, owner: board.owner, addedAt: board.addedAt }))
+      : sortDirectoryBoardsByRank(boards);
   const fallbackIndex = new Map(fallbackOrder.map((board, index) => [board, index]));
   const tallyByPublicKey = new Map(tally.ranking.map((row) => [row.community.publicKey, row]));
   // A board listed without a public key can only be matched by its name; the tally already drops
@@ -57,4 +60,37 @@ export const rankDirectoryBoardsByVoteTally = (
 
   if (!orderByVotes) return [...listed, ...nominated];
   return [...listed, ...nominated].sort((first, second) => compareWeight(first, second) || Number(!!first.nominated) - Number(!!second.nominated));
+};
+
+/** The directory whose votes may bring in each submitted board: the one where it has the most, then the first. */
+const getNominationDirectories = (lists: DirectoryList[], tallies: Record<string, ContestTally | undefined>): Map<string, string> => {
+  const listed = new Set(lists.flatMap((list) => list.boards.flatMap((board) => [board.address, board.publicKey])));
+  const directories = new Map<string, { directoryCode: string; weight: bigint }>();
+  for (const { directoryCode } of lists) {
+    for (const { community, weight } of tallies[directoryCode]?.ranking ?? []) {
+      const { name, publicKey } = community;
+      if (listed.has(publicKey) || (name && listed.has(name)) || isSpecialBoardAddress(publicKey) || isSpecialBoardAddress(name)) continue;
+      const current = directories.get(publicKey);
+      if (!current || weight > current.weight) directories.set(publicKey, { directoryCode, weight });
+    }
+  }
+  return new Map([...directories].map(([publicKey, { directoryCode }]) => [publicKey, directoryCode]));
+};
+
+/**
+ * The boards with votes of each directory that has a tally, most voted first, submitted boards included.
+ * The app maps a board to one directory, so a submitted board stays only where it has the most votes.
+ */
+export const getVotedBoards = (lists: DirectoryList[], tallies: Record<string, ContestTally | undefined>): VotedBoards => {
+  const nominationDirectories = getNominationDirectories(lists, tallies);
+  return Object.fromEntries(
+    lists
+      .filter(({ directoryCode }) => tallies[directoryCode])
+      .map(({ directoryCode, boards }) => [
+        directoryCode,
+        rankDirectoryBoardsByVoteTally(boards, tallies[directoryCode])
+          .filter(({ board, nominated, weight }) => weight && weight > BigInt(0) && (!nominated || nominationDirectories.get(board.publicKey!) === directoryCode))
+          .map(({ board: { address, publicKey } }) => ({ address, publicKey })),
+      ]),
+  );
 };

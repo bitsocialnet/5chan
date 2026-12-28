@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pubsub-voting';
+import { getCachedDirectoryVoteCriteria, subscribeDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
+import { getVotedBoards } from '../lib/directory-vote-ranking';
+import { getOrCreateBrowserPubsubVoter, isTestnetVotingChain } from '../lib/pubsub-voter';
+import useVotedBoardsStore from '../stores/use-voted-boards-store';
+import { getPublishedDirectoryLists } from './use-directories';
 import { useDirectoryVoteCriteria } from './use-directory-vote-criteria';
 import { usePubsubVoter } from './use-pubsub-voter';
 
@@ -137,6 +142,72 @@ const getVoteTallyEntry = (voter: PubsubVoter, criteria: Criteria): VoteTallyEnt
     entriesByCriteria.set(criteria, entry);
   }
   return entry;
+};
+
+const VOTED_BOARDS_SAVE_DELAY_MS = 250;
+
+/**
+ * Join every directory contest that counts and keep the saved order of the voted boards, which decides
+ * the board each directory opens, up to date until the returned function is called. Testnet contests
+ * never count.
+ */
+export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPubsubVoter>[0]): (() => void) => {
+  const voter = getOrCreateBrowserPubsubVoter(options);
+  let watched = new Map<VoteTallyEntry, () => void>();
+  let directoryCodes: ReadonlySet<string> = new Set();
+  const tallies: Record<string, ContestTally> = {};
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const save = () => {
+    saveTimer = undefined;
+    const saved = useVotedBoardsStore.getState().votedBoards;
+    const votedBoards = Object.fromEntries(
+      // A directory whose votes have not loaded yet keeps its saved order.
+      Object.entries({ ...saved, ...getVotedBoards(getPublishedDirectoryLists(), tallies) }).filter(([code, boards]) => directoryCodes.has(code) && boards.length),
+    );
+    // Every board list in the app derives from this object, so votes that changed no order must not replace it.
+    if (JSON.stringify(votedBoards) !== JSON.stringify(saved)) useVotedBoardsStore.setState({ votedBoards });
+  };
+
+  // Joining settles dozens of contests within seconds, and each save can reorder every board list.
+  const scheduleSave = () => {
+    saveTimer ??= setTimeout(save, VOTED_BOARDS_SAVE_DELAY_MS);
+  };
+
+  const readTally = (directoryCode: string, entry: VoteTallyEntry) => {
+    const snapshot = entry.getSnapshot();
+    // A vote counts here only once its 5chan Pass is checked on chain. Until then the last verified tally stands.
+    if (snapshot.state !== 'ready' || snapshot.tally.ranking.some((row) => !row.chainVerified)) return;
+    tallies[directoryCode] = snapshot.tally;
+    scheduleSave();
+  };
+
+  const watchContests = () => {
+    const contests = [...getCachedDirectoryVoteCriteria().criteriaByDirectoryCode].filter(([, criteria]) => !isTestnetVotingChain(criteria.bucketChainId));
+    directoryCodes = new Set(contests.map(([directoryCode]) => directoryCode));
+    const previous = watched;
+    watched = new Map(
+      contests.map(([directoryCode, criteria]) => {
+        const entry = getVoteTallyEntry(voter, criteria);
+        const unsubscribe = previous.get(entry) ?? entry.subscribe(() => readTally(directoryCode, entry));
+        // An open directory page may have joined this contest already.
+        readTally(directoryCode, entry);
+        return [entry, unsubscribe];
+      }),
+    );
+    for (const [entry, unsubscribe] of previous) {
+      if (!watched.has(entry)) unsubscribe();
+    }
+    scheduleSave();
+  };
+
+  const unsubscribeCriteria = subscribeDirectoryVoteCriteria(watchContests);
+  watchContests();
+  return () => {
+    unsubscribeCriteria();
+    clearTimeout(saveTimer);
+    for (const unsubscribe of watched.values()) unsubscribe();
+  };
 };
 
 export const useVoteTally = (directoryCode: string | undefined): VoteTallyState => {

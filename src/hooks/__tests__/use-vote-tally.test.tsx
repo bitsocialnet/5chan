@@ -4,18 +4,42 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pubsub-voting';
 import { getVendoredDirectoryVoteCriteria } from '../../lib/directory-vote-criteria';
-import { useVoteTally } from '../use-vote-tally';
+import useVotedBoardsStore from '../../stores/use-voted-boards-store';
+import { useVoteTally, watchVotedBoards } from '../use-vote-tally';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
   criteria: undefined as Criteria | undefined,
+  criteriaByDirectoryCode: new Map<string, Criteria>(),
+  notifyCriteria: undefined as (() => void) | undefined,
+  voter: undefined as PubsubVoter | undefined,
   voterState: { state: 'unavailable' } as ReturnType<typeof import('../use-pubsub-voter').usePubsubVoter>,
 }));
 
 vi.mock('../use-directory-vote-criteria', () => ({
   useDirectoryVoteCriteria: () => testState.criteria,
+}));
+
+vi.mock('../../lib/directory-vote-criteria', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/directory-vote-criteria')>()),
+  getCachedDirectoryVoteCriteria: () => ({ criteriaByDirectoryCode: testState.criteriaByDirectoryCode }),
+  subscribeDirectoryVoteCriteria: (listener: () => void) => {
+    testState.notifyCriteria = listener;
+    return () => {
+      testState.notifyCriteria = undefined;
+    };
+  },
+}));
+
+vi.mock('../../lib/pubsub-voter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/pubsub-voter')>()),
+  getOrCreateBrowserPubsubVoter: () => testState.voter,
+}));
+
+vi.mock('../use-directories', () => ({
+  getPublishedDirectoryLists: () => ['biz', 'g'].map((directoryCode) => ({ directoryCode, title: directoryCode, boards: [] })),
 }));
 
 vi.mock('../use-pubsub-voter', () => ({
@@ -215,5 +239,123 @@ describe('useVoteTally', () => {
     expect(harness.on).toHaveBeenCalledTimes(2);
     expect(harness.update).toHaveBeenCalledTimes(2);
     expect(harness.stop).toHaveBeenCalledOnce();
+  });
+});
+
+describe('watchVotedBoards', () => {
+  const contest = (contestId: string, bucketChainId = 1) => ({ contestId, bucketChainId }) as Criteria;
+  const tally = (criteria: Criteria, publicKey: string, chainVerified = true): ContestTally => ({
+    contestId: criteria.contestId,
+    ranking: [{ community: { publicKey }, weight: BigInt(1), chainVerified }],
+  });
+  const watch = async (...harnesses: ContestHarness[]) => {
+    const byContest = new Map(harnesses.map(({ contest }) => [contest.criteria, contest]));
+    testState.voter = { createContest: vi.fn(async ({ criteria }: { criteria: Criteria }) => byContest.get(criteria)) } as unknown as PubsubVoter;
+    const stop = watchVotedBoards({ helia: {} as never });
+    await vi.advanceTimersByTimeAsync(300);
+    return stop;
+  };
+  const savedWinners = () => Object.fromEntries(Object.entries(useVotedBoardsStore.getState().votedBoards).map(([code, [winner]]) => [code, winner.publicKey]));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    useVotedBoardsStore.setState({ votedBoards: {} });
+    testState.criteriaByDirectoryCode = new Map();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('saves the voted order of every directory and follows later votes', async () => {
+    const [biz, g] = [contest('biz-1'), contest('g-1')];
+    testState.criteriaByDirectoryCode = new Map([
+      ['biz', biz],
+      ['g', g],
+    ]);
+    const bizHarness = createContestHarness(biz, tally(biz, 'KeyBiz'));
+    const gHarness = createContestHarness(g, tally(g, 'KeyG'));
+
+    const stop = await watch(bizHarness, gHarness);
+    expect(savedWinners()).toEqual({ biz: 'KeyBiz', g: 'KeyG' });
+
+    bizHarness.setTally(tally(biz, 'KeyOther'));
+    bizHarness.emitUpdate();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedWinners()).toEqual({ biz: 'KeyOther', g: 'KeyG' });
+
+    stop();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(bizHarness.stop).toHaveBeenCalledOnce();
+    expect(gHarness.stop).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the last verified order while a vote is not checked on chain', async () => {
+    const biz = contest('biz-1');
+    testState.criteriaByDirectoryCode = new Map([['biz', biz]]);
+    useVotedBoardsStore.setState({ votedBoards: { biz: [{ address: 'KeyVerified', publicKey: 'KeyVerified' }] } });
+    const harness = createContestHarness(biz, tally(biz, 'KeyUnverified', false));
+
+    const stop = await watch(harness);
+    expect(savedWinners()).toEqual({ biz: 'KeyVerified' });
+
+    harness.setTally(tally(biz, 'KeyUnverified'));
+    harness.emitUpdate();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedWinners()).toEqual({ biz: 'KeyUnverified' });
+    stop();
+  });
+
+  it('keeps the same saved object when votes change no order, and returns to the published order without votes', async () => {
+    const biz = contest('biz-1');
+    testState.criteriaByDirectoryCode = new Map([['biz', biz]]);
+    const harness = createContestHarness(biz, tally(biz, 'KeyBiz'));
+    const stop = await watch(harness);
+    const { votedBoards } = useVotedBoardsStore.getState();
+
+    harness.setTally({ ...tally(biz, 'KeyBiz'), ranking: [{ community: { publicKey: 'KeyBiz' }, weight: BigInt(7), chainVerified: true }] });
+    harness.emitUpdate();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(useVotedBoardsStore.getState().votedBoards).toBe(votedBoards);
+
+    harness.setTally({ contestId: 'biz-1', ranking: [] });
+    harness.emitUpdate();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedWinners()).toEqual({});
+    stop();
+  });
+
+  it('never joins a testnet contest, and forgets the order of a directory whose contest no longer counts', async () => {
+    const testnet = contest('biz-test-1', 84532);
+    testState.criteriaByDirectoryCode = new Map([['biz', testnet]]);
+    useVotedBoardsStore.setState({ votedBoards: { biz: [{ address: 'KeyOld', publicKey: 'KeyOld' }] } });
+
+    const stop = await watch(createContestHarness(testnet, tally(testnet, 'KeyTestnet')));
+
+    expect(testState.voter!.createContest).not.toHaveBeenCalled();
+    expect(savedWinners()).toEqual({});
+    stop();
+  });
+
+  it('moves to the contests of a new manifest without leaving the unchanged ones', async () => {
+    const [biz, oldG, newG] = [contest('biz-1'), contest('g-1'), contest('g-2')];
+    testState.criteriaByDirectoryCode = new Map([
+      ['biz', biz],
+      ['g', oldG],
+    ]);
+    const harnesses = [biz, oldG, newG].map((criteria) => createContestHarness(criteria, tally(criteria, criteria.contestId)));
+    const stop = await watch(...harnesses);
+
+    testState.criteriaByDirectoryCode = new Map([
+      ['biz', biz],
+      ['g', newG],
+    ]);
+    testState.notifyCriteria!();
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(savedWinners()).toEqual({ biz: 'biz-1', g: 'g-2' });
+    expect(harnesses[0].stop).not.toHaveBeenCalled();
+    expect(harnesses[1].stop).toHaveBeenCalledOnce();
+    stop();
   });
 });

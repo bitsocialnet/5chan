@@ -21,6 +21,8 @@ import {
   toDirectoriesMetadata,
   type DirectoriesMetadata,
 } from '../lib/utils/directories';
+import { applyVotedBoards, type VotedBoards } from '../lib/voted-boards';
+import useVotedBoardsStore from '../stores/use-voted-boards-store';
 
 export type { DirectoriesData, DirectoryCommunity, DirectoryDefaultsData } from '../lib/utils/directory-list-utils';
 export { findDirectoryByAddress };
@@ -352,9 +354,33 @@ function useDirectoryRefresh() {
   useEffect(subscribeToRefresh, []);
 }
 
+let votedDirectories: { snapshot: DirectorySnapshot; votedBoards: VotedBoards; result: Pick<DirectorySnapshot, 'communities' | 'lists'> } | undefined;
+
+/** The snapshot as votes order it, shared by every component that reads the same snapshot and votes. */
+const applyVotes = (snapshot: DirectorySnapshot, votedBoards: VotedBoards) => {
+  if (votedDirectories?.snapshot === snapshot && votedDirectories.votedBoards === votedBoards) return votedDirectories.result;
+
+  const lists = applyVotedBoards(snapshot.lists, votedBoards);
+  let result: Pick<DirectorySnapshot, 'communities' | 'lists'> = snapshot;
+  if (lists !== snapshot.lists) {
+    const communities = snapshot.communities.map((community) => {
+      const list = lists.find(({ directoryCode }) => directoryCode === community.directoryCode);
+      return (list && !snapshot.lists.includes(list) && directoryListToCommunity(list)) || community;
+    });
+    registerDirectoryCandidates(communities, lists, snapshot.publishedCodes);
+    result = { communities, lists };
+  }
+  votedDirectories = { snapshot, votedBoards, result };
+  return result;
+};
+
+/** The candidate lists as published, without votes. */
+export const getPublishedDirectoryLists = () => useDirectoryStore.getState().snapshot.lists;
+
 export const useDirectories = () => {
   useDirectoryRefresh();
-  return useDirectoryStore((state) => state.snapshot.communities);
+  const votedBoards = useVotedBoardsStore((state) => state.votedBoards);
+  return useDirectoryStore((state) => applyVotes(state.snapshot, votedBoards).communities);
 };
 
 export const useDirectoryDefaults = () => {
@@ -362,9 +388,11 @@ export const useDirectoryDefaults = () => {
   return useDirectoryStore((state) => state.snapshot.defaults);
 };
 
-export const useDirectoryListData = () => {
+/** The candidate lists in the order of their votes, or as published with `withVotes` false. */
+export const useDirectoryListData = ({ withVotes = true }: { withVotes?: boolean } = {}) => {
   useDirectoryRefresh();
-  const lists = useDirectoryStore((state) => state.snapshot.lists);
+  const votedBoards = useVotedBoardsStore((state) => state.votedBoards);
+  const lists = useDirectoryStore((state) => (withVotes ? applyVotes(state.snapshot, votedBoards) : state.snapshot).lists);
   const loading = useDirectoryStore((state) => state.loading);
   const error = useDirectoryStore((state) => state.error);
   const listErrors = useDirectoryStore((state) => state.listErrors);

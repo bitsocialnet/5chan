@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ContestTally } from '@bitsocial/pubsub-voting';
-import { rankDirectoryBoardsByVoteTally } from '../directory-vote-ranking';
+import { getVotedBoards, rankDirectoryBoardsByVoteTally } from '../directory-vote-ranking';
+import { TRASH_BOARD_ADDRESS, TRASH_BOARD_PUBLIC_KEY } from '../special-boards';
+import { sortDirectoryBoardsByRank, type DirectoryList } from '../utils/directory-list-utils';
+import { applyVotedBoards } from '../voted-boards';
 
 const boards = [
   { address: 'manual-winner.bso', publicKey: '12D3KooWManual', score: 100, addedAt: 2 },
@@ -94,5 +97,89 @@ describe('rankDirectoryBoardsByVoteTally', () => {
 
     expect(ranked[0]).toMatchObject({ board: { address: 'keyless.bso' }, weight: BigInt(4) });
     expect(ranked.some(({ nominated }) => nominated)).toBe(false);
+  });
+
+  it('keeps the published order until somebody votes', () => {
+    const tally: ContestTally = { contestId: '5chan-dir-a-vote-test-1', ranking: [] };
+
+    expect(rankDirectoryBoardsByVoteTally(boards, tally).map(({ board }) => board.address)).toEqual(['manual-winner.bso', 'no-votes.bso', 'vote-winner.bso']);
+  });
+});
+
+describe('voted boards in the directory lists', () => {
+  const applyVotes = (lists: DirectoryList[], tallies: Record<string, ContestTally>) => applyVotedBoards(lists, getVotedBoards(lists, tallies));
+  const list = (directoryCode: string, ...entries: DirectoryList['boards']): DirectoryList => ({ directoryCode, title: `/${directoryCode}/ - Test`, boards: entries });
+  const tally = (...rows: Array<[publicKey: string, weight: number, name?: string, nameResolved?: boolean]>): ContestTally => ({
+    contestId: 'test',
+    ranking: rows.map(([publicKey, weight, name, nameResolved = true]) => ({
+      community: { publicKey, ...(name ? { name } : {}) },
+      weight: BigInt(weight),
+      chainVerified: true,
+      ...(name ? { nameResolved } : {}),
+    })),
+  });
+  const order = (lists: DirectoryList[], code: string) =>
+    sortDirectoryBoardsByRank(lists.find((item) => item.directoryCode === code)!.boards).map(({ address }) => address);
+  const biz = list('biz', { address: 'curated.bso', publicKey: 'KeyCurated', score: 1 }, { address: 'second.bso', publicKey: 'KeySecond' });
+  const g = list('g', { address: 'tech.bso', publicKey: 'KeyTech' });
+
+  it('returns the same lists while no board has a vote', () => {
+    const lists = [biz, g];
+
+    expect(applyVotes(lists, {})).toBe(lists);
+    expect(applyVotes(lists, { biz: tally(['KeySecond', 0]) })).toBe(lists);
+  });
+
+  it('puts the most voted board first, ahead of the published score', () => {
+    const voted = applyVotes([biz, g], { biz: tally(['KeySecond', 2], ['KeyCurated', 1]) });
+
+    expect(order(voted, 'biz')).toEqual(['second.bso', 'curated.bso']);
+    expect(voted[1]).toBe(g);
+  });
+
+  it('adds a submitted board and lets its votes win the directory', () => {
+    const voted = applyVotes([biz, g], { biz: tally(['KeyNew', 3, 'new.bso'], ['KeyCurated', 1]) });
+
+    expect(order(voted, 'biz')).toEqual(['new.bso', 'curated.bso', 'second.bso']);
+    expect(voted[0].boards.find(({ address }) => address === 'new.bso')).toMatchObject({ publicKey: 'KeyNew' });
+  });
+
+  it('leaves out a submitted board whose name is not resolved to its key yet', () => {
+    const lists = [biz];
+
+    expect(applyVotes(lists, { biz: tally(['KeyNew', 3, 'curated.bso', false]) })).toBe(lists);
+  });
+
+  // The app maps each board to one directory, so a board that won two would take a route from one of them.
+  it('gives a board only one directory: its published one, else the one with most votes', () => {
+    const voted = applyVotes([biz, g], {
+      biz: tally(['KeyTech', 9, 'tech.bso'], ['KeyNew', 2, 'new.bso']),
+      g: tally(['KeyNew', 5, 'new.bso']),
+    });
+
+    expect(order(voted, 'biz')).toEqual(['curated.bso', 'second.bso']);
+    expect(order(voted, 'g')).toEqual(['new.bso', 'tech.bso']);
+  });
+
+  it('keeps a submitted board where it was published since its votes were read', () => {
+    const votedBoards = getVotedBoards([biz, g], { biz: tally(['KeyNew', 3, 'new.bso'], ['KeySecond', 1]) });
+    const published = [biz, list('g', { address: 'tech.bso', publicKey: 'KeyTech' }, { address: 'new.bso', publicKey: 'KeyNew' })];
+
+    const voted = applyVotedBoards(published, votedBoards);
+
+    expect(order(voted, 'biz')).toEqual(['second.bso', 'curated.bso']);
+    expect(voted[1]).toBe(published[1]);
+  });
+
+  it('drops a board the directory no longer lists once its votes are gone', () => {
+    const votedBoards = getVotedBoards([biz], { biz: tally(['KeySecond', 1]) });
+
+    expect(order(applyVotedBoards([list('biz', biz.boards[1])], votedBoards), 'biz')).toEqual(['second.bso']);
+  });
+
+  it('never lets votes put a special board in a directory', () => {
+    const lists = [biz];
+
+    expect(applyVotes(lists, { biz: tally([TRASH_BOARD_PUBLIC_KEY, 9, TRASH_BOARD_ADDRESS]) })).toBe(lists);
   });
 });
