@@ -135,13 +135,28 @@ export const storePassPayment = (deployment: PaymentTarget, accountId: string, {
   notify();
 };
 
+/** Kept under a payment's key it is not read as a payment, and it is longer than the record of any. */
+const PAYMENT_PLACEHOLDER = ' '.repeat(160);
+
 /** Throws when a payment could not be recorded, which has to be known before the wallet sends one. */
 export const assertPassPaymentCanBeStored = (deployment: PaymentTarget, accountId: string): void => {
   const key = getPaymentKey(deployment, accountId);
-  // A payment that was given up on is written over, and the new record is no longer than that one.
+  // A payment that was given up on, or the note below, is written over, and the new record is no longer than that.
   if (localStorage.getItem(key)) return;
-  localStorage.setItem(key, ' '.repeat(160)); // Longer than any record.
+  localStorage.setItem(key, PAYMENT_PLACEHOLDER);
   localStorage.removeItem(key);
+};
+
+/**
+ * Notes that the wallet is asked to pay, until it answers. A payment it sends after the page was closed leaves no
+ * other sign that the unpaid Token and PIN can be paid ones. Returns whether this made the note: an earlier request
+ * can still be unanswered, and its note is not this one's to remove.
+ */
+export const notePassPaymentAsked = (deployment: PaymentTarget, accountId: string): boolean => {
+  const key = getPaymentKey(deployment, accountId);
+  if (localStorage.getItem(key)) return false;
+  localStorage.setItem(key, PAYMENT_PLACEHOLDER);
+  return true;
 };
 
 /**
@@ -164,8 +179,8 @@ export const withPassPaymentLock = async (deployment: PaymentTarget, accountId: 
   await locks.request(name, () => {});
 };
 
-/** Forgets the payment with this hash; a later one that another tab sent meanwhile stays. */
-export const removePassPayment = (deployment: PaymentTarget, accountId: string, hash: Hex): void => {
+/** Forgets the payment with this hash, or without one the note that the wallet was asked. A payment that another tab sent meanwhile stays. */
+export const removePassPayment = (deployment: PaymentTarget, accountId: string, hash: Hex | undefined): void => {
   if (parsePassPayment(readPassPayment(deployment, accountId))?.hash !== hash) return;
   localStorage.removeItem(getPaymentKey(deployment, accountId));
   notify();
@@ -182,7 +197,8 @@ const getPaymentKeys = (accountId: string): string[] => {
 
 /**
  * The stored text of the Tokens and PINs that an account can have a pass on: the device's own, and the ones kept as
- * unpaid once a payment was sent, or next to the device's own, because a login can have stored over paid ones.
+ * unpaid once the wallet was asked for a payment, or next to the device's own, because a login can have stored over
+ * paid ones.
  */
 export const readPassCodesInUse = (accountId: string): string[] => {
   const stored = readStoredPassCode(accountId);
