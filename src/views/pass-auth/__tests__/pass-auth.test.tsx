@@ -271,6 +271,20 @@ describe('PassAuth', () => {
     expect(hookMocks.setAccount.mock.lastCall![0].author.wallets.eth).toEqual(builtInWallet);
   });
 
+  it('shows the pass of a login with the stored Token and PIN again, whose pass could not be seen when the page was opened', async () => {
+    const actual = await vi.importActual<typeof import('../../../hooks/use-pass-expiry')>('../../../hooks/use-pass-expiry');
+    passExpiryMock.usePassExpiry.mockImplementation(actual.usePassExpiry);
+    storePassCode('device', PASS_CODE);
+    // A node a block behind does not know the pass yet.
+    contractMocks.readPassExpiry.mockResolvedValueOnce(undefined);
+    await render();
+    expect(container.querySelector('form')).not.toBeNull();
+
+    await submitCode(PASS_CODE.token, PASS_CODE.pin);
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.textContent).toContain('pass_auth_success');
+  });
+
   it('warns before a logout, then removes the Token and PIN and puts the device wallet back', async () => {
     storePassCode('device', PASS_CODE);
     passExpiryMock.usePassExpiry.mockReturnValue({ status: 'valid', expiresAt: 1_900_000_000 });
