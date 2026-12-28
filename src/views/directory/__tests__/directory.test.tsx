@@ -26,6 +26,11 @@ const testState = vi.hoisted(() => ({
     }
   >,
   communityIdentifierRequests: [] as Array<string | undefined>,
+  /** The keys the published lists give for a name. */
+  listedKeys: {} as Record<string, string>,
+  /** The communities the page asked the network for, not only the cache. */
+  loadedCommunities: [] as string[],
+  accountId: 'account-a',
   directoryListLoading: false,
   pendingVerification: undefined as Promise<void> | undefined,
   directoryFeatures: undefined as Record<string, unknown> | undefined,
@@ -56,7 +61,7 @@ const testState = vi.hoisted(() => ({
   directoryVote: {
     votedCommunity: undefined as { name?: string; publicKey: string } | undefined,
     pendingVote: undefined as { source: 'row'; key: string } | { source: 'form' } | undefined,
-    toggleVote: (() => Promise.resolve({ status: 'voted' })) as (target: { name?: string; publicKey: string }) => Promise<Record<string, unknown>>,
+    toggleVote: (() => Promise.resolve({ status: 'voted' })) as (target: { name?: string; publicKey: string }, key?: string) => Promise<Record<string, unknown>>,
     voteForAddress: (() => Promise.resolve({ status: 'voted' })) as (address: string, pending?: unknown) => Promise<Record<string, unknown>>,
     submitBoard: (() => Promise.resolve({ status: 'voted' })) as (address: string, requirements: unknown) => Promise<Record<string, unknown>>,
   },
@@ -90,8 +95,10 @@ vi.mock('react-router-dom', async () => {
 });
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useCommunity: (options?: { community?: { name?: string; publicKey?: string } }) => {
+  useAccount: () => ({ id: testState.accountId }),
+  useCommunity: (options?: { community?: { name?: string; publicKey?: string }; onlyIfCached?: boolean }) => {
     const communityAddress = options?.community?.name ?? options?.community?.publicKey;
+    if (communityAddress && !options?.onlyIfCached) testState.loadedCommunities.push(communityAddress);
     return communityAddress ? testState.communities[communityAddress] : undefined;
   },
 }));
@@ -151,7 +158,7 @@ vi.mock('../../../hooks/use-resolved-community-address', () => ({
 vi.mock('../../../hooks/use-community-identifiers', () => ({
   useCommunityIdentifier: (address?: string) => {
     testState.communityIdentifierRequests.push(address);
-    return address ? { name: address } : undefined;
+    return address ? { name: address, publicKey: testState.listedKeys[address] } : undefined;
   },
 }));
 
@@ -249,7 +256,10 @@ describe('Directory', () => {
       },
     };
     testState.communityIdentifierRequests = [];
+    testState.listedKeys = {};
     testState.directoryListLoading = false;
+    testState.loadedCommunities = [];
+    testState.accountId = 'account-a';
     testState.directoryFeatures = undefined;
     directoryDefaults.directories = {};
     testState.isMobile = false;
@@ -472,7 +482,112 @@ describe('Directory', () => {
     expect(button.textContent).toBe('directory_unvote');
     await act(async () => button.click());
 
-    expect(testState.directoryVote.toggleVote).toHaveBeenCalledWith({ name: 'keyless.bso', publicKey: '12D3KooWKeyless' });
+    // The row is keyed by its address, so that is the one to mark busy.
+    expect(testState.directoryVote.toggleVote).toHaveBeenCalledWith({ name: 'keyless.bso', publicKey: '12D3KooWKeyless' }, 'keyless.bso');
+  });
+
+  it('shows the vote on a board listed by its key alone', async () => {
+    testState.directoryBoards = [{ address: '12D3KooWKeyOnly', score: 1 }];
+    testState.directoryVote.votedCommunity = { publicKey: '12D3KooWKeyOnly' };
+
+    await renderDirectory();
+
+    expect(getDirectoryRow('12D3KooWKeyOnly')!.querySelector('td:nth-child(6) button')!.textContent).toBe('directory_unvote');
+  });
+
+  it('takes no vote before the contest is joined, because the standing vote cannot be shown yet', async () => {
+    testState.directoryBoards = [{ address: 'board.bso', publicKey: '12D3KooWBoard', score: 1 }];
+    const criteria = { bucketChainId: 1, contestId: '5chan-dir-a-vote-1' };
+    const isDisabled = () => getDirectoryRow('board.bso')!.querySelector<HTMLButtonElement>('td:nth-child(6) button')!.disabled;
+
+    testState.voteTally = { state: 'joining', criteria };
+    await renderDirectory('/a/directory?submit=new.bso');
+    expect(isDisabled()).toBe(true);
+    expect(container.querySelector<HTMLButtonElement>('form button[type="submit"]')!.disabled).toBe(true);
+
+    testState.voteTally = { state: 'ready', criteria, contest: {}, tally: { contestId: criteria.contestId, ranking: [] } };
+    await act(async () => root.render(null));
+    await renderDirectory();
+    expect(isDisabled()).toBe(false);
+
+    // A click then says why it cannot vote; a disabled button would say nothing for as long as joining fails.
+    testState.voteTally = { state: 'failed', criteria, error: new Error('Unknown rule') };
+    await act(async () => root.render(null));
+    await renderDirectory();
+    expect(isDisabled()).toBe(false);
+  });
+
+  it('keeps a submitted board apart from the listed board that had its name under another key', async () => {
+    testState.directoryBoards = [{ address: 'moved.bso', publicKey: 'KeyOld', score: 1 }];
+    testState.listedKeys = { 'moved.bso': 'KeyOld' };
+    testState.communities = { 'moved.bso': createCommunity('moved.bso'), KeyNew: { ...createCommunity('KeyNew'), updatedAt: 1 } };
+    const criteria = { bucketChainId: 1, contestId: '5chan-dir-a-vote-1' };
+    testState.voteTally = {
+      state: 'ready',
+      criteria,
+      contest: {},
+      tally: {
+        contestId: criteria.contestId,
+        ranking: [{ community: { name: 'moved.bso', publicKey: 'KeyNew' }, weight: BigInt(2), chainVerified: true, nameResolved: true }],
+      },
+    };
+    await renderDirectory();
+
+    const readRow = (row: Element) => [row.querySelector('td:nth-child(4)')!.textContent, row.querySelector('a[href]')!.getAttribute('href')];
+    expect(Array.from(container.querySelectorAll('tbody tr')).map(readRow)).toEqual([
+      ['offline', '/KeyNew'],
+      ['online', '/moved.bso'],
+    ]);
+  });
+
+  it('shows a vote result only to the account that cast it', async () => {
+    testState.directoryBoards = [{ address: 'board.bso', publicKey: '12D3KooWBoard', score: 1 }];
+    let finish: (outcome: Record<string, unknown>) => void = () => {};
+    testState.directoryVote.toggleVote = vi.fn(() => new Promise<Record<string, unknown>>((resolve) => (finish = resolve)));
+    const getNotice = () => container.querySelector('[role="status"]')?.textContent;
+
+    await renderDirectory();
+    await act(async () => getDirectoryRow('board.bso')!.querySelector<HTMLButtonElement>('td:nth-child(6) button')!.click());
+    testState.accountId = 'account-b';
+    await renderDirectory();
+    await act(async () => finish({ status: 'ineligible', address: '0xabc', error: 'no pass', testnet: true }));
+    expect(getNotice()).toBeUndefined();
+
+    testState.accountId = 'account-a';
+    await renderDirectory();
+    expect(getNotice()).toBe('directory_vote_needs_test_pass');
+  });
+
+  it('loads a submitted board only once its votes are confirmed, and does not call it offline before', async () => {
+    testState.communities = {};
+    testState.offlineHookValue = { isOffline: true, isOnlineStatusLoading: false, offlineIconClass: 'redOfflineIcon', offlineTitle: false };
+    const renderSubmitted = async (chainVerified: boolean) => {
+      const ranking = [{ community: { name: 'submitted.bso', publicKey: '12D3KooWSubmitted' }, weight: BigInt(9), chainVerified, nameResolved: true }];
+      testState.voteTally = { state: 'ready', tally: { contestId: '5chan-dir-a-vote-test-1', ranking } };
+      testState.loadedCommunities = [];
+      await act(async () => root.render(null));
+      await renderDirectory();
+      return getDirectoryRow('submitted.bso')!;
+    };
+
+    // Any wallet can sign a ballot, so this must not make every visitor load a board of its choice.
+    const unconfirmed = await renderSubmitted(false);
+    expect(testState.loadedCommunities).toEqual(['anime-and-manga.bso']);
+    expect(unconfirmed.querySelectorAll('td')[3].textContent).toBe('—');
+
+    // The reader can still ask for its checks.
+    await openVerification(unconfirmed);
+    expect(testState.loadedCommunities).toContain('submitted.bso');
+
+    const confirmed = await renderSubmitted(true);
+    expect(testState.loadedCommunities).toContain('submitted.bso');
+    expect(confirmed.querySelectorAll('td')[3].textContent).toBe('offline');
+
+    // A new vote for it has to be confirmed again, which must not take its status off the page.
+    testState.communities['submitted.bso'] = createCommunity('submitted.bso');
+    testState.offlineHookValue = { ...testState.offlineHookValue, isOffline: false };
+    expect((await renderSubmitted(false)).querySelectorAll('td')[3].textContent).toBe('online');
+    expect(testState.loadedCommunities).not.toContain('submitted.bso');
   });
 
   it('explains how to get a test Pass when the voting address is not eligible', async () => {

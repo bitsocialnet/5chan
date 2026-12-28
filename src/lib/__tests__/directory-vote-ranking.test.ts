@@ -101,6 +101,18 @@ describe('rankDirectoryBoardsByVoteTally', () => {
     expect(ranked.some(({ nominated }) => nominated)).toBe(false);
   });
 
+  it('matches a board listed by its key alone', () => {
+    const tally: ContestTally = {
+      contestId: '5chan-dir-a-vote-test-1',
+      ranking: [{ community: { name: 'named-by-voters.bso', publicKey: '12D3KooWKeyOnly' }, weight: BigInt(4), chainVerified: true, nameResolved: true }],
+    };
+
+    const ranked = rankDirectoryBoardsByVoteTally([...boards, { address: '12D3KooWKeyOnly', addedAt: 4 }], tally);
+
+    expect(ranked[0]).toMatchObject({ board: { address: '12D3KooWKeyOnly' }, weight: BigInt(4) });
+    expect(ranked.some(({ nominated }) => nominated)).toBe(false);
+  });
+
   it('keeps the published order until somebody votes', () => {
     const tally: ContestTally = { contestId: '5chan-dir-a-vote-test-1', ranking: [] };
 

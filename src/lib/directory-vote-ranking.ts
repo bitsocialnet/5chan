@@ -34,10 +34,11 @@ export const rankDirectoryBoardsByVoteTally = (
       : sortDirectoryBoardsByRank(boards);
   const fallbackIndex = new Map(fallbackOrder.map((board, index) => [board, index]));
   const tallyByPublicKey = new Map(tally.ranking.map((row) => [row.community.publicKey, row]));
-  // A board listed without a public key can only be matched by its name; the tally already drops
-  // rows whose name resolves to a different key.
+  // A board listed without a public key is matched by its address, a name or the key itself; the tally
+  // already drops rows whose name resolves to a different key.
   const tallyByName = new Map(tally.ranking.filter((row) => row.community.name && row.nameResolved !== false).map((row) => [row.community.name!, row]));
-  const findRow = (board: DirectoryListBoard) => (board.publicKey ? tallyByPublicKey.get(board.publicKey) : tallyByName.get(board.address));
+  const findRow = (board: DirectoryListBoard) =>
+    board.publicKey ? tallyByPublicKey.get(board.publicKey) : (tallyByName.get(board.address) ?? tallyByPublicKey.get(board.address));
   const listedRows = new Set(boards.map(findRow).filter(Boolean));
 
   const listed = boards
