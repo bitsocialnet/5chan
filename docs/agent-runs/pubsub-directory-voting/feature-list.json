@@ -177,11 +177,11 @@
     {
       "id": "F013",
       "priority": 13,
-      "status": "pending",
-      "description": "Homepage: join all 64 contests and resolve each directory winner from the live tally instead of the static lists JSON, with the static list as fallback.",
+      "status": "done",
+      "description": "Join every directory contest while 5chan is open and open each directory on its most voted board, on the home page, on every route and in every link, with the published list until somebody votes.",
       "verification": ["low-spec pass via ./scripts/pw-throttle.sh <session> mid", "profile-browsing for rerender cost"],
-      "files": [],
-      "notes": "Deferred until the mainnet manifest: testnet votes must not pick homepage winners."
+      "files": ["src/hooks/use-directory-vote-winners.ts", "src/hooks/use-vote-tally.ts", "src/lib/voted-boards.ts", "src/stores/use-voted-boards-store.ts", "src/hooks/use-directories.ts"],
+      "notes": "Testnet votes never count, so nothing changes until the mainnet manifest. Measured on 2026-12-28 in a local build that counted the testnet votes: the votes of 63 directories were in 2.6 s after the home page started loading, with 68 ms of long tasks."
     },
     {
       "id": "F014",

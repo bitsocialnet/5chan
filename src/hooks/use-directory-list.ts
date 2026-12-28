@@ -19,8 +19,8 @@ interface DirectoryListsState {
   errorsByCode: Record<string, Error | null>;
 }
 
-export const useDirectoryList = (directoryCode: string | undefined): DirectoryListState => {
-  const { lists: candidates, loading, error, listErrors } = useDirectoryListData();
+export const useDirectoryList = (directoryCode: string | undefined, options?: { withVotes?: boolean }): DirectoryListState => {
+  const { lists: candidates, loading, error, listErrors } = useDirectoryListData(options);
   const list = directoryCode ? (candidates.find((item) => item.directoryCode === directoryCode) ?? null) : null;
   return { list, loading: !!directoryCode && loading, error: directoryCode ? (listErrors[directoryCode] ?? (list ? null : error)) : null };
 };

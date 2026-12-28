@@ -400,7 +400,8 @@ const Directory = () => {
   const [searchParams] = useSearchParams();
   const submitAddress = searchParams.get('submit')?.trim() || undefined;
   const isValidDirectoryCode = !!boardIdentifier && isDirectoryRoute(boardIdentifier, directories);
-  const { list, loading } = useDirectoryList(isValidDirectoryCode ? boardIdentifier : undefined);
+  // This page ranks the published boards by the live tally itself, and marks the submitted ones.
+  const { list, loading } = useDirectoryList(isValidDirectoryCode ? boardIdentifier : undefined, { withVotes: false });
   const communityAddress = useResolvedCommunityAddress();
   const nowSeconds = useNowSeconds();
   const voteTally = useVoteTally(isValidDirectoryCode ? boardIdentifier : undefined);
