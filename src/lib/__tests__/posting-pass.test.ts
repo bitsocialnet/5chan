@@ -1,7 +1,7 @@
 import { privateKeyToAccount } from 'viem/accounts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getPassCodePrivateKey } from '../pass-code';
-import { authorizePaidPass, authorizePassCode, readPostingPass } from '../posting-pass';
+import { getPassCodePrivateKey, getStoredPassCode, storePassCode } from '../pass-code';
+import { authorizePaidPass, authorizePassCode, logOutOfPass, readPostingPass } from '../posting-pass';
 
 const BUILT_IN_ADDRESS = '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf';
 const LOGIN_ADDRESS = '0x5050A4F4b3f9338C3472dcC01A87C76A144b3c9c';
@@ -79,5 +79,26 @@ describe('authorizePassCode', () => {
     const saved = hookMocks.setAccount.mock.lastCall![0];
     expect(saved.subscriptions).toEqual(['one.bso', 'two.bso']);
     expect(saved.author.wallets.eth.address).toBe(privateKeyToAccount(getPassCodePrivateKey(PASS_CODE)).address);
+  });
+});
+
+describe('logOutOfPass', () => {
+  it('keeps what was changed on the account while the wallet it puts back was derived', async () => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    const passCode = { token: '0123456789ABCDEFGHJK', pin: '482913' };
+    storePassCode('device', passCode);
+    const account = { ...accountWithWallet(LOGIN_ADDRESS), subscriptions: ['one.bso'] };
+    accountsState.accounts.device = account;
+    hookMocks.getAccountEthWallet.mockImplementationOnce(async () => {
+      accountsState.accounts.device = { ...account, subscriptions: ['one.bso', 'two.bso'] };
+      return { address: BUILT_IN_ADDRESS };
+    });
+    await logOutOfPass(account, passCode);
+
+    const saved = hookMocks.setAccount.mock.lastCall![0];
+    expect(saved.subscriptions).toEqual(['one.bso', 'two.bso']);
+    expect(saved.author.wallets.eth.address).toBe(BUILT_IN_ADDRESS);
+    expect(getStoredPassCode('device')).toBeUndefined();
   });
 });
