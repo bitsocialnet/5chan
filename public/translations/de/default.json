@@ -557,6 +557,7 @@
   "bitsocial_identifier_tip": "Ein Board-Eigentümer braucht diese Kennung, um Sie auf die Whitelist zu setzen oder zum Moderator zu machen. Auf Boards, die in den 5chan-Verzeichnissen gelistet sind, wird sie immer anonymisiert, es sei denn, Sie sind Eigentümer, Administrator oder Moderator des Boards. Prüfen Sie auf jedem anderen Board dessen öffentliche Einstellungen, bevor Sie davon ausgehen, anonym zu sein.",
   "delete_local_data": "Lokale Daten löschen",
   "delete_local_data_confirm": "Posting-Schlüssel, Abonnements und Post-Verlauf löschen, die auf diesem Gerät gespeichert sind? Laden Sie vorher eine Sicherung herunter, falls Sie sie noch brauchen könnten.",
+  "delete_local_data_pass": "Dabei werden auch Token und PIN Ihres 5chan Pass gelöscht, die in keiner Sicherung stehen. Speichern Sie sie, sonst ist der Pass verloren.",
   "backup_imported": "Sicherung importiert.",
   "raw_data": "Rohdaten",
   "raw_data_warning_description": "Dieser Editor zeigt den privaten Schlüssel an, der auf diesem Gerät gespeichert ist. Teilen Sie diese Daten mit niemandem. Falsche Bearbeitung kann 5chan auf diesem Gerät beschädigen.",

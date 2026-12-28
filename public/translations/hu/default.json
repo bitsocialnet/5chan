@@ -557,6 +557,7 @@
   "bitsocial_identifier_tip": "A tábla tulajdonosának erre az azonosítóra van szüksége ahhoz, hogy engedélyezőlistára vegyen vagy moderátorrá tegyen. A 5chan könyvtáraiban szereplő táblákon mindig anonimizálva van, kivéve, ha a tábla tulajdonosa, rendszergazdája vagy moderátora vagy. Bármely más táblán nézd meg a tábla nyilvános beállításait, mielőtt azt feltételeznéd, hogy névtelen vagy.",
   "delete_local_data": "Helyi adatok törlése",
   "delete_local_data_confirm": "Törlöd az ezen az eszközön tárolt posztolási kulcsot, feliratkozásokat és posztelőzményeket? Előbb tölts le egy biztonsági mentést, ha később még szükséged lehet rájuk.",
+  "delete_local_data_pass": "Ez az 5chan Passod Tokenjét és PIN-jét is törli, amelyek egyetlen biztonsági mentésben sincsenek benne. Mentsd el őket, különben a Pass elvész.",
   "backup_imported": "Biztonsági mentés importálva.",
   "raw_data": "nyers adatok",
   "raw_data_warning_description": "Ez a szerkesztő megjeleníti az ezen az eszközön tárolt privát kulcsot. Ne oszd meg ezeket az adatokat senkivel. A helytelen szerkesztés tönkreteheti a 5chan működését ezen az eszközön.",

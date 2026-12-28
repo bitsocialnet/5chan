@@ -557,6 +557,7 @@
   "bitsocial_identifier_tip": "Chủ bảng cần mã định danh này để đưa bạn vào danh sách cho phép hoặc chỉ định bạn làm người điều hành. Mã này luôn được ẩn danh trên các bảng được liệt kê trong các thư mục của 5chan, trừ khi bạn là chủ sở hữu, quản trị viên hoặc người điều hành của bảng đó. Trên bất kỳ bảng nào khác, hãy kiểm tra cài đặt công khai của bảng trước khi cho rằng mình ẩn danh.",
   "delete_local_data": "Xóa dữ liệu cục bộ",
   "delete_local_data_confirm": "Xóa khóa đăng bài, danh sách đăng ký và lịch sử đăng bài được lưu trên thiết bị này? Hãy tải xuống bản sao lưu trước nếu bạn có thể còn cần đến chúng.",
+  "delete_local_data_pass": "Thao tác này cũng xóa Token và PIN của 5chan Pass, vốn không có trong bản sao lưu nào. Hãy lưu lại, nếu không bạn sẽ mất Pass.",
   "backup_imported": "Đã nhập bản sao lưu.",
   "raw_data": "dữ liệu thô",
   "raw_data_warning_description": "Trình chỉnh sửa này hiển thị khóa riêng tư được lưu trên thiết bị này. Không chia sẻ dữ liệu này với bất kỳ ai. Chỉnh sửa sai có thể làm hỏng 5chan trên thiết bị này.",

@@ -557,6 +557,7 @@
   "bitsocial_identifier_tip": "El propietario de un tablero necesita este identificador para añadirte a su lista blanca o hacerte moderador. Siempre está anonimizado en los tableros que figuran en los directorios de 5chan, a menos que seas propietario, administrador o moderador del tablero. En cualquier otro tablero, revisa su configuración pública antes de dar por hecho que eres anónimo.",
   "delete_local_data": "Eliminar datos locales",
   "delete_local_data_confirm": "¿Eliminar la clave de publicación, las suscripciones y el historial de publicaciones almacenados en este dispositivo? Descarga antes una copia de seguridad por si los necesitas.",
+  "delete_local_data_pass": "También se eliminan el Token y el PIN de tu 5chan Pass, que no están en ninguna copia de seguridad. Guárdalos o perderás el Pass.",
   "backup_imported": "Copia de seguridad importada.",
   "raw_data": "datos sin procesar",
   "raw_data_warning_description": "Este editor muestra la clave privada almacenada en este dispositivo. No compartas estos datos con nadie. Editarlos incorrectamente puede hacer que 5chan deje de funcionar en este dispositivo.",

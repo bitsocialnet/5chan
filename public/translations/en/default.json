@@ -577,6 +577,7 @@
   "bitsocial_identifier_tip": "A board owner needs this identifier to whitelist you or make you a moderator. It is always anonymized on boards listed in the 5chan directories, unless you are an owner, admin or moderator of the board. On any other board, check the board's public settings before assuming you are anonymous.",
   "delete_local_data": "Delete Local Data",
   "delete_local_data_confirm": "Delete the posting key, subscriptions and post history stored on this device? Download a backup first if you may need them.",
+  "delete_local_data_pass": "This also deletes your 5chan Pass Token and PIN, which are in no backup. Save them or lose the pass.",
   "backup_imported": "Backup imported.",
   "raw_data": "raw data",
   "raw_data_warning_description": "This editor shows the private key stored on this device. Do not share this data with anyone. Editing it incorrectly may break 5chan on this device.",

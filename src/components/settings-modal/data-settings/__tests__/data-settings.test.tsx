@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getStoredPassCode, storePassCode, storePassPayment, storeUnpaidPassCode } from '../../../../lib/pass-code';
 import useTripcodeStore from '../../../../stores/use-tripcode-store';
 import DataSettings from '../data-settings';
 
@@ -334,6 +335,78 @@ describe('DataSettings', () => {
     expect(useTripcodeStore.getState().inputs['test-id']).toBe('#hunter2##swordfish');
     expect(tripcodeCryptoMocks.forgetTripcodeKeys).not.toHaveBeenCalled();
     useTripcodeStore.getState().setTripcodeInput('test-id', undefined);
+  });
+
+  describe('with a 5chan Pass Token and PIN on the device', () => {
+    const PASS_CODE = { token: '0123456789ABCDEFGHJK', pin: '482913' };
+    const UNPAID_CODE = { token: 'KJHGFEDCBA9876543210', pin: '111111' };
+    const deployment = { chain: { id: 1 }, address: '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512' } as const;
+    const payment = { hash: `0x${'ab'.repeat(32)}`, holder: '0xA908866E382Df70E7ce3937ffe31a7B57B3b8B2B', expiryBefore: 0 } as const;
+    const storedKeysOf = (accountId: string) =>
+      Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)!).filter((key) => key.endsWith(accountId));
+    const deleteLocalData = async () => {
+      render();
+      await act(async () => {
+        getButtonByText('delete_local_data').click();
+      });
+      await flushMicrotasks();
+    };
+
+    const confirmations = () => confirmSpy.mock.calls.map(([message]: [string]) => message);
+
+    it('says that they go too, shows them, and removes them with the record of their payment', async () => {
+      storePassCode('test-id', PASS_CODE);
+      storeUnpaidPassCode('test-id', UNPAID_CODE);
+      storePassPayment(deployment, 'test-id', payment);
+      storePassCode('other-id', PASS_CODE);
+      storePassPayment(deployment, 'other-id', payment);
+      await deleteLocalData();
+      expect(confirmations()).toEqual([
+        `delete_local_data_confirm\n\ndelete_local_data_pass\n\npass_token: ${PASS_CODE.token}\npass_pin: ${PASS_CODE.pin}\n\npass_token: ${UNPAID_CODE.token}\npass_pin: ${UNPAID_CODE.pin}`,
+        'double_confirm',
+      ]);
+      expect(hookMocks.deleteAccount).toHaveBeenCalledWith('Account 1');
+      expect(storedKeysOf('test-id')).toEqual([]);
+      expect(storedKeysOf('other-id')).toHaveLength(2);
+    });
+
+    it('says nothing about a pass when nothing was paid for the ones on the device, and leaves them', async () => {
+      storeUnpaidPassCode('test-id', UNPAID_CODE);
+      await deleteLocalData();
+      expect(confirmations()).toEqual(['delete_local_data_confirm', 'double_confirm']);
+      expect(hookMocks.deleteAccount).toHaveBeenCalledWith('Account 1');
+      expect(storedKeysOf('test-id')).toHaveLength(1);
+    });
+
+    it('shows and removes the ones that a login stored over too: they are kept because they can be paid ones', async () => {
+      storePassCode('test-id', PASS_CODE);
+      storeUnpaidPassCode('test-id', UNPAID_CODE);
+      await deleteLocalData();
+      expect(confirmations()[0]).toContain(PASS_CODE.token);
+      expect(confirmations()[0]).toContain(UNPAID_CODE.token);
+      expect(storedKeysOf('test-id')).toEqual([]);
+    });
+
+    it('keeps them when the warning is rejected, and when the local data could not be deleted', async () => {
+      storePassCode('test-id', PASS_CODE);
+      confirmSpy.mockReturnValueOnce(false);
+      await deleteLocalData();
+      expect(hookMocks.deleteAccount).not.toHaveBeenCalled();
+      hookMocks.deleteAccount.mockRejectedValueOnce(new Error('database is locked'));
+      await deleteLocalData();
+      expect(hookMocks.deleteAccount).toHaveBeenCalled();
+      expect(getStoredPassCode('test-id')).toEqual(PASS_CODE);
+    });
+
+    it('keeps ones that another tab stored after the warning, with their payment: they can be paid ones that nobody has seen', async () => {
+      const paidCode = { token: 'ZZZZZZZZZZ9876543210', pin: '222222' };
+      storePassCode('test-id', PASS_CODE);
+      storePassPayment(deployment, 'test-id', payment);
+      hookMocks.deleteAccount.mockImplementationOnce(async () => storePassCode('test-id', paidCode));
+      await deleteLocalData();
+      expect(getStoredPassCode('test-id')).toEqual(paidCode);
+      expect(storedKeysOf('test-id')).toHaveLength(2);
+    });
   });
 
   it('does not delete the local data when the first confirmation is rejected', async () => {

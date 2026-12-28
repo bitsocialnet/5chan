@@ -557,6 +557,7 @@
   "bitsocial_identifier_tip": "Pemilik papan memerlukan pengenal ini untuk memasukkan Anda ke daftar putih atau menjadikan Anda moderator. Pengenal ini selalu dianonimkan di papan yang terdaftar di direktori 5chan, kecuali jika Anda adalah pemilik, administrator, atau moderator papan tersebut. Di papan lain mana pun, periksa pengaturan publik papan itu sebelum menganggap Anda anonim.",
   "delete_local_data": "Hapus Data Lokal",
   "delete_local_data_confirm": "Hapus kunci posting, langganan, dan riwayat postingan yang disimpan di perangkat ini? Unduh cadangan terlebih dahulu jika Anda mungkin masih memerlukannya.",
+  "delete_local_data_pass": "Ini juga menghapus Token dan PIN 5chan Pass Anda, yang tidak ada di cadangan mana pun. Simpan keduanya, atau Pass akan hilang.",
   "backup_imported": "Cadangan diimpor.",
   "raw_data": "data mentah",
   "raw_data_warning_description": "Editor ini menampilkan kunci pribadi yang disimpan di perangkat ini. Jangan bagikan data ini kepada siapa pun. Mengeditnya dengan salah dapat merusak 5chan di perangkat ini.",
