@@ -15,6 +15,7 @@ import {
   type DirectoryDefaultsData,
 } from '../use-directories';
 import { useDirectoryList } from '../use-directory-list';
+import useVotedBoardsStore from '../../stores/use-voted-boards-store';
 import { getBoardProposal, getDirectoryCodeForBoardAddress } from '../../lib/utils/directory-list-lookup-utils';
 import { getFallbackDirectoriesData } from '../../lib/utils/directories';
 import { TRASH_BOARD_ADDRESS, TRASH_BOARD_CODE, TRASH_BOARD_PUBLIC_KEY, TRASH_BOARD_TITLE } from '../../lib/special-boards';
@@ -236,6 +237,32 @@ describe('use-directories', () => {
     expect(findDirectoryByAddress(communities, '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy')?.address).toBe('music-posting.bso');
     expect(findDirectoryByAddress([], '12D3KooWNFgjQWX2EUEs7pixdjkWSLh21EZ9NeYnV8iMaCyYhLGJ')).toBeUndefined();
     expect(findDirectoryByAddress(communities, undefined)).toBeUndefined();
+  });
+
+  it('opens the most voted board of a directory everywhere, and the published one once its votes are gone', async () => {
+    mockDirectoryListFetches();
+    renderHarness('submitted.bso');
+    await flushEffects(8);
+    expect(expectLatestSnapshot().directories.find(({ directoryCode }) => directoryCode === 'biz')?.address).toBe('biz-posting.bso');
+
+    act(() => {
+      useVotedBoardsStore.setState({ votedBoards: { biz: [{ address: 'submitted.bso', publicKey: 'submitted-key' }] } });
+    });
+
+    const voted = expectLatestSnapshot();
+    expect(voted.directories.find(({ directoryCode }) => directoryCode === 'biz')).toMatchObject({ address: 'submitted.bso', publicKey: 'submitted-key', nsfw: false });
+    expect(voted.addresses).toHaveLength(REMOTE_DIRECTORY_CODES.length);
+    expect(voted.directory?.directoryCode).toBe('biz');
+    expect(getDirectoryCodeForBoardAddress('submitted.bso', voted.directories)).toBe('biz');
+    expect(getDirectoryCodeForBoardAddress('biz-posting.bso', voted.directories)).toBe('biz');
+    expect(voted.business.list?.boards.map(({ address }) => address)).toEqual(['submitted.bso', 'biz-posting.bso']);
+    // The published lists are what is saved, so the published order returns with the last vote.
+    expect(localStorage.getItem(LOCALSTORAGE_KEY)).not.toContain('submitted.bso');
+
+    act(() => {
+      useVotedBoardsStore.setState({ votedBoards: {} });
+    });
+    expect(expectLatestSnapshot().directories.find(({ directoryCode }) => directoryCode === 'biz')?.address).toBe('biz-posting.bso');
   });
 
   it('hydrates from localStorage first, then refreshes from GitHub with normalized and deduped data', async () => {

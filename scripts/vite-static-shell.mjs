@@ -188,6 +188,12 @@ const SHELL_SCRIPT = `(function () {
           // The theme script, which runs first, set the theme React's first commit applies.
           var theme = document.body.className;
           if (!values || seasonal || !theme || !unchanged(boards.preferences)) return;
+          // The frame names the published winner, which the saved votes can have replaced. The app ignores a damaged save.
+          var winner;
+          try {
+            winner = JSON.parse(localStorage.getItem('voted-boards')).state.votedBoards[code][0].address;
+          } catch (error) {}
+          if (winner && values.join(' ').split(' ').indexOf(winner) === -1) return;
           var frame = boards.frames[window.innerWidth < boards.mobileBreakpointWidth ? 'mobile' : 'desktop'];
           var html = boards.segments[frame.segmentIndexes[0]];
           for (var index = 0; index < frame.slots.length; index += 1) {
