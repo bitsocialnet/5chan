@@ -243,9 +243,7 @@ const DEV_STYLESHEETS = '<link rel="stylesheet" href="/src/index.css"><link rel=
 // class it sets. Neither depends on the parser reaching a later point of <body> before a frame renders.
 export function injectThemeScript(html, categories, defaultThemes) {
   if (!html.includes('</head>')) throw new Error('static shell: index.html has no </head>');
-  const nsfw = [...Object.entries(categories.codes), ...Object.entries(categories.addresses)]
-    .filter(([, category]) => category === 'nsfw')
-    .map(([identifier]) => identifier);
+  const nsfw = [...Object.entries(categories.codes), ...Object.entries(categories.addresses)].filter(([, category]) => category === 'nsfw').map(([identifier]) => identifier);
   const data = toScriptJson({ defaults: defaultThemes, nsfw });
   return html.replace('</head>', () => `<script type="application/json" id="${THEME_DATA_ID}">${data}</script><script>${THEME_SCRIPT}</script></head>`);
 }
@@ -295,9 +293,7 @@ export const assembleBoardFrame = (frame, segments, code, values) =>
 // flash board renders a table) or whose selects hold other values keeps no frame.
 export function buildBoardFrames(renders) {
   const widths = Object.keys(Object.values(renders)[0]?.frames ?? {});
-  const tokens = Object.fromEntries(
-    Object.entries(renders).map(([code, board]) => [code, Object.fromEntries(widths.map((width) => [width, tokenize(board.frames[width].html)]))]),
-  );
+  const tokens = Object.fromEntries(Object.entries(renders).map(([code, board]) => [code, Object.fromEntries(widths.map((width) => [width, tokenize(board.frames[width].html)]))]));
   const selectKind = (value, frame, code) => (value === frame.bodyClass ? 'theme' : value === code ? 'code' : null);
   let codes = Object.keys(renders);
   const selects = {};
@@ -310,10 +306,7 @@ export function buildBoardFrames(renders) {
     selects[width] = first ? first.selects.map((value) => selectKind(value, first, codes[0])) : [];
     codes = codes.filter((code) => {
       const frame = renders[code].frames[width];
-      return (
-        frame.selects.length === selects[width].length &&
-        frame.selects.every((value, index) => selects[width][index] && selectKind(value, frame, code) === selects[width][index])
-      );
+      return frame.selects.length === selects[width].length && frame.selects.every((value, index) => selects[width][index] && selectKind(value, frame, code) === selects[width][index]);
     });
   }
 
@@ -376,8 +369,7 @@ export function injectStaticShell(html, { home, boards, communities = [], propos
   // A replacer function keeps `$` sequences in the rendered markup literal.
   return html.replace(
     '</head>',
-    () =>
-      `<template id="static-shell-home">${home}</template><script type="application/json" id="${SHELL_DATA_ID}">${data}</script><script>${SHELL_SCRIPT}</script></head>`,
+    () => `<template id="static-shell-home">${home}</template><script type="application/json" id="${SHELL_DATA_ID}">${data}</script><script>${SHELL_SCRIPT}</script></head>`,
   );
 }
 
@@ -404,9 +396,7 @@ export const runRenderScript = async (scriptPath, plan, { cwd, timeoutMs = 8 * 6
       const timedOut = error.killed === true;
       const reason = timedOut ? `did not finish within ${timeoutMs / 1000}s` : `failed: ${error.stack}`;
       // Vite reports a later plugin's error (the PWA build's missing index.html) instead of this one.
-      process.stderr.write(
-        `static shell: render ${JSON.stringify(plan).slice(0, 120)} ${reason} (attempt ${attempt} of ${attempts})\n${String(error.stderr ?? '').slice(-4000)}\n`,
-      );
+      process.stderr.write(`static shell: render ${JSON.stringify(plan).slice(0, 120)} ${reason} (attempt ${attempt} of ${attempts})\n${String(error.stderr ?? '').slice(-4000)}\n`);
       if (!timedOut || attempt >= attempts) throw error;
     }
   }
@@ -443,11 +433,7 @@ export function staticShellPlugin({ preloadAttribute }) {
       try {
         const { getBoardThemeCategories } = await devServer.ssrLoadModule('/src/lib/utils/board-theme-categories.ts');
         const { DEFAULT_THEMES } = await devServer.ssrLoadModule('/src/constants/themes.ts');
-        return injectThemeScript(
-          html.replace('</head>', () => `${DEV_STYLESHEETS}</head>`),
-          getBoardThemeCategories(),
-          DEFAULT_THEMES,
-        );
+        return injectThemeScript(html.replace('</head>', () => `${DEV_STYLESHEETS}</head>`), getBoardThemeCategories(), DEFAULT_THEMES);
       } catch (error) {
         // The app still applies the theme on its first commit.
         devServer.config.logger.warn(`static shell: dev theme script skipped: ${error.message}`);
@@ -481,13 +467,7 @@ export function staticShellPlugin({ preloadAttribute }) {
       };
       const boards = { mobileBreakpointWidth, banners, bannerPlaceholder: BANNER_PLACEHOLDER, frames, segments, codes };
       const html = injectThemeScript(inlineStartupStylesheets(String(index.source), preloadAttribute, base, readAsset), expected, defaultThemes);
-      index.source = injectStaticShell(html, {
-        home: homeRender.variants.home,
-        boards,
-        communities: homeRender.boards.communities,
-        proposalCodes: homeRender.boards.proposalCodes,
-        storage: homeRender.storage,
-      });
+      index.source = injectStaticShell(html, { home: homeRender.variants.home, boards, communities: homeRender.boards.communities, proposalCodes: homeRender.boards.proposalCodes, storage: homeRender.storage });
     },
   };
 }
