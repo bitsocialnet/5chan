@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import BugReportButton from '../bug-report';
 import Version from '../version';
 import styles from './site-legal-meta.module.css';
 
@@ -25,23 +25,23 @@ const LicenseText = memo(() => {
 });
 LicenseText.displayName = 'LicenseText';
 
-const VersionFeedbackContributors = memo(() => {
+const ProjectLinks = memo(() => {
   const { t } = useTranslation();
 
   return (
     <>
-      <Version /> • <Link to='/q'>Feedback</Link> •{' '}
+      <Version /> • <BugReportButton className={styles.reportBug} /> •{' '}
       <a href='https://github.com/bitsocialnet/5chan/graphs/contributors' target='_blank' rel='noopener noreferrer'>
         {t('site_legal_meta_contributors_link')}
       </a>
     </>
   );
 });
-VersionFeedbackContributors.displayName = 'VersionFeedbackContributors';
+ProjectLinks.displayName = 'ProjectLinks';
 
 const SiteLegalMeta = memo(({ order = 'version-first' }: SiteLegalMetaProps) => {
-  const first = order === 'version-first' ? <VersionFeedbackContributors /> : <LicenseText />;
-  const second = order === 'version-first' ? <LicenseText /> : <VersionFeedbackContributors />;
+  const first = order === 'version-first' ? <ProjectLinks /> : <LicenseText />;
+  const second = order === 'version-first' ? <LicenseText /> : <ProjectLinks />;
 
   if (order === 'version-first') {
     return (

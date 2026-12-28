@@ -8,3 +8,6 @@ export const DEFAULT_PASS_DEPLOYMENT_ID = '1:0x000000000000000000000000000000000
 
 /** `<chainId>:<address>` of the 5chan Pass contract. `VITE_PASS_DEPLOYMENT` points a dev build at a local or test contract. */
 export const PASS_DEPLOYMENT_ID: string | undefined = import.meta.env.VITE_PASS_DEPLOYMENT ?? DEFAULT_PASS_DEPLOYMENT_ID;
+
+/** The Safe the mainnet contract forwards every payment to; Bitsocial's core developers control it. */
+export const PASS_PAYOUT_ADDRESS = '0x442A54b2AFEe1db441Df5aA825059d663c96AA6E';

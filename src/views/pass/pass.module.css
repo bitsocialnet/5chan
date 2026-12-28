@@ -216,9 +216,13 @@
 }
 
 .passValid {
-  color: green;
+  color: var(--mod-queue-approve-color-hover, green);
 }
 
 .passExpired {
   color: red;
+}
+
+.address {
+  overflow-wrap: anywhere;
 }

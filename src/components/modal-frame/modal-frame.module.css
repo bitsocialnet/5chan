@@ -92,7 +92,8 @@
 
 .bd {
   overflow-y: auto;
-  flex: 1;
+  /* A zero flex basis collapses the scrolling body in WebKit when the dialog only has a max-height. */
+  flex: 1 1 auto;
   padding: 0;
   margin: 0;
 }

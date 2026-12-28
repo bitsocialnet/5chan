@@ -29,7 +29,8 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) => (options?.field ? `${key}:${options.field}` : options?.error ? `${key}:${options.error}` : key),
+    t: (key: string, options?: Record<string, unknown>) =>
+      [key, options?.field ?? options?.error, options?.oldAddress, options?.newAddress].filter((part) => part !== undefined).join(':'),
   }),
   Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
 }));
@@ -83,6 +84,8 @@ vi.mock('../../../components/json-editor', async () => {
 let root: Root;
 let container: HTMLDivElement;
 let BoardSettings: React.ComponentType;
+
+const PUBLIC_KEY = '12D3KooWG3XbzoVyAE6Y9vHZKF64Yuuu4TjdgQKedk14iYmTEPWu';
 
 const remoteBoard = {
   title: 'Tech',
@@ -323,6 +326,84 @@ describe('BoardSettings', () => {
 
     expect(testState.publishCommunityEditMock).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain('board_settings_saved');
+  });
+
+  it('asks before replacing the board name, and publishes nothing when the owner declines', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    testState.account = { author: { address: 'owner-address' } };
+    testState.community = { ...remoteBoard, address: 'tech.bso' };
+    await render();
+    await setEditorValue(JSON.stringify({ address: 'technology.bso' }));
+
+    await clickButton('save_changes');
+    expect(confirmSpy).toHaveBeenCalledExactlyOnceWith('change_address_confirm:tech.bso:technology.bso');
+    expect(testState.publishCommunityEditMock).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('');
+    expect(getEditor()?.value).toBe(JSON.stringify({ address: 'technology.bso' }));
+
+    confirmSpy.mockReturnValue(true);
+    await clickButton('save_changes');
+    expect(testState.publishCommunityEditMock).toHaveBeenCalledTimes(1);
+    expect((testState.publishCommunityEditMock.mock.calls[0][0] as PublishOptions).address).toBe('technology.bso');
+    expect(container.textContent).toContain('board_settings_saved');
+    confirmSpy.mockRestore();
+  });
+
+  it('asks about the current name when the board was named elsewhere while the draft was open', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    testState.account = { author: { address: 'owner-address' } };
+    testState.community = { ...remoteBoard, address: PUBLIC_KEY };
+    await render();
+    await setEditorValue(JSON.stringify({ address: 'technology.bso' }));
+
+    testState.community = { ...remoteBoard, address: 'tech.bso', updatedAt: 3 };
+    await render();
+    await clickButton('save_changes');
+    expect(confirmSpy).toHaveBeenCalledExactlyOnceWith('change_address_confirm:tech.bso:technology.bso');
+    expect(testState.publishCommunityEditMock).not.toHaveBeenCalled();
+    confirmSpy.mockRestore();
+  });
+
+  it('asks about the last saved name until the board record changes, then about the record', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    testState.account = { author: { address: 'owner-address' } };
+    testState.community = { ...remoteBoard, address: 'tech.bso' };
+    await render();
+    await setEditorValue(JSON.stringify({ address: 'technology.bso' }));
+    await clickButton('save_changes');
+    await setEditorValue(JSON.stringify({ address: 'tech.bso' }));
+    await clickButton('save_changes');
+    expect(confirmSpy).toHaveBeenLastCalledWith('change_address_confirm:technology.bso:tech.bso');
+    await setEditorValue(JSON.stringify({ address: 'technology.bso' }));
+    await clickButton('save_changes');
+    await setEditorValue(JSON.stringify({ address: 'science.bso' }));
+    await clickButton('save_changes');
+    expect(confirmSpy).toHaveBeenLastCalledWith('change_address_confirm:technology.bso:science.bso');
+
+    testState.community = { ...remoteBoard, address: 'elsewhere.bso', updatedAt: 3 };
+    await render();
+    await setEditorValue(JSON.stringify({ address: 'tech.bso' }));
+    await clickButton('save_changes');
+    expect(confirmSpy).toHaveBeenLastCalledWith('change_address_confirm:elsewhere.bso:tech.bso');
+    expect(testState.publishCommunityEditMock).toHaveBeenCalledTimes(5);
+    confirmSpy.mockRestore();
+  });
+
+  it.each([
+    ['adds a first name', PUBLIC_KEY, { address: 'tech.bso' }],
+    ['drops the name', 'tech.bso', { address: PUBLIC_KEY }],
+    ['keeps the name', 'tech.bso', { address: 'tech.bso', title: 'Technology' }],
+  ])('saves without asking when the edit %s', async (_, address, edit) => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    testState.account = { author: { address: 'owner-address' } };
+    testState.community = { ...remoteBoard, address };
+    await render();
+    await setEditorValue(JSON.stringify(edit));
+
+    await clickButton('save_changes');
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(testState.publishCommunityEditMock).toHaveBeenCalledTimes(1);
+    confirmSpy.mockRestore();
   });
 
   it('diffs the draft against the settings it was started from, not a board update that arrived later', async () => {

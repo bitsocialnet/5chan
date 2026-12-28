@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import styles from './settings-modal.module.css';
 import LazySection, { createSectionLoader } from './lazy-section';
+import BugReportButton from '../bug-report';
 import { P2P_STATS_SECTION_ID, shouldShowP2PSettingsSection } from '../../lib/p2p-runtime';
 import { getSettingsSectionPath } from '../../lib/utils/route-utils';
 import { MD5_FILTER_SECTION_ID } from '../../lib/utils/image-filter-utils';
@@ -167,7 +168,8 @@ const SettingsModal = () => {
           <button type='button' tabIndex={0} onClick={handleExpandAll} onKeyDown={handleKeyDown(handleExpandAll)}>
             {allExpanded ? t('collapse_all_settings') : t('expand_all_settings')}
           </button>
-          ]
+          ]{' ['}
+          <BugReportButton />]
         </div>
         <div id='interface-settings' className={`${styles.setting} ${styles.category}`}>
           <button type='button' className={styles.categoryButton} onClick={() => handleCategoryClick('interface-settings')}>

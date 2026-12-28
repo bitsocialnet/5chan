@@ -40,12 +40,12 @@
   text-align: center;
 }
 
-.legalMeta a {
+.legalMeta :is(a, button) {
   color: var(--post-link-text-color);
   text-decoration: var(--boardsbar-desktop-link-text-decoration);
 }
 
-.legalMeta a:hover {
+.legalMeta :is(a, button):hover {
   color: var(--post-link-text-color-hover);
   text-decoration: var(--boardsbar-desktop-link-text-decoration-hover);
   cursor: pointer;

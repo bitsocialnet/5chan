@@ -9,15 +9,16 @@ import { useStoredPassCode } from '../../hooks/use-stored-pass';
 import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
 import { getPassCodePrivateKey, parsePassCode } from '../../lib/pass-code';
 import { PASS_DEPLOYMENT, readPassExpiry } from '../../lib/pass-contract';
-import { authorizePassCode, logOutOfPass } from '../../lib/posting-pass';
+import { authorizePassCode, logOutOfPass, PassCodeReplacedError } from '../../lib/posting-pass';
 import { getPassLoginWalletAddress } from '../../lib/utils/pass-wallet-utils';
 import styles from './pass-auth.module.css';
 
-type LoginError = 'invalid_code' | 'no_pass' | 'failed';
+type LoginError = 'invalid_code' | 'no_pass' | 'replaced' | 'failed';
 
 const ERROR_KEYS: Record<LoginError, string> = {
   invalid_code: 'pass_auth_code_invalid',
   no_pass: 'pass_auth_code_no_pass',
+  replaced: 'pass_auth_replaced',
   failed: 'error',
 };
 
@@ -91,6 +92,8 @@ const PassAuth = () => {
     }
     setError(undefined);
     setIsSaving(true);
+    // What the device has now: a payment confirmed while this login is checked stores other ones, which stay.
+    const shown = passCode;
     try {
       // Only a Token and PIN whose wallet was issued a pass log in; an expired pass does, so it can be renewed here.
       if (!PASS_DEPLOYMENT) throw new Error('No 5chan Pass contract is deployed');
@@ -98,13 +101,13 @@ const PassAuth = () => {
       if (expiresAt === undefined) {
         setError('no_pass');
       } else {
-        await authorizePassCode(account, enteredCode);
+        await authorizePassCode(account, enteredCode, { shown });
         setToken('');
         setPin('');
       }
     } catch (loginError) {
       console.error(loginError);
-      setError('failed');
+      setError(loginError instanceof PassCodeReplacedError ? 'replaced' : 'failed');
     }
     setIsSaving(false);
   };
@@ -167,7 +170,7 @@ const PassAuth = () => {
       )}
       {isAuthorized ? (
         <div className={styles.authorized}>
-          {passExpiry.status !== 'expired' && <h3 className={styles.success}>{t('pass_auth_success')}</h3>}
+          {passExpiry.status !== 'expired' && error !== 'replaced' && <h3 className={styles.success}>{t('pass_auth_success')}</h3>}
           {(passExpiry.status === 'valid' || passExpiry.status === 'expired') && (
             <p className={passExpiry.status === 'valid' ? styles.passValid : styles.passMissing}>
               {t(passExpiry.status === 'valid' ? 'pass_auth_device_pass' : 'pass_buy_status_expired', {
