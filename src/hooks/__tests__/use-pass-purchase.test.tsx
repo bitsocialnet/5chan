@@ -828,7 +828,7 @@ describe('usePassPurchase', () => {
       holders.add(paidHolders()[0]);
       await act(async () => root.unmount());
       await authorizePassCode(accountState.account, parseStoredPassCode(readUnpaidPassCode('device'))!);
-      await logOutOfPass(accountState.account);
+      await logOutOfPass(accountState.account, getStoredPassCode('device'));
       await mount();
       expect(state.purchase).toEqual({ status: 'idle' });
       expect(getStoredPassCode('device')).toBeUndefined();
@@ -889,7 +889,7 @@ describe('usePassPurchase', () => {
       });
 
       it('stays logged out after a logout from that state', async () => {
-        await logOutOfPass(accountState.account);
+        await logOutOfPass(accountState.account, getStoredPassCode('device'));
         await mount();
         expect(state.purchase).toEqual({ status: 'idle' });
         expect(getStoredPassCode('device')).toBeUndefined();
@@ -1042,18 +1042,87 @@ describe('usePassPurchase', () => {
         expect(accountState.account.author.wallets.eth.address).toBe(addressOf(PASS_CODE));
       });
 
-      it('keeps them when a logout that began before the device was authorized with them ends after', async () => {
+      /** They are on the device, on the pass page and on the account that posts, and nothing is left to be settled. */
+      const expectUsable = async () => {
+        expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+        expect(accountState.account.author.wallets.eth.address).toBe(holder);
+        setAccount.mockImplementation(async (account: unknown) => accountState.set(account));
+        await mount();
+        expect(addressOf(state.passCode!)).toBe(holder);
+        expect(readUnpaidPassCode('device')).toBe('');
+      };
+
+      it('keeps them when their payment is confirmed while a logout from other ones derives the wallet it puts back', async () => {
+        const { getAccountEthWallet } = await import('@bitsocial/bitsocial-react-hooks');
+        await authorizePassCode(accountState.account, PASS_CODE);
+        vi.mocked(getAccountEthWallet).mockImplementationOnce(async () => {
+          await authorizePaidPass('device', holder);
+          return { address: BUILT_IN_ADDRESS } as never;
+        });
+        await logOutOfPass(accountState.account, PASS_CODE);
+        await expectUsable();
+      });
+
+      it('keeps them when they were stored after the logout was confirmed for other ones and before it began', async () => {
+        await authorizePassCode(accountState.account, PASS_CODE);
+        const loggedIn = accountState.account;
+        await authorizePaidPass('device', holder);
+        await logOutOfPass(loggedIn, PASS_CODE);
+        await expectUsable();
+      });
+
+      // Until 2026-12-28 this test only asked that they stay on the device: the logout's save left the account posting
+      // with its own wallet, without their pass.
+      it('keeps them, with their wallet on the account, when a logout that began before the device was authorized with them ends after', async () => {
         await authorizePassCode(accountState.account, PASS_CODE);
         const saves = holdSaves();
-        const loggingOut = logOutOfPass(accountState.account);
+        const loggingOut = logOutOfPass(accountState.account, PASS_CODE);
         await vi.waitFor(() => expect(saves).toHaveLength(1));
         const authorizing = authorizePaidPass('device', holder);
         await vi.waitFor(() => expect(saves).toHaveLength(2));
         saves[1].succeed();
         await authorizing;
         saves[0].succeed();
+        await vi.waitFor(() => expect(saves).toHaveLength(3));
+        saves[2].succeed();
         await loggingOut;
-        expect(kept()).not.toHaveLength(0);
+        await expectUsable();
+      });
+
+      it('has the next visit put their wallet on the account when that could not be saved after a late logout save', async () => {
+        await authorizePassCode(accountState.account, PASS_CODE);
+        const saves = holdSaves();
+        const loggingOut = logOutOfPass(accountState.account, PASS_CODE);
+        await vi.waitFor(() => expect(saves).toHaveLength(1));
+        const authorizing = authorizePaidPass('device', holder);
+        await vi.waitFor(() => expect(saves).toHaveLength(2));
+        saves[1].succeed();
+        await authorizing;
+        saves[0].succeed();
+        await vi.waitFor(() => expect(saves).toHaveLength(3));
+        saves[2].fail();
+        await loggingOut;
+        expect(addressOf(getStoredPassCode('device')!)).toBe(holder);
+
+        setAccount.mockImplementation(async (account: unknown) => accountState.set(account));
+        await mount();
+        await act(async () => root.unmount());
+        await expectUsable();
+      });
+
+      it('keeps them when they are stored while a device with an outside wallet, from before Tokens, logs out', async () => {
+        const saves = holdSaves();
+        const loggingOut = logOutOfPass(accountState.account, undefined);
+        await vi.waitFor(() => expect(saves).toHaveLength(1));
+        const authorizing = authorizePaidPass('device', holder);
+        await vi.waitFor(() => expect(saves).toHaveLength(2));
+        saves[1].succeed();
+        await authorizing;
+        saves[0].succeed();
+        await vi.waitFor(() => expect(saves).toHaveLength(3));
+        saves[2].succeed();
+        await loggingOut;
+        await expectUsable();
       });
 
       it('does not try again to authorize the device because a login in another tab failed', async () => {
