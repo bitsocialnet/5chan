@@ -17,6 +17,7 @@ import useReplyModalStore from './stores/use-reply-modal-store';
 import { useAccountCommunityAddresses } from './hooks/use-account-community-addresses';
 import useTheme from './hooks/use-theme';
 import { useDirectoryVoteRefresh } from './hooks/use-directory-vote-refresh';
+import { useDirectoryVoteWinners } from './hooks/use-directory-vote-winners';
 import { useBrowserPureP2PAccountUpgrade } from './hooks/use-browser-pure-p2p-account-upgrade';
 import { useCommunityIdentifier } from './hooks/use-community-identifiers';
 import { useResolvedCommunityAddress } from './hooks/use-resolved-community-address';
@@ -169,6 +170,7 @@ const GlobalLayout = () => {
   useSuspendOffscreenMediaPlayback();
   useExternalQuoteClickTracking();
   const directoryVoteRefreshDownloadFailed = useDirectoryVoteRefresh();
+  useDirectoryVoteWinners();
 
   const location = useLocation();
   const { pathname } = location;

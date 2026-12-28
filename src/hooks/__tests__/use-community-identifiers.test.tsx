@@ -82,6 +82,13 @@ describe('useCommunityIdentifier', () => {
     });
   });
 
+  it('does not pass a key on as the name of a board that has no name', async () => {
+    testState.directories = [{ address: '12D3KooWKeyOnly', name: '12D3KooWKeyOnly', publicKey: '12D3KooWKeyOnly', directoryCode: 'biz' }];
+    testState.address = '12D3KooWKeyOnly';
+    await renderHarness(createElement(SingleHarness));
+    expect(latestIdentifier).toEqual({ publicKey: '12D3KooWKeyOnly' });
+  });
+
   it('retains exact address verification for direct links after a directory retires', async () => {
     registerDirectoryCandidates(testState.directories, [], ['an']);
     testState.address = 'animals-and-nature.bso';
