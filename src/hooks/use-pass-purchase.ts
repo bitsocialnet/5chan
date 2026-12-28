@@ -4,6 +4,7 @@ import type { Address, Hex } from 'viem';
 import { getAccountVoteSigner } from '../lib/directory-vote-signer';
 import {
   assertPassPaymentCanBeStored,
+  notePassPaymentAsked,
   parsePassPayment,
   readPassPayment,
   removePassPayment,
@@ -118,8 +119,7 @@ const settlePayment = async (
     console.error('Could not authorize this device with its 5chan Pass', error);
     return { status: 'unauthorized', holder, error: asError(error), hash, payment: sent() };
   }
-  const payment = sent();
-  if (payment) removePassPayment(deployment, accountId, payment.hash);
+  removePassPayment(deployment, accountId, sent()?.hash);
   return { status: 'purchased', hash, ...(replacedLogin && { replacedLogin: true as const }) };
 };
 
@@ -166,6 +166,7 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
   }
   if (!getInjectedWallet()) return { status: 'no-wallet' };
   let sentPayment: PassPayment | undefined;
+  let hasNoted = false;
   let holder: Address;
   try {
     // The pass goes to the wallet of the device's Token and PIN, which are made and saved before any payment.
@@ -178,7 +179,10 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
     deployment,
     holder,
     planId,
-    onStep: (step) => onStatus({ status: 'pending', step }),
+    onStep: (step) => {
+      if (step === 'confirming') hasNoted = notePassPaymentAsked(deployment, accountId);
+      onStatus({ status: 'pending', step });
+    },
     onSent: (payment) => {
       sentPayment = payment;
       onStatus({ status: 'pending', step: 'mining', hash: payment.hash });
@@ -186,7 +190,10 @@ const payForPass = async (run: PaymentRun, planId: number, givenUp: PassPayment 
       onAnswer();
     },
   });
-  return settlePayment(run, holder, confirmation, () => sentPayment);
+  const result = await settlePayment(run, holder, confirmation, () => sentPayment);
+  // Only a buyer who declined is known not to have paid: a wallet that failed can still have sent the payment.
+  if (hasNoted && !sentPayment && result.status === 'rejected') removePassPayment(deployment, accountId, undefined);
+  return result;
 };
 
 /**
@@ -241,6 +248,12 @@ export const usePassPurchase = (deployment: PassDeployment | undefined): PassPur
 
   // A payment sent before a reload, or by another tab, is still to be confirmed.
   const payment = useStoredPassPayment(deployment, account?.id);
+  // One that ends in another tab can be a renewal. The holder stays the same then, so the pass is read again for it.
+  const [seenHash, setSeenHash] = useState(payment?.hash);
+  if (seenHash !== payment?.hash) {
+    setSeenHash(payment?.hash);
+    if (seenHash && progress.status !== 'pending') reload();
+  }
   // What this tab is doing, or found out about the device, says more than that record does.
   const isSettling = progress.status === 'pending' || progress.status === 'unauthorized';
   const purchase: PassPurchaseStatus = payment && !payment.isGivenUp && !isSettling ? { status: 'submitted', ...payment } : progress;

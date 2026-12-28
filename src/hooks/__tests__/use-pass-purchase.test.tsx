@@ -12,6 +12,7 @@ import {
   getStoredPassCode,
   parsePassPayment,
   parseStoredPassCode,
+  readPassCodesInUse,
   readPassPayment,
   readUnpaidPassCode,
   removeStoredPassCode,
@@ -294,6 +295,83 @@ describe('usePassPurchase', () => {
     const [first, second] = paidHolders();
     expect(second).toBe(first);
     expect(addressOf(state.passCode!)).toBe(first);
+  });
+
+  describe('while the wallet is asked to pay', () => {
+    // What the warning before the account is deleted goes by.
+    const inUse = () => readPassCodesInUse('device');
+    let answer: { fail: (error: Error) => void };
+
+    beforeEach(async () => {
+      contractMocks.purchasePass.mockImplementationOnce(({ onStep }: PurchaseOptions) => {
+        onStep!('confirming');
+        return new Promise((_resolve, reject) => (answer = { fail: reject }));
+      });
+      await act(async () => void state.buy(0));
+    });
+
+    it('counts the unpaid Token and PIN as ones that can be paid for, also when the page is closed before the answer', async () => {
+      const unpaid = readUnpaidPassCode('device');
+      expect(unpaid).not.toBe('');
+      expect(inUse()).toEqual([unpaid]);
+      await act(async () => root.unmount());
+      await mount();
+      expect(inUse()).toEqual([unpaid]);
+      // It is not a payment: nothing is shown as sent, and the buyer can ask again.
+      expect(state.purchase).toEqual({ status: 'idle' });
+
+      // The wallet sent it after all, and the next visit finds the pass.
+      const [holder] = paidHolders();
+      holders.add(holder);
+      await act(async () => root.unmount());
+      await mount();
+      expect(state.purchase.status).toBe('purchased');
+      expect(inUse()).toEqual([unpaid]);
+      expect(readPassPayment(deployment, 'device')).toBe('');
+    });
+
+    it('no longer counts them once the buyer declined', async () => {
+      await act(async () => answer.fail(Object.assign(new Error('User rejected the request'), { code: 4001 })));
+      expect(state.purchase).toEqual({ status: 'rejected' });
+      expect(inUse()).toEqual([]);
+    });
+
+    it('still counts them when the buyer declines a second request while the first is unanswered', async () => {
+      await act(async () => root.unmount());
+      await mount();
+      contractMocks.purchasePass.mockImplementationOnce(async ({ onStep }: PurchaseOptions) => {
+        onStep!('confirming');
+        throw Object.assign(new Error('User rejected the request'), { code: 4001 });
+      });
+      await act(() => state.buy(0));
+      expect(state.purchase).toEqual({ status: 'rejected' });
+      expect(inUse()).toEqual([readUnpaidPassCode('device')]);
+    });
+
+    it('leaves room for the record of a payment, however full the storage is by the next request', async () => {
+      await act(async () => root.unmount());
+      const longestRecord = `${HASH}:${BUILT_IN_ADDRESS}:${EXPIRES_AT}:given-up`;
+      expect(readPassPayment(deployment, 'device').length).toBeGreaterThanOrEqual(longestRecord.length);
+      await mount();
+    });
+
+    it('still counts them when the wallet failed without saying whether it sent the payment', async () => {
+      await act(async () => answer.fail(new Error('Request timed out')));
+      expect(state.purchase.status).toBe('failed');
+      expect(inUse()).toEqual([readUnpaidPassCode('device')]);
+    });
+  });
+
+  it('keeps the record of a payment that was given up on when the buyer declines the next one', async () => {
+    const [holder, stored] = [BUILT_IN_ADDRESS as Address, () => parsePassPayment(readPassPayment(deployment, 'device'))];
+    await act(async () => storePassPayment(deployment, 'device', { hash: HASH, holder, expiryBefore: 0, isGivenUp: true }));
+    contractMocks.purchasePass.mockImplementationOnce(async ({ onStep }: PurchaseOptions) => {
+      onStep!('confirming');
+      throw Object.assign(new Error('User rejected the request'), { code: 4001 });
+    });
+    await act(() => state.buy(0));
+    expect(state.purchase).toEqual({ status: 'rejected' });
+    expect(stored()).toMatchObject({ hash: HASH, isGivenUp: true });
   });
 
   it('makes no Token and PIN without a browser wallet to pay with', async () => {
@@ -601,6 +679,21 @@ describe('usePassPurchase', () => {
       // Once the first payment is over, the second tab can pay for a renewal.
       await act(() => otherState.buy(0));
       expect(paidHolders()).toHaveLength(2);
+    });
+
+    it('shows the second tab the new expiry when the first has renewed the pass', async () => {
+      await act(async () => storePassCode('device', PASS_CODE));
+      expect(otherState.pass?.expiresAt).toBeUndefined();
+      contractMocks.purchasePass.mockImplementationOnce(async ({ holder, onSent }: PurchaseOptions) => {
+        onSent!({ hash: HASH, holder, expiryBefore: 0 });
+        holders.add(holder);
+        return HASH;
+      });
+      await act(() => state.buy(0));
+      expect(state.purchase.status).toBe('purchased');
+      // The holder is the same as before, so only the end of the payment tells this tab.
+      expect(otherState.purchase).toEqual({ status: 'idle' });
+      expect(otherState.pass?.expiresAt).toBe(EXPIRES_AT);
     });
 
     it('lets the second tab pay when the payment was declined in the wallet of the first', async () => {

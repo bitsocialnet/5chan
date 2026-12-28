@@ -6,8 +6,8 @@ export type PassExpiry =
   /** No deployment or no address to ask about, or the read failed: nothing to say. */
   { status: 'unknown' } | { status: 'loading' } | { status: 'none' } | { status: 'valid' | 'expired'; expiresAt: number };
 
-/** Whether `address` holds a 5chan Pass, read from the pass contract once per address. */
-export const usePassExpiry = (deployment: PassDeployment | undefined, address: string | undefined): PassExpiry => {
+/** Whether `address` holds a 5chan Pass, read from the pass contract once per address, and again when `reloadCount` changes. */
+export const usePassExpiry = (deployment: PassDeployment | undefined, address: string | undefined, reloadCount: number): PassExpiry => {
   const [loaded, setLoaded] = useState<{ address: string; expiresAt?: number; failed?: boolean }>();
 
   // Contract state is outside the Bitsocial protocol, so no bitsocial-react-hooks hook supplies it.
@@ -24,7 +24,7 @@ export const usePassExpiry = (deployment: PassDeployment | undefined, address: s
     return () => {
       cancelled = true;
     };
-  }, [deployment, address]);
+  }, [deployment, address, reloadCount]);
 
   if (!deployment || !address || !isAddress(address)) return { status: 'unknown' };
   if (loaded?.address !== address) return { status: 'loading' };

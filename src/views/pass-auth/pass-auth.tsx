@@ -37,7 +37,9 @@ const PassAuth = () => {
   const { t, i18n } = useTranslation();
   const account = useAccount();
   const passCode = useStoredPassCode(account?.id);
-  const passExpiry = usePassExpiry(PASS_DEPLOYMENT, passCode ? getAccountVoteSigner(account, passCode)?.address : undefined);
+  // A login with the Token and PIN that are stored already keeps the address, but it has just seen their pass.
+  const [loginCount, setLoginCount] = useState(0);
+  const passExpiry = usePassExpiry(PASS_DEPLOYMENT, passCode ? getAccountVoteSigner(account, passCode)?.address : undefined, loginCount);
   // Whether author.wallets.eth is a login is checked against the account's own wallet, which takes a moment.
   const [login, setLogin] = useState<{ account: Account; address?: string; failed?: boolean }>();
   const currentLogin = login && account && hasSameLoginWallet(login.account, account) ? login : undefined;
@@ -102,6 +104,7 @@ const PassAuth = () => {
         setError('no_pass');
       } else {
         await authorizePassCode(account, enteredCode, { shown });
+        setLoginCount((count) => count + 1);
         setToken('');
         setPin('');
       }
