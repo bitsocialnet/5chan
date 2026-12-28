@@ -569,6 +569,7 @@
   "bitsocial_identifier_tip": "Le propriétaire d'un board a besoin de cet identifiant pour vous ajouter à sa liste blanche ou vous nommer modérateur. Il est toujours anonymisé sur les boards listés dans les répertoires de 5chan, sauf si vous êtes propriétaire, administrateur ou modérateur du board. Sur tout autre board, vérifiez ses paramètres publics avant de supposer que vous êtes anonyme.",
   "delete_local_data": "Supprimer les données locales",
   "delete_local_data_confirm": "Supprimer la clé de publication, les abonnements et l'historique de posts stockés sur cet appareil ? Téléchargez d'abord une sauvegarde si vous pourriez en avoir besoin.",
+  "delete_local_data_pass": "Cela supprime aussi le Token et le PIN de votre 5chan Pass, qu'aucune sauvegarde ne contient. Conservez-les, sinon le Pass est perdu.",
   "backup_imported": "Sauvegarde importée.",
   "raw_data": "données brutes",
   "raw_data_warning_description": "Cet éditeur affiche la clé privée stockée sur cet appareil. Ne partagez ces données avec personne. Une modification incorrecte peut empêcher 5chan de fonctionner sur cet appareil.",

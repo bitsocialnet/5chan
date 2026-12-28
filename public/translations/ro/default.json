@@ -569,6 +569,7 @@
   "bitsocial_identifier_tip": "Proprietarul unui tablou are nevoie de acest identificator ca să te adauge pe lista albă sau să te facă moderator. Este întotdeauna anonimizat pe tablourile listate în directoarele 5chan, cu excepția cazului în care ești proprietar, administrator sau moderator al tabloului. Pe orice alt tablou, verifică setările publice ale tabloului înainte de a presupune că ești anonim.",
   "delete_local_data": "Șterge datele locale",
   "delete_local_data_confirm": "Ștergi cheia de postare, abonamentele și istoricul postărilor stocate pe acest dispozitiv? Descarcă mai întâi un backup dacă s-ar putea să mai ai nevoie de ele.",
+  "delete_local_data_pass": "Se șterg și Tokenul și PIN-ul pentru 5chan Pass, care nu se află în niciun backup. Salvează-le, altfel pierzi Passul.",
   "backup_imported": "Backup importat.",
   "raw_data": "date brute",
   "raw_data_warning_description": "Acest editor afișează cheia privată stocată pe acest dispozitiv. Nu partaja aceste date cu nimeni. Editarea incorectă poate strica 5chan pe acest dispozitiv.",

@@ -569,6 +569,7 @@
   "bitsocial_identifier_tip": "En tavlas ägare behöver den här identifieraren för att vitlista dig eller göra dig till moderator. Den är alltid anonymiserad på tavlor som listas i 5chan-katalogerna, såvida du inte är ägare, administratör eller moderator för tavlan. På alla andra tavlor bör du kontrollera tavlans offentliga inställningar innan du utgår från att du är anonym.",
   "delete_local_data": "Radera lokala data",
   "delete_local_data_confirm": "Radera postningsnyckeln, prenumerationerna och inläggshistoriken som lagras på den här enheten? Ladda ner en säkerhetskopia först om du kan komma att behöva dem.",
+  "delete_local_data_pass": "Detta raderar även Token och PIN för ditt 5chan Pass, som inte finns i någon säkerhetskopia. Spara dem, annars förlorar du passet.",
   "backup_imported": "Säkerhetskopia importerad.",
   "raw_data": "rådata",
   "raw_data_warning_description": "Den här redigeraren visar den privata nyckeln som lagras på den här enheten. Dela inte dessa data med någon. Felaktig redigering kan göra att 5chan slutar fungera på den här enheten.",

@@ -569,6 +569,7 @@
   "bitsocial_identifier_tip": "O proprietário de um quadro precisa deste identificador para colocar você na lista de permissões ou tornar você moderador. Ele é sempre anonimizado nos quadros listados nos diretórios do 5chan, a menos que você seja proprietário, administrador ou moderador do quadro. Em qualquer outro quadro, confira as configurações públicas do quadro antes de presumir que você está anônimo.",
   "delete_local_data": "Excluir dados locais",
   "delete_local_data_confirm": "Excluir a chave de postagem, as inscrições e o histórico de postagens armazenados neste dispositivo? Baixe um backup antes, caso possa precisar deles.",
+  "delete_local_data_pass": "Isto também exclui o Token e o PIN do seu 5chan Pass, que não estão em nenhum backup. Guarde-os ou perderá o Pass.",
   "backup_imported": "Backup importado.",
   "raw_data": "dados brutos",
   "raw_data_warning_description": "Este editor mostra a chave privada armazenada neste dispositivo. Não compartilhe esses dados com ninguém. Editá-los incorretamente pode quebrar o 5chan neste dispositivo.",

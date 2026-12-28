@@ -569,6 +569,7 @@
   "bitsocial_identifier_tip": "Bir pano sahibinin sizi beyaz listeye alması veya moderatör yapması için bu tanımlayıcıya ihtiyacı vardır. 5chan dizinlerinde listelenen panolarda, panonun sahibi, yöneticisi veya moderatörü olmadığınız sürece bu tanımlayıcı her zaman anonimleştirilir. Diğer tüm panolarda, anonim olduğunuzu varsaymadan önce panonun herkese açık ayarlarını kontrol edin.",
   "delete_local_data": "Yerel verileri sil",
   "delete_local_data_confirm": "Bu cihazda saklanan gönderi anahtarı, abonelikler ve gönderi geçmişi silinsin mi? Bunlara ihtiyacınız olabilecekse önce bir yedek indirin.",
+  "delete_local_data_pass": "Bu, 5chan Pass'inizin Token ve PIN'ini de siler; bunlar hiçbir yedekte bulunmaz. Kaydedin, yoksa Pass'i kaybedersiniz.",
   "backup_imported": "Yedek içe aktarıldı.",
   "raw_data": "ham veri",
   "raw_data_warning_description": "Bu düzenleyici, bu cihazda saklanan özel anahtarı gösterir. Bu verileri kimseyle paylaşmayın. Yanlış düzenlemek 5chan'ı bu cihazda bozabilir.",

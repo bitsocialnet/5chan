@@ -170,3 +170,33 @@ export const removePassPayment = (deployment: PaymentTarget, accountId: string, 
   localStorage.removeItem(getPaymentKey(deployment, accountId));
   notify();
 };
+
+const getPaymentKeys = (accountId: string): string[] => {
+  try {
+    const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index) ?? '');
+    return keys.filter((key) => key.startsWith(PAYMENT_STORAGE_KEY_PREFIX) && key.endsWith(`:${accountId}`));
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * The stored text of the Tokens and PINs that an account can have a pass on: the device's own, and the ones kept as
+ * unpaid once a payment was sent, or next to the device's own, because a login can have stored over paid ones.
+ */
+export const readPassCodesInUse = (accountId: string): string[] => {
+  const stored = readStoredPassCode(accountId);
+  const unpaid = stored || getPaymentKeys(accountId).length > 0 ? readUnpaidPassCode(accountId) : '';
+  return [...new Set([stored, unpaid])].filter(Boolean);
+};
+
+/**
+ * Forgets the Tokens and PINs of a deleted account that its user was told to save (`shown`, their stored text), and
+ * its payments. Others stored since can be paid ones that nobody has seen: they stay, with the payments.
+ */
+export const forgetPassCodes = (accountId: string, shown: string[]): void => {
+  if (shown.includes(readStoredPassCode(accountId))) removeStoredPassCode(accountId);
+  if (shown.includes(readUnpaidPassCode(accountId))) removeUnpaidPassCode(accountId);
+  if (readPassCodesInUse(accountId).length > 0) return;
+  getPaymentKeys(accountId).forEach((key) => localStorage.removeItem(key));
+};

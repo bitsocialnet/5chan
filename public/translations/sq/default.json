@@ -569,6 +569,7 @@
   "bitsocial_identifier_tip": "Pronari i një bordi ka nevojë për këtë identifikues që t'ju shtojë në listën e bardhë ose t'ju bëjë moderator. Ai anonimizohet gjithmonë në bordet e listuara në directory-t e 5chan, përveç rasteve kur jeni pronar, administrator ose moderator i bordit. Në çdo bord tjetër, kontrolloni parametrat publikë të bordit përpara se të supozoni se jeni anonim.",
   "delete_local_data": "Fshi të dhënat lokale",
   "delete_local_data_confirm": "Të fshihen çelësi i postimit, abonimet dhe historiku i postimeve të ruajtura në këtë pajisje? Shkarkoni më parë një kopje rezervë nëse mund t'ju nevojiten.",
+  "delete_local_data_pass": "Kjo fshin edhe Token-in dhe PIN-in e 5chan Pass-it tuaj, që nuk gjenden në asnjë kopje rezervë. Ruajini, përndryshe e humbni Pass-in.",
   "backup_imported": "Kopja rezervë u importua.",
   "raw_data": "të dhëna të papërpunuara",
   "raw_data_warning_description": "Ky redaktor tregon çelësin privat të ruajtur në këtë pajisje. Mos i ndani këto të dhëna me askënd. Redaktimi i gabuar mund ta prishë 5chan në këtë pajisje.",

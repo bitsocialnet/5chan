@@ -569,6 +569,7 @@
   "bitsocial_identifier_tip": "Een boardeigenaar heeft deze identificator nodig om je op de whitelist te zetten of je moderator te maken. Op boards die in de 5chan-directory's staan wordt hij altijd geanonimiseerd, tenzij je eigenaar, beheerder of moderator van het board bent. Controleer op elk ander board eerst de openbare instellingen van het board voordat je ervan uitgaat dat je anoniem bent.",
   "delete_local_data": "Lokale gegevens verwijderen",
   "delete_local_data_confirm": "De postsleutel, abonnementen en berichtgeschiedenis die op dit apparaat zijn opgeslagen verwijderen? Download eerst een back-up als je ze misschien nog nodig hebt.",
+  "delete_local_data_pass": "Dit verwijdert ook het Token en de PIN van je 5chan Pass, die in geen enkele back-up staan. Bewaar ze, anders ben je de Pass kwijt.",
   "backup_imported": "Back-up geïmporteerd.",
   "raw_data": "ruwe gegevens",
   "raw_data_warning_description": "Deze editor toont de privésleutel die op dit apparaat is opgeslagen. Deel deze gegevens met niemand. Een onjuiste bewerking kan 5chan op dit apparaat onbruikbaar maken.",
