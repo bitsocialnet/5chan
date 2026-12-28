@@ -3,6 +3,7 @@ import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pu
 import { accountsStore, communitiesStore } from '../lib/bitsocial-internals/stores';
 import { getDirectoryBoardRequirements } from '../lib/directory-board-requirements';
 import { getCachedDirectoryVoteCriteria, subscribeDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
+import { getPendingDirectoryVotePublishes } from '../lib/directory-vote-publishing';
 import { getVotedBoards } from '../lib/directory-vote-ranking';
 import { getOrCreateBrowserPubsubVoter, isTestnetVotingChain } from '../lib/pubsub-voter';
 import type { DirectoryList, DirectoryListBoard } from '../lib/utils/directory-list-utils';
@@ -129,6 +130,12 @@ class VoteTallyEntry {
   #queueStop() {
     this.#operation = this.#operation.then(async () => {
       if (this.#desiredActive || !this.#contest) return;
+      const publishes = getPendingDirectoryVotePublishes(this.#contest);
+      if (publishes) {
+        // Not awaited here: a page opened meanwhile must not wait for the ballot to show the votes.
+        void publishes.then(() => this.#queueStop());
+        return;
+      }
       try {
         await this.#contest.stop();
       } catch (error) {

@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import { BottomButton, BracketedCatalogButton, CatalogButton, ReturnButton, TopButton } from '../../components/board-buttons';
 import { PageFooterDesktop, PageFooterMobile, ThreadFooterStyleRow } from '../../components/footer';
@@ -266,7 +266,7 @@ interface DirectoryRowProps {
 const DirectoryRow = ({ rankedBoard, requirements, nowSeconds, rank, isMobile, isVoted, isVotePending, isVotingBusy, onVote }: DirectoryRowProps) => {
   const { t } = useTranslation();
   const formatRequirements = useRequirementList();
-  const { board, chainVerified, nameResolved, weight } = rankedBoard;
+  const { board, chainVerified, nameResolved, nominated, weight } = rankedBoard;
   const statusUnavailableReason = t('directory_status_unavailable_reason');
   const ownerAddress = board.owner;
   const ownerDisplay = ownerAddress ? getShortAddress(ownerAddress) || ownerAddress : undefined;
@@ -274,11 +274,23 @@ const DirectoryRow = ({ rankedBoard, requirements, nowSeconds, rank, isMobile, i
   const shouldCheckStatus = rank <= DIRECTORY_STATUS_CHECK_LIMIT;
   // Beyond the status limit, only watch boards whose verification list the reader opens.
   const [showVerification, setShowVerification] = useState(false);
-  const communityIdentifier = useCommunityIdentifier(shouldCheckStatus || showVerification ? board.address : undefined);
-  const community = useCommunity(communityIdentifier ? { community: communityIdentifier } : undefined);
-  const { isOffline, isOnlineStatusLoading } = useIsCommunityOffline(shouldCheckStatus ? community : undefined, shouldCheckStatus ? board.address : undefined);
-  const offlineState = useCommunityOfflineStore((state) => (shouldCheckStatus ? state.communityOfflineState[board.address] : undefined));
-  const onlineStatus = shouldCheckStatus ? computeBoardStatus(community, offlineState, nowSeconds, isOffline, isOnlineStatusLoading) : 'unavailable';
+  // A name can move to a new key while a published list still has it under the old one, and the votes are for the key.
+  const listedKey = useCommunityIdentifier(nominated ? board.address : undefined)?.publicKey;
+  const address = listedKey && board.publicKey && listedKey !== board.publicKey ? board.publicKey : board.address;
+  const communityIdentifier = useCommunityIdentifier(shouldCheckStatus || showVerification ? address : undefined);
+  // Any wallet can sign a ballot, so a submitted board is not loaded before its votes are confirmed, unless the reader asks
+  // for its verification list. A new vote has to be confirmed again, so the row shows whatever is loaded already.
+  const onlyIfCached = Boolean(nominated) && !chainVerified && !showVerification;
+  const community = useCommunity(communityIdentifier ? { community: communityIdentifier, onlyIfCached } : undefined);
+  const isNotLoadedYet = onlyIfCached && !community?.updatedAt;
+  const statusAddress = shouldCheckStatus && !isNotLoadedYet ? address : undefined;
+  const { isOffline, isOnlineStatusLoading } = useIsCommunityOffline(statusAddress ? community : undefined, statusAddress);
+  const offlineState = useCommunityOfflineStore((state) => (shouldCheckStatus ? state.communityOfflineState[address] : undefined));
+  const onlineStatus = !shouldCheckStatus
+    ? 'unavailable'
+    : isNotLoadedYet
+      ? 'unknown'
+      : computeBoardStatus(community, offlineState, nowSeconds, isOffline, isOnlineStatusLoading);
   // An online board whose loaded record misses a requirement can't host the directory.
   const unmetRequirements =
     onlineStatus === 'online' && community?.updatedAt !== undefined
@@ -289,7 +301,7 @@ const DirectoryRow = ({ rankedBoard, requirements, nowSeconds, rank, isMobile, i
     unmetRequirements.length > 0
       ? t('directory_status_ineligible_reason', { requirements: formatRequirements(unmetRequirements), interpolation: { escapeValue: false } })
       : undefined;
-  const boardLink = `/${board.address}`;
+  const boardLink = `/${address}`;
   const isVoteVerificationPending = weight !== undefined && (!chainVerified || nameResolved === false);
   const score = weight?.toString() ?? board.score ?? DIRECTORY_STATUS_UNAVAILABLE_MARKER;
 
@@ -408,7 +420,11 @@ const Directory = () => {
   const tally = voteTally.state === 'ready' ? voteTally.tally : undefined;
   const isTestnetVote = !!voteTally.criteria && isTestnetVotingChain(voteTally.criteria.bucketChainId);
   const { votedCommunity, pendingVote, toggleVote, voteForAddress, submitBoard } = useDirectoryVote(voteTally);
-  const [voteNotice, setVoteNotice] = useState<VoteNotice>();
+  // By the account that cast the vote: the page stays open when the user switches accounts, and that one can vote meanwhile.
+  const accountId = useAccount()?.id ?? '';
+  const [voteNotices, setVoteNotices] = useState<Record<string, VoteNotice | undefined>>({});
+  const voteNotice = voteNotices[accountId];
+  const setVoteNotice = (notice: VoteNotice | undefined) => setVoteNotices((current) => ({ ...current, [accountId]: notice }));
   // Phones have no room for the owner column.
   const isMobile = useIsMobile();
 
@@ -432,14 +448,14 @@ const Directory = () => {
     return false;
   };
 
-  // A listed board may lack a public key; such rows match the stored vote by name and resolve on click.
+  // A listed board may lack a public key; such rows match the stored vote by address (a name or the key itself) and resolve on click.
   const getRowKey = (board: DirectoryListBoard) => board.publicKey ?? board.address;
   const isVotedBoard = (board: DirectoryListBoard) =>
-    !!votedCommunity && (board.publicKey ? board.publicKey === votedCommunity.publicKey : board.address === votedCommunity.name);
+    !!votedCommunity && (board.publicKey ? board.publicKey === votedCommunity.publicKey : [votedCommunity.name, votedCommunity.publicKey].includes(board.address));
 
   const handleVote = async ({ board }: RankedDirectoryVoteBoard) => {
     setVoteNotice(undefined);
-    if (votedCommunity && isVotedBoard(board)) return showVoteOutcome(await toggleVote(votedCommunity));
+    if (votedCommunity && isVotedBoard(board)) return showVoteOutcome(await toggleVote(votedCommunity, getRowKey(board)));
     if (!board.publicKey) return showVoteOutcome(await voteForAddress(board.address, { source: 'row', key: getRowKey(board) }), board.address);
     return showVoteOutcome(await toggleVote({ name: board.address.includes('.') ? board.address : undefined, publicKey: board.publicKey }));
   };
@@ -451,7 +467,8 @@ const Directory = () => {
 
   const isLoadingShell = loading && ranked.length === 0;
   const boardCount = ranked.length;
-  const isVotingBusy = pendingVote !== undefined;
+  // Not while the contest is being joined: until then the standing vote cannot be shown, and a click on its row would cast it again.
+  const isVotingBusy = pendingVote !== undefined || voteTally.state === 'joining';
 
   return (
     <div id='top' className={`${styles.page} ${shouldShowSnow() ? styles.garland : ''}`} data-pubsub-vote-tally-state={voteTally.state}>
