@@ -122,7 +122,7 @@ const PassAuth = () => {
     setError(undefined);
     setIsSaving(true);
     try {
-      await logOutOfPass(account);
+      await logOutOfPass(account, passCode);
       setConfirmingToken(undefined);
     } catch (saveError) {
       console.error(saveError);

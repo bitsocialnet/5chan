@@ -112,22 +112,25 @@ export const authorizePassCode = async (account: unknown, passCode: PassCode, lo
   // itself, so that it stores over nothing that was stored while it signed its proof.
   const replacement = login && getStoredPassCode(postingAccount.id);
   if (replacement && !isSamePassCode(replacement, passCode)) {
-    try {
-      await authorizePassCode(accountsStore.getState().accounts[postingAccount.id], replacement, { shown: replacement });
-    } catch (error) {
-      // Not saved: kept as the ones a pass is looked for on, so that the next visit to the pass page saves the
-      // account with a paid one's wallet.
-      if (!(error instanceof PassCodeReplacedError)) {
-        console.error('Could not save the account with the Token and PIN that replaced a login', error);
-        if (isSamePassCode(getStoredPassCode(postingAccount.id), replacement) && !readUnpaidPassCode(postingAccount.id))
-          storeUnpaidPassCode(postingAccount.id, replacement);
-      }
-    }
+    await saveReplacement(postingAccount.id, replacement);
     throw new PassCodeReplacedError();
   }
   // The device's own from here on, so a copy kept from before their payment would log it in again after a logout.
   // Kept while another tab stored other ones meanwhile: it is then the only copy.
   if (isSamePassCode(getStoredPassCode(postingAccount.id), passCode) && isUnpaidPassCode(postingAccount.id, passCode)) removeUnpaidPassCode(postingAccount.id);
+};
+
+/** Saves the account with the wallet of `replacement`, which was stored while a login or a logout saved it with another. */
+const saveReplacement = async (accountId: string, replacement: PassCode): Promise<void> => {
+  try {
+    await authorizePassCode(accountsStore.getState().accounts[accountId], replacement, { shown: replacement });
+  } catch (error) {
+    // Not saved: kept as the ones a pass is looked for on, so that the next visit to the pass page saves the
+    // account with a paid one's wallet.
+    if (error instanceof PassCodeReplacedError) return;
+    console.error('Could not save the account with the Token and PIN that replaced the ones of a login or a logout', error);
+    if (isSamePassCode(getStoredPassCode(accountId), replacement) && !readUnpaidPassCode(accountId)) storeUnpaidPassCode(accountId, replacement);
+  }
 };
 
 const getPassCodeAddress = (passCode: PassCode) => privateKeyToAccount(getPassCodePrivateKey(passCode)).address;
@@ -177,16 +180,24 @@ export const authorizePaidPass = async (accountId: string, holder: `0x${string}`
 /**
  * Log this device out of its 5chan Pass: forget the Token and PIN and put back the wallet derived from the
  * device's own key, which is what a device that never logged in has.
+ *
+ * `shown` is the Token and PIN that the logout was confirmed for, if any. Other ones stored since, which can be those
+ * of a payment confirmed meanwhile, end it: they stay, with their wallet on the account, and need a logout of their own.
  */
-export const logOutOfPass = async (account: unknown): Promise<void> => {
+export const logOutOfPass = async (account: unknown, shown: PassCode | undefined): Promise<void> => {
   const postingAccount = account as PostingAccount;
   const builtInWallet = postingAccount.signer?.privateKey ? await getAccountEthWallet(account as Account) : undefined;
-  const { eth: _loggedInWallet, ...otherWallets } = postingAccount.author?.wallets ?? {};
-  const loggedOut = getStoredPassCode(postingAccount.id);
-  await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: builtInWallet ? { ...otherWallets, eth: builtInWallet } : otherWallets } } as never);
-  if (!postingAccount.id || !loggedOut) return;
-  // Only the ones this logout was for: another tab can have authorized the device with other ones during the save.
-  if (isSamePassCode(getStoredPassCode(postingAccount.id), loggedOut)) removeStoredPassCode(postingAccount.id);
+  if (!postingAccount.id) return;
+  // Checked and read after that wait, and without another one before the save begins.
+  const stored = getStoredPassCode(postingAccount.id);
+  if (stored && !isSamePassCode(stored, shown)) return;
+  const current = (accountsStore.getState().accounts[postingAccount.id] as PostingAccount | undefined) ?? postingAccount;
+  const { eth: _loggedInWallet, ...otherWallets } = current.author?.wallets ?? {};
+  await setAccount({ ...current, author: { ...current.author, wallets: builtInWallet ? { ...otherWallets, eth: builtInWallet } : otherWallets } } as never);
+  const replacement = getStoredPassCode(postingAccount.id);
+  if (replacement && !isSamePassCode(replacement, shown)) return saveReplacement(postingAccount.id, replacement);
+  if (!shown) return;
+  if (replacement) removeStoredPassCode(postingAccount.id);
   // A copy kept from before their payment would log the device in again.
-  if (isUnpaidPassCode(postingAccount.id, loggedOut)) removeUnpaidPassCode(postingAccount.id);
+  if (isUnpaidPassCode(postingAccount.id, shown)) removeUnpaidPassCode(postingAccount.id);
 };

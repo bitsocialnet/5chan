@@ -303,6 +303,27 @@ describe('PassAuth', () => {
     expect(getStoredPassCode('device')).toBeUndefined();
   });
 
+  it('shows the Token and PIN of a payment that is confirmed during a logout from other ones, and removes nothing', async () => {
+    const paidCode = { token: 'KJHGFEDCBA9876543210', pin: '000000' };
+    storePassCode('device', PASS_CODE);
+    passExpiryMock.usePassExpiry.mockReturnValue({ status: 'valid', expiresAt: 1_900_000_000 });
+    await render();
+    await act(async () => getButton('log_out')!.click());
+    hookMocks.getAccountEthWallet.mockImplementationOnce(async () => {
+      storePassCode('device', paidCode);
+      return builtInWallet;
+    });
+    await act(async () => getButton('log_out')!.click());
+    expect(getStoredPassCode('device')).toEqual(paidCode);
+    expect(hookMocks.setAccount).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(paidCode.token);
+    // They were not what the logout was confirmed for, so another one warns first.
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => getButton('log_out')!.click());
+    expect(getStoredPassCode('device')).toEqual(paidCode);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('pass_auth_logout_warning');
+  });
+
   it('lets a device logged in with an outside wallet, from before Tokens, log out in one click', async () => {
     hookMocks.useAccount.mockReturnValue(outsideWalletAccount);
     await render();
