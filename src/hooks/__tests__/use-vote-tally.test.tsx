@@ -524,6 +524,19 @@ describe('watchVotedBoards', () => {
     stop();
   });
 
+  it('follows the checked votes when unchecked ones are for a saved board that does not open the directory', async () => {
+    saveOrder({ address: 'KeyWinner', publicKey: 'KeyWinner' }, { address: 'KeySecond', publicKey: 'KeySecond' });
+    const { stop, emit } = await joinBiz([vote('KeySecond', 9, false), vote('KeyNew', 3), vote('KeyWinner', 2)]);
+    expect(savedOrder()).toEqual(['KeyWinner', 'KeySecond']);
+
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(savedOrder()).toEqual(['KeyNew', 'KeyWinner']);
+
+    await emit([vote('KeySecond', 9), vote('KeyNew', 3), vote('KeyWinner', 2)]);
+    expect(savedOrder()?.[0]).toBe('KeySecond');
+    stop();
+  });
+
   it('opens a submitted board only once its record shows it meets the requirements', async () => {
     testState.eligibility = { KeySubmitted: 'unknown', KeyBehind: 'unknown' };
     const { stop } = await joinBiz([vote('KeySubmitted', 3), vote('KeyListed-biz', 2), vote('KeyBehind', 1)]);

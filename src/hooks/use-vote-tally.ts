@@ -286,8 +286,10 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
     const unchecked = ranking.filter((row) => !row.chainVerified);
     if (unchecked.length && !contest.isSettled) return;
     const checked = new Map(contest.tally?.ranking.map((row) => [row.community.publicKey, row]));
-    const saved = useVotedBoardsStore.getState().votedBoards[directoryCode];
-    if (unchecked.some(({ community }) => !checked.has(community.publicKey) && saved?.some(({ publicKey }) => publicKey === community.publicKey))) return;
+    // Only the board that opens the directory is awaited longer: awaiting any saved board would let votes without a pass
+    // for one of them stop the directory from following the checked votes.
+    const winner = useVotedBoardsStore.getState().votedBoards[directoryCode]?.[0]?.publicKey;
+    if (unchecked.some(({ community }) => community.publicKey === winner && !checked.has(winner))) return;
 
     const counted = ranking.flatMap((row) => (row.chainVerified ? row : (checked.get(row.community.publicKey) ?? [])));
     // The first tally comes before any peer has answered, so without checked votes it says nothing yet.
