@@ -158,11 +158,16 @@ const getVoteTallyEntry = (voter: PubsubVoter, criteria: Criteria): VoteTallyEnt
 const VOTED_BOARDS_SAVE_DELAY_MS = 250;
 /** How long an empty or partly checked tally counts as still loading. */
 const TALLY_SETTLE_MS = 60_000;
+const PEER_CHECK_MS = 10_000;
+const BOARD_RETRY_MS = 60_000;
+const MAX_BOARD_LOADS = 5;
 
 interface WatchedContest {
   entry: VoteTallyEntry;
   isSettled?: boolean;
-  settleTimer?: ReturnType<typeof setTimeout>;
+  /** Peers had a whole settle time to answer, so a tally without checked votes means there are none. */
+  isAnswered?: boolean;
+  settleTimer?: ReturnType<typeof setInterval>;
   unsubscribe?: () => void;
   /** The last tally that counts, with checked votes only. */
   tally?: ContestTally;
@@ -178,16 +183,25 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
   const requestedBoards = new Set<string>();
   let watched = new Map<string, WatchedContest>();
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  let isStopped = false;
 
-  const loadBoard = ({ address, publicKey }: DirectoryListBoard) => {
+  const loadBoard = (board: DirectoryListBoard, attempt = 1) => {
+    const { address, publicKey } = board;
     const { accounts, activeAccountId } = accountsStore.getState();
     const account = activeAccountId && accounts[activeAccountId];
-    if (!publicKey || !account || requestedBoards.has(publicKey)) return;
+    if (!publicKey || !account || (attempt === 1 && requestedBoards.has(publicKey))) return;
     requestedBoards.add(publicKey);
     communitiesStore
       .getState()
       .addCommunityToStore(address === publicKey ? { publicKey } : { name: address, publicKey }, account)
-      .catch((error: unknown) => console.warn(`Failed to load the submitted board '${address}'`, error));
+      .catch((error: unknown) => {
+        console.warn(`Failed to load the submitted board '${address}'`, error);
+        if (attempt === MAX_BOARD_LOADS) return;
+        // A failed load reads as offline, so no later save would ask for the board again.
+        setTimeout(() => {
+          if (!isStopped) loadBoard(board, attempt + 1);
+        }, BOARD_RETRY_MS);
+      });
   };
 
   const save = () => {
@@ -196,7 +210,7 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
     const saved = useVotedBoardsStore.getState().votedBoards;
     const findSaved = (directoryCode: string, publicKey: string | undefined) => saved[directoryCode]?.find((board) => board.publicKey === publicKey);
 
-    const listsWithHost = new Set<DirectoryList>();
+    const candidates: Array<{ directoryCode: string; board: DirectoryListBoard; isUnknown: boolean }> = [];
     // The home page, links and /all take the first board as it is, so one that cannot host stays out.
     const canHost = (list: DirectoryList, board: DirectoryListBoard, submitted = false) => {
       if (isDirectoryBoardOffline(board)) return false;
@@ -205,15 +219,20 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
       const entry = defaults.directories[list.directoryCode];
       const eligibility = getLoadedBoardEligibility(getDirectoryBoardRequirements(entry?.features || list.features, entry?.rules), board);
       if (eligibility === 'ineligible') return false;
-      if (eligibility === 'unknown' && submitted && !findSaved(list.directoryCode, board.publicKey)) {
-        if (!listsWithHost.has(list)) loadBoard(board);
-        return false;
-      }
-      listsWithHost.add(list);
-      return true;
+      const isUnknown = eligibility === 'unknown' && submitted && !findSaved(list.directoryCode, board.publicKey);
+      candidates.push({ directoryCode: list.directoryCode, board, isUnknown });
+      return !isUnknown;
     };
 
     const voted = getVotedBoards(lists, Object.fromEntries([...watched].map(([directoryCode, { tally }]) => [directoryCode, tally])), canHost);
+    // Only a board that would host is worth loading, and a submitted board above it can belong to another directory.
+    const listsWithHost = new Set<string>();
+    for (const { directoryCode, board, isUnknown } of candidates) {
+      if (listsWithHost.has(directoryCode)) continue;
+      if (isUnknown) loadBoard(board);
+      else if (voted[directoryCode].some(({ address }) => address === board.address)) listsWithHost.add(directoryCode);
+    }
+
     const votedBoards: VotedBoards = {};
     for (const list of lists) {
       const { directoryCode } = list;
@@ -234,20 +253,33 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
     saveTimer ??= setTimeout(save, VOTED_BOARDS_SAVE_DELAY_MS);
   };
 
+  const hasPeers = (topic: string) => {
+    const pubsub = options.helia.libp2p.services.pubsub as { getSubscribers: (topic: string) => unknown[] };
+    return pubsub.getSubscribers(topic).length > 0;
+  };
+
+  const settle = (directoryCode: string, contest: WatchedContest, topic: string) => {
+    const joinedAt = Date.now();
+    let checkedAt = joinedAt;
+    let peersSince = joinedAt;
+    contest.settleTimer = setInterval(() => {
+      const now = Date.now();
+      // A late check means the device slept, and nobody could answer it then.
+      if (!hasPeers(topic) || now - checkedAt > 2 * PEER_CHECK_MS) peersSince = now;
+      checkedAt = now;
+      if (now - joinedAt < TALLY_SETTLE_MS) return;
+      contest.isSettled = true;
+      contest.isAnswered = now - peersSince >= TALLY_SETTLE_MS;
+      readTally(directoryCode, contest);
+      if (contest.tally || contest.isAnswered) clearInterval(contest.settleTimer);
+    }, PEER_CHECK_MS);
+  };
+
   const readTally = (directoryCode: string, contest: WatchedContest) => {
     const snapshot = contest.entry.getSnapshot();
     if (snapshot.state !== 'ready') return;
-    contest.settleTimer ??= setTimeout(() => {
-      contest.isSettled = true;
-      readTally(directoryCode, contest);
-    }, TALLY_SETTLE_MS);
+    if (!contest.settleTimer) settle(directoryCode, contest, snapshot.contest.topic);
     const { contestId, ranking } = snapshot.tally;
-
-    if (!ranking.length && !contest.tally) {
-      // The first tally comes before any peer has answered, so it says nothing yet; without peers it never does.
-      const pubsub = options.helia.libp2p.services.pubsub as { getSubscribers: (topic: string) => unknown[] };
-      if (!contest.isSettled || !pubsub.getSubscribers(snapshot.contest.topic).length) return;
-    }
 
     // A vote counts here only once its 5chan Pass is checked on chain. Anyone can keep sending votes without
     // a pass, so after a while unchecked boards are judged by their last checked votes instead of awaited.
@@ -257,12 +289,15 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
     const saved = useVotedBoardsStore.getState().votedBoards[directoryCode];
     if (unchecked.some(({ community }) => !checked.has(community.publicKey) && saved?.some(({ publicKey }) => publicKey === community.publicKey))) return;
 
-    contest.tally = { contestId, ranking: ranking.flatMap((row) => (row.chainVerified ? row : (checked.get(row.community.publicKey) ?? []))) };
+    const counted = ranking.flatMap((row) => (row.chainVerified ? row : (checked.get(row.community.publicKey) ?? [])));
+    // The first tally comes before any peer has answered, so without checked votes it says nothing yet.
+    if (!counted.length && !contest.tally && !contest.isAnswered) return;
+    contest.tally = { contestId, ranking: counted };
     scheduleSave();
   };
 
   const stopContest = ({ settleTimer, unsubscribe }: WatchedContest) => {
-    clearTimeout(settleTimer);
+    clearInterval(settleTimer);
     unsubscribe?.();
   };
 
@@ -292,6 +327,7 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
   const unsubscribeRecords = subscribeDirectoryWinner(scheduleSave);
   watchContests();
   return () => {
+    isStopped = true;
     unsubscribeCriteria();
     unsubscribeRecords();
     clearTimeout(saveTimer);

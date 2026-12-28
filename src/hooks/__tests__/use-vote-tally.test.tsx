@@ -333,7 +333,7 @@ describe('watchVotedBoards', () => {
     testState.criteriaByDirectoryCode = new Map();
     testState.offline.clear();
     testState.eligibility = {};
-    testState.loadBoard.mockClear();
+    testState.loadBoard.mockReset().mockResolvedValue(undefined);
     peers = ['peer'];
   });
 
@@ -459,6 +459,49 @@ describe('watchVotedBoards', () => {
     online.stop();
   });
 
+  it('gives peers that arrive late a whole minute to answer before it believes an empty tally', async () => {
+    saveOrder({ address: 'KeySaved', publicKey: 'KeySaved' });
+    peers = [];
+    const { stop } = await joinBiz([]);
+    await vi.advanceTimersByTimeAsync(58_000);
+    peers = ['peer'];
+    await vi.advanceTimersByTimeAsync(50_000);
+    expect(savedOrder()).toEqual(['KeySaved']);
+
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(savedOrder()).toBeUndefined();
+    stop();
+  });
+
+  it('starts the minute again when the peers leave or the device sleeps in between', async () => {
+    saveOrder({ address: 'KeySaved', publicKey: 'KeySaved' });
+    const { stop } = await joinBiz([]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    peers = [];
+    await vi.advanceTimersByTimeAsync(48_000);
+    peers = ['another peer'];
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(savedOrder()).toEqual(['KeySaved']);
+
+    vi.setSystemTime(Date.now() + 3_600_000);
+    await vi.advanceTimersByTimeAsync(50_000);
+    expect(savedOrder()).toEqual(['KeySaved']);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(savedOrder()).toBeUndefined();
+    stop();
+  });
+
+  it('keeps the saved order without peers when only unchecked votes are there', async () => {
+    saveOrder({ address: 'KeySaved', publicKey: 'KeySaved' });
+    peers = [];
+    const { stop } = await joinBiz([vote('KeySpam', 9, false)]);
+    await vi.advanceTimersByTimeAsync(61_000);
+
+    expect(savedOrder()).toEqual(['KeySaved']);
+    stop();
+  });
+
   // Anyone can send a vote without a pass; it stays in the tally until the chain check evicts it, and can be sent again.
   it('does not let unchecked votes hold the order back for longer than a minute', async () => {
     const { stop, emit } = await joinBiz([vote('KeySpam', 9, false), vote('KeyReal')]);
@@ -499,6 +542,49 @@ describe('watchVotedBoards', () => {
     expect(savedOrder()).toEqual(['biz.bso']);
     expect(testState.loadBoard).toHaveBeenCalledOnce();
     stop();
+  });
+
+  it('loads the next submitted board when the one above it goes to another directory', async () => {
+    const [biz, g] = [contest('biz-1'), contest('g-1')];
+    testState.criteriaByDirectoryCode = new Map([
+      ['biz', biz],
+      ['g', g],
+    ]);
+    testState.eligibility = { KeyNext: 'unknown' };
+    const stop = await watch(
+      createContestHarness(biz, { contestId: 'biz-1', ranking: [vote('KeyBoth', 9), vote('KeyNext', 8)] }),
+      createContestHarness(g, { contestId: 'g-1', ranking: [vote('KeyBoth', 10)] }),
+    );
+
+    expect(savedWinners()).toEqual({ g: 'KeyBoth' });
+    expect(testState.loadBoard.mock.calls).toEqual([[{ publicKey: 'KeyNext' }, { id: 'me' }]]);
+    stop();
+  });
+
+  it('tries a submitted board that failed to load again after a minute', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    testState.eligibility = { KeySubmitted: 'unknown' };
+    // The store marks a board that it could not load as failed, which reads as offline.
+    testState.loadBoard.mockImplementationOnce(async () => {
+      testState.offline.add('KeySubmitted');
+      throw new Error('no client');
+    });
+    const { stop } = await joinBiz([vote('KeySubmitted', 3), vote('KeyListed-biz', 2)]);
+    testState.notifyRecords!();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(testState.loadBoard).toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(testState.loadBoard).toHaveBeenCalledTimes(2);
+    expect(savedOrder()).toEqual(['biz.bso']);
+
+    testState.offline.clear();
+    testState.eligibility.KeySubmitted = 'eligible';
+    testState.notifyRecords!();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedOrder()).toEqual(['KeySubmitted', 'biz.bso']);
+    stop();
+    warn.mockRestore();
   });
 
   it('keeps a saved board until its record loads, and leaves out boards that are offline', async () => {
