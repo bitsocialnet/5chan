@@ -151,6 +151,19 @@ describe('refreshDueDirectoryVotes', () => {
     expect(useDirectoryVotesStore.getState().votes).toEqual({});
   });
 
+  it('keeps the vote of a wallet without a pass while its ballot counts, then forgets it', async () => {
+    mocks.publishDirectoryVote.mockResolvedValue({ status: 'ineligible' });
+    useDirectoryVotesStore.getState().setVote(storedVote);
+    mocks.headBlock = BigInt(721 * 1800 + 1799);
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+    expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([storedVote]);
+
+    mocks.headBlock = BigInt(722 * 1800);
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+    expect(mocks.publishDirectoryVote).toHaveBeenCalledTimes(2);
+    expect(useDirectoryVotesStore.getState().votes).toEqual({});
+  });
+
   it('leaves a vote alone until half its expiry window has passed', async () => {
     useDirectoryVotesStore.getState().setVote(storedVote);
     mocks.headBlock = BigInt(360 * 1800);
@@ -227,13 +240,36 @@ describe('refreshDueDirectoryVotes', () => {
     expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([{ ...storedVote, blockNumber: 999_000 }]);
   });
 
-  it('re-signs a pending same-bucket withdrawal with an empty ballot, then forgets it', async () => {
+  it.each([
+    ['the same bucket', 1800 + 100, 1800 + 100],
+    ['an earlier bucket', 100, 1800],
+  ])('keeps a change flagged when its re-sign still lands in %s, as a node behind the head can make it', async (_bucket, publishedBlock, storedBlock) => {
+    useDirectoryVotesStore.getState().setVote({ ...storedVote, community: undefined, resignNextBucket: true });
+    mocks.headBlock = BigInt(2 * 1800);
+    mocks.publishDirectoryVote.mockResolvedValueOnce({ status: 'published', topic: 'topic-a', blockNumber: publishedBlock });
+
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+    expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([{ ...storedVote, community: undefined, blockNumber: storedBlock, resignNextBucket: true }]);
+
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+    expect(mocks.publishDirectoryVote).toHaveBeenCalledTimes(2);
+    expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([{ ...storedVote, community: undefined, blockNumber: 999_000 }]);
+  });
+
+  // This used to expect the record gone right after the re-sign, but a vote cast in the re-signed withdrawal's bucket has to see it.
+  it('re-signs a pending same-bucket withdrawal with an empty ballot, then forgets it once that bucket has passed', async () => {
     useDirectoryVotesStore.getState().setVote({ ...storedVote, community: undefined, resignNextBucket: true });
     mocks.headBlock = BigInt(2 * 1800);
 
     await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
 
     expect(mocks.publishDirectoryVote).toHaveBeenCalledWith(expect.objectContaining({ community: undefined }));
+    expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([{ ...storedVote, community: undefined, blockNumber: 999_000 }]);
+
+    mocks.headBlock = BigInt(999_000 + 1800);
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+
+    expect(mocks.publishDirectoryVote).toHaveBeenCalledTimes(1);
     expect(useDirectoryVotesStore.getState().votes).toEqual({});
   });
 
