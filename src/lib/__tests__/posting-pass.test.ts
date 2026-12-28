@@ -1,5 +1,7 @@
+import { privateKeyToAccount } from 'viem/accounts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authorizePaidPass, readPostingPass } from '../posting-pass';
+import { getPassCodePrivateKey } from '../pass-code';
+import { authorizePaidPass, authorizePassCode, readPostingPass } from '../posting-pass';
 
 const BUILT_IN_ADDRESS = '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf';
 const LOGIN_ADDRESS = '0x5050A4F4b3f9338C3472dcC01A87C76A144b3c9c';
@@ -49,5 +51,33 @@ describe('readPostingPass', () => {
 
     await authorizePaidPass('device', holder);
     expect((await readPostingPass(accountsState.accounts.device)).isValid).toBe(true);
+  });
+});
+
+describe('authorizePassCode', () => {
+  const PASS_CODE = { token: '0123456789ABCDEFGHJK', pin: '482913' };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it('keeps what was changed on the account while the login was checked', async () => {
+    const account = {
+      ...accountWithWallet(BUILT_IN_ADDRESS),
+      signer: { privateKey: 'key', address: '12D3KooWK99VoVxNE7XzyBwXEzW7xhK7Gpv85r9F3V3fyKSUKPH5' },
+      subscriptions: ['one.bso'],
+    };
+    accountsState.accounts.device = account;
+    // Somebody subscribes to a board before the login is saved. The login was handed the account from before that.
+    hookMocks.validateEthWallet.mockImplementationOnce(async () => {
+      accountsState.accounts.device = { ...account, subscriptions: ['one.bso', 'two.bso'] };
+    });
+    await authorizePassCode(account, PASS_CODE, { shown: undefined });
+
+    expect(hookMocks.setAccount).toHaveBeenCalledTimes(1);
+    const saved = hookMocks.setAccount.mock.lastCall![0];
+    expect(saved.subscriptions).toEqual(['one.bso', 'two.bso']);
+    expect(saved.author.wallets.eth.address).toBe(privateKeyToAccount(getPassCodePrivateKey(PASS_CODE)).address);
   });
 });
