@@ -235,6 +235,15 @@ test('reuses a matching frame after an ordinary retirement but skips a retired p
   }
 });
 
+test('skips a board frame that names another winner than the saved votes', () => {
+  const loadWithVotes = (hash, votedBoards) => load({ hash, storage: { 'voted-boards': JSON.stringify({ state: { votedBoards }, version: 0 }) } }).shown;
+  assert.equal(loadWithVotes('#/biz', { biz: [{ address: 'voted.bso' }, { address: 'bizraelis.bso' }] }), false);
+  assert.equal(loadWithVotes('#/biz', { biz: [{ address: 'bizraelis.bso' }] }), true);
+  assert.equal(loadWithVotes('#/biz', { b: [{ address: 'voted.bso' }] }), true);
+  // The home frame names no board.
+  assert.equal(loadWithVotes('', { biz: [{ address: 'voted.bso' }] }), true);
+});
+
 test('skips the frame when the first frame would differ', () => {
   const changedIndex = { publishedCodes: [], communities: [{ directoryCode: 'newboard', title: 'New board', address: 'new.bso' }] };
   for (const hash of ['', '#/biz']) {

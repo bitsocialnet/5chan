@@ -47,11 +47,12 @@ export const rankDirectoryBoardsByVoteTally = (
     })
     .sort((first, second) => (orderByVotes && compareWeight(first, second)) || fallbackIndex.get(first.board)! - fallbackIndex.get(second.board)!);
 
-  // The tally already dropped votes whose name resolves to another key; hide the rest until resolved.
+  // The tally already dropped votes whose name resolves to another key. Until a name resolves the board goes
+  // by its key: hiding it would let one voter hide any submitted board behind a name that never resolves.
   const nominated = tally.ranking
-    .filter((row) => !listedRows.has(row) && row.weight > BigInt(0) && row.nameResolved !== false)
+    .filter((row) => !listedRows.has(row) && row.weight > BigInt(0))
     .map<RankedDirectoryVoteBoard>((row) => ({
-      board: { address: row.community.name ?? row.community.publicKey, publicKey: row.community.publicKey },
+      board: { address: (row.nameResolved !== false && row.community.name) || row.community.publicKey, publicKey: row.community.publicKey },
       weight: row.weight,
       chainVerified: row.chainVerified,
       nameResolved: row.nameResolved,
@@ -62,35 +63,40 @@ export const rankDirectoryBoardsByVoteTally = (
   return [...listed, ...nominated].sort((first, second) => compareWeight(first, second) || Number(!!first.nominated) - Number(!!second.nominated));
 };
 
-/** The directory whose votes may bring in each submitted board: the one where it has the most, then the first. */
-const getNominationDirectories = (lists: DirectoryList[], tallies: Record<string, ContestTally | undefined>): Map<string, string> => {
+/**
+ * The boards with votes that can host each directory that has a tally, most voted first, submitted boards
+ * included. The app maps a board to one directory, so a submitted board stays only where it has the most votes.
+ */
+export const getVotedBoards = (
+  lists: DirectoryList[],
+  tallies: Record<string, ContestTally | undefined>,
+  canHost: (list: DirectoryList, board: DirectoryListBoard, submitted: boolean) => boolean = () => true,
+): VotedBoards => {
   const listed = new Set(lists.flatMap((list) => list.boards.flatMap((board) => [board.address, board.publicKey])));
-  const directories = new Map<string, { directoryCode: string; weight: bigint }>();
-  for (const { directoryCode } of lists) {
-    for (const { community, weight } of tallies[directoryCode]?.ranking ?? []) {
-      const { name, publicKey } = community;
-      if (listed.has(publicKey) || (name && listed.has(name)) || isSpecialBoardAddress(publicKey) || isSpecialBoardAddress(name)) continue;
-      const current = directories.get(publicKey);
-      if (!current || weight > current.weight) directories.set(publicKey, { directoryCode, weight });
+  const isTaken = ({ address, publicKey }: DirectoryListBoard) =>
+    listed.has(address) || listed.has(publicKey) || isSpecialBoardAddress(address) || isSpecialBoardAddress(publicKey);
+  const ranked = lists
+    .filter(({ directoryCode }) => tallies[directoryCode])
+    .map((list) => ({
+      directoryCode: list.directoryCode,
+      boards: rankDirectoryBoardsByVoteTally(list.boards, tallies[list.directoryCode]).filter(
+        ({ board, nominated = false, weight }) => weight && weight > BigInt(0) && !(nominated && isTaken(board)) && canHost(list, board, nominated),
+      ),
+    }));
+
+  const nominations = new Map<string | undefined, { directoryCode: string; weight: bigint }>();
+  for (const { directoryCode, boards } of ranked) {
+    for (const { board, nominated, weight } of boards) {
+      const current = nominations.get(board.publicKey);
+      if (nominated && (!current || weight! > current.weight)) nominations.set(board.publicKey, { directoryCode, weight: weight! });
     }
   }
-  return new Map([...directories].map(([publicKey, { directoryCode }]) => [publicKey, directoryCode]));
-};
-
-/**
- * The boards with votes of each directory that has a tally, most voted first, submitted boards included.
- * The app maps a board to one directory, so a submitted board stays only where it has the most votes.
- */
-export const getVotedBoards = (lists: DirectoryList[], tallies: Record<string, ContestTally | undefined>): VotedBoards => {
-  const nominationDirectories = getNominationDirectories(lists, tallies);
   return Object.fromEntries(
-    lists
-      .filter(({ directoryCode }) => tallies[directoryCode])
-      .map(({ directoryCode, boards }) => [
-        directoryCode,
-        rankDirectoryBoardsByVoteTally(boards, tallies[directoryCode])
-          .filter(({ board, nominated, weight }) => weight && weight > BigInt(0) && (!nominated || nominationDirectories.get(board.publicKey!) === directoryCode))
-          .map(({ board: { address, publicKey } }) => ({ address, publicKey })),
-      ]),
+    ranked.map(({ directoryCode, boards }) => [
+      directoryCode,
+      boards
+        .filter(({ board, nominated }) => !nominated || nominations.get(board.publicKey)!.directoryCode === directoryCode)
+        .map(({ board: { address, publicKey } }) => ({ address, publicKey })),
+    ]),
   );
 };

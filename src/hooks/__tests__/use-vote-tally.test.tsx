@@ -14,6 +14,10 @@ const testState = vi.hoisted(() => ({
   criteria: undefined as Criteria | undefined,
   criteriaByDirectoryCode: new Map<string, Criteria>(),
   notifyCriteria: undefined as (() => void) | undefined,
+  notifyRecords: undefined as (() => void) | undefined,
+  offline: new Set<string>(),
+  eligibility: {} as Record<string, 'eligible' | 'ineligible' | 'unknown'>,
+  loadBoard: vi.fn(async () => undefined),
   voter: undefined as PubsubVoter | undefined,
   voterState: { state: 'unavailable' } as ReturnType<typeof import('../use-pubsub-voter').usePubsubVoter>,
 }));
@@ -39,7 +43,30 @@ vi.mock('../../lib/pubsub-voter', async (importOriginal) => ({
 }));
 
 vi.mock('../use-directories', () => ({
-  getPublishedDirectoryLists: () => ['biz', 'g'].map((directoryCode) => ({ directoryCode, title: directoryCode, boards: [] })),
+  getPublishedDirectories: () => ({
+    defaults: { directories: {} },
+    lists: ['biz', 'g'].map((directoryCode) => ({
+      directoryCode,
+      title: directoryCode,
+      boards: [{ address: `${directoryCode}.bso`, publicKey: `KeyListed-${directoryCode}` }],
+    })),
+  }),
+}));
+
+vi.mock('../use-resolved-community-address', () => ({
+  getLoadedBoardEligibility: (_requirements: unknown, { publicKey }: { publicKey: string }) => testState.eligibility[publicKey] ?? 'eligible',
+  isDirectoryBoardOffline: ({ publicKey }: { publicKey: string }) => testState.offline.has(publicKey),
+  subscribeDirectoryWinner: (listener: () => void) => {
+    testState.notifyRecords = listener;
+    return () => {
+      testState.notifyRecords = undefined;
+    };
+  },
+}));
+
+vi.mock('../../lib/bitsocial-internals/stores', () => ({
+  accountsStore: { getState: () => ({ accounts: { me: { id: 'me' } }, activeAccountId: 'me' }) },
+  communitiesStore: { getState: () => ({ addCommunityToStore: testState.loadBoard }) },
 }));
 
 vi.mock('../use-pubsub-voter', () => ({
@@ -213,6 +240,31 @@ describe('useVoteTally', () => {
     expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'failed', error: 'join failed' });
   });
 
+  it('retries a failed join by itself, and at once when another reader opens', async () => {
+    vi.useFakeTimers();
+    try {
+      const harness = createContestHarness(testState.criteria!, { contestId: testState.criteria!.contestId, ranking: [] });
+      const createContest = vi.fn().mockRejectedValueOnce(new Error('offline')).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(harness.contest);
+      testState.voterState = { state: 'ready', voter: { createContest } as unknown as PubsubVoter };
+      await renderHook();
+      expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'failed', error: 'offline' });
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(createContest).toHaveBeenCalledTimes(2);
+
+      await act(async () => {
+        root.render(createElement(React.Fragment, null, createElement(TestComponent), createElement(TestComponent)));
+      });
+      await flush();
+      expect(createContest).toHaveBeenCalledTimes(3);
+      expect([...container.querySelectorAll('output')].map(({ dataset }) => dataset.state)).toEqual(['ready', 'ready']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps a restored tally when the initial refresh reports a transient error', async () => {
     const tally: ContestTally = { contestId: testState.criteria!.contestId, ranking: [] };
     const harness = createContestHarness(testState.criteria!, tally, new Error('refresh failed'));
@@ -251,9 +303,27 @@ describe('watchVotedBoards', () => {
   const watch = async (...harnesses: ContestHarness[]) => {
     const byContest = new Map(harnesses.map(({ contest }) => [contest.criteria, contest]));
     testState.voter = { createContest: vi.fn(async ({ criteria }: { criteria: Criteria }) => byContest.get(criteria)) } as unknown as PubsubVoter;
-    const stop = watchVotedBoards({ helia: {} as never });
+    const stop = watchVotedBoards({ helia: { libp2p: { services: { pubsub: { getSubscribers: () => peers } } } } as never });
     await vi.advanceTimersByTimeAsync(300);
     return stop;
+  };
+  let peers: string[];
+  const vote = (publicKey: string, weight = 1, chainVerified = true) => ({ community: { publicKey }, weight: BigInt(weight), chainVerified });
+  const savedOrder = () => useVotedBoardsStore.getState().votedBoards.biz?.map(({ address }) => address);
+  const saveOrder = (...boards: Array<{ address: string; publicKey: string }>) => useVotedBoardsStore.setState({ votedBoards: { biz: boards } });
+  const joinBiz = async (ranking: ContestTally['ranking']) => {
+    const biz = contest('biz-1');
+    testState.criteriaByDirectoryCode = new Map([['biz', biz]]);
+    const harness = createContestHarness(biz, { contestId: 'biz-1', ranking });
+    const stop = await watch(harness);
+    return {
+      stop,
+      emit: async (next: ContestTally['ranking']) => {
+        harness.setTally({ contestId: 'biz-1', ranking: next });
+        harness.emitUpdate();
+        await vi.advanceTimersByTimeAsync(300);
+      },
+    };
   };
   const savedWinners = () => Object.fromEntries(Object.entries(useVotedBoardsStore.getState().votedBoards).map(([code, [winner]]) => [code, winner.publicKey]));
 
@@ -261,6 +331,10 @@ describe('watchVotedBoards', () => {
     vi.useFakeTimers();
     useVotedBoardsStore.setState({ votedBoards: {} });
     testState.criteriaByDirectoryCode = new Map();
+    testState.offline.clear();
+    testState.eligibility = {};
+    testState.loadBoard.mockClear();
+    peers = ['peer'];
   });
 
   afterEach(() => {
@@ -356,6 +430,133 @@ describe('watchVotedBoards', () => {
     expect(savedWinners()).toEqual({ biz: 'biz-1', g: 'g-2' });
     expect(harnesses[0].stop).not.toHaveBeenCalled();
     expect(harnesses[1].stop).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  // The first tally is computed before any peer has answered, so it is empty for a visitor without a local copy of the votes.
+  it('keeps the saved order while an empty tally may still be loading', async () => {
+    saveOrder({ address: 'KeySaved', publicKey: 'KeySaved' });
+    const { stop, emit } = await joinBiz([]);
+    expect(savedOrder()).toEqual(['KeySaved']);
+
+    await emit([vote('KeyNew')]);
+    expect(savedOrder()).toEqual(['KeyNew']);
+    stop();
+  });
+
+  it('believes an empty tally once peers had a minute to answer, but not without peers', async () => {
+    saveOrder({ address: 'KeySaved', publicKey: 'KeySaved' });
+    peers = [];
+    const offline = await joinBiz([]);
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(savedOrder()).toEqual(['KeySaved']);
+    offline.stop();
+
+    peers = ['peer'];
+    const online = await joinBiz([]);
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(savedOrder()).toBeUndefined();
+    online.stop();
+  });
+
+  // Anyone can send a vote without a pass; it stays in the tally until the chain check evicts it, and can be sent again.
+  it('does not let unchecked votes hold the order back for longer than a minute', async () => {
+    const { stop, emit } = await joinBiz([vote('KeySpam', 9, false), vote('KeyReal')]);
+    expect(savedOrder()).toBeUndefined();
+
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(savedOrder()).toEqual(['KeyReal']);
+
+    await emit([vote('KeyReal', 9, false), vote('KeyOther', 1)]);
+    expect(savedOrder()).toEqual(['KeyReal', 'KeyOther']);
+    stop();
+  });
+
+  it('keeps the saved winner while its own votes are unchecked', async () => {
+    saveOrder({ address: 'KeyWinner', publicKey: 'KeyWinner' });
+    const { stop } = await joinBiz([vote('KeyWinner', 9, false), vote('KeyOther')]);
+    await vi.advanceTimersByTimeAsync(61_000);
+
+    expect(savedOrder()).toEqual(['KeyWinner']);
+    stop();
+  });
+
+  it('opens a submitted board only once its record shows it meets the requirements', async () => {
+    testState.eligibility = { KeySubmitted: 'unknown', KeyBehind: 'unknown' };
+    const { stop } = await joinBiz([vote('KeySubmitted', 3), vote('KeyListed-biz', 2), vote('KeyBehind', 1)]);
+    expect(savedOrder()).toEqual(['biz.bso']);
+    // Only a board that would host is worth loading.
+    expect(testState.loadBoard.mock.calls).toEqual([[{ publicKey: 'KeySubmitted' }, { id: 'me' }]]);
+
+    testState.eligibility.KeySubmitted = 'eligible';
+    testState.notifyRecords!();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedOrder()).toEqual(['KeySubmitted', 'biz.bso']);
+
+    testState.eligibility.KeySubmitted = 'ineligible';
+    testState.notifyRecords!();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedOrder()).toEqual(['biz.bso']);
+    expect(testState.loadBoard).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  it('keeps a saved board until its record loads, and leaves out boards that are offline', async () => {
+    saveOrder({ address: 'KeySaved', publicKey: 'KeySaved' });
+    testState.eligibility = { KeySaved: 'unknown' };
+    const { stop } = await joinBiz([vote('KeySaved', 3), vote('KeyListed-biz', 2)]);
+    expect(savedOrder()).toEqual(['KeySaved', 'biz.bso']);
+
+    testState.offline.add('KeySaved');
+    testState.notifyRecords!();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedOrder()).toEqual(['biz.bso']);
+    stop();
+  });
+
+  it('keeps the saved name of a board whose name does not resolve now', async () => {
+    saveOrder({ address: 'saved.bso', publicKey: 'KeySaved' });
+    const { stop } = await joinBiz([{ community: { publicKey: 'KeySaved', name: 'X.bso' }, weight: BigInt(2), chainVerified: true, nameResolved: false }]);
+
+    expect(savedOrder()).toEqual(['saved.bso']);
+    stop();
+  });
+
+  it('keeps a submitted board in its saved directory until the votes of that directory have loaded', async () => {
+    const [biz, g] = [contest('biz-1'), contest('g-1')];
+    testState.criteriaByDirectoryCode = new Map([
+      ['biz', biz],
+      ['g', g],
+    ]);
+    useVotedBoardsStore.setState({ votedBoards: { g: [{ address: 'KeyNew', publicKey: 'KeyNew' }] } });
+    const gHarness = createContestHarness(g, { contestId: 'g-1', ranking: [] });
+    const stop = await watch(createContestHarness(biz, { contestId: 'biz-1', ranking: [vote('KeyNew', 3)] }), gHarness);
+    expect(savedWinners()).toEqual({ g: 'KeyNew' });
+
+    gHarness.setTally({ contestId: 'g-1', ranking: [vote('KeyNew', 2)] });
+    gHarness.emitUpdate();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedWinners()).toEqual({ biz: 'KeyNew' });
+    stop();
+  });
+
+  it('gives a submitted board to the next directory when the contest where it had more votes stops counting', async () => {
+    const [biz, g] = [contest('biz-1'), contest('g-1')];
+    testState.criteriaByDirectoryCode = new Map([
+      ['biz', biz],
+      ['g', g],
+    ]);
+    const harnesses = [
+      createContestHarness(biz, { contestId: 'biz-1', ranking: [vote('KeyNew', 9)] }),
+      createContestHarness(g, { contestId: 'g-1', ranking: [vote('KeyNew', 5)] }),
+    ];
+    const stop = await watch(...harnesses);
+    expect(savedWinners()).toEqual({ biz: 'KeyNew' });
+
+    testState.criteriaByDirectoryCode = new Map([['g', g]]);
+    testState.notifyCriteria!();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedWinners()).toEqual({ g: 'KeyNew' });
     stop();
   });
 });

@@ -374,8 +374,8 @@ const applyVotes = (snapshot: DirectorySnapshot, votedBoards: VotedBoards) => {
   return result;
 };
 
-/** The candidate lists as published, without votes. */
-export const getPublishedDirectoryLists = () => useDirectoryStore.getState().snapshot.lists;
+/** The directories as published, without votes. */
+export const getPublishedDirectories = (): Pick<DirectorySnapshot, 'defaults' | 'lists'> => useDirectoryStore.getState().snapshot;
 
 export const useDirectories = () => {
   useDirectoryRefresh();

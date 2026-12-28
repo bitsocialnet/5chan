@@ -26,7 +26,8 @@ export const getCommunityIdentifier = (communityAddress: string | undefined, dir
   const directory = findDirectoryByAddress(directories, communityAddress);
   const directoryCandidate =
     getDirectoryCandidateBoardByAddress(communityAddress, directories) ?? (!directory ? getDirectoryCandidateBoardByAddress(communityAddress) : undefined);
-  const name = directory?.name ?? directory?.address ?? directoryCandidate?.address;
+  // A submitted board without a name is listed by its key.
+  const name = [directory?.name, directory?.address, directoryCandidate?.address].find((value) => value && isLikelyCommunityName(value));
   const publicKey = directory?.publicKey ?? directoryCandidate?.publicKey;
 
   if (name && publicKey) {
