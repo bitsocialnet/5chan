@@ -66,11 +66,12 @@ describe('FAQ', () => {
     expect(answer).not.toContain('voting is planned');
     expect(answer).toContain('5chan Pass holders can also submit boards and vote for them');
 
-    // The same page must not say elsewhere that voting is yet to come. Votes order a directory's page;
-    // the board a short path opens still comes from the reviewed lists.
+    // The same page must not say elsewhere that voting is yet to come, or that votes do not decide the slot.
     const directories = document.getElementById('directories')?.nextElementSibling?.textContent;
     expect(directories).not.toContain('until directory voting is available');
-    expect(directories).toContain("5chan Pass holders' votes order each directory's page");
+    expect(directories).not.toContain('handpicked');
+    expect(directories).toContain('opens the board with the most votes from 5chan Pass holders');
+    expect(container.textContent).not.toContain('pass-only final control');
   });
 
   it('scrolls to the top when there is no FAQ hash target', async () => {

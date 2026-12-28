@@ -22,7 +22,7 @@
 
 Take [`/biz/`](https://5chan.app/#/biz/). Only one board gets the Business & Finance slot on the front page, but you can [see the other candidates](https://5chan.app/#/biz/directory). Open any board by its address or subscribe to pin it to your top bar, even if it never wins a slot.
 
-Developers review [directory submissions](#submitting-your-board-to-a-directory) through pull requests to [bitsocialnet/lists](https://github.com/bitsocialnet/lists/tree/master/5chan-directories), and that list decides which board a short path opens. 5chan Pass holders vote for boards on each directory's page, which is ordered by votes. The design for BSO holder participation is still open.
+Developers review [directory submissions](#submitting-your-board-to-a-directory) through pull requests to [bitsocialnet/lists](https://github.com/bitsocialnet/lists/tree/master/5chan-directories), and 5chan Pass holders vote for boards on each directory's page. The board with the most votes takes the slot. Until somebody votes in a directory, the list decides. The design for BSO holder participation is still open.
 
 ### Hosting a board
 

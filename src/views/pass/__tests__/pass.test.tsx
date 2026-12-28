@@ -90,7 +90,9 @@ describe('Pass', () => {
     expect(container.textContent).toContain('crypto only');
     expect(container.textContent).toContain('directory voting');
     expect(container.textContent).toContain('BSO-holder alignment');
-    expect(container.textContent).toContain('pass-only final control');
+    // Votes decide the slot since the maintainer's decision of 2026-12-28, so the page must not call them a mere signal.
+    expect(container.textContent).toContain('the board with the most votes opens at that directory');
+    expect(container.textContent).not.toContain('pass-only final control');
     expect(container.textContent).toContain('/vip/');
     expect(container.textContent).toContain('zero-friction');
     expect(container.textContent).toContain('CAPTCHA verification');
