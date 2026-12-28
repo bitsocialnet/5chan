@@ -95,7 +95,9 @@ export const authorizePassCode = async (account: unknown, passCode: PassCode, lo
   if (login && previousCode && !isSamePassCode(previousCode, passCode) && !readUnpaidPassCode(postingAccount.id)) storeUnpaidPassCode(postingAccount.id, previousCode);
   storePassCode(postingAccount.id, passCode);
   try {
-    await setAccount({ ...postingAccount, author: { ...postingAccount.author, wallets: { ...postingAccount.author?.wallets, eth: passWallet } } } as never);
+    // Read now: a login waits for the contract and for the proof, and saving the account from before would undo later edits.
+    const current = (accountsStore.getState().accounts[postingAccount.id] as PostingAccount | undefined) ?? postingAccount;
+    await setAccount({ ...current, author: { ...current.author, wallets: { ...current.author?.wallets, eth: passWallet } } } as never);
   } catch (error) {
     // Only what this call stored is undone: another tab can have authorized the device with other ones meanwhile.
     // Nor is it undone when another tab saved the account with these and dropped the unpaid copy: that would remove
