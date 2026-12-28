@@ -7,6 +7,7 @@ import { Capacitor } from '@capacitor/core';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isElectronRuntime } from '../../../lib/p2p-browser-config';
 import useTripcodeStore from '../../../stores/use-tripcode-store';
+import { forgetPassCodes, readPassCodesInUse } from '../../../lib/pass-code';
 import { processImportedAccount } from '../../../lib/utils/account-import-utils';
 import { copyToClipboard } from '../../../lib/utils/clipboard-utils';
 import { selectFileViaInput } from '../../../lib/utils/file-picker-utils';
@@ -59,7 +60,14 @@ const DataSettingsEditor = ({
   const deleteLocalData = async () => {
     const accountName = account?.name;
     if (!accountName) return;
-    if (!window.confirm(t('delete_local_data_confirm'))) return;
+    // The Token and PIN of a 5chan Pass are deleted too, and are shown first: they are the pass, and no backup has them.
+    const passCodes = account.id ? readPassCodesInUse(account.id) : [];
+    const shownPassCodes = passCodes.map((passCode) => {
+      const [token, pin] = passCode.split(':');
+      return `${t('pass_token')}: ${token}\n${t('pass_pin')}: ${pin}`;
+    });
+    const passWarning = passCodes.length > 0 ? [t('delete_local_data_pass'), ...shownPassCodes] : [];
+    if (!window.confirm([t('delete_local_data_confirm'), ...passWarning].join('\n\n'))) return;
     if (!window.confirm(t('double_confirm'))) return;
     // If the data survives, so does its tripcode password.
     const deleted = await withErrorHandling(async () => {
@@ -67,6 +75,7 @@ const DataSettingsEditor = ({
       return true;
     }, reportError);
     if (!deleted) return;
+    if (account.id) forgetPassCodes(account.id, passCodes);
     // The tripcode password is kept apart from the rest of the local data, so it goes with it here, with
     // the keys derived from it this session.
     const tripcodeInput = account?.id ? useTripcodeStore.getState().inputs[account.id] : undefined;

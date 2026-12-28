@@ -557,6 +557,7 @@
   "bitsocial_identifier_tip": "Vlastník desky tento identifikátor potřebuje, aby vás mohl přidat na whitelist nebo z vás udělat moderátora. Na deskách uvedených v adresářích 5chan je vždy anonymizován, pokud nejste vlastníkem, administrátorem nebo moderátorem dané desky. Na jakékoli jiné desce si nejprve zkontrolujte její veřejná nastavení, než budete předpokládat, že jste anonymní.",
   "delete_local_data": "Smazat lokální data",
   "delete_local_data_confirm": "Smazat klíč pro přispívání, odběry a historii příspěvků uložené na tomto zařízení? Pokud je možná budete potřebovat, nejprve si stáhněte zálohu.",
+  "delete_local_data_pass": "Smažou se i Token a PIN vašeho 5chan Passu, které v žádné záloze nejsou. Uložte si je, jinak o Pass přijdete.",
   "backup_imported": "Záloha importována.",
   "raw_data": "surová data",
   "raw_data_warning_description": "Tento editor zobrazuje soukromý klíč uložený na tomto zařízení. Tato data s nikým nesdílejte. Nesprávná úprava může 5chan na tomto zařízení rozbít.",
