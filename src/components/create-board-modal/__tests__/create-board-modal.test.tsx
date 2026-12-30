@@ -37,7 +37,8 @@ vi.mock('../../../hooks/use-forge-hosting', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) => (options?.error ? `${key}:${options.error}` : key),
+    t: (key: string, options?: Record<string, unknown>) => (options?.error || options?.date ? `${key}:${options.error ?? options.date}` : key),
+    i18n: { language: 'en' },
   }),
   // Renders the component slots too, so their links can be checked.
   Trans: ({ i18nKey, components }: { i18nKey: string; components?: Record<string, React.ReactElement> }) =>
@@ -337,6 +338,39 @@ describe('CreateBoardModal', () => {
     expect(container.querySelector('form')).toBeTruthy();
     expect(testState.subscribeMock).not.toHaveBeenCalled();
   });
+  it('shows the day a refused connection has room again and offers to link a Forge login', async () => {
+    const { ForgeRefusalError } = await import('../../../lib/forge-hosting');
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    testState.forgeHosting.enabled = true;
+    const retryAt = Date.UTC(2027, 0, 15, 12) / 1000;
+    testState.forgeHosting.createBoard.mockRejectedValueOnce(
+      new ForgeRefusalError('This connection already started a free board in the last 30 days. Sign in with a Forge account to host another.', 'address_limit', retryAt),
+    );
+    await render();
+    await selectOwnBoard();
+    await submitForm();
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      `forge_address_limit:${new Date(retryAt * 1000).toLocaleDateString('en', { dateStyle: 'long' })}`,
+    );
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'link_forge_login')).toBe(true);
+    expect(container.querySelector('form')).toBeTruthy();
+  });
+
+  it.each(['connection_restricted', 'connection_check_unavailable'])("shows Forge's own reason for %s", async (code) => {
+    const { ForgeRefusalError } = await import('../../../lib/forge-hosting');
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    testState.forgeHosting.enabled = true;
+    testState.forgeHosting.createBoard.mockRejectedValueOnce(new ForgeRefusalError('The reason Forge gave.', code));
+    await render();
+    await selectOwnBoard();
+    await submitForm();
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('create_board_failed:The reason Forge gave.');
+  });
+
   it('keeps every close control disabled until creation reports a result', async () => {
     let resolveCreation: (community: Record<string, unknown>) => void = () => {};
     testState.createCommunityMock.mockReturnValue(new Promise((resolve) => (resolveCreation = resolve)));

@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Pengiriman belum dikonfirmasi. Periksa forum laporan sebelum mengirim ulang.",
   "bug_invalid": "Periksa apakah pesan berisi kunci privat, kata sandi, atau karakter yang tidak didukung.",
   "bug_privacy": "SpamBlocker menyimpan laporan dan alamat IP Anda serta membagikan alamat IP Anda untuk memeriksa kemungkinan penyalahgunaan. Jika Anda masuk, akun Anda akan ditautkan ke laporan ini.",
-  "bug_declined": "Komunitas menolak laporan ini. Periksa pesan Anda dan coba lagi."
+  "bug_declined": "Komunitas menolak laporan ini. Periksa pesan Anda dan coba lagi.",
+  "forge_address_limit": "Seseorang di koneksi ini sudah memulai papan gratis dalam 30 hari terakhir. Anda dapat memulai papan setelah {{date}}, atau sekarang dengan login hosting Forge.",
+  "link_forge_login": "Tautkan login hosting Forge"
 }

@@ -656,5 +656,7 @@
   "bug_unconfirmed": "No se ha confirmado la entrega. Consulta el foro de informes de errores antes de volver a enviarlo.",
   "bug_invalid": "Comprueba si el mensaje contiene claves privadas, contraseñas o caracteres no admitidos.",
   "bug_privacy": "SpamBlocker guarda tu informe y tu dirección IP y comparte tu IP para detectar abusos. Si inicias sesión, tu cuenta quedará vinculada al informe.",
-  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo."
+  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo.",
+  "forge_address_limit": "Alguien en esta conexión ya creó un tablero gratuito en los últimos 30 días. Podrás crear uno después del {{date}}, o ahora con un inicio de sesión de alojamiento de Forge.",
+  "link_forge_login": "Vincular un inicio de sesión de alojamiento de Forge"
 }

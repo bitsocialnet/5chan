@@ -9,7 +9,8 @@ const DELEGATION_GUIDE = 'https://github.com/pkcprotocol/pkc-js/blob/master/docs
 
 // A guest's boards belong to the key on this device. A generic dashboard URL would show an empty account.
 // Signing here only opens a preview. The owner still confirms the account and the boards on Forge.
-const ForgeBoardManagement = ({ communityAddress }: { communityAddress?: string }) => {
+// A key Forge refused has no boards there yet: the same link lets a Forge login host its first one.
+const ForgeBoardManagement = ({ communityAddress, forNewKey }: { communityAddress?: string; forNewKey?: boolean }) => {
   const { t } = useTranslation();
   const account = useAccount();
   const forgeRpcUrl = communityAddress ? readForgeHosting(account).boards[communityAddress]?.forgeRpcUrl : getForgeRpcUrl();
@@ -52,7 +53,7 @@ const ForgeBoardManagement = ({ communityAddress }: { communityAddress?: string 
         </p>
       )}
       <button type='button' onClick={openDashboard} disabled={status === 'opening'}>
-        {status === 'opening' ? t('loading') : t('manage_on_forge')}
+        {status === 'opening' ? t('loading') : t(forNewKey ? 'link_forge_login' : 'manage_on_forge')}
       </button>{' '}
       {status === 'failed' && <span role='alert'>{t('failed')}</span>}
     </div>

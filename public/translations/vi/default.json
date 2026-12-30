@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Chưa thể xác nhận báo cáo đã đến nơi. Hãy kiểm tra diễn đàn báo lỗi trước khi gửi lại.",
   "bug_invalid": "Kiểm tra xem tin nhắn có chứa khóa riêng tư, mật khẩu hoặc ký tự không được hỗ trợ hay không.",
   "bug_privacy": "SpamBlocker lưu báo cáo và địa chỉ IP của bạn, đồng thời chia sẻ địa chỉ IP để kiểm tra hành vi lạm dụng. Khi bạn đăng nhập, tài khoản của bạn sẽ được liên kết với báo cáo.",
-  "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại."
+  "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại.",
+  "forge_address_limit": "Ai đó trên kết nối này đã tạo một bảng miễn phí trong 30 ngày qua. Bạn có thể tạo bảng sau ngày {{date}}, hoặc ngay bây giờ bằng tài khoản lưu trữ Forge.",
+  "link_forge_login": "Liên kết tài khoản lưu trữ Forge"
 }

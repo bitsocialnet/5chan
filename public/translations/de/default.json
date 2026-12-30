@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Zustellung unbestätigt. Sieh vor dem erneuten Senden im Forum für Fehlerberichte nach.",
   "bug_invalid": "Prüfe, ob die Nachricht private Schlüssel, Passwörter oder nicht unterstützte Zeichen enthält.",
   "bug_privacy": "SpamBlocker speichert deinen Bericht und deine IP-Adresse und gibt deine IP-Adresse weiter, um Missbrauch zu erkennen. Wenn du dich anmeldest, wird dein Konto mit dem Bericht verknüpft.",
-  "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut."
+  "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut.",
+  "forge_address_limit": "Über diese Verbindung wurde in den letzten 30 Tagen bereits ein kostenloses Board gestartet. Du kannst nach dem {{date}} eines starten oder sofort mit einem Forge-Hosting-Login.",
+  "link_forge_login": "Forge-Hosting-Login verknüpfen"
 }

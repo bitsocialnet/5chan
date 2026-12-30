@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Livrarea nu a fost confirmată. Verifică forumul de rapoarte înainte de a trimite din nou.",
   "bug_invalid": "Verifică dacă mesajul conține chei private, parole sau caractere neacceptate.",
   "bug_privacy": "SpamBlocker stochează raportul și adresa ta IP și transmite adresa IP pentru a verifica eventualele abuzuri. Dacă te autentifici, contul tău va fi asociat cu raportul.",
-  "bug_declined": "Comunitatea a respins acest raport. Verifică mesajul și încearcă din nou."
+  "bug_declined": "Comunitatea a respins acest raport. Verifică mesajul și încearcă din nou.",
+  "forge_address_limit": "Cineva de pe această conexiune a pornit deja un tablou gratuit în ultimele 30 de zile. Poți porni unul după {{date}}, sau acum cu un cont de găzduire Forge.",
+  "link_forge_login": "Conectează un cont de găzduire Forge"
 }
