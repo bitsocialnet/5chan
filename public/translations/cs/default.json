@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Doručení nebylo potvrzeno. Před dalším odesláním zkontrolujte fórum hlášení.",
   "bug_invalid": "Zkontrolujte, zda zpráva neobsahuje soukromé klíče, hesla nebo nepodporované znaky.",
   "bug_privacy": "SpamBlocker ukládá vaše hlášení a IP adresu. Vaši IP adresu sdílí za účelem odhalování zneužití. Přihlášením propojíte svůj účet s hlášením.",
-  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu."
+  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu.",
+  "forge_address_limit": "Někdo z tohoto připojení už za posledních 30 dní založil bezplatnou desku. Další můžete založit po {{date}}, nebo hned s přihlášením k hostingu Forge.",
+  "link_forge_login": "Propojit přihlášení k hostingu Forge"
 }

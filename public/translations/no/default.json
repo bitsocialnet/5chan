@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Mottak er ikke bekreftet. Sjekk rapportforumet før du sender på nytt.",
   "bug_invalid": "Sjekk om meldingen inneholder private nøkler, passord eller tegn som ikke støttes.",
   "bug_privacy": "SpamBlocker lagrer rapporten og IP-adressen din og deler IP-adressen din for å avdekke misbruk. Hvis du logger inn, knyttes kontoen din til rapporten.",
-  "bug_declined": "Fellesskapet avviste denne rapporten. Sjekk meldingen og prøv igjen."
+  "bug_declined": "Fellesskapet avviste denne rapporten. Sjekk meldingen og prøv igjen.",
+  "forge_address_limit": "Noen på denne tilkoblingen har allerede startet en gratis tavle de siste 30 dagene. Du kan starte en etter {{date}}, eller nå med en Forge-hostingpålogging.",
+  "link_forge_login": "Knytt til en Forge-hostingpålogging"
 }

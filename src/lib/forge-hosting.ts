@@ -74,6 +74,19 @@ const readJsonObject = async (response: Response): Promise<Record<string, unknow
   return json && typeof json === 'object' ? (json as Record<string, unknown>) : {};
 };
 
+/** Forge's refusal of a request. Decide on `code`; the message is Forge's own English sentence. */
+export class ForgeRefusalError extends Error {
+  readonly code?: string;
+  /** With `address_limit`: when the address has room again, in Unix seconds. */
+  readonly retryAt?: number;
+
+  constructor(message: string, code?: string, retryAt?: number) {
+    super(message);
+    this.code = code;
+    this.retryAt = retryAt;
+  }
+}
+
 const postToForge = async (url: string, body?: unknown) => {
   const response = await fetch(url, {
     method: 'POST',
@@ -82,8 +95,12 @@ const postToForge = async (url: string, body?: unknown) => {
     ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });
   if (!response.ok) {
-    const { error } = await readJsonObject(response);
-    throw new Error(typeof error === 'string' ? error : `Forge answered ${response.status}`);
+    const { error, code, retryAt } = await readJsonObject(response);
+    throw new ForgeRefusalError(
+      typeof error === 'string' ? error : `Forge answered ${response.status}`,
+      typeof code === 'string' ? code : undefined,
+      typeof retryAt === 'number' && Number.isFinite(retryAt) ? retryAt : undefined,
+    );
   }
   return readJsonObject(response);
 };

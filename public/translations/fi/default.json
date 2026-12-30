@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Toimitusta ei ole vahvistettu. Tarkista virheilmoitusfoorumi ennen kuin lähetät ilmoituksen uudelleen.",
   "bug_invalid": "Tarkista, sisältääkö viesti yksityisiä avaimia, salasanoja tai merkkejä, joita ei tueta.",
   "bug_privacy": "SpamBlocker tallentaa ilmoituksesi ja IP-osoitteesi ja jakaa IP-osoitteesi väärinkäytösten havaitsemiseksi. Jos kirjaudut sisään, tilisi yhdistetään ilmoitukseen.",
-  "bug_declined": "Yhteisö hylkäsi tämän ilmoituksen. Tarkista viestisi ja yritä uudelleen."
+  "bug_declined": "Yhteisö hylkäsi tämän ilmoituksen. Tarkista viestisi ja yritä uudelleen.",
+  "forge_address_limit": "Joku tästä yhteydestä on jo aloittanut ilmaisen taulun viimeisten 30 päivän aikana. Voit aloittaa taulun {{date}} jälkeen tai heti Forgen hosting-tunnuksilla.",
+  "link_forge_login": "Yhdistä Forgen hosting-tunnukset"
 }

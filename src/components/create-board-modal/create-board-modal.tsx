@@ -11,7 +11,7 @@ import {
   getUnmetDirectoryBoardRequirements,
   type DirectoryBoardRequirement,
 } from '../../lib/directory-board-requirements';
-import { ForgeBoardLimitError } from '../../lib/forge-hosting';
+import { ForgeBoardLimitError, ForgeRefusalError } from '../../lib/forge-hosting';
 import { BoardStaffRole, buildCreateBoardOptions, CreateBoardFormValues, getDirectoryBoardTemplate } from '../../lib/utils/board-settings-utils';
 import { getBoardNameFromDirectoryTitle, getBoardPath, getSettingsSectionPath, isDirectoryRoute } from '../../lib/utils/route-utils';
 import { isRpcUrlBlockedAsMixedContent } from '../../lib/utils/url-utils';
@@ -26,7 +26,7 @@ type CreatedCommunity = { address?: string; startError?: string; start?: () => P
 type CreateCommunityAction = (createCommunityOptions: Record<string, unknown>, accountName?: string) => Promise<CreatedCommunity | undefined>;
 type SubscribeAction = (communityAddress: string, accountName?: string) => Promise<void>;
 
-type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string; limitReached?: boolean };
+type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string; limitReached?: boolean; addressLimited?: boolean };
 type CreatedBoardResult = { address: string; startError?: string; hostedOnForge?: boolean; directoryCode?: string };
 
 type BoardType = 'directory' | 'own';
@@ -378,7 +378,7 @@ const CreateBoardForm = ({
   /** Creates the board on the default host (Forge RPC) instead of the connected node. */
   createOnForge?: CreateCommunityAction;
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const account = useAccount();
   const accountAddress: string | undefined = account?.author?.address;
   const createOnNode = useAccountsStore((state) => state.accountsActions.createCommunity) as CreateCommunityAction;
@@ -455,6 +455,13 @@ const CreateBoardForm = ({
     } catch (error) {
       if (isDefaultHost && error instanceof ForgeBoardLimitError) {
         setStatus({ type: 'error', message: t('forge_board_limit'), limitReached: true });
+        return;
+      }
+      // Forge gives the first UTC midnight with room. A local calendar day after it is never too early.
+      const roomAt = isDefaultHost && error instanceof ForgeRefusalError && error.code === 'address_limit' && error.retryAt ? new Date(error.retryAt * 1000) : undefined;
+      if (roomAt && !isNaN(roomAt.getTime())) {
+        const date = roomAt.toLocaleDateString(i18n.language, { dateStyle: 'long' });
+        setStatus({ type: 'error', message: t('forge_address_limit', { date, interpolation: { escapeValue: false } }), addressLimited: true });
         return;
       }
       const message = error instanceof Error ? error.message : String(error);
@@ -633,6 +640,7 @@ const CreateBoardForm = ({
           </span>
         )}
         {status.type === 'error' && status.limitReached && <ForgeBoardManagement />}
+        {status.type === 'error' && status.addressLimited && <ForgeBoardManagement forNewKey />}
         <button type='submit' disabled={isCreating || (isDirectoryBoard && !directoryEntry)}>
           {t('create_board')}
         </button>
