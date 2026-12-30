@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Réception non confirmée. Consultez le forum des rapports de bugs avant de renvoyer le rapport.",
   "bug_invalid": "Vérifiez que le message ne contient ni clés privées, ni mots de passe, ni caractères non pris en charge.",
   "bug_privacy": "SpamBlocker conserve votre rapport et votre adresse IP et partage votre adresse IP pour détecter les abus. Si vous vous connectez, votre compte sera associé au rapport.",
-  "bug_declined": "La communauté a refusé ce rapport. Vérifiez votre message et réessayez."
+  "bug_declined": "La communauté a refusé ce rapport. Vérifiez votre message et réessayez.",
+  "forge_address_limit": "Quelqu’un sur cette connexion a déjà lancé un tableau gratuit au cours des 30 derniers jours. Vous pourrez en lancer un après le {{date}}, ou dès maintenant avec un identifiant d’hébergement Forge.",
+  "link_forge_login": "Associer un identifiant d’hébergement Forge"
 }

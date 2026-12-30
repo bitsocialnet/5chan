@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Recebimento não confirmado. Confira o fórum de relatos antes de enviar novamente.",
   "bug_invalid": "Verifique se a mensagem contém chaves privadas, senhas ou caracteres incompatíveis.",
   "bug_privacy": "O SpamBlocker armazena seu relato e seu endereço IP e compartilha seu IP para verificar se houve abuso. Ao entrar, sua conta é vinculada ao relato.",
-  "bug_declined": "A comunidade recusou este relato. Verifique a mensagem e tente novamente."
+  "bug_declined": "A comunidade recusou este relato. Verifique a mensagem e tente novamente.",
+  "forge_address_limit": "Alguém nesta conexão já iniciou um quadro gratuito nos últimos 30 dias. Você poderá iniciar um depois de {{date}}, ou agora com um login de hospedagem do Forge.",
+  "link_forge_login": "Vincular um login de hospedagem do Forge"
 }

@@ -656,5 +656,7 @@
   "bug_unconfirmed": "Brak potwierdzenia odbioru. Przed ponownym wysłaniem sprawdź forum zgłoszeń.",
   "bug_invalid": "Sprawdź, czy wiadomość zawiera klucze prywatne, hasła lub nieobsługiwane znaki.",
   "bug_privacy": "SpamBlocker przechowuje zgłoszenie i Twój adres IP oraz udostępnia ten adres w celu wykrywania nadużyć. Jeśli się zalogujesz, Twoje konto zostanie powiązane ze zgłoszeniem.",
-  "bug_declined": "Społeczność odrzuciła to zgłoszenie. Sprawdź wiadomość i spróbuj ponownie."
+  "bug_declined": "Społeczność odrzuciła to zgłoszenie. Sprawdź wiadomość i spróbuj ponownie.",
+  "forge_address_limit": "Ktoś z tego połączenia założył już darmową tablicę w ciągu ostatnich 30 dni. Możesz założyć własną po {{date}} albo od razu, używając logowania do hostingu Forge.",
+  "link_forge_login": "Połącz logowanie do hostingu Forge"
 }
