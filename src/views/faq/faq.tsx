@@ -525,9 +525,9 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'What is 5chan Pass?',
         answer: (
           <>
-            <Link to='/pass'>5chan Pass</Link> is a planned supporter pass. It is not available to buy, activate, or renew yet. The current plan is for pass holders to
-            participate in directory voting, post on <code>/vip/</code>, and skip compatible posting challenges on boards that support the pass challenge. Final directory
-            governance mechanics are still being designed and are expected to include BSO-holder alignment rather than pass-only final control.
+            <Link to='/pass'>5chan Pass</Link> is a paid supporter pass. It is on sale now, for crypto only. It is meant for directory voting, posting on{' '}
+            <code>/vip/</code>, and skipping posting challenges on boards whose owners enable the pass challenge. Final directory governance mechanics are still being
+            designed and are expected to include BSO-holder alignment rather than pass-only final control.
           </>
         ),
       },
@@ -785,8 +785,8 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'How can I support 5chan financially?',
         answer: (
           <>
-            5chan Pass is the planned supporter path, but it is not live yet. Until then, the most useful support is running boards, improving the client, testing
-            releases, and helping the Bitsocial ecosystem mature.
+            Buy a <Link to='/pass'>5chan Pass</Link>, which is on sale now. Running boards, improving the client, testing releases, and helping the Bitsocial ecosystem
+            mature also help.
           </>
         ),
       },

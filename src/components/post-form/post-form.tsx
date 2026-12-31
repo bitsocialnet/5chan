@@ -104,6 +104,7 @@ import LoadingEllipsis from '../loading-ellipsis';
 import ImportErrorBoundary from '../import-error-boundary';
 import OekakiDrawingControls from '../oekaki-drawing-controls';
 import TexLogo from '../tex-logo';
+import PassNotice from '../pass-notice';
 import PostOptionsErrorMessage from '../post-options-error-message';
 import styles from './post-form.module.css';
 import capitalize from 'lodash/capitalize';
@@ -616,6 +617,7 @@ const PostFormFields = ({
       </tr>
     )}
     {(isInAllView || isInSubscriptionsView || isInModView) && verification}
+    <PassNotice row />
     <tr className='rules'>
       <td colSpan={2}>
         <ul className='rules'>

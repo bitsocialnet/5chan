@@ -66,4 +66,15 @@ describe('FAQ', () => {
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     expect(document.title).toBe('FAQ - 5chan');
   });
+
+  it('says that the pass is on sale', async () => {
+    await renderFAQ();
+
+    for (const claim of ['not available to buy', 'not live yet', 'planned supporter', 'The current plan']) expect(container.textContent).not.toContain(claim);
+    for (const id of ['pass', 'donations']) {
+      const answer = document.getElementById(id)?.nextElementSibling;
+      expect(answer?.textContent).toContain('on sale now');
+      expect(answer?.querySelector('a[href="/pass"]')).toBeTruthy();
+    }
+  });
 });

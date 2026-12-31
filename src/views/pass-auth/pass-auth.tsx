@@ -1,17 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { getAccountEthWallet, setAccount, useAccount, validateEthWallet, type Account } from '@bitsocial/bitsocial-react-hooks';
-import HomeLogo from '../../components/home-logo';
-import { copyToClipboard } from '../../lib/utils/clipboard-utils';
-import { getPassLoginWalletAddress, getPassWalletMessage, isEthWalletAddress, type PassWallet } from '../../lib/utils/pass-wallet-utils';
+import { useAccount, type Account } from '@bitsocial/bitsocial-react-hooks';
+import { privateKeyToAccount } from 'viem/accounts';
+import PassCode from '../../components/pass-code';
+import { usePassExpiry } from '../../hooks/use-pass-expiry';
+import { useStoredPassCode } from '../../hooks/use-stored-pass';
+import { getAccountVoteSigner } from '../../lib/directory-vote-signer';
+import { getPassCodePrivateKey, parsePassCode } from '../../lib/pass-code';
+import { PASS_DEPLOYMENT, readPassExpiry } from '../../lib/pass-contract';
+import { authorizePassCode, logOutOfPass, PassCodeReplacedError } from '../../lib/posting-pass';
+import { getPassLoginWalletAddress } from '../../lib/utils/pass-wallet-utils';
 import styles from './pass-auth.module.css';
 
-type LoginError = 'invalid_address' | 'invalid_signature' | 'failed';
+type LoginError = 'invalid_code' | 'no_pass' | 'replaced' | 'failed';
 
 const ERROR_KEYS: Record<LoginError, string> = {
-  invalid_address: 'pass_auth_invalid_address',
-  invalid_signature: 'pass_auth_invalid_signature',
+  invalid_code: 'pass_auth_code_invalid',
+  no_pass: 'pass_auth_code_no_pass',
+  replaced: 'pass_auth_replaced',
   failed: 'error',
 };
 
@@ -23,16 +30,17 @@ const hasSameLoginWallet = (previous: Account, current: Account) =>
   previous.signerSeedExposed === current.signerSeedExposed &&
   previous.author?.wallets?.eth?.address === current.author?.wallets?.eth?.address;
 
-// 5chan's counterpart of sys.4chan.org/auth. A 5chan Pass is an NFT, so the login is the wallet that
-// holds it plus a signature proving the wallet agreed to be used by this device; there is no server
-// session, the proof is stored on the device and sent to a board with each post.
+// 5chan's counterpart of sys.4chan.org/auth, laid out like it: a Token and a PIN authorize the device. There is
+// no server session behind them. They derive the wallet that holds the pass (see pass-code.ts), and a device
+// that has them signs its posts' wallet proof and its votes with that wallet.
 const PassAuth = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const account = useAccount();
-  // The proof names the device's key address, which stays the same when author.address is a name.
-  const authorPublicKey: string | undefined = account?.signer?.address;
-  // A login signed before BSIP-22 never shows here: bitsocial-react-hooks replaces a wallet whose proof is not
-  // valid with the device's own wallet when the account loads, which logs the device out.
+  const passCode = useStoredPassCode(account?.id);
+  // A login with the Token and PIN that are stored already keeps the address, but it has just seen their pass.
+  const [loginCount, setLoginCount] = useState(0);
+  const passExpiry = usePassExpiry(PASS_DEPLOYMENT, passCode ? getAccountVoteSigner(account, passCode)?.address : undefined, loginCount);
+  // Whether author.wallets.eth is a login is checked against the account's own wallet, which takes a moment.
   const [login, setLogin] = useState<{ account: Account; address?: string; failed?: boolean }>();
   const currentLogin = login && account && hasSameLoginWallet(login.account, account) ? login : undefined;
 
@@ -52,13 +60,16 @@ const PassAuth = () => {
     };
   }, [account, currentLogin]);
 
-  const [walletAddress, setWalletAddress] = useState('');
-  const [signature, setSignature] = useState('');
-  // Fixed when the form first asks for a signature, so the message the wallet signed is the one checked.
-  const [timestamp] = useState(() => Math.floor(Date.now() / 1000));
-  const [hasCopied, setHasCopied] = useState(false);
+  // A login made before passes had a Token and PIN put an outside wallet on the device; it can still be undone.
+  const legacyWalletAddress = passCode ? undefined : currentLogin?.address;
+
+  const [token, setToken] = useState('');
+  const [pin, setPin] = useState('');
   const [error, setError] = useState<LoginError>();
   const [isSaving, setIsSaving] = useState(false);
+  // The Token the logout warning was about: another tab can replace it before the second click.
+  const [confirmingToken, setConfirmingToken] = useState<string>();
+  const isConfirmingLogout = passCode !== undefined && confirmingToken === passCode.token;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -68,58 +79,54 @@ const PassAuth = () => {
     document.title = t('pass_auth_document_title');
   }, [t]);
 
-  const message = getPassWalletMessage(authorPublicKey, walletAddress.trim(), timestamp);
-
-  const handleCopyMessage = async () => {
-    try {
-      await copyToClipboard(message);
-    } catch {
-      // The message is also shown in the form, so it can still be selected and copied by hand.
-      return;
-    }
-    setHasCopied(true);
-    setTimeout(() => setHasCopied(false), 2000);
-  };
+  // A Token and PIN made for a payment that never landed hold no pass: the device is not authorized by them, and
+  // entering others replaces them.
+  const isAuthorized = passCode !== undefined && passExpiry.status !== 'none' && passExpiry.status !== 'loading';
+  const isCheckingPass = passCode !== undefined && passExpiry.status === 'loading';
 
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!account || !authorPublicKey) return;
-    const address = walletAddress.trim();
-    if (!isEthWalletAddress(address)) {
-      setError('invalid_address');
+    if (!account) return;
+    const enteredCode = parsePassCode(token, pin);
+    if (!enteredCode) {
+      setError('invalid_code');
       return;
     }
-    const wallet: PassWallet = { address, timestamp, signature: { signature: signature.trim(), type: 'eip191' } };
     setError(undefined);
     setIsSaving(true);
+    // What the device has now: a payment confirmed while this login is checked stores other ones, which stay.
+    const shown = passCode;
     try {
-      await validateEthWallet(wallet, authorPublicKey);
-    } catch {
-      setError('invalid_signature');
-      setIsSaving(false);
-      return;
-    }
-    try {
-      await setAccount({ ...account, author: { ...account.author, wallets: { ...account.author?.wallets, eth: wallet } } });
-      setWalletAddress('');
-      setSignature('');
-    } catch (saveError) {
-      console.error(saveError);
-      setError('failed');
+      // Only a Token and PIN whose wallet was issued a pass log in; an expired pass does, so it can be renewed here.
+      if (!PASS_DEPLOYMENT) throw new Error('No 5chan Pass contract is deployed');
+      const expiresAt = await readPassExpiry(PASS_DEPLOYMENT, privateKeyToAccount(getPassCodePrivateKey(enteredCode)).address);
+      if (expiresAt === undefined) {
+        setError('no_pass');
+      } else {
+        await authorizePassCode(account, enteredCode, { shown });
+        setLoginCount((count) => count + 1);
+        setToken('');
+        setPin('');
+      }
+    } catch (loginError) {
+      console.error(loginError);
+      setError(loginError instanceof PassCodeReplacedError ? 'replaced' : 'failed');
     }
     setIsSaving(false);
   };
 
   const handleLogout = async () => {
     if (!account) return;
+    // The Token and PIN leave the device with the logout, so the first click only warns.
+    if (passCode && !isConfirmingLogout) {
+      setConfirmingToken(passCode.token);
+      return;
+    }
     setError(undefined);
     setIsSaving(true);
     try {
-      // Logging out puts back the wallet derived from the device's own key, which is what a device that
-      // never logged in has.
-      const builtInWallet = account.signer?.privateKey ? await getAccountEthWallet(account) : undefined;
-      const { eth: _loggedInWallet, ...otherWallets } = account.author?.wallets ?? {};
-      await setAccount({ ...account, author: { ...account.author, wallets: builtInWallet ? { ...otherWallets, eth: builtInWallet } : otherWallets } });
+      await logOutOfPass(account, passCode);
+      setConfirmingToken(undefined);
     } catch (saveError) {
       console.error(saveError);
       setError('failed');
@@ -127,34 +134,74 @@ const PassAuth = () => {
     setIsSaving(false);
   };
 
+  const logoutButton = (
+    <button type='button' disabled={isSaving} onClick={handleLogout}>
+      {t('log_out')}
+    </button>
+  );
+  const passCodeLogout = passCode && (
+    <>
+      <PassCode passCode={passCode} />
+      {isConfirmingLogout && (
+        <p className={styles.passMissing} role='alert'>
+          {t('pass_auth_logout_warning')}
+        </p>
+      )}
+      {logoutButton}
+    </>
+  );
+  // What the device can log out of while it is not authorized by a pass.
+  const otherLogouts = (
+    <>
+      {passCodeLogout && <div className={styles.authorized}>{passCodeLogout}</div>}
+      {legacyWalletAddress && (
+        <div className={styles.authorized}>
+          <p>{t('pass_auth_logged_in', { address: legacyWalletAddress, interpolation: { escapeValue: false } })}</p>
+          {logoutButton}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className={styles.content}>
-      <HomeLogo />
       <h1 className={styles.title}>5chan Pass</h1>
-      {!currentLogin || currentLogin.failed ? null : currentLogin.address ? (
-        <div className={styles.loggedIn}>
-          <p>{t('pass_auth_logged_in', { address: currentLogin.address, interpolation: { escapeValue: false } })}</p>
-          <button type='button' disabled={isSaving} onClick={handleLogout}>
-            {t('log_out')}
-          </button>
+      {(error || currentLogin?.failed) && (
+        <h3 className={styles.error} role='alert'>
+          {t(ERROR_KEYS[error ?? 'failed'])}
+        </h3>
+      )}
+      {isAuthorized ? (
+        <div className={styles.authorized}>
+          {passExpiry.status !== 'expired' && error !== 'replaced' && <h3 className={styles.success}>{t('pass_auth_success')}</h3>}
+          {(passExpiry.status === 'valid' || passExpiry.status === 'expired') && (
+            <p className={passExpiry.status === 'valid' ? styles.passValid : styles.passMissing}>
+              {t(passExpiry.status === 'valid' ? 'pass_auth_device_pass' : 'pass_buy_status_expired', {
+                date: new Date(passExpiry.expiresAt * 1000).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' }),
+              })}
+            </p>
+          )}
+          {passCodeLogout}
         </div>
-      ) : (
+      ) : isCheckingPass ? (
+        <div className={styles.authorized}>{passCodeLogout}</div>
+      ) : !currentLogin || currentLogin.failed ? null : (
         <form className={styles.form} onSubmit={handleLogin}>
-          <table className={styles.table}>
+          {otherLogouts}
+          <table>
             <tbody>
               <tr>
                 <th scope='row'>
-                  <label htmlFor='pass-auth-wallet'>{t('wallet_address')}</label>
+                  <label htmlFor='pass-auth-token'>{t('pass_token')}</label>
                 </th>
                 <td>
                   <input
-                    id='pass-auth-wallet'
+                    id='pass-auth-token'
                     type='text'
-                    value={walletAddress}
-                    onChange={(event) => setWalletAddress(event.target.value)}
-                    placeholder='0x...'
+                    value={token}
+                    onChange={(event) => setToken(event.target.value)}
                     autoCorrect='off'
-                    autoCapitalize='off'
+                    autoCapitalize='characters'
                     autoComplete='off'
                     spellCheck='false'
                     required
@@ -163,63 +210,41 @@ const PassAuth = () => {
               </tr>
               <tr>
                 <th scope='row'>
-                  <label htmlFor='pass-auth-message'>{t('pass_auth_message')}</label>
-                </th>
-                <td>
-                  <textarea id='pass-auth-message' value={message} placeholder={t('pass_auth_message_placeholder')} rows={4} readOnly />
-                  <div className={styles.fieldTip}>
-                    <Trans
-                      i18nKey='copy_message_etherscan'
-                      components={{
-                        1: <button type='button' key='copy-message-button' onClick={handleCopyMessage} disabled={!message} />,
-                        // eslint-disable-next-line
-                        2: <a key='etherscan-link' href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
-                      }}
-                      values={{ copy: hasCopied ? t('copied') : t('copy') }}
-                    />
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th scope='row'>
-                  <label htmlFor='pass-auth-signature'>{t('pass_auth_signature')}</label>
+                  <label htmlFor='pass-auth-pin'>{t('pass_pin')}</label>
                 </th>
                 <td>
                   <input
-                    id='pass-auth-signature'
-                    type='text'
-                    value={signature}
-                    onChange={(event) => setSignature(event.target.value)}
-                    placeholder='0x...'
-                    autoCorrect='off'
-                    autoCapitalize='off'
+                    id='pass-auth-pin'
+                    type='password'
+                    value={pin}
+                    onChange={(event) => setPin(event.target.value)}
+                    inputMode='numeric'
                     autoComplete='off'
-                    spellCheck='false'
                     required
                   />
                 </td>
               </tr>
-              <tr>
-                <td colSpan={2} className={styles.submitCell}>
-                  <button type='submit' disabled={isSaving || !authorPublicKey}>
+            </tbody>
+            <tfoot>
+              <tr className={styles.rowSpace}>
+                <td colSpan={2}>
+                  <button type='submit' disabled={isSaving || !account}>
                     {t('submit')}
                   </button>
                 </td>
               </tr>
-            </tbody>
+            </tfoot>
           </table>
         </form>
       )}
-      {(error || currentLogin?.failed) && (
-        <p className={styles.error} role='alert'>
-          {t(ERROR_KEYS[error ?? 'failed'])}
+      <div className={styles.footer}>
+        <hr />
+        <p>{t('pass_auth_lost')}</p>
+        <p>
+          <Trans i18nKey='pass_auth_no_pass' components={{ 1: <Link to='/pass' /> }} />
         </p>
-      )}
-      <hr className={styles.separator} />
-      <p className={styles.note}>{t('pass_auth_privacy')}</p>
-      <p className={styles.note}>
-        <Trans i18nKey='pass_auth_no_pass' components={{ 1: <Link to='/pass' /> }} />
-      </p>
+        <p>{t('pass_auth_privacy')}</p>
+      </div>
     </div>
   );
 };

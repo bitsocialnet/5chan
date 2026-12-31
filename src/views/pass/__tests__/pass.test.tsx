@@ -36,8 +36,15 @@ vi.mock('react-router-hash-link', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  Trans: ({ components, i18nKey }: { components?: Record<string, React.ReactElement>; i18nKey: string }) =>
-    createElement(Fragment, {}, renderTransTemplate((en as Record<string, string>)[i18nKey] ?? i18nKey, components)),
+  Trans: ({ components, i18nKey, values }: { components?: Record<string, React.ReactElement>; i18nKey: string; values?: Record<string, string> }) =>
+    createElement(
+      Fragment,
+      {},
+      renderTransTemplate(
+        ((en as Record<string, string>)[i18nKey] ?? i18nKey).replace(/{{(\w+)}}/g, (_match, name: string) => values?.[name] ?? ''),
+        components,
+      ),
+    ),
   useTranslation: () => ({
     t: (key: string) => (en as Record<string, string>)[key] ?? key,
   }),
@@ -51,6 +58,10 @@ vi.mock('../../../components/home-logo', () => ({
   default: () => createElement('div', { 'data-testid': 'home-logo' }, 'home-logo'),
 }));
 
+const contractMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT: { address: '0xpass' } as object | undefined }));
+vi.mock('../../../lib/pass-contract', () => contractMocks);
+vi.mock('../pass-purchase', () => ({ default: () => createElement('div', { 'data-testid': 'purchase' }) }));
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -63,6 +74,7 @@ const renderPass = async () => {
 describe('Pass', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    contractMocks.PASS_DEPLOYMENT = { address: '0xpass' };
     window.scrollTo = vi.fn();
     document.title = 'before';
 
@@ -76,13 +88,12 @@ describe('Pass', () => {
     container.remove();
   });
 
-  it('renders the placeholder 5chan Pass details and marks the route as coming soon', async () => {
+  it('renders the 5chan Pass details', async () => {
     await renderPass();
 
     expect(container.querySelector('[data-testid="home-logo"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="footer"]')).toBeTruthy();
     expect(container.textContent).toContain((en as Record<string, string>).pass_heading);
-    expect(container.textContent).toContain('not available yet');
     expect(container.textContent).toContain('crypto only');
     expect(container.textContent).toContain('directory voting');
     expect(container.textContent).toContain('BSO-holder alignment');
@@ -103,5 +114,37 @@ describe('Pass', () => {
     expect(container.querySelector('a[href="https://github.com/bitsocialnet/mintpass"]')?.textContent).toBe('MintPass');
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     expect(document.title).toBe((en as Record<string, string>).pass_document_title);
+  });
+
+  it('names the wallet the proceeds go to and who controls it', async () => {
+    await renderPass();
+
+    const safe = '0x442A54b2AFEe1db441Df5aA825059d663c96AA6E';
+    expect(container.querySelector(`a[href="https://etherscan.io/address/${safe}"]`)?.textContent).toBe(safe);
+    expect(container.textContent).toContain("controlled by Bitsocial's core developers, not by Bitsocial Forge");
+  });
+
+  it('does not say the pass is unavailable', async () => {
+    await renderPass();
+    expect(container.querySelector('[data-testid="purchase"]')).toBeTruthy();
+    expect(container.textContent).toContain('on sale now');
+    // Reporting is still "not available yet", so the pass is named.
+    for (const claim of ['It is not available yet', 'no live purchase', 'nothing to buy', 'has not launched yet']) expect(container.textContent).not.toContain(claim);
+    for (const claim of ['upcoming', 'When it launches', 'When 5chan Pass launches', 'when it becomes available', 'planned pricing model'])
+      expect(container.textContent).not.toContain(claim);
+    for (const claim of ['is planned as', 'will be able to', 'the current plan']) expect(container.textContent).not.toContain(claim);
+    // Both plans: a 3-year pass is still valid after its first year.
+    expect(container.textContent).not.toContain('older than one year');
+    expect(container.textContent).toContain('a purchase adds 1 year or 3 years');
+    expect(container.querySelector('a[href="https://github.com/bitsocialnet/mintpass"]')?.textContent).toBe('MintPass');
+    expect(container.querySelector('a[href="/rules"]')?.textContent).toBe('rules');
+    expect(container.querySelector('a[href="/vip"]')?.textContent).toBe('/vip/');
+  });
+
+  it('renders without a purchase box when a development build has no usable deployment', async () => {
+    contractMocks.PASS_DEPLOYMENT = undefined;
+    await renderPass();
+    expect(container.querySelector('[data-testid="purchase"]')).toBeNull();
+    expect(container.textContent).toContain('on sale now');
   });
 });

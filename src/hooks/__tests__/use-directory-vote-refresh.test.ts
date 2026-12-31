@@ -342,6 +342,8 @@ describe('useDirectoryVoteRefresh', () => {
 
   beforeEach(() => {
     mocks.account = {
+      // The id is what finds the Token and PIN whose wallet votes in place of the built-in one.
+      id: 'account-id',
       signer: { privateKey: 'account-key' },
       ethWalletDerivation: 'legacy',
       signerSeedExposed: true,
@@ -374,7 +376,7 @@ describe('useDirectoryVoteRefresh', () => {
 
     await vi.waitFor(() =>
       expect(mocks.refreshAccountDirectoryVotes).toHaveBeenCalledWith({
-        account: { signer: { privateKey: 'account-key' }, ethWalletDerivation: 'legacy', signerSeedExposed: true },
+        account: { id: 'account-id', signer: { privateKey: 'account-key' }, ethWalletDerivation: 'legacy', signerSeedExposed: true },
         helia,
         nameResolvers: undefined,
       }),

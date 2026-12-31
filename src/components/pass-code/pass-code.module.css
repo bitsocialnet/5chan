@@ -1,0 +1,29 @@
+.passCode {
+  margin: 1em 0;
+}
+
+.passCode table {
+  margin: 0 auto 4px;
+  border-collapse: collapse;
+}
+
+.passCode th {
+  padding: 2px 4px 2px 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.passCode td {
+  padding: 2px 4px;
+  text-align: left;
+}
+
+.passCode code {
+  font-family: monospace;
+  font-size: 13px;
+  user-select: all;
+}
+
+.passCode p {
+  margin: 0.5em 0 0;
+}

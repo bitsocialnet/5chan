@@ -21,6 +21,7 @@ import { getOrCreateBrowserPubsubVoter, getVotingChainClient, isTestnetVotingCha
 import useDirectoryVotesStore, { getDirectoryVoteKey, type DirectoryVoteCommunity, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
 import usePendingDirectoryVotesStore, { type PendingDirectoryVote } from '../stores/use-pending-directory-votes-store';
 import { getBrowserHeliaNode, getBrowserNameResolvers } from './use-pubsub-voter';
+import { useStoredPassCode } from './use-stored-pass';
 import type { VoteTallyState } from './use-vote-tally';
 
 export type DirectoryVoteOutcome =
@@ -100,7 +101,7 @@ export const nextDirectoryVoteRecord = (
 
 export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState => {
   const account = useAccount();
-  const voteSigner = getAccountVoteSigner(account);
+  const voteSigner = getAccountVoteSigner(account, useStoredPassCode(account?.id));
   const helia = getBrowserHeliaNode(account);
   const nameResolvers = getBrowserNameResolvers(account);
   const pkc = getAccountPkc(account);
@@ -294,7 +295,7 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
   }
 };
 
-/** Refreshes the votes of the account's built-in wallet, which is derived from its private key here, not in the caller. */
+/** Refreshes the votes of the account's voting wallet, which is derived here, not in the caller. */
 export const refreshAccountDirectoryVotes = async ({ account, ...options }: Omit<RefreshOptions, 'voteSigner'> & { account: Account }): Promise<void> => {
   const voteSigner = getAccountVoteSigner(account);
   if (voteSigner) await refreshDueDirectoryVotes({ voteSigner, ...options });

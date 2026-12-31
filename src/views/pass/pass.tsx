@@ -4,6 +4,9 @@ import { HashLink } from 'react-router-hash-link';
 import { Link } from 'react-router-dom';
 import HomeFooter from '../../components/home-footer';
 import HomeLogo from '../../components/home-logo';
+import { PASS_DEPLOYMENT } from '../../lib/pass-contract';
+import { PASS_PAYOUT_ADDRESS } from '../../lib/pass-deployment-id';
+import PassPurchase from './pass-purchase';
 import styles from './pass.module.css';
 
 const overviewQuestionLinks = [
@@ -49,7 +52,7 @@ const Pass = () => {
           </div>
           <div className={styles.boxContent}>
             <Trans
-              i18nKey='pass_intro_body'
+              i18nKey='pass_intro_body_launched'
               components={{
                 strong: <strong />,
                 vip: <Link to='/vip' />,
@@ -60,6 +63,7 @@ const Pass = () => {
             </div>
           </div>
         </div>
+        {PASS_DEPLOYMENT && <PassPurchase deployment={PASS_DEPLOYMENT} />}
         <div className={styles.columns}>
           <div className={`${styles.box} ${styles.leftBox}`}>
             <div className={styles.boxBar}>
@@ -105,18 +109,18 @@ const Pass = () => {
                 </dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_what_is'
+                    i18nKey='pass_answer_what_is_launched'
                     components={{
                       vip: <Link to='/vip' />,
                     }}
                   />
                 </dd>
                 <dt id='available'>{t('pass_question_available')}</dt>
-                <dd>{t('pass_answer_available')}</dd>
+                <dd>{t('pass_answer_available_launched')}</dd>
                 <dt id='whatdoes'>{t('pass_question_what_does')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_what_does'
+                    i18nKey='pass_answer_what_does_launched'
                     components={{
                       vip: <Link to='/vip' />,
                     }}
@@ -127,7 +131,7 @@ const Pass = () => {
                 <dt id='whatnot'>{t('pass_question_what_not')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_what_not'
+                    i18nKey='pass_answer_what_not_launched'
                     components={{
                       rules: <Link to='/rules' />,
                     }}
@@ -136,29 +140,46 @@ const Pass = () => {
                 <dt id='vip'>{t('pass_question_vip')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_vip'
+                    i18nKey='pass_answer_vip_launched'
                     components={{
                       vip: <Link to='/vip' />,
                     }}
                   />
                 </dd>
                 <dt id='challenge'>{t('pass_question_challenge')}</dt>
-                <dd>{t('pass_answer_challenge')}</dd>
+                <dd>{t('pass_answer_challenge_launched')}</dd>
                 <dt id='payment'>{t('pass_question_payment')}</dt>
-                <dd>{t('pass_answer_payment')}</dd>
+                <dd>{t('pass_answer_payment_launched')}</dd>
                 <dt id='pricing'>{t('pass_question_pricing')}</dt>
-                <dd>{t('pass_answer_pricing')}</dd>
+                <dd>{t('pass_answer_pricing_launched')}</dd>
                 <dt id='nft'>{t('pass_question_nft')}</dt>
                 <dd>
                   <Trans
-                    i18nKey='pass_answer_nft'
+                    i18nKey='pass_answer_nft_launched'
                     components={{
                       mintPass: <a href='https://github.com/bitsocialnet/mintpass' target='_blank' rel='noopener noreferrer' aria-label='Mintpass' />,
                     }}
                   />
                 </dd>
                 <dt id='proceeds'>{t('pass_question_proceeds')}</dt>
-                <dd>{t('pass_answer_proceeds')}</dd>
+                <dd>
+                  {t('pass_answer_proceeds')}{' '}
+                  <Trans
+                    i18nKey='pass_answer_proceeds_safe'
+                    values={{ address: PASS_PAYOUT_ADDRESS }}
+                    components={{
+                      safe: (
+                        <a
+                          href={`https://etherscan.io/address/${PASS_PAYOUT_ADDRESS}`}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          aria-label={PASS_PAYOUT_ADDRESS}
+                          className={styles.address}
+                        />
+                      ),
+                    }}
+                  />
+                </dd>
                 <dt id='faq'>{t('pass_question_need')}</dt>
                 <dd id='needpass'>
                   <Trans
@@ -169,9 +190,9 @@ const Pass = () => {
                   />
                 </dd>
                 <dt id='fiat'>{t('pass_question_fiat')}</dt>
-                <dd>{t('pass_answer_fiat')}</dd>
+                <dd>{t('pass_answer_fiat_launched')}</dd>
                 <dt id='vpn'>{t('pass_question_vpn')}</dt>
-                <dd>{t('pass_answer_vpn')}</dd>
+                <dd>{t('pass_answer_vpn_launched')}</dd>
                 <dt id='bypass'>{t('pass_question_bypass')}</dt>
                 <dd>{t('pass_answer_bypass')}</dd>
                 <dt id='privileges'>{t('pass_question_privileges')}</dt>

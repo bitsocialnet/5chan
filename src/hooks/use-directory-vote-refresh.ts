@@ -19,6 +19,7 @@ export const useDirectoryVoteRefresh = (): boolean => {
   const account = useAccount();
   const [downloadFailed, setDownloadFailed] = useState(false);
   const privateKey: string | undefined = account?.signer?.privateKey;
+  const accountId: string | undefined = account?.id;
   const { ethWalletDerivation, signerSeedExposed } = account ?? {};
   const helia = getBrowserHeliaNode(account);
   const nameResolvers = getBrowserNameResolvers(account);
@@ -32,7 +33,7 @@ export const useDirectoryVoteRefresh = (): boolean => {
       running = true;
       loadDirectoryVote()
         .then(({ refreshAccountDirectoryVotes }) =>
-          refreshAccountDirectoryVotes({ account: { signer: { privateKey }, ethWalletDerivation, signerSeedExposed }, helia, nameResolvers }),
+          refreshAccountDirectoryVotes({ account: { id: accountId, signer: { privateKey }, ethWalletDerivation, signerSeedExposed }, helia, nameResolvers }),
         )
         .catch((error) => {
           console.warn('Failed to refresh directory votes', error);
@@ -55,7 +56,7 @@ export const useDirectoryVoteRefresh = (): boolean => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.clearInterval(intervalId);
     };
-  }, [privateKey, ethWalletDerivation, signerSeedExposed, helia, nameResolvers]);
+  }, [accountId, privateKey, ethWalletDerivation, signerSeedExposed, helia, nameResolvers]);
 
   return downloadFailed;
 };
