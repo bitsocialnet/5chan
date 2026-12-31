@@ -688,5 +688,7 @@
   "bug_invalid": "Sjekk om meldingen inneholder private nøkler, passord eller tegn som ikke støttes.",
   "bug_privacy": "SpamBlocker lagrer rapporten og IP-adressen din og deler IP-adressen din for å avdekke misbruk. Hvis du logger inn, knyttes kontoen din til rapporten.",
   "bug_declined": "Fellesskapet avviste denne rapporten. Sjekk meldingen og prøv igjen.",
-  "pass_answer_proceeds_safe": "Hver betaling går rett fra kontrakten til <safe>{{address}}</safe>, en multisig-lommebok på Ethereum som kontrolleres av Bitsocials kjerneutviklere, ikke av Bitsocial Forge. Alle Bitsocial-pass betaler til den samme lommeboken."
+  "pass_answer_proceeds_safe": "Hver betaling går rett fra kontrakten til <safe>{{address}}</safe>, en multisig-lommebok på Ethereum som kontrolleres av Bitsocials kjerneutviklere, ikke av Bitsocial Forge. Alle Bitsocial-pass betaler til den samme lommeboken.",
+  "forge_address_limit": "Noen på denne tilkoblingen har allerede startet en gratis tavle de siste 30 dagene. Du kan starte en etter {{date}}, eller nå med en Forge-hostingpålogging.",
+  "link_forge_login": "Knytt til en Forge-hostingpålogging"
 }

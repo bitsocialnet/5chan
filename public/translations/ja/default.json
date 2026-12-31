@@ -688,5 +688,7 @@
   "bug_invalid": "メッセージに秘密鍵、パスワード、またはサポートされていない文字が含まれていないか確認してください。",
   "bug_privacy": "SpamBlockerは報告内容とIPアドレスを保存し、不正利用の確認のためにIPアドレスを共有します。ログインすると、アカウントが報告に紐付けられます。",
   "bug_declined": "コミュニティがこの報告を却下しました。メッセージを確認して、もう一度お試しください。",
-  "pass_answer_proceeds_safe": "支払いはすべて、コントラクトから <safe>{{address}}</safe> に直接送られます。これは Ethereum 上のマルチシグウォレットで、Bitsocial Forge ではなく Bitsocial のコア開発者が管理しています。Bitsocial のすべてのパスの代金が同じウォレットに入ります。"
+  "pass_answer_proceeds_safe": "支払いはすべて、コントラクトから <safe>{{address}}</safe> に直接送られます。これは Ethereum 上のマルチシグウォレットで、Bitsocial Forge ではなく Bitsocial のコア開発者が管理しています。Bitsocial のすべてのパスの代金が同じウォレットに入ります。",
+  "forge_address_limit": "この接続からは、過去30日以内にすでに無料ボードが開設されています。{{date}} より後に開設できます。Forge のホスティング用ログインがあれば今すぐ開設できます。",
+  "link_forge_login": "Forge のホスティング用ログインを連携"
 }

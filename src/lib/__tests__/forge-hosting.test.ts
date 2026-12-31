@@ -5,6 +5,7 @@ import {
   forgeCredentialMessage,
   forgeLinkMessage,
   ForgeBoardLimitError,
+  ForgeRefusalError,
   getForgeRpcUrl,
   getForgeHttpOrigin,
   hostBoardOnForge,
@@ -114,6 +115,22 @@ describe('forge hosting', () => {
       ),
     );
     await expect(requestForgeCredential('ws://127.0.0.1:9876', pkcAccountKey().privateKey)).rejects.toThrow('Anti-spam check failed');
+  });
+
+  it('keeps the code and the day there is room again when Forge refuses a new key by its address', async () => {
+    const refusal = {
+      error: 'This connection already started a free board in the last 30 days. Sign in with a Forge account to host another.',
+      code: 'address_limit',
+      pass: 'off',
+      retryAt: 1800000000,
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => (url.endsWith('/auth/key-challenge') ? jsonResponse(200, { challenge: 'kc.test.mac' }) : jsonResponse(429, refusal))),
+    );
+    const error = await requestForgeCredential('ws://127.0.0.1:9876', pkcAccountKey().privateKey).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ForgeRefusalError);
+    expect(error).toMatchObject({ message: refusal.error, code: 'address_limit', retryAt: 1800000000 });
   });
 
   it('builds a dashboard link whose fragment carries a link proof signed for this Forge', async () => {
