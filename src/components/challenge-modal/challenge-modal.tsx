@@ -143,7 +143,8 @@ type IframeOpenMode = 'trusted' | 'manual';
 type IframeFrameState = { url: string; origin: string };
 
 const getIframeSandbox = (iframeOrigin: string) => {
-  const permissions = ['allow-scripts', 'allow-forms', 'allow-popups', 'allow-top-navigation-by-user-activation'];
+  // A page the challenge links to, such as 5chan Pass, opens in a normal tab, where dialogs and downloads work.
+  const permissions = ['allow-scripts', 'allow-forms', 'allow-popups', 'allow-popups-to-escape-sandbox', 'allow-top-navigation-by-user-activation'];
   if (iframeOrigin !== window.location.origin) {
     permissions.splice(3, 0, 'allow-same-origin');
   }
