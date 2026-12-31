@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Válasszon könyvtárat",
   "create_board_spam_protection_field": "Spamvédelem",
   "create_board_spam_protection_on": "Bekapcsolva. Az új felhasználók spamellenőrzésen esnek át, a bejegyzéseik pedig jóváhagyásra várnak a moderációs sorban.",
-  "create_board_submit_to_directory": "Ahhoz, hogy a tábla versenyezhessen a /{{boardIdentifier}}/ címért, <1>küldd be a /{{boardIdentifier}}/ könyvtárba</1>. A beküldés szavazatnak számít, és 5chan Pass kell hozzá.",
+  "create_board_submit_to_directory": "A táblád még nem nyílik meg a /{{boardIdentifier}}/ címen: ez a cím a legtöbb szavazatot kapott tábláé. Ha versenyezni szeretnél érte, <1>küldd be a táblát a /{{boardIdentifier}}/ könyvtárba</1>. A beküldés szavazat, a szavazáshoz pedig <passLink>5chan Pass</passLink> kell.",
   "create_board_directory_tip": "A tábla átveszi a könyvtár szabályait és beállításait, így versenyezhet a könyvtárért.",
   "create_board_directory_rules_tip": "A /{{boardIdentifier}}/ szabályai állnak elöl, szó szerint. Saját szabályait ezek után adja hozzá.",
   "create_board_requirements_field": "Feltételek",
   "create_board_directory_unmet": "Ezek nélkül a tábla nem versenyezhet a /{{boardIdentifier}}/ címért: {{requirements}}",
   "create_board_change_later": "Ezeket a beállításokat később módosíthatja a Tábla beállításai menüben.",
-  "create_board_backup_notice": "Ha magad szeretnéd üzemeltetni a táblát, ments el egy <backup>5chan biztonsági mentést</backup>, exportáld a táblát a Forge-ból, majd <guide>irányítsd a kulcsát a saját csomópontodra</guide>. Az exportból kimaradhatnak bejegyzések.",
+  "create_board_backup_notice": "A tábla tulajdonjogát biztosító kulcs csak ezen az eszközön van elmentve. Ments el egy <backup>5chan biztonsági mentést</backup>, különben elveszíted az irányítást a tábla felett, ha az alkalmazás adatai törlődnek. Ha később magad szeretnéd üzemeltetni, exportáld a táblát a Forge-ban, és <guide>irányítsd a kulcsát a saját csomópontodra</guide>. Az exportból kimaradhatnak bejegyzések.",
   "create_board_custom_tip": "A linkkel bárki elérheti. A főoldalon nem jelenik meg.",
   "forge_board_hosting": "A Forge RPC automatikusan és ingyen futtatja a 5chan Board Managert. A további táblákhoz és az MI-alapú moderáláshoz fizetős csomag kell.",
   "forge_board_limit": "Elérted a táblák számának felső határát.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Minden fizetés közvetlenül a szerződésből a(z) <safe>{{address}}</safe> címre kerül. Ez egy multisig tárca az Ethereumon, amelyet a Bitsocial fő fejlesztői kezelnek, nem a Bitsocial Forge. Minden Bitsocial-pass bevétele ugyanabba a tárcába folyik be.",
   "forge_address_limit": "Erről a kapcsolatról az elmúlt 30 napban már indított valaki ingyenes táblát. {{date}} után indíthatsz egyet, vagy most azonnal egy Forge tárhelyfiókkal.",
   "link_forge_login": "Forge tárhelyfiók összekapcsolása",
-  "your_boards": "Saját tábláid"
+  "your_boards": "Saját tábláid",
+  "create_board_find_it": "Bármikor megnyithatod a táblák tetején lévő táblalistából vagy a főoldalon a „Saját tábláid” alatt.",
+  "board_owner_directory_notice": "Ezt csak te látod. A /{{boardIdentifier}}/ a legtöbb szavazatot kapott táblát nyitja meg, és ez még nem a tiéd. <1>Küldd be vagy szavazz rá a /{{boardIdentifier}}/ könyvtárban</1>. A szavazáshoz <passLink>5chan Pass</passLink> kell.",
+  "forge_connection_restricted": "Ingyenes tábla nem indítható VPN-en, proxyn, Tor-hálózaton, iCloud Private Relay-en vagy adatközponti kapcsolaton keresztül. Kapcsold ki, és próbáld újra, vagy kapcsolj össze egy már meglévő Forge tárhelyfiókot.",
+  "create_board_share_link": "Mások nem találják meg a főoldalon: ott csak azok a táblák szerepelnek, amelyek egy könyvtárért versenyeznek. Oszd meg a linkjét, hogy másokat is idevonzz."
 }

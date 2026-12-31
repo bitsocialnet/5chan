@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Choisissez un répertoire",
   "create_board_spam_protection_field": "Protection anti-spam",
   "create_board_spam_protection_on": "Activée. Les nouveaux utilisateurs passent une vérification anti-spam, et leurs messages attendent l'approbation dans la file de modération.",
-  "create_board_submit_to_directory": "Pour concourir pour /{{boardIdentifier}}/, <1>proposez-le dans le répertoire /{{boardIdentifier}}/</1>. La proposition compte comme un vote et nécessite un 5chan Pass.",
+  "create_board_submit_to_directory": "Votre tableau ne s’ouvre pas encore à l’adresse /{{boardIdentifier}}/ : elle mène au tableau qui a le plus de votes. Pour concourir, <1>proposez-le dans le répertoire /{{boardIdentifier}}/</1>. La proposition compte comme un vote, et il faut un <passLink>5chan Pass</passLink> pour voter.",
   "create_board_directory_tip": "Le tableau copie les règles et les paramètres du répertoire, afin de pouvoir concourir pour le répertoire.",
   "create_board_directory_rules_tip": "Les règles de /{{boardIdentifier}}/ viennent en premier, mot pour mot. Ajoutez les vôtres à la suite.",
   "create_board_requirements_field": "Conditions",
   "create_board_directory_unmet": "Sans elles, le tableau ne peut pas concourir pour /{{boardIdentifier}}/ : {{requirements}}",
   "create_board_change_later": "Vous pourrez modifier ces paramètres plus tard dans Paramètres du tableau.",
-  "create_board_backup_notice": "Pour héberger ce tableau vous-même, conservez une <backup>sauvegarde de 5chan</backup>, exportez le tableau depuis Forge et <guide>faites pointer sa clé vers votre nœud</guide>. Des publications peuvent manquer dans l’export.",
+  "create_board_backup_notice": "La clé propriétaire de ce tableau est enregistrée uniquement sur cet appareil. Conservez une <backup>sauvegarde de 5chan</backup>, sinon vous perdrez le contrôle du tableau si les données de cette application sont effacées. Pour l’héberger vous-même plus tard, exportez le tableau depuis Forge et <guide>faites pointer sa clé vers votre nœud</guide>. Des publications peuvent manquer dans l’export.",
   "create_board_custom_tip": "Le tableau est accessible à tous par lien. Il ne figurera pas sur la page d’accueil.",
   "forge_board_hosting": "Forge RPC exécute automatiquement 5chan Board Manager gratuitement. Les tableaux supplémentaires et la modération par IA nécessitent un abonnement payant.",
   "forge_board_limit": "Limite de tableaux atteinte.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Chaque paiement va directement du contrat à <safe>{{address}}</safe>, un portefeuille multisig sur Ethereum contrôlé par les développeurs principaux de Bitsocial, et non par Bitsocial Forge. Tous les pass Bitsocial versent sur ce même portefeuille.",
   "forge_address_limit": "Quelqu’un sur cette connexion a déjà lancé un tableau gratuit au cours des 30 derniers jours. Vous pourrez en lancer un après le {{date}}, ou dès maintenant avec un identifiant d’hébergement Forge.",
   "link_forge_login": "Associer un identifiant d’hébergement Forge",
-  "your_boards": "Vos tableaux"
+  "your_boards": "Vos tableaux",
+  "create_board_find_it": "Vous pouvez l’ouvrir à tout moment depuis la liste des tableaux en haut de chaque tableau, ou sous « Vos tableaux » sur la page d’accueil.",
+  "board_owner_directory_notice": "Vous seul voyez ce message. /{{boardIdentifier}}/ ouvre le tableau qui a le plus de votes, et ce n’est pas encore le vôtre. <1>Proposez-le ou votez pour lui dans le répertoire /{{boardIdentifier}}/</1>. Il faut un <passLink>5chan Pass</passLink> pour voter.",
+  "forge_connection_restricted": "Les tableaux gratuits ne peuvent pas être lancés via un VPN, un proxy, Tor, iCloud Private Relay ou une connexion de centre de données. Désactivez-le et réessayez, ou associez un identifiant d’hébergement Forge que vous avez déjà.",
+  "create_board_share_link": "Les autres ne le trouveront pas sur la page d’accueil : seuls les tableaux qui concourent pour un répertoire y figurent. Partagez son lien pour faire venir du monde."
 }

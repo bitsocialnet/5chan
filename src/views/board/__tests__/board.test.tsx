@@ -355,6 +355,10 @@ vi.mock('../../../components/board-buttons/board-buttons', () => ({
   CatalogButton: ({ address }: { address?: string }) => createElement('div', { 'data-testid': 'catalog-button' }, address || 'catalog'),
 }));
 
+vi.mock('../../../components/owner-directory-notice', () => ({
+  default: ({ communityAddress }: { communityAddress?: string }) => createElement('output', { 'data-testid': 'owner-directory-notice' }, communityAddress),
+}));
+
 vi.mock('../../../components/footer/footer', () => ({
   PageFooterDesktop: ({ firstRow }: { firstRow: React.ReactNode }) => createElement('div', { 'data-testid': 'footer-desktop' }, firstRow),
   PageFooterMobile: ({ children }: { children: React.ReactNode }) => createElement('div', { 'data-testid': 'footer-mobile' }, children),
@@ -632,6 +636,7 @@ describe('Board', () => {
 
     expect(testState.feedOptionsCalls).toEqual(expect.arrayContaining([expect.objectContaining({ communitiesLength: 2, sortType: 'active' })]));
     expect(container.textContent).toContain('boards_without_bump_order');
+    expect(container.querySelector('[data-testid="owner-directory-notice"]')).toBeNull();
   });
 
   it('warns when a loaded board address is not verified', async () => {
@@ -661,6 +666,8 @@ describe('Board', () => {
     });
 
     expect(container.textContent).toContain('board_address_unverified_warning');
+    // The owner's notice belongs to one board's page; the multiboard test below checks it stays off a feed of several.
+    expect(container.querySelector('[data-testid="owner-directory-notice"]')?.textContent).toBe('business-and-finance.bso');
   });
 
   it('does not warn when a loaded board address is verified', async () => {

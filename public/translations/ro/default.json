@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Alegeți un director",
   "create_board_spam_protection_field": "Protecție antispam",
   "create_board_spam_protection_on": "Activată. Utilizatorii noi trec printr-o verificare antispam, iar postările lor așteaptă aprobarea în coada de moderare.",
-  "create_board_submit_to_directory": "Pentru a concura pentru /{{boardIdentifier}}/, <1>trimite-l în directorul /{{boardIdentifier}}/</1>. Trimiterea contează ca vot și necesită un 5chan Pass.",
+  "create_board_submit_to_directory": "Tabloul tău nu se deschide încă la /{{boardIdentifier}}/: adresa aceea îi revine tabloului cu cele mai multe voturi. Pentru a concura, <1>trimite-l în directorul /{{boardIdentifier}}/</1>. Trimiterea contează ca vot, iar pentru a vota ai nevoie de un <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "Tabloul copiază regulile și setările directorului, astfel încât să poată concura pentru director.",
   "create_board_directory_rules_tip": "Regulile /{{boardIdentifier}}/ apar primele, cuvânt cu cuvânt. Adăugați-le pe ale dumneavoastră după ele.",
   "create_board_requirements_field": "Cerințe",
   "create_board_directory_unmet": "Fără acestea, tabloul nu poate concura pentru /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "Puteți modifica aceste setări mai târziu în Setări tablou.",
-  "create_board_backup_notice": "Pentru a găzdui singur tabloul, salvează o <backup>copie de rezervă 5chan</backup>, exportă tabloul din Forge și <guide>direcționează cheia sa către propriul nod</guide>. Unele postări pot lipsi din export.",
+  "create_board_backup_notice": "Cheia care deține acest tablou este salvată doar pe acest dispozitiv. Salvează o <backup>copie de rezervă 5chan</backup>, altfel pierzi controlul asupra tabloului dacă datele acestei aplicații sunt șterse. Pentru a-l găzdui singur mai târziu, exportă tabloul din Forge și <guide>direcționează cheia sa către propriul nod</guide>. Unele postări pot lipsi din export.",
   "create_board_custom_tip": "Tabloul este public și accesibil prin link. Nu va apărea pe pagina principală.",
   "forge_board_hosting": "Forge RPC rulează automat și gratuit 5chan Board Manager. Tablourile suplimentare și moderarea cu IA necesită un abonament plătit.",
   "forge_board_limit": "Ai atins limita de tablouri.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Fiecare plată merge direct din contract la <safe>{{address}}</safe>, un portofel multisig pe Ethereum controlat de dezvoltatorii principali ai Bitsocial, nu de Bitsocial Forge. Toate pass-urile Bitsocial plătesc în același portofel.",
   "forge_address_limit": "Cineva de pe această conexiune a pornit deja un tablou gratuit în ultimele 30 de zile. Poți porni unul după {{date}}, sau acum cu un cont de găzduire Forge.",
   "link_forge_login": "Conectează un cont de găzduire Forge",
-  "your_boards": "Tablourile tale"
+  "your_boards": "Tablourile tale",
+  "create_board_find_it": "Îl poți deschide oricând din lista de tablouri din partea de sus a fiecărui tablou sau din secțiunea „Tablourile tale” de pe pagina principală.",
+  "board_owner_directory_notice": "Doar tu vezi acest mesaj. /{{boardIdentifier}}/ deschide tabloul cu cele mai multe voturi, iar al tău nu este încă acela. <1>Trimite-l sau votează-l în directorul /{{boardIdentifier}}/</1>. Pentru a vota ai nevoie de un <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "Tablourile gratuite nu pot fi pornite prin VPN, proxy, Tor, iCloud Private Relay sau o conexiune dintr-un centru de date. Dezactivează conexiunea respectivă și încearcă din nou sau conectează un cont de găzduire Forge pe care îl ai deja.",
+  "create_board_share_link": "Ceilalți nu îl vor găsi pe pagina principală: acolo apar doar tablourile care concurează pentru un director. Distribuie linkul lui ca să atragi oameni."
 }

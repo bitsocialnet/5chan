@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Velg en katalog",
   "create_board_spam_protection_field": "Spambeskyttelse",
   "create_board_spam_protection_on": "På. Nye brukere får en spamkontroll, og innleggene deres venter i modereringskøen på godkjenning.",
-  "create_board_submit_to_directory": "For å konkurrere om /{{boardIdentifier}}/ må du <1>sende det inn til /{{boardIdentifier}}/-katalogen</1>. Innsendingen teller som en stemme og krever et 5chan Pass.",
+  "create_board_submit_to_directory": "Tavlen din åpnes ikke på /{{boardIdentifier}}/ ennå: Den adressen går til tavlen med flest stemmer. For å konkurrere må du <1>sende den inn til /{{boardIdentifier}}/-katalogen</1>. Innsendingen er en stemme, og for å stemme trenger du et <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "Tavlen kopierer katalogens regler og innstillinger, slik at den kan konkurrere om katalogen.",
   "create_board_directory_rules_tip": "Reglene for /{{boardIdentifier}}/ står først, ord for ord. Legg til dine egne etter dem.",
   "create_board_requirements_field": "Krav",
   "create_board_directory_unmet": "Uten disse kan ikke tavlen konkurrere om /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "Du kan endre disse innstillingene senere i Tavleinnstillinger.",
-  "create_board_backup_notice": "Hvis du vil drifte tavlen selv, må du lagre en <backup>sikkerhetskopi av 5chan</backup>, eksportere tavlen fra Forge og <guide>la nøkkelen peke til din egen node</guide>. Enkelte innlegg kan mangle i eksporten.",
+  "create_board_backup_notice": "Nøkkelen som eier denne tavlen, er bare lagret på denne enheten. Lagre en <backup>sikkerhetskopi av 5chan</backup>, ellers mister du kontrollen over tavlen hvis dataene til denne appen slettes. Hvis du vil drifte tavlen selv senere, eksporterer du den på Forge og <guide>lar nøkkelen peke til din egen node</guide>. Enkelte innlegg kan mangle i eksporten.",
   "create_board_custom_tip": "Tavlen er offentlig tilgjengelig via en lenke. Den vises ikke på forsiden.",
   "forge_board_hosting": "Forge RPC kjører 5chan Board Manager automatisk og gratis. Flere tavler og KI-moderering krever et betalt abonnement.",
   "forge_board_limit": "Du har nådd grensen for antall tavler.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Hver betaling går rett fra kontrakten til <safe>{{address}}</safe>, en multisig-lommebok på Ethereum som kontrolleres av Bitsocials kjerneutviklere, ikke av Bitsocial Forge. Alle Bitsocial-pass betaler til den samme lommeboken.",
   "forge_address_limit": "Noen på denne tilkoblingen har allerede startet en gratis tavle de siste 30 dagene. Du kan starte en etter {{date}}, eller nå med en Forge-hostingpålogging.",
   "link_forge_login": "Knytt til en Forge-hostingpålogging",
-  "your_boards": "Dine tavler"
+  "your_boards": "Dine tavler",
+  "create_board_find_it": "Du kan åpne den når som helst fra tavlelisten øverst på hver tavle, eller under «Dine tavler» på forsiden.",
+  "board_owner_directory_notice": "Bare du ser dette. /{{boardIdentifier}}/ åpner tavlen med flest stemmer, og det er ikke din ennå. <1>Send den inn eller stem på den i /{{boardIdentifier}}/-katalogen</1>. For å stemme trenger du et <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "Gratis tavler kan ikke startes via VPN, proxy, Tor, iCloud Private Relay eller en datasentertilkobling. Slå det av og prøv igjen, eller knytt til en Forge-hostingpålogging du allerede har.",
+  "create_board_share_link": "Andre finner den ikke på forsiden: Bare tavler som konkurrerer om en katalog, vises der. Del lenken til den for å få folk inn."
 }

@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "디렉터리 선택",
   "create_board_spam_protection_field": "스팸 방지",
   "create_board_spam_protection_on": "켜짐. 새 작성자는 스팸 검사를 거치며, 게시물은 승인될 때까지 관리자 대기열에서 대기합니다.",
-  "create_board_submit_to_directory": "/{{boardIdentifier}}/ 자리를 놓고 경쟁하려면 <1>/{{boardIdentifier}}/ 디렉터리에 제출하세요</1>. 제출은 투표로 간주되며 5chan Pass가 필요합니다.",
+  "create_board_submit_to_directory": "내 보드는 아직 /{{boardIdentifier}}/에서 열리지 않습니다. 이 주소에서는 가장 많은 표를 받은 보드가 열립니다. 경쟁에 참여하려면 <1>/{{boardIdentifier}}/ 디렉터리에 제출하세요</1>. 제출은 곧 투표이며, 투표하려면 <passLink>5chan Pass</passLink>가 필요합니다.",
   "create_board_directory_tip": "보드가 디렉터리의 규칙과 설정을 복사하므로 디렉터리를 놓고 경쟁할 수 있습니다.",
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/ 규칙이 글자 그대로 맨 앞에 옵니다. 자신만의 규칙은 그 뒤에 추가하세요.",
   "create_board_requirements_field": "요건",
   "create_board_directory_unmet": "이 요건이 없으면 보드가 /{{boardIdentifier}}/ 자리를 놓고 경쟁할 수 없습니다: {{requirements}}",
   "create_board_change_later": "이 설정은 나중에 보드 설정에서 변경할 수 있습니다.",
-  "create_board_backup_notice": "직접 호스팅하려면 <backup>5chan 백업</backup>을 저장하고 Forge에서 이 보드를 내보낸 다음 <guide>보드 키가 내 노드를 가리키도록 설정하세요</guide>. 내보낸 파일에 일부 게시물이 누락될 수 있습니다.",
+  "create_board_backup_notice": "이 보드를 소유하는 키는 이 기기에만 저장되어 있습니다. <backup>5chan 백업</backup>을 저장하세요. 그러지 않으면 이 앱의 데이터가 삭제될 때 보드를 관리할 수 없게 됩니다. 나중에 직접 호스팅하려면 Forge에서 보드를 내보내고 <guide>보드 키가 내 노드를 가리키도록 설정하세요</guide>. 내보낸 파일에 일부 게시물이 누락될 수 있습니다.",
   "create_board_custom_tip": "링크로 누구나 볼 수 있습니다. 홈페이지에는 표시되지 않습니다.",
   "forge_board_hosting": "Forge RPC는 5chan Board Manager를 자동으로 무료 실행합니다. 보드 추가와 AI 중재에는 유료 요금제가 필요합니다.",
   "forge_board_limit": "보드 개수 한도에 도달했습니다.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "모든 결제 금액은 컨트랙트에서 <safe>{{address}}</safe>(으)로 바로 전송됩니다. 이 주소는 Ethereum의 멀티시그 지갑이며, Bitsocial Forge가 아니라 Bitsocial의 핵심 개발자들이 관리합니다. 모든 Bitsocial 패스의 결제 금액이 같은 지갑으로 들어갑니다.",
   "forge_address_limit": "이 연결에서 지난 30일 안에 이미 무료 보드가 개설되었습니다. {{date}} 이후에 개설할 수 있으며, Forge 호스팅 로그인이 있으면 지금 바로 개설할 수 있습니다.",
   "link_forge_login": "Forge 호스팅 로그인 연결",
-  "your_boards": "내 보드"
+  "your_boards": "내 보드",
+  "create_board_find_it": "모든 보드 상단의 보드 목록이나 홈페이지의 ‘내 보드’에서 언제든지 열 수 있습니다.",
+  "board_owner_directory_notice": "이 안내는 나에게만 보입니다. /{{boardIdentifier}}/에서는 가장 많은 표를 받은 보드가 열리며, 아직 내 보드가 아닙니다. <1>/{{boardIdentifier}}/ 디렉터리에서 내 보드를 제출하거나 내 보드에 투표하세요</1>. 투표하려면 <passLink>5chan Pass</passLink>가 필요합니다.",
+  "forge_connection_restricted": "VPN, 프록시, Tor, iCloud Private Relay 또는 데이터 센터 연결에서는 무료 보드를 개설할 수 없습니다. 이를 끄고 다시 시도하거나 이미 가지고 있는 Forge 호스팅 로그인을 연결하세요.",
+  "create_board_share_link": "다른 사람들은 홈페이지에서 이 보드를 찾을 수 없습니다. 홈페이지에는 디렉터리 경쟁에 참여하는 보드만 표시됩니다. 사람들을 모으려면 보드 링크를 공유하세요."
 }

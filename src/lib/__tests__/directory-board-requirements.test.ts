@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getCandidateDirectoryCodes,
   getDirectoryBoardEligibility,
   getDirectoryBoardRequirements,
   getDirectoryBoardRequirementSetting,
@@ -122,5 +123,25 @@ describe('getDirectoryBoardRequirementSetting', () => {
     expect(getDirectoryBoardRequirementSetting({ type: 'pendingApproval' })).toBe('challenges[].pendingApproval: true');
     expect(getDirectoryBoardRequirementSetting({ type: 'rules', rules: ['a'] })).toBe('rules[0]');
     expect(getDirectoryBoardRequirementSetting({ type: 'rules', rules: ['a', 'b', 'c'] })).toBe('rules[0..2]');
+  });
+});
+
+describe('getCandidateDirectoryCodes', () => {
+  const directories = {
+    biz: { features: { pseudonymityMode: 'per-post' as const }, rules: ['Stay on topic.'] },
+    g: { features: { pseudonymityMode: 'per-post' as const }, rules: ['Technology only.'] },
+    // No published rules, so no board can show it was set up for this directory.
+    pol: { features: { pseudonymityMode: 'per-post' as const } },
+  };
+  const record = { features: { pseudonymityMode: 'per-post' }, rules: ['Stay on topic.', 'Be nice.'], challenges: modQueue };
+
+  it('names the directories whose rules and settings the board publishes', () => {
+    expect(getCandidateDirectoryCodes(record, directories)).toEqual(['biz']);
+  });
+
+  it('names none for a board of its own, a board missing a required setting, or a record not loaded yet', () => {
+    expect(getCandidateDirectoryCodes({ ...record, rules: ['Be nice.'] }, directories)).toEqual([]);
+    expect(getCandidateDirectoryCodes({ ...record, challenges: [] }, directories)).toEqual([]);
+    expect(getCandidateDirectoryCodes(undefined, directories)).toEqual([]);
   });
 });

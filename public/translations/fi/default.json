@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Valitse hakemisto",
   "create_board_spam_protection_field": "Roskapostisuojaus",
   "create_board_spam_protection_on": "Päällä. Uudet kirjoittajat käyvät läpi roskapostitarkistuksen, ja heidän viestinsä odottavat hyväksyntää moderaatiojonossa.",
-  "create_board_submit_to_directory": "Jotta taulu voi kilpailla paikasta /{{boardIdentifier}}/, <1>lähetä se hakemistoon /{{boardIdentifier}}/</1>. Lähettäminen lasketaan ääneksi ja vaatii 5chan Passin.",
+  "create_board_submit_to_directory": "Taulusi ei vielä avaudu osoitteessa /{{boardIdentifier}}/: osoite vie tauluun, jolla on eniten ääniä. Jos haluat kilpailla siitä, <1>lähetä taulu hakemistoon /{{boardIdentifier}}/</1>. Lähettäminen lasketaan ääneksi, ja äänestämiseen tarvitaan <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "Taulu kopioi hakemiston säännöt ja asetukset, jotta se voi kilpailla hakemistosta.",
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/:n säännöt tulevat ensin, sanasta sanaan. Lisää omasi niiden jälkeen.",
   "create_board_requirements_field": "Vaatimukset",
   "create_board_directory_unmet": "Ilman näitä taulu ei voi kilpailla paikasta /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "Voit muuttaa näitä asetuksia myöhemmin kohdassa Taulun asetukset.",
-  "create_board_backup_notice": "Jos haluat ylläpitää taulua itse, tallenna <backup>5chan-varmuuskopio</backup>, vie taulu Forgesta ja <guide>ohjaa sen avain omaan solmuusi</guide>. Viennistä voi puuttua viestejä.",
+  "create_board_backup_notice": "Avain, jolla tämä taulu omistetaan, on tallennettu vain tälle laitteelle. Tallenna <backup>5chan-varmuuskopio</backup>, tai menetät taulun hallinnan, jos tämän sovelluksen tiedot tyhjennetään. Jos haluat myöhemmin ylläpitää taulua itse, vie se Forgesta ja <guide>ohjaa sen avain omaan solmuusi</guide>. Viennistä voi puuttua viestejä.",
   "create_board_custom_tip": "Taulu on julkinen ja avautuu linkistä. Se ei näy etusivulla.",
   "forge_board_hosting": "Forge RPC suorittaa 5chan Board Manageria automaattisesti ja maksutta. Lisätaulut ja tekoälymoderointi edellyttävät maksullista tilausta.",
   "forge_board_limit": "Taulujen enimmäismäärä on saavutettu.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Jokainen maksu menee sopimuksesta suoraan osoitteeseen <safe>{{address}}</safe>. Se on Ethereumin multisig-lompakko, jota hallitsevat Bitsocialin ydinkehittäjät, ei Bitsocial Forge. Kaikkien Bitsocial-passien maksut menevät samaan lompakkoon.",
   "forge_address_limit": "Joku tästä yhteydestä on jo aloittanut ilmaisen taulun viimeisten 30 päivän aikana. Voit aloittaa taulun {{date}} jälkeen tai heti Forgen hosting-tunnuksilla.",
   "link_forge_login": "Yhdistä Forgen hosting-tunnukset",
-  "your_boards": "Omat taulut"
+  "your_boards": "Omat taulut",
+  "create_board_find_it": "Voit avata sen milloin tahansa jokaisen taulun yläreunan taululuettelosta tai etusivun kohdasta ”Omat taulut”.",
+  "board_owner_directory_notice": "Vain sinä näet tämän. /{{boardIdentifier}}/ avaa taulun, jolla on eniten ääniä, eikä se ole vielä sinun taulusi. <1>Lähetä taulusi hakemistoon /{{boardIdentifier}}/ tai äänestä sitä siellä</1>. Äänestämiseen tarvitaan <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "Ilmaisia tauluja ei voi aloittaa VPN:n, välityspalvelimen, Tor-verkon, iCloud Private Relayn tai datakeskusyhteyden kautta. Poista se käytöstä ja yritä uudelleen tai yhdistä Forgen hosting-tunnukset, jotka sinulla jo on.",
+  "create_board_share_link": "Muut eivät löydä sitä etusivulta: siellä luetellaan vain taulut, jotka kilpailevat hakemistosta. Jaa taulun linkki, jotta saat sinne väkeä."
 }

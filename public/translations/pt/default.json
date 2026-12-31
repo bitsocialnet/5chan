@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Escolha um diretório",
   "create_board_spam_protection_field": "Proteção contra spam",
   "create_board_spam_protection_on": "Ativada. Novos usuários passam por uma verificação de spam, e seus posts aguardam aprovação na fila de moderação.",
-  "create_board_submit_to_directory": "Para concorrer a /{{boardIdentifier}}/, <1>envie-o ao diretório /{{boardIdentifier}}/</1>. O envio conta como um voto e requer um 5chan Pass.",
+  "create_board_submit_to_directory": "Seu quadro ainda não abre em /{{boardIdentifier}}/: esse endereço vai para o quadro com mais votos. Para concorrer, <1>envie-o ao diretório /{{boardIdentifier}}/</1>. O envio é um voto, e para votar é preciso ter um <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "O quadro copia as regras e as configurações do diretório para poder competir pelo diretório.",
   "create_board_directory_rules_tip": "As regras de /{{boardIdentifier}}/ vêm primeiro, palavra por palavra. Adicione as suas depois delas.",
   "create_board_requirements_field": "Requisitos",
   "create_board_directory_unmet": "Sem eles, o quadro não pode competir por /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "Você pode alterar essas configurações mais tarde em Configurações do quadro.",
-  "create_board_backup_notice": "Para hospedar por conta própria, salve um <backup>backup do 5chan</backup>, exporte este quadro no Forge e <guide>aponte a chave dele para o seu nó</guide>. Algumas postagens podem ficar de fora da exportação.",
+  "create_board_backup_notice": "A chave de proprietário deste quadro está salva apenas neste dispositivo. Salve um <backup>backup do 5chan</backup>, ou você perderá o controle do quadro se os dados deste aplicativo forem apagados. Para hospedar por conta própria mais tarde, exporte o quadro no Forge e <guide>aponte a chave dele para o seu nó</guide>. Algumas postagens podem ficar de fora da exportação.",
   "create_board_custom_tip": "Qualquer pessoa pode acessar o quadro pelo link. Ele não aparecerá na página inicial.",
   "forge_board_hosting": "O Forge RPC executa o 5chan Board Manager automaticamente e de graça. Quadros adicionais e moderação por IA exigem um plano pago.",
   "forge_board_limit": "Você atingiu o limite de quadros.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Cada pagamento vai direto do contrato para <safe>{{address}}</safe>, uma carteira multisig na Ethereum controlada pelos principais desenvolvedores do Bitsocial, e não pela Bitsocial Forge. Todos os passes do Bitsocial pagam para a mesma carteira.",
   "forge_address_limit": "Alguém nesta conexão já iniciou um quadro gratuito nos últimos 30 dias. Você poderá iniciar um depois de {{date}}, ou agora com um login de hospedagem do Forge.",
   "link_forge_login": "Vincular um login de hospedagem do Forge",
-  "your_boards": "Seus quadros"
+  "your_boards": "Seus quadros",
+  "create_board_find_it": "Você pode abri-lo a qualquer momento pela lista de quadros no topo de cada quadro ou em “Seus quadros” na página inicial.",
+  "board_owner_directory_notice": "Só você vê isto. /{{boardIdentifier}}/ abre o quadro com mais votos, e o seu ainda não é ele. <1>Envie-o ou vote nele no diretório /{{boardIdentifier}}/</1>. Para votar é preciso ter um <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "Não é possível iniciar quadros gratuitos por VPN, proxy, Tor, iCloud Private Relay ou conexão de datacenter. Desative isso e tente novamente, ou vincule um login de hospedagem do Forge que você já tenha.",
+  "create_board_share_link": "Outras pessoas não o encontrarão na página inicial: só os quadros que competem por um diretório aparecem lá. Compartilhe o link dele para atrair pessoas."
 }

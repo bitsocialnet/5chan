@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "בחר דירקטורי",
   "create_board_spam_protection_field": "הגנה מפני ספאם",
   "create_board_spam_protection_on": "פועלת. מפרסמים חדשים עוברים בדיקת ספאם, והפוסטים שלהם ממתינים לאישור בתור הניהול.",
-  "create_board_submit_to_directory": "כדי להתמודד על /{{boardIdentifier}}/, <1>הגש אותו לדירקטורי של /{{boardIdentifier}}/</1>. ההגשה נחשבת להצבעה ודורשת 5chan Pass.",
+  "create_board_submit_to_directory": "הלוח שלך עדיין לא נפתח בכתובת /{{boardIdentifier}}/: הכתובת הזו מובילה ללוח עם הכי הרבה הצבעות. כדי להתמודד, <1>הגש אותו לדירקטורי של /{{boardIdentifier}}/</1>. ההגשה נחשבת להצבעה, וכדי להצביע צריך <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "הלוח מעתיק את הכללים וההגדרות של הדירקטורי, כדי שיוכל להתחרות על הדירקטורי.",
   "create_board_directory_rules_tip": "הכללים של /{{boardIdentifier}}/ מופיעים ראשונים, מילה במילה. אפשר להוסיף כללים משלך אחריהם.",
   "create_board_requirements_field": "דרישות",
   "create_board_directory_unmet": "בלעדיהן, הלוח לא יכול להתחרות על /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "אפשר לשנות את ההגדרות האלה מאוחר יותר בהגדרות לוח.",
-  "create_board_backup_notice": "לאירוח עצמאי, כדאי לשמור <backup>גיבוי של 5chan</backup>, לייצא את הלוח מ־Forge ו<guide>להפנות את המפתח שלו לצומת שלך</guide>. ייתכן שחלק מהפוסטים לא ייכללו בייצוא.",
+  "create_board_backup_notice": "המפתח שבבעלותו הלוח הזה שמור רק במכשיר הזה. כדאי לשמור <backup>גיבוי של 5chan</backup>, אחרת השליטה בלוח תאבד אם נתוני האפליקציה יימחקו. לאירוח עצמאי בהמשך, יש לייצא את הלוח מ־Forge ו<guide>להפנות את המפתח שלו לצומת שלך</guide>. ייתכן שחלק מהפוסטים לא ייכללו בייצוא.",
   "create_board_custom_tip": "הלוח ציבורי ונגיש דרך קישור. הוא לא יופיע בדף הבית.",
   "forge_board_hosting": "Forge RPC מפעיל את 5chan Board Manager באופן אוטומטי וללא תשלום. לוחות נוספים וניהול תוכן באמצעות בינה מלאכותית דורשים תוכנית בתשלום.",
   "forge_board_limit": "הגעת למגבלת הלוחות.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "כל תשלום עובר ישירות מהחוזה אל <safe>{{address}}</safe>, ארנק מרובה חתימות ב-Ethereum שבשליטת מפתחי הליבה של Bitsocial, ולא של Bitsocial Forge. התשלומים על כל כרטיסי Bitsocial מגיעים לאותו ארנק.",
   "forge_address_limit": "מישהו בחיבור הזה כבר פתח לוח חינמי ב־30 הימים האחרונים. אפשר לפתוח לוח אחרי {{date}}, או כבר עכשיו עם חשבון אירוח של Forge.",
   "link_forge_login": "קישור חשבון אירוח של Forge",
-  "your_boards": "הלוחות שלך"
+  "your_boards": "הלוחות שלך",
+  "create_board_find_it": "אפשר לפתוח אותו בכל עת מרשימת הלוחות שבראש כל לוח, או תחת \"הלוחות שלך\" בדף הבית.",
+  "board_owner_directory_notice": "רק לך זה מוצג. /{{boardIdentifier}}/ פותח את הלוח עם הכי הרבה הצבעות, וזה עדיין לא הלוח שלך. <1>הגש אותו או הצבע לו בדירקטורי של /{{boardIdentifier}}/</1>. כדי להצביע צריך <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "אי אפשר לפתוח לוחות חינמיים דרך VPN, פרוקסי, Tor, iCloud Private Relay או חיבור של מרכז נתונים. כבו אותו ונסו שוב, או קשרו חשבון אירוח של Forge שכבר יש לכם.",
+  "create_board_share_link": "אנשים אחרים לא ימצאו אותו בדף הבית: מופיעים שם רק לוחות שמתחרים על דירקטורי. שתף את הקישור אליו כדי להביא אנשים."
 }

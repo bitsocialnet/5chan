@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Kies een directory",
   "create_board_spam_protection_field": "Spambescherming",
   "create_board_spam_protection_on": "Aan. Nieuwe gebruikers krijgen een spamcontrole en hun berichten wachten in de moderatiewachtrij op goedkeuring.",
-  "create_board_submit_to_directory": "Om mee te dingen naar /{{boardIdentifier}}/, <1>dien het in bij de directory /{{boardIdentifier}}/</1>. Indienen telt als een stem en vereist een 5chan Pass.",
+  "create_board_submit_to_directory": "Je bord opent nog niet op /{{boardIdentifier}}/: dat adres gaat naar het bord met de meeste stemmen. Om mee te dingen, <1>dien je het in bij de directory /{{boardIdentifier}}/</1>. Indienen is een stem, en om te stemmen heb je een <passLink>5chan Pass</passLink> nodig.",
   "create_board_directory_tip": "Het bord neemt de regels en instellingen van de directory over, zodat het kan meedingen naar de directory.",
   "create_board_directory_rules_tip": "De regels van /{{boardIdentifier}}/ komen eerst, woord voor woord. Voeg je eigen regels daarna toe.",
   "create_board_requirements_field": "Vereisten",
   "create_board_directory_unmet": "Zonder deze kan het bord niet meedingen naar /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "Je kunt deze instellingen later wijzigen in Bordinstellingen.",
-  "create_board_backup_notice": "Wil je zelf hosten? Bewaar een <backup>5chan-back-up</backup>, exporteer dit bord vanuit Forge en <guide>laat de sleutel ervan naar je eigen node verwijzen</guide>. In de export kunnen berichten ontbreken.",
+  "create_board_backup_notice": "De sleutel waarmee je eigenaar van dit bord bent, is alleen op dit apparaat opgeslagen. Bewaar een <backup>5chan-back-up</backup>, anders verlies je de controle over het bord als de gegevens van deze app worden gewist. Wil je later zelf hosten? Exporteer het bord op Forge en <guide>laat de sleutel ervan naar je eigen node verwijzen</guide>. In de export kunnen berichten ontbreken.",
   "create_board_custom_tip": "Openbaar via een link. Het bord verschijnt niet op de homepage.",
   "forge_board_hosting": "Forge RPC draait 5chan Board Manager automatisch en gratis. Voor extra borden en AI-moderatie heb je een betaald abonnement nodig.",
   "forge_board_limit": "Je hebt de limiet voor borden bereikt.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Elke betaling gaat rechtstreeks van het contract naar <safe>{{address}}</safe>, een multisig-wallet op Ethereum die wordt beheerd door de kernontwikkelaars van Bitsocial, niet door Bitsocial Forge. Alle Bitsocial-passen betalen aan dezelfde wallet.",
   "forge_address_limit": "Iemand op deze verbinding heeft in de afgelopen 30 dagen al een gratis bord gestart. Je kunt er een starten na {{date}}, of nu met een Forge-hostinglogin.",
   "link_forge_login": "Een Forge-hostinglogin koppelen",
-  "your_boards": "Jouw borden"
+  "your_boards": "Jouw borden",
+  "create_board_find_it": "Je kunt het altijd openen via de bordenlijst boven aan elk bord, of onder ‘Jouw borden’ op de homepage.",
+  "board_owner_directory_notice": "Alleen jij ziet dit. /{{boardIdentifier}}/ opent het bord met de meeste stemmen, en dat is nog niet dat van jou. <1>Dien het in of stem erop in de directory /{{boardIdentifier}}/</1>. Om te stemmen heb je een <passLink>5chan Pass</passLink> nodig.",
+  "forge_connection_restricted": "Gratis borden kunnen niet worden gestart via een VPN, proxy, Tor, iCloud Private Relay of datacenterverbinding. Schakel dit uit en probeer het opnieuw, of koppel een Forge-hostinglogin die je al hebt.",
+  "create_board_share_link": "Anderen vinden het niet op de homepage: daar staan alleen borden die meedingen naar een directory. Deel de link om mensen binnen te halen."
 }

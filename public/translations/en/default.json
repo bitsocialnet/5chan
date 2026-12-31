@@ -607,7 +607,7 @@
   "media_hosting_unavailable_on_site": "File uploads are not available on this site's address. Upload from 5chan.app, or paste a link to a file hosted elsewhere.",
   "crosspost": "Crosspost",
   "crosspost_unverified": "unverified",
-  "create_board_backup_notice": "To self-host, save a <backup>5chan backup</backup>, export this board on Forge and <guide>point its key to your node</guide>. The export may omit posts.",
+  "create_board_backup_notice": "The key that owns this board is saved only on this device. Save a <backup>5chan backup</backup>, or you lose control of the board if this app's data is cleared. To self-host later, export the board on Forge and <guide>point its key to your node</guide>. The export may omit posts.",
   "create_board_defaults_tip_forge": "No votes, new threads need an image, poster IDs change per thread, and comment edits are disabled.",
   "directory_banner_headline": "Don't like /{{boardIdentifier}}/ mods?",
   "directory_banner_cta": "Create your own /{{boardIdentifier}}/.",
@@ -620,7 +620,7 @@
   "create_board_directory_placeholder": "Choose a directory",
   "create_board_spam_protection_field": "Spam protection",
   "create_board_spam_protection_on": "On. New posters get a spam check, and their posts wait in the mod queue for approval.",
-  "create_board_submit_to_directory": "To compete for /{{boardIdentifier}}/, <1>submit it to the /{{boardIdentifier}}/ directory</1>. Submitting is a vote and needs a 5chan Pass.",
+  "create_board_submit_to_directory": "Your board does not open at /{{boardIdentifier}}/ yet: that address goes to the board with the most votes. To compete, <1>submit it to the /{{boardIdentifier}}/ directory</1>. Submitting is a vote, and voting needs a <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "The board copies the directory's rules and settings, so it can compete for the directory.",
   "create_board_directory_rules_tip": "The /{{boardIdentifier}}/ rules come first, word for word. Add your own after them.",
   "create_board_requirements_field": "Requirements",
@@ -711,5 +711,9 @@
   "pass_answer_proceeds_safe": "Each payment goes straight from the contract to <safe>{{address}}</safe>, a multisig wallet on Ethereum controlled by Bitsocial's core developers, not by Bitsocial Forge. Every Bitsocial pass pays into the same wallet.",
   "forge_address_limit": "Someone on this connection already started a free board in the last 30 days. You can start one after {{date}}, or now with a Forge hosting login.",
   "link_forge_login": "Link a Forge hosting login",
-  "your_boards": "Your Boards"
+  "your_boards": "Your Boards",
+  "create_board_find_it": "You can open it any time from the board list at the top of every board, or under Your Boards on the homepage.",
+  "board_owner_directory_notice": "Only you see this. /{{boardIdentifier}}/ opens the board with the most votes, and yours is not it yet. <1>Submit it or vote for it in the /{{boardIdentifier}}/ directory</1>. Voting needs a <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "Free boards cannot be started over a VPN, proxy, Tor, iCloud Private Relay or datacenter connection. Turn it off and try again, or link a Forge hosting login you already have.",
+  "create_board_share_link": "Other people will not find it on the homepage: only boards that compete for a directory are listed there. Share its link to bring people in."
 }

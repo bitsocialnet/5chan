@@ -46,6 +46,7 @@ import { BoardsMissingSortNotice } from '../../components/boards-missing-sort-no
 import { CatalogButton } from '../../components/board-buttons';
 import { PageFooterDesktop, PageFooterMobile, footerStyles } from '../../components/footer';
 import { ModEmptyState } from '../../components/mod-empty-state';
+import OwnerDirectoryNotice from '../../components/owner-directory-notice';
 import { Post } from '../../components/post';
 
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
@@ -868,6 +869,7 @@ const Board = ({ feedCacheKey, viewType, boardIdentifier: boardIdentifierProp, t
           </div>
         )}
         {shouldShowUnverifiedAddressWarning && <output className={styles.addressWarning}>{t('board_address_unverified_warning')}</output>}
+        {!isMultiboardView && <OwnerDirectoryNotice communityAddress={communityAddress} />}
         {shouldUseFlashTable ? (
           <>
             <FlashBoardTable

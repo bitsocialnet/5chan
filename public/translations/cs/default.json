@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Vyberte adresář",
   "create_board_spam_protection_field": "Ochrana proti spamu",
   "create_board_spam_protection_on": "Zapnuta. Noví přispěvatelé projdou kontrolou spamu a jejich příspěvky čekají na schválení ve frontě moderování.",
-  "create_board_submit_to_directory": "Aby board mohl soutěžit o /{{boardIdentifier}}/, <1>přidejte ho do adresáře /{{boardIdentifier}}/</1>. Přidání se počítá jako hlas a vyžaduje 5chan Pass.",
+  "create_board_submit_to_directory": "Vaše deska se na adrese /{{boardIdentifier}}/ zatím neotevírá: tato adresa patří desce s nejvíce hlasy. Chcete-li soutěžit, <1>přidejte ji do adresáře /{{boardIdentifier}}/</1>. Přidání se počítá jako hlas a k hlasování je potřeba <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "Deska zkopíruje pravidla a nastavení adresáře, aby mohla soutěžit o adresář.",
   "create_board_directory_rules_tip": "Pravidla /{{boardIdentifier}}/ jsou uvedena jako první, doslovně. Svá vlastní přidejte za ně.",
   "create_board_requirements_field": "Požadavky",
   "create_board_directory_unmet": "Bez nich nemůže deska soutěžit o /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "Tato nastavení můžete později změnit v Nastavení desky.",
-  "create_board_backup_notice": "Pro vlastní hosting si uložte <backup>zálohu 5chanu</backup>, exportujte tuto desku z Forge a <guide>nasměrujte její klíč na svůj uzel</guide>. Některé příspěvky mohou v exportu chybět.",
+  "create_board_backup_notice": "Klíč, který tuto desku vlastní, je uložen jen v tomto zařízení. Uložte si <backup>zálohu 5chanu</backup>, jinak při vymazání dat této aplikace ztratíte nad deskou kontrolu. Pro pozdější vlastní hosting exportujte desku z Forge a <guide>nasměrujte její klíč na svůj uzel</guide>. Některé příspěvky mohou v exportu chybět.",
   "create_board_custom_tip": "Deska je veřejně dostupná přes odkaz. Na hlavní stránce se neobjeví.",
   "forge_board_hosting": "Forge RPC automaticky a zdarma spouští 5chan Board Manager. Další desky a moderování pomocí AI vyžadují placený tarif.",
   "forge_board_limit": "Limit počtu desek byl dosažen.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Každá platba jde z kontraktu přímo na <safe>{{address}}</safe>, multisig peněženku na Ethereu, kterou ovládají hlavní vývojáři Bitsocialu, nikoli Bitsocial Forge. Platby za všechny passy Bitsocialu jdou do stejné peněženky.",
   "forge_address_limit": "Někdo z tohoto připojení už za posledních 30 dní založil bezplatnou desku. Další můžete založit po {{date}}, nebo hned s přihlášením k hostingu Forge.",
   "link_forge_login": "Propojit přihlášení k hostingu Forge",
-  "your_boards": "Vaše desky"
+  "your_boards": "Vaše desky",
+  "create_board_find_it": "Desku můžete kdykoli otevřít ze seznamu desek v horní části každé desky nebo v části „Vaše desky“ na hlavní stránce.",
+  "board_owner_directory_notice": "Toto vidíte jen vy. Adresa /{{boardIdentifier}}/ otevírá desku s nejvíce hlasy a ta vaše to zatím není. <1>Přidejte ji do adresáře /{{boardIdentifier}}/ nebo pro ni v něm hlasujte</1>. K hlasování je potřeba <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "Bezplatné desky nelze zakládat přes VPN, proxy, Tor, iCloud Private Relay ani připojení z datového centra. Vypněte to a zkuste to znovu, nebo propojte přihlášení k hostingu Forge, které už máte.",
+  "create_board_share_link": "Ostatní ji na hlavní stránce nenajdou: jsou tam uvedeny jen desky, které soutěží o adresář. Chcete-li přilákat lidi, sdílejte odkaz na ni."
 }

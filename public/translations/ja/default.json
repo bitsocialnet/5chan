@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "ディレクトリを選択",
   "create_board_spam_protection_field": "スパム対策",
   "create_board_spam_protection_on": "オン。新規投稿者にはスパムチェックが行われ、その投稿はモデレーションキューで承認を待ちます。",
-  "create_board_submit_to_directory": "/{{boardIdentifier}}/ の座を争うには、<1>この板を /{{boardIdentifier}}/ ディレクトリに申請</1>してください。申請は投票として扱われ、5chan Pass が必要です。",
+  "create_board_submit_to_directory": "あなたの板はまだ /{{boardIdentifier}}/ では開きません。このアドレスで開くのは、最も多くの票を得た板です。競争に参加するには、<1>この板を /{{boardIdentifier}}/ ディレクトリに申請</1>してください。申請は投票となり、投票には<passLink>5chan Pass</passLink>が必要です。",
   "create_board_directory_tip": "ボードはディレクトリのルールと設定をコピーするので、ディレクトリの競争に参加できます。",
   "create_board_directory_rules_tip": "/{{boardIdentifier}}/ のルールが一字一句そのまま先頭に来ます。独自のルールはその後に追加してください。",
   "create_board_requirements_field": "要件",
   "create_board_directory_unmet": "これらがないと、ボードは /{{boardIdentifier}}/ の競争に参加できません: {{requirements}}",
   "create_board_change_later": "これらの設定は後からボード設定で変更できます。",
-  "create_board_backup_notice": "自分でホストするには、<backup>5chan のバックアップ</backup>を保存し、Forge からこのボードをエクスポートして、<guide>ボードのキーの参照先を自分のノードに変更</guide>します。エクスポートには一部の投稿が含まれない場合があります。",
+  "create_board_backup_notice": "この板を所有するためのキーは、このデバイスにのみ保存されています。<backup>5chan のバックアップ</backup>を保存しておかないと、このアプリのデータが消去されたときに板を管理できなくなります。後で自分でホストするには、Forge で板をエクスポートし、<guide>キーの参照先を自分のノードに変更</guide>します。エクスポートには一部の投稿が含まれない場合があります。",
   "create_board_custom_tip": "リンクから誰でもアクセスできます。ホームページには表示されません。",
   "forge_board_hosting": "Forge RPC は 5chan Board Manager を自動で無料実行します。ボードの追加と AI モデレーションには有料プランが必要です。",
   "forge_board_limit": "ボード数の上限に達しました。",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "支払いはすべて、コントラクトから <safe>{{address}}</safe> に直接送られます。これは Ethereum 上のマルチシグウォレットで、Bitsocial Forge ではなく Bitsocial のコア開発者が管理しています。Bitsocial のすべてのパスの代金が同じウォレットに入ります。",
   "forge_address_limit": "この接続からは、過去30日以内にすでに無料ボードが開設されています。{{date}} より後に開設できます。Forge のホスティング用ログインがあれば今すぐ開設できます。",
   "link_forge_login": "Forge のホスティング用ログインを連携",
-  "your_boards": "あなたの板"
+  "your_boards": "あなたの板",
+  "create_board_find_it": "各板上部の板一覧、またはホームページの「あなたの板」からいつでも開けます。",
+  "board_owner_directory_notice": "この表示はあなたにだけ見えています。/{{boardIdentifier}}/ では最も多くの票を得た板が開きますが、あなたの板はまだそうなっていません。<1>/{{boardIdentifier}}/ ディレクトリで申請または投票</1>してください。投票には<passLink>5chan Pass</passLink>が必要です。",
+  "forge_connection_restricted": "VPN、プロキシ、Tor、iCloud Private Relay、データセンターの接続からは無料ボードを開設できません。オフにしてもう一度お試しいただくか、すでにお持ちの Forge のホスティング用ログインを連携してください。",
+  "create_board_share_link": "他の人がホームページでこの板を見つけることはできません。そこに掲載されるのは、ディレクトリの競争に参加している板だけです。人を集めるには、この板のリンクを共有してください。"
 }

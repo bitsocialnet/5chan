@@ -598,13 +598,13 @@
   "create_board_directory_placeholder": "Wybierz katalog",
   "create_board_spam_protection_field": "Ochrona przed spamem",
   "create_board_spam_protection_on": "Włączona. Nowi użytkownicy przechodzą sprawdzanie spamu, a ich posty czekają na zatwierdzenie w kolejce moderacji.",
-  "create_board_submit_to_directory": "Aby tablica mogła rywalizować o /{{boardIdentifier}}/, <1>zgłoś ją do katalogu /{{boardIdentifier}}/</1>. Zgłoszenie liczy się jako głos i wymaga 5chan Pass.",
+  "create_board_submit_to_directory": "Twoja tablica nie otwiera się jeszcze pod adresem /{{boardIdentifier}}/: ten adres przypada tablicy z największą liczbą głosów. Aby rywalizować, <1>zgłoś ją do katalogu /{{boardIdentifier}}/</1>. Zgłoszenie jest głosem, a do głosowania potrzebny jest <passLink>5chan Pass</passLink>.",
   "create_board_directory_tip": "Tablica kopiuje zasady i ustawienia katalogu, dzięki czemu może rywalizować o katalog.",
   "create_board_directory_rules_tip": "Zasady /{{boardIdentifier}}/ są na początku, słowo w słowo. Swoje własne dodaj po nich.",
   "create_board_requirements_field": "Wymagania",
   "create_board_directory_unmet": "Bez nich tablica nie może rywalizować o /{{boardIdentifier}}/: {{requirements}}",
   "create_board_change_later": "Możesz zmienić te ustawienia później w sekcji Ustawienia tablicy.",
-  "create_board_backup_notice": "Aby samodzielnie hostować tablicę, zapisz <backup>kopię zapasową 5chan</backup>, wyeksportuj tablicę z Forge i <guide>skieruj jej klucz na własny węzeł</guide>. W eksporcie może brakować niektórych wpisów.",
+  "create_board_backup_notice": "Klucz właściciela tej tablicy jest zapisany tylko na tym urządzeniu. Zapisz <backup>kopię zapasową 5chan</backup>, w przeciwnym razie stracisz kontrolę nad tablicą, jeśli dane tej aplikacji zostaną wyczyszczone. Aby później samodzielnie hostować tablicę, wyeksportuj ją na Forge i <guide>skieruj jej klucz na własny węzeł</guide>. W eksporcie może brakować niektórych wpisów.",
   "create_board_custom_tip": "Tablica jest publicznie dostępna przez link. Nie pojawi się na stronie głównej.",
   "forge_board_hosting": "Forge RPC automatycznie uruchamia 5chan Board Manager bez opłat. Dodatkowe tablice i moderacja przez AI wymagają płatnego planu.",
   "forge_board_limit": "Osiągnięto limit tablic.",
@@ -691,5 +691,9 @@
   "pass_answer_proceeds_safe": "Każda płatność trafia prosto z kontraktu do <safe>{{address}}</safe>, portfela multisig w sieci Ethereum, który kontrolują główni deweloperzy Bitsocial, a nie Bitsocial Forge. Płatności za wszystkie przepustki Bitsocial trafiają do tego samego portfela.",
   "forge_address_limit": "Ktoś z tego połączenia założył już darmową tablicę w ciągu ostatnich 30 dni. Możesz założyć własną po {{date}} albo od razu, używając logowania do hostingu Forge.",
   "link_forge_login": "Połącz logowanie do hostingu Forge",
-  "your_boards": "Twoje tablice"
+  "your_boards": "Twoje tablice",
+  "create_board_find_it": "Możesz ją otworzyć w każdej chwili z listy tablic u góry każdej tablicy lub w sekcji „Twoje tablice” na stronie głównej.",
+  "board_owner_directory_notice": "Widzisz to tylko Ty. /{{boardIdentifier}}/ otwiera tablicę z największą liczbą głosów, a Twoja jeszcze nią nie jest. <1>Zgłoś ją lub zagłosuj na nią w katalogu /{{boardIdentifier}}/</1>. Do głosowania potrzebny jest <passLink>5chan Pass</passLink>.",
+  "forge_connection_restricted": "Darmowych tablic nie można zakładać przez VPN, proxy, Tor, iCloud Private Relay ani połączenie z centrum danych. Wyłącz to i spróbuj ponownie albo połącz logowanie do hostingu Forge, które już masz.",
+  "create_board_share_link": "Inni nie znajdą jej na stronie głównej: są tam tylko tablice, które rywalizują o katalog. Udostępnij link do niej, aby przyciągnąć ludzi."
 }
