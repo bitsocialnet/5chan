@@ -142,12 +142,16 @@ interface IframeChallengeProps {
 type IframeOpenMode = 'trusted' | 'manual';
 type IframeFrameState = { url: string; origin: string };
 
+const SPAM_BLOCKER_ORIGIN = 'https://spamblocker.bitsocial.net';
+
 const getIframeSandbox = (iframeOrigin: string) => {
-  // A page the challenge links to, such as 5chan Pass, opens in a normal tab, where dialogs and downloads work.
-  const permissions = ['allow-scripts', 'allow-forms', 'allow-popups', 'allow-popups-to-escape-sandbox', 'allow-top-navigation-by-user-activation'];
+  const permissions = ['allow-scripts', 'allow-forms', 'allow-popups', 'allow-top-navigation-by-user-activation'];
   if (iframeOrigin !== window.location.origin) {
     permissions.splice(3, 0, 'allow-same-origin');
   }
+  // The spam blocker links to 5chan Pass, which needs a normal tab for its dialogs and downloads. No other challenge
+  // gets this: in Firefox, a page opened that way can send this tab to another site.
+  if (iframeOrigin === SPAM_BLOCKER_ORIGIN) permissions.push('allow-popups-to-escape-sandbox');
   return permissions.join(' ');
 };
 

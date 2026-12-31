@@ -395,9 +395,7 @@ describe('ChallengeModal', () => {
     const iframe = container.querySelector('iframe');
     expect(iframe).not.toBeNull();
     expect(iframe?.getAttribute('src')).toContain('https://mintpass.org/auth?user=0xabc123&theme=dark');
-    expect(iframe?.getAttribute('sandbox')).toBe(
-      'allow-scripts allow-forms allow-popups allow-same-origin allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation',
-    );
+    expect(iframe?.getAttribute('sandbox')).toBe('allow-scripts allow-forms allow-popups allow-same-origin allow-top-navigation-by-user-activation');
 
     await act(async () => {
       iframe?.dispatchEvent(new Event('load', { bubbles: true }));
@@ -459,6 +457,20 @@ describe('ChallengeModal', () => {
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(container.textContent).not.toContain('wants to open');
     expect(container.querySelector('iframe')?.getAttribute('src')).toContain('https://spamblocker.bitsocial.net/api/v1/iframe/session-123?theme=dark');
+  });
+
+  it.each([
+    ['https://spamblocker.bitsocial.net/api/v1/iframe/session-123', true],
+    // In Firefox such a page could send this tab to another site.
+    ['https://spamblocker.bitsocial.net.example.com/api/v1/iframe/session-123', false],
+  ])('opens the links of %s in an unrestricted tab: %s', async (challenge, unrestricted) => {
+    const { origin, hostname } = new URL(challenge);
+    useTrustedBoardUrlPermissionsStore.getState().trustOrigin(origin, hostname);
+    testState.challenges = [createStoredChallenge({ challenge, type: 'url/iframe' })];
+
+    await renderModal();
+
+    expect(container.querySelector('iframe')?.getAttribute('sandbox')?.split(' ').includes('allow-popups-to-escape-sandbox')).toBe(unrestricted);
   });
 
   it('allows localhost http iframe challenges for local spam blocker testing', async () => {
