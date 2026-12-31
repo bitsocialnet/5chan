@@ -38,6 +38,10 @@
             "contestId": "5chan-dir-a-vote-1"
         },
         {
+            "name": "/aco/ - Adult Cartoons directory",
+            "contestId": "5chan-dir-aco-vote-1"
+        },
+        {
             "name": "/adv/ - Advice directory",
             "contestId": "5chan-dir-adv-vote-1"
         },
@@ -62,16 +66,32 @@
             "contestId": "5chan-dir-c-vote-1"
         },
         {
+            "name": "/cgl/ - Cosplay & EGL directory",
+            "contestId": "5chan-dir-cgl-vote-1"
+        },
+        {
             "name": "/ck/ - Food & Cooking directory",
             "contestId": "5chan-dir-ck-vote-1"
+        },
+        {
+            "name": "/cm/ - Cute/Male directory",
+            "contestId": "5chan-dir-cm-vote-1"
         },
         {
             "name": "/co/ - Comics & Cartoons directory",
             "contestId": "5chan-dir-co-vote-1"
         },
         {
+            "name": "/d/ - Hentai/Alternative directory",
+            "contestId": "5chan-dir-d-vote-1"
+        },
+        {
             "name": "/diy/ - Do It Yourself directory",
             "contestId": "5chan-dir-diy-vote-1"
+        },
+        {
+            "name": "/e/ - Ecchi directory",
+            "contestId": "5chan-dir-e-vote-1"
         },
         {
             "name": "/f/ - Flash directory",
@@ -98,8 +118,24 @@
             "contestId": "5chan-dir-gif-vote-1"
         },
         {
+            "name": "/h/ - Hentai directory",
+            "contestId": "5chan-dir-h-vote-1"
+        },
+        {
+            "name": "/hc/ - Hardcore directory",
+            "contestId": "5chan-dir-hc-vote-1"
+        },
+        {
             "name": "/his/ - History & Humanities directory",
             "contestId": "5chan-dir-his-vote-1"
+        },
+        {
+            "name": "/hm/ - Handsome Men directory",
+            "contestId": "5chan-dir-hm-vote-1"
+        },
+        {
+            "name": "/hr/ - High Resolution directory",
+            "contestId": "5chan-dir-hr-vote-1"
         },
         {
             "name": "/i/ - Oekaki directory",
@@ -120,6 +156,10 @@
         {
             "name": "/k/ - Weapons directory",
             "contestId": "5chan-dir-k-vote-1"
+        },
+        {
+            "name": "/lgbt/ - LGBT directory",
+            "contestId": "5chan-dir-lgbt-vote-1"
         },
         {
             "name": "/lit/ - Literature directory",
@@ -190,6 +230,10 @@
             "contestId": "5chan-dir-r9k-vote-1"
         },
         {
+            "name": "/s/ - Sexy Beautiful Women directory",
+            "contestId": "5chan-dir-s-vote-1"
+        },
+        {
             "name": "/s5s/ - Shit 5chan Says directory",
             "contestId": "5chan-dir-s5s-vote-1"
         },
@@ -224,6 +268,10 @@
         {
             "name": "/tv/ - Television & Film directory",
             "contestId": "5chan-dir-tv-vote-1"
+        },
+        {
+            "name": "/u/ - Yuri directory",
+            "contestId": "5chan-dir-u-vote-1"
         },
         {
             "name": "/v/ - Video Games directory",
@@ -288,6 +336,10 @@
         {
             "name": "/xs/ - Extreme Sports directory",
             "contestId": "5chan-dir-xs-vote-1"
+        },
+        {
+            "name": "/y/ - Yaoi directory",
+            "contestId": "5chan-dir-y-vote-1"
         }
     ]
 }

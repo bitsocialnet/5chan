@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getAllBoardCodes } from '../../constants/board-codes';
 import { getVendoredDirectoryVoteCriteria } from '../directory-vote-criteria';
 import { DEFAULT_PASS_DEPLOYMENT_ID } from '../pass-deployment-id';
 
@@ -8,7 +9,7 @@ describe('the 5chan Pass on sale', () => {
   it('is the pass that gates every directory vote', () => {
     const { criteria } = getVendoredDirectoryVoteCriteria();
 
-    expect(criteria).toHaveLength(65);
+    expect(criteria).toHaveLength(getAllBoardCodes().length);
     for (const { contestId, bucketChainId, gate } of criteria) {
       expect({ contestId, pass: `${bucketChainId}:${(gate as { rule?: { contract?: string } }).rule?.contract}` }).toEqual({
         contestId,

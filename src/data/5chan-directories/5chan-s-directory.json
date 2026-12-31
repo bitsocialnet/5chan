@@ -1,0 +1,13 @@
+{
+  "description": "Boards competing to host the /s/ directory on 5chan. The highest-scoring board resolves the directory code; if it goes offline, 5chan rotates to the next-highest. Anyone can open a PR on this file to add their board.\n\nhttps://github.com/bitsocialnet/lists/blob/master/5chan-directories/5chan-s-directory.json",
+  "createdAt": 1798735238,
+  "updatedAt": 1798735238,
+  "boards": [
+    {
+      "address": "sexy-beautiful-women.bso",
+      "publicKey": "12D3KooWH34Q2aCPLGFa66GPyBqqjf5ofbB3qJjUwops26bjvhRJ",
+      "addedAt": 1798735238,
+      "owner": "bitsocialist.bso"
+    }
+  ]
+}
