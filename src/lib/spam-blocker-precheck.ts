@@ -16,8 +16,13 @@ export interface SpamBlockerPrecheckPlan {
   /** The spam blocker server's API base, e.g. `https://spamblocker.bitsocial.net/api/v1`. */
   serverUrl: string;
   verifyExemptions?: boolean;
-  /** The board lets the holders of a paid pass post, and attach files, without its check. The spam blocker decides who holds one. */
-  acceptsPasses?: boolean;
+  /**
+   * The post's `author.wallets`, where the board lets the holders of a paid pass post, and attach files, without its
+   * check. The spam blocker decides who holds one.
+   */
+  wallets?: { eth: unknown };
+  /** The board does not check this post, or decides that itself. Only a pass is asked about, which can open Tor for the file. */
+  isSkipped?: boolean;
   /** The post's pre-answers: the pass under the challenge index of each spam blocker that checks it. */
   getChallengeAnswers: (pass: string) => ChallengeAnswersByIndex;
 }
@@ -43,6 +48,8 @@ export interface PrecheckPublicationContext {
   authorHistory?: LocalAuthorHistory;
   /** Seconds since the epoch, for an exclude that needs the author's first comment to be old enough. */
   nowSeconds?: number;
+  /** The account's `author.wallets.eth`, which can hold a pass. */
+  wallet?: unknown;
 }
 
 export interface PrecheckPublication {
@@ -185,26 +192,29 @@ const hasChallengeDependentExemption = (challenge: unknown, context: PrecheckPub
 
 /**
  * Plans where the pass goes in `challengeAnswers`: under the challenge index of each spam blocker that checks
- * this post, and nowhere else, so no other challenge reads it. Without a plan the post is published as before
- * and the board checks it after the upload.
+ * this post, and nowhere else, so no other challenge reads it. Without a plan, or with a skipped one, the post is
+ * published as before and the board checks it after the upload.
  */
 export const getSpamBlockerPrecheckPlan = (challenges: unknown, context: PrecheckPublicationContext): SpamBlockerPrecheckPlan | undefined => {
   if (!Array.isArray(challenges)) return undefined;
   const serverUrl = challenges.map(getPrecheckServerUrl).find(Boolean);
   if (!serverUrl) return undefined;
 
-  const isSkipped = (index: number) => !hasVerifiedExemptionCapability(challenges[index]) && isExcludedForPost(challenges[index], context);
-  const passIndexes = challenges.flatMap((challenge, index) => (getPrecheckServerUrl(challenge) === serverUrl && !isSkipped(index) ? [index] : []));
-  if (passIndexes.length === 0) return undefined;
+  const spamBlockerIndexes = challenges.flatMap((challenge, index) => (getPrecheckServerUrl(challenge) === serverUrl ? [index] : []));
+  const passIndexes = spamBlockerIndexes.filter((index) => hasVerifiedExemptionCapability(challenges[index]) || !isExcludedForPost(challenges[index], context));
   // Private whitelist membership and verified names cannot be established here. Let the board
   // check the publication instead of rejecting an author it would exempt; this grants no pass.
-  if (passIndexes.some((index) => !hasVerifiedExemptionCapability(challenges[index]) && hasChallengeDependentExemption(challenges[index], context, challenges.length)))
-    return undefined;
+  const isSkipped =
+    !passIndexes.length ||
+    passIndexes.some((index) => !hasVerifiedExemptionCapability(challenges[index]) && hasChallengeDependentExemption(challenges[index], context, challenges.length));
+  const acceptsPasses = spamBlockerIndexes.some((index) => new URL(challenges[index].challenge).searchParams.has('acceptedPasses'));
+  const wallets = acceptsPasses && context.wallet ? { eth: context.wallet } : undefined;
+  if (isSkipped && !wallets) return undefined;
 
   return {
     serverUrl,
-    ...(passIndexes.some((index) => hasVerifiedExemptionCapability(challenges[index])) ? { verifyExemptions: true } : {}),
-    ...(passIndexes.some((index) => new URL(challenges[index].challenge).searchParams.has('acceptedPasses')) ? { acceptsPasses: true } : {}),
+    ...(isSkipped ? { isSkipped } : passIndexes.some((index) => hasVerifiedExemptionCapability(challenges[index])) ? { verifyExemptions: true } : {}),
+    ...(wallets ? { wallets } : {}),
     getChallengeAnswers: (pass) => Object.fromEntries(passIndexes.map((index) => [String(index), pass])),
   };
 };

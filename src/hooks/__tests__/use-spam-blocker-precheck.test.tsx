@@ -351,6 +351,51 @@ describe('useSpamBlockerPrecheck', () => {
       await expect(resultPromise).resolves.toEqual({ status: 'passed', challengeAnswers: { 0: expect.stringMatching(/^precheck-/) } });
     });
 
+    it('asks about the pass of an author the board does not check, and shows no pre-check without one', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const challenges = [{ ...passChallenges[0], exclude: [{ roles: ['moderator'] }] }];
+      const runAsModerator = () => runPrecheck({ authorRole: 'moderator', challenges, publication: reply });
+      const answer = vi.fn(async () => new Response(JSON.stringify({ exempt: true })));
+      vi.stubGlobal('fetch', answer);
+      await expect(runAsModerator()).resolves.toEqual({ status: 'exempt', authorizeForgeUpload: expect.any(Function) });
+      answer.mockImplementation(async () => new Response(JSON.stringify({ exempt: false })));
+      await expect(runAsModerator()).resolves.toEqual({ status: 'skipped' });
+      answer.mockRejectedValue(new TypeError('Failed to fetch'));
+      await expect(runAsModerator()).resolves.toEqual({ status: 'skipped' });
+      expect(answer).toHaveBeenCalledTimes(3);
+      testState.account!.author!.wallets = undefined;
+      await act(async () => root.render(createElement(Harness)));
+      await expect(runAsModerator()).resolves.toEqual({ status: 'skipped' });
+      expect(answer).toHaveBeenCalledTimes(3);
+      expect(useChallengesStore.getState().challenges).toHaveLength(0);
+    });
+
+    it('says when to try again if the pass could not be asked about and the pre-check then failed', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const retryAt = Math.ceil(Date.now() / 1000) + 60;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) =>
+          url.endsWith('/exemption')
+            ? new Response(JSON.stringify({ message: 'Too many', retryAt }), { status: 429 })
+            : new Response(JSON.stringify({ status: 'failed', outcome: { message: 'Tor is restricted here.' } })),
+        ),
+      );
+      const resultPromise = run();
+      await waitForModal();
+      const answerModal = () =>
+        act(async () => {
+          const publication = getModalEntry()![1];
+          useChallengesStore.setState({ challenges: [] });
+          publication.publishChallengeAnswers({ challengeAnswers: { 0: '' } });
+        });
+      await answerModal();
+      await waitForModal();
+      expect(getModalEntry()?.[0].challenges[0].challenge).toBe(`${SERVER_URL}/iframe/rate-limit?retryAt=${retryAt}`);
+      await answerModal();
+      await expect(resultPromise).resolves.toEqual({ status: 'stopped' });
+    });
+
     it('sends the wallet only to a board that accepts passes, since an older spam blocker refuses it', async () => {
       const policy = { version: 1, rules: [{ challengeIndex: 0, type: 'verified-author-name-suffix', suffix: '.bso' }] };
       vi.stubGlobal('crypto', webcrypto);
