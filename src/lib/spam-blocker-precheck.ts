@@ -9,11 +9,15 @@ import type { Challenge, ChallengeAnswersByIndex, Comment } from '@bitsocial/bit
  */
 const PRECHECK_PATH_SUFFIX = '/precheck';
 const CONNECTION_POLICY_FLAGS = ['blockTor', 'blockVpn', 'blockProxy', 'blockDatacenter'];
+/** The public list of pass contracts, which the spam blocker reads itself from the board's record. */
+const PASS_CONTRACTS = /^0x[0-9a-fA-F]{40}(,0x[0-9a-fA-F]{40})*$/;
 
 export interface SpamBlockerPrecheckPlan {
   /** The spam blocker server's API base, e.g. `https://spamblocker.bitsocial.net/api/v1`. */
   serverUrl: string;
   verifyExemptions?: boolean;
+  /** The board lets the holders of a paid pass post, and attach files, without its check. The spam blocker decides who holds one. */
+  acceptsPasses?: boolean;
   /** The post's pre-answers: the pass under the challenge index of each spam blocker that checks it. */
   getChallengeAnswers: (pass: string) => ChallengeAnswersByIndex;
 }
@@ -42,7 +46,7 @@ export interface PrecheckPublicationContext {
 }
 
 export interface PrecheckPublication {
-  author: { address: string; name?: string; displayName?: string };
+  author: { address: string; name?: string; displayName?: string; wallets?: Record<string, unknown> };
   content?: string;
   flairs?: unknown[];
   parentCid?: string;
@@ -69,9 +73,16 @@ const getPrecheckServerUrl = (challenge: unknown): string | undefined => {
   if (url.hash || !url.pathname.endsWith(PRECHECK_PATH_SUFFIX)) return undefined;
   // Policy metadata belongs to the public marker; the server independently verifies the board's policy.
   const policyParameters = [...url.searchParams];
-  if (policyParameters.some(([name, value]) => name !== 'precheckExemptions' && (!CONNECTION_POLICY_FLAGS.includes(name) || (value !== 'true' && value !== 'false'))))
+  if (
+    policyParameters.some(
+      ([name, value]) =>
+        name !== 'precheckExemptions' &&
+        !(name === 'acceptedPasses' && PASS_CONTRACTS.test(value)) &&
+        (!CONNECTION_POLICY_FLAGS.includes(name) || (value !== 'true' && value !== 'false')),
+    )
+  )
     return undefined;
-  if ([...CONNECTION_POLICY_FLAGS, 'precheckExemptions'].some((name) => url.searchParams.getAll(name).length > 1)) return undefined;
+  if ([...CONNECTION_POLICY_FLAGS, 'precheckExemptions', 'acceptedPasses'].some((name) => url.searchParams.getAll(name).length > 1)) return undefined;
   if (url.searchParams.has('precheckExemptions') && !hasVerifiedExemptionCapability(challenge)) return undefined;
   return `${url.origin}${url.pathname.slice(0, -PRECHECK_PATH_SUFFIX.length)}`;
 };
@@ -193,6 +204,7 @@ export const getSpamBlockerPrecheckPlan = (challenges: unknown, context: Prechec
   return {
     serverUrl,
     ...(passIndexes.some((index) => hasVerifiedExemptionCapability(challenges[index])) ? { verifyExemptions: true } : {}),
+    ...(passIndexes.some((index) => new URL(challenges[index].challenge).searchParams.has('acceptedPasses')) ? { acceptsPasses: true } : {}),
     getChallengeAnswers: (pass) => Object.fromEntries(passIndexes.map((index) => [String(index), pass])),
   };
 };

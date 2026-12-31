@@ -160,6 +160,20 @@ describe('getSpamBlockerPrecheckPlan', () => {
     (suffix) => expect(getSpamBlockerPrecheckPlan([{ ...spamBlocker(), challenge: `${spamBlocker().challenge}${suffix}` }], post)).toBeUndefined(),
   );
 
+  it('reads which boards accept a paid pass, without requiring an exemption policy', () => {
+    const contract = `0x${'aB'.repeat(20)}`;
+    const plan = (suffix: string) => getSpamBlockerPrecheckPlan([{ ...spamBlocker(), challenge: `${spamBlocker().challenge}${suffix}` }], post);
+    expect(plan(`?blockTor=true&acceptedPasses=${contract}`)).toMatchObject({ acceptsPasses: true });
+    expect(plan(`?acceptedPasses=${contract}%2C${contract}`)).toMatchObject({ acceptsPasses: true });
+    expect(plan(`?acceptedPasses=${contract}`)).not.toHaveProperty('verifyExemptions');
+    expect(plan('?blockTor=true')).not.toHaveProperty('acceptsPasses');
+  });
+
+  it.each(['?acceptedPasses=', '?acceptedPasses=true', `?acceptedPasses=0x${'a'.repeat(40)},`, `?acceptedPasses=0x${'a'.repeat(40)}&acceptedPasses=0x${'a'.repeat(40)}`])(
+    'ignores a malformed list of passes: %s',
+    (suffix) => expect(getSpamBlockerPrecheckPlan([{ ...spamBlocker(), challenge: `${spamBlocker().challenge}${suffix}` }], post)).toBeUndefined(),
+  );
+
   it('shares one pass across challenges on the same server with different Tor policies', () => {
     const challenges = ['true', 'false'].map((blockTor) => ({ ...spamBlocker(), challenge: `${spamBlocker().challenge}?blockTor=${blockTor}` }));
     const plan = getSpamBlockerPrecheckPlan([...challenges, spamBlocker()], post);

@@ -68,6 +68,8 @@ const useSpamBlockerPrecheck = ({ communityAddress }: { communityAddress: string
       if (!communityAddress || typeof privateKey !== 'string' || typeof authorAddress !== 'string') return { status: 'stopped', message: t('spam_check_not_finished') };
 
       const { displayName, ...draft } = publication;
+      const passWallet = plan.acceptsPasses ? account?.author?.wallets?.eth : undefined;
+      const wallets = passWallet ? { eth: passWallet } : undefined;
       let sessionId: string;
       let payload: string;
       try {
@@ -76,7 +78,7 @@ const useSpamBlockerPrecheck = ({ communityAddress }: { communityAddress: string
         payload = createSignedPrecheckPayload({
           communityAddress,
           privateKey,
-          publication: { ...draft, author: { address: authorAddress, name: authorName, displayName }, timestamp: nowSeconds },
+          publication: { ...draft, author: { address: authorAddress, name: authorName, displayName, wallets }, timestamp: nowSeconds },
           sessionId,
           timestamp: nowSeconds,
         });
@@ -90,21 +92,25 @@ const useSpamBlockerPrecheck = ({ communityAddress }: { communityAddress: string
         precheck.showSpamBlockerRateLimitNotice({ error, serverUrl: plan.serverUrl, addChallenge, publication: { ...draft, author: { displayName }, communityAddress } });
 
       let authorizeForgeUpload: ForgeUploadAuthorizer | undefined;
-      if (plan.verifyExemptions) {
+      if (plan.verifyExemptions || wallets) {
         try {
           const { createForgeUploadAuthorizer } = await import('../lib/forge-upload-authorization');
           const authorizerOptions = { serverUrl: plan.serverUrl, communityAddress, privateKey, authorAddress, authorName, parentCid: draft.parentCid };
           const exempt = await precheck.fetchPrecheckExemption({ serverUrl: plan.serverUrl, payload });
-          authorizeForgeUpload = createForgeUploadAuthorizer({
+          const authorize = createForgeUploadAuthorizer({
             ...authorizerOptions,
+            ...(wallets ? { wallets, postCid: draft.postCid } : {}),
             ...(exempt ? {} : { precheckSessionId: sessionId }),
             onRateLimit: showRateLimitNotice,
           });
-          if (exempt) return { status: 'exempt', authorizeForgeUpload };
+          if (exempt) return { status: 'exempt', authorizeForgeUpload: authorize };
+          if (plan.verifyExemptions) authorizeForgeUpload = authorize;
         } catch (error) {
-          if (await showRateLimitNotice(error)) return { status: 'stopped' };
-          if (error instanceof SpamBlockerUnreachableError) return { status: 'stopped', message: t('spam_blocker_unreachable_upload', { host: error.host }) };
-          return { status: 'stopped', message: error instanceof Error ? error.message : t('spam_check_not_finished') };
+          // Only the pass was asked about, and the pre-check works without an answer.
+          if (!plan.verifyExemptions) console.warn('Could not check the pass', error);
+          else if (await showRateLimitNotice(error)) return { status: 'stopped' };
+          else if (error instanceof SpamBlockerUnreachableError) return { status: 'stopped', message: t('spam_blocker_unreachable_upload', { host: error.host }) };
+          else return { status: 'stopped', message: error instanceof Error ? error.message : t('spam_check_not_finished') };
         }
       }
 

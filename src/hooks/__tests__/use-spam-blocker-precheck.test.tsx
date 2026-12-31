@@ -13,7 +13,9 @@ import useSpamBlockerPrecheck, { type SpamBlockerPrecheckResult } from '../use-s
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  account: undefined as { author?: { address?: string; name?: string }; signer?: { privateKey?: string; address?: string } } | undefined,
+  account: undefined as
+    | { author?: { address?: string; name?: string; wallets?: Record<string, unknown> }; signer?: { privateKey?: string; address?: string } }
+    | undefined,
   accountComments: [] as Array<{ cid?: string; parentCid?: string; timestamp?: number }>,
   accountCommentsLookups: [] as unknown[],
 }));
@@ -293,6 +295,79 @@ describe('useSpamBlockerPrecheck', () => {
     vi.stubGlobal('fetch', fetchMock);
     expect((await start(challenges)).status).toBe('exempt');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe('on a board that accepts a paid pass', () => {
+    const wallet = { address: '0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A', timestamp: 1, signature: { signature: '0xsig', type: 'eip191' } };
+    const passMarker = `${SERVER_URL}/precheck?blockTor=true&acceptedPasses=0x4BA3284235410C21cb61132f60d3c1d617355eeF`;
+    const passChallenges = [{ type: 'url/iframe', challenge: passMarker }];
+    const readBody = (fetchMock: { mock: { calls: unknown[][] } }, call: number) =>
+      cborg.decode(new Uint8Array((fetchMock.mock.calls[call][1] as RequestInit).body as ArrayBuffer)) as Record<string, any>;
+    const reply = { content: 'checked reply', parentCid: 'parent-cid', postCid: 'post-cid' };
+    const run = (challenges: unknown = passChallenges) => runPrecheck({ challenges, publication: reply });
+
+    beforeEach(() => {
+      testState.account!.author!.wallets = { eth: wallet, sol: { address: 'other' } };
+    });
+
+    it('uploads without a pre-check for the holder of a pass, whose wallet both requests carry', async () => {
+      vi.stubGlobal('crypto', webcrypto);
+      const fetchMock = vi.fn(
+        async (url: string, _init: RequestInit) => new Response(JSON.stringify(url.endsWith('/exemption') ? { exempt: true } : { token: 'proof' })),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const result = await run();
+      if (result.status !== 'exempt') throw new Error(`Expected an exemption, got ${result.status}`);
+      expect(useChallengesStore.getState().challenges).toHaveLength(0);
+      await result.authorizeForgeUpload({ size: 1, type: 'image/png', arrayBuffer: async () => Uint8Array.from([1]).buffer } as File);
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([`${SERVER_URL}/precheck/exemption`, `${SERVER_URL}/upload/authorize`]);
+      expect(readBody(fetchMock, 0).publication).toMatchObject({ author: { wallets: { eth: wallet } }, parentCid: 'parent-cid', postCid: 'post-cid' });
+      const authorization = readBody(fetchMock, 1);
+      expect(authorization).toMatchObject({ wallets: { eth: wallet }, parentCid: 'parent-cid', postCid: 'post-cid' });
+      expect(authorization).not.toHaveProperty('precheckSessionId');
+      expect(authorization.signature.signedPropertyNames).toEqual(expect.arrayContaining(['wallets', 'postCid']));
+    });
+
+    it.each([
+      ['the author has none that counts', async () => new Response(JSON.stringify({ exempt: false }))],
+      ['it cannot be checked', async () => new Response(JSON.stringify({ message: 'Try again later.' }), { status: 503 })],
+      ['too many checks were made', async () => new Response(JSON.stringify({ message: 'Too many', retryAt: Math.ceil(Date.now() / 1000) + 60 }), { status: 429 })],
+      ['the check does not load', async () => Promise.reject(new TypeError('Failed to fetch'))],
+    ])('runs the usual pre-check when %s', async (_name, answer) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) => (url.endsWith('/exemption') ? answer() : new Response(JSON.stringify({ status: 'completed' })))),
+      );
+      const resultPromise = run();
+      await waitForModal();
+      const url = getModalEntry()![0].challenges[0].challenge;
+      const payload = cborg.decode(Uint8Array.from(atob(url.split('#payload=')[1].replace(/-/g, '+').replace(/_/g, '/')), (character) => character.charCodeAt(0)));
+      expect(payload.publication.author.wallets).toEqual({ eth: wallet });
+      await act(async () => {
+        getModalEntry()?.[1].publishChallengeAnswers({ challengeAnswers: { 0: '' } });
+      });
+      // Without a declared exemption policy, Forge judges the upload by its connection, as before.
+      await expect(resultPromise).resolves.toEqual({ status: 'passed', challengeAnswers: { 0: expect.stringMatching(/^precheck-/) } });
+    });
+
+    it('sends the wallet only to a board that accepts passes, since an older spam blocker refuses it', async () => {
+      const policy = { version: 1, rules: [{ challengeIndex: 0, type: 'verified-author-name-suffix', suffix: '.bso' }] };
+      vi.stubGlobal('crypto', webcrypto);
+      const fetchMock = vi.fn(
+        async (url: string, _init: RequestInit) => new Response(JSON.stringify(url.endsWith('/exemption') ? { exempt: true } : { token: 'proof' })),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const result = await run([
+        { type: 'text/plain' },
+        { type: 'url/iframe', challenge: `${SERVER_URL}/precheck?precheckExemptions=${encodeURIComponent(JSON.stringify(policy))}`, exclude: [{ challenges: [0] }] },
+      ]);
+      if (result.status !== 'exempt') throw new Error(`Expected an exemption, got ${result.status}`);
+      await result.authorizeForgeUpload({ size: 1, type: 'image/png', arrayBuffer: async () => Uint8Array.from([1]).buffer } as File);
+      expect(readBody(fetchMock, 0).publication.author).not.toHaveProperty('wallets');
+      expect(readBody(fetchMock, 1)).not.toHaveProperty('wallets');
+      expect(readBody(fetchMock, 1)).not.toHaveProperty('postCid');
+    });
   });
 
   it('stops uploads if exemption verification is unavailable', async () => {
