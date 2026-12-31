@@ -690,5 +690,6 @@
   "bug_declined": "A comunidade recusou este relato. Verifique a mensagem e tente novamente.",
   "pass_answer_proceeds_safe": "Cada pagamento vai direto do contrato para <safe>{{address}}</safe>, uma carteira multisig na Ethereum controlada pelos principais desenvolvedores do Bitsocial, e não pela Bitsocial Forge. Todos os passes do Bitsocial pagam para a mesma carteira.",
   "forge_address_limit": "Alguém nesta conexão já iniciou um quadro gratuito nos últimos 30 dias. Você poderá iniciar um depois de {{date}}, ou agora com um login de hospedagem do Forge.",
-  "link_forge_login": "Vincular um login de hospedagem do Forge"
+  "link_forge_login": "Vincular um login de hospedagem do Forge",
+  "your_boards": "Seus quadros"
 }

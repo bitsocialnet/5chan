@@ -21,6 +21,7 @@ const testState = vi.hoisted(() => ({
   openBoardsBarEditModalMock: vi.fn(),
   openCreateBoardModalMock: vi.fn(),
   openDirectoryModalMock: vi.fn(),
+  ownBoards: [] as Array<{ address: string; title?: string; aliases: string[] }>,
   resolvedCommunityAddress: 'music-posting.bso' as string | undefined,
   showSubscriptionsInBoardsBar: true,
   subscriptions: ['custom.bso'] as string[],
@@ -73,6 +74,11 @@ vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts', () => ({
 
 vi.mock('../../../hooks/use-account-community-addresses', () => ({
   useAccountCommunityAddresses: () => testState.accountCommunityAddresses,
+}));
+
+vi.mock('../../../hooks/use-own-boards', async () => ({
+  ...(await vi.importActual<typeof import('../../../hooks/use-own-boards')>('../../../hooks/use-own-boards')),
+  useOwnBoards: () => testState.ownBoards,
 }));
 
 vi.mock('../../../hooks/use-directories', async () => {
@@ -185,6 +191,7 @@ describe('BoardsBar', () => {
     ];
     testState.navigateMock.mockReset();
     testState.multiboards = [];
+    testState.ownBoards = [];
     testState.openBoardsBarEditModalMock.mockReset();
     testState.openCreateBoardModalMock.mockReset();
     testState.openDirectoryModalMock.mockReset();
@@ -243,6 +250,60 @@ describe('BoardsBar', () => {
     });
 
     expect(testState.openDirectoryModalMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('links the boards the account owns even with subscriptions hidden', async () => {
+    testState.showSubscriptionsInBoardsBar = false;
+    testState.ownBoards = [{ address: '12D3KooWForgeBoard', title: 'Retro Computing', aliases: ['12D3KooWForgeBoard'] }];
+    testState.subscriptions = ['12D3KooWForgeBoard', 'custom.bso'];
+    await renderBoardsBar('/mu');
+
+    expect(getLinkHref('Retro Computing')).toBe('/12D3KooWForgeBoard');
+    expect(container.textContent).not.toContain('custom.bso');
+  });
+
+  it('keeps an own board out of the subscription links under any of its addresses, and its link in the catalog', async () => {
+    testState.ownBoards = [{ address: 'retro.bso', title: 'Retro Computing', aliases: ['12D3KooWForgeBoard', 'retro.bso'] }];
+    testState.subscriptions = ['12D3KooWForgeBoard', 'retro.bso', 'custom.bso'];
+    await renderBoardsBar('/mu/catalog');
+
+    expect(getLinkHref('custom.bso')).toBe('/custom.bso/catalog');
+    expect(getLinkHref('Retro Computing')).toBe('/retro.bso/catalog');
+    expect(Array.from(container.querySelectorAll('a')).filter((link) => /12D3KooWForgeBoard|retro\.bso/.test(link.getAttribute('href') ?? ''))).toHaveLength(1);
+  });
+
+  it('offers the boards the account owns in the mobile board select', async () => {
+    testState.ownBoards = [{ address: '12D3KooWForgeBoard', title: 'Retro Computing', aliases: ['12D3KooWForgeBoard'] }];
+    await renderBoardsBar('/mu');
+
+    const select = container.querySelector('select')!;
+    const group = select.querySelector('optgroup[label="your_boards"]');
+    expect(Array.from(group?.querySelectorAll('option') ?? []).map((option) => [option.value, option.textContent])).toEqual([['12D3KooWForgeBoard', 'Retro Computing']]);
+
+    await act(async () => {
+      select.value = '12D3KooWForgeBoard';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(testState.navigateMock).toHaveBeenCalledWith('/12D3KooWForgeBoard');
+  });
+
+  it('selects an own board open under its key in the mobile board select, without a second option for it', async () => {
+    testState.ownBoards = [{ address: 'retro.bso', title: 'Retro Computing', aliases: ['12D3KooWForgeBoard', 'retro.bso'] }];
+    testState.resolvedCommunityAddress = '12D3KooWForgeBoard';
+    await renderBoardsBar('/12D3KooWForgeBoard');
+
+    const select = container.querySelector('select')!;
+    expect(select.value).toBe('retro.bso');
+    expect(Array.from(select.options).filter((option) => /12D3KooWForgeBoard|retro\.bso/.test(option.value))).toHaveLength(1);
+  });
+
+  it('leaves an own board that opens a directory out of the own boards in the mobile board select', async () => {
+    testState.ownBoards = [{ address: 'music-posting.bso', title: 'Music', aliases: ['music-posting.bso'] }];
+    await renderBoardsBar('/mu');
+
+    const select = container.querySelector('select')!;
+    expect(select.querySelector('optgroup[label="your_boards"]')).toBeNull();
+    expect(select.value).toBe('mu');
   });
 
   it('lists saved multiboards as a group after all, subs and mod', async () => {

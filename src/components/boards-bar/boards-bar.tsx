@@ -6,6 +6,7 @@ import getShortAddress from '../../lib/get-short-address';
 import { accountsStore as useAccountsStore } from '../../lib/bitsocial-internals/stores';
 import { isAllView, isCatalogView, isModView, isSearchView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { useAccountCommunityAddresses } from '../../hooks/use-account-community-addresses';
+import { getOwnBoardLabel, isOwnBoard, useOwnBoards } from '../../hooks/use-own-boards';
 import { useDirectories, DirectoryCommunity } from '../../hooks/use-directories';
 import { useBoardPath, useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import useIsMobile from '../../hooks/use-is-mobile';
@@ -174,8 +175,11 @@ const BoardsBarDesktop = memo(({ persistent, autoHide }: { persistent: boolean; 
 
   const accountCommunityAddresses = useAccountCommunityAddresses();
 
+  // A board's creator must not lose it, so own boards show whatever the subscriptions setting, which is off by default.
+  const ownBoards = useOwnBoards();
+
   // Show all subscriptions when enabled; no separate per-address tracking (avoids drift when subscribing from board-buttons)
-  const visibleSubscriptionAddresses = showSubscriptionsInBoardsBar ? subscriptions : [];
+  const visibleSubscriptionAddresses = showSubscriptionsInBoardsBar ? subscriptions.filter((address) => !isOwnBoard(ownBoards, address)) : [];
 
   const isBoardCodeVisible = useMemo(
     () => createBoardCodeVisibility(visibleDirectories, boardCodeGroups.publishedCodes),
@@ -261,6 +265,20 @@ const BoardsBarDesktop = memo(({ persistent, autoHide }: { persistent: boolean; 
           </>
         )}
         ]{' '}
+        {ownBoards.length > 0 && (
+          <>
+            [
+            {ownBoards.map((board, index) => (
+              <span key={board.address}>
+                <Link to={`/${getBoardPath(board.address, directories)}${catalogSuffix}`} title={t('your_boards')}>
+                  {getOwnBoardLabel(board)}
+                </Link>
+                {index !== ownBoards.length - 1 && ' / '}
+              </span>
+            ))}
+            ]{' '}
+          </>
+        )}
         {savedMultiboards.length > 0 && (
           <>
             [
@@ -404,6 +422,13 @@ const BoardsBarMobile = memo(({ communityAddress, pinnedOnDesktop, autoHide }: B
   const isInSearchView = isSearchView(location.pathname);
   const boardPath = useBoardPath(communityAddress);
   const multiboardSelect = useMultiboardSelect(isInAllView, location.search);
+  // An own board that opens a directory is already in the list under that directory's title.
+  const ownBoards = useOwnBoards();
+  const ownBoardOptions = ownBoards.flatMap((board) =>
+    getBoardPath(board.address, directories) === board.address ? [{ value: board.address, label: getOwnBoardLabel(board) }] : [],
+  );
+  // An own board can be open under its key while its option carries its name.
+  const openOwnBoard = ownBoards.find((board) => isOwnBoard([board], communityAddress))?.address;
   const selectValue = isInAllView
     ? multiboardSelect.allValue
     : isInSubscriptionsView
@@ -412,7 +437,7 @@ const BoardsBarMobile = memo(({ communityAddress, pinnedOnDesktop, autoHide }: B
         ? 'mod'
         : isInSearchView
           ? 'search'
-          : boardPath || communityAddress;
+          : ownBoardOptions.find((option) => option.value === openOwnBoard)?.value || boardPath || communityAddress;
 
   const accountCommunityAddresses = useAccountCommunityAddresses();
 
@@ -444,7 +469,18 @@ const BoardsBarMobile = memo(({ communityAddress, pinnedOnDesktop, autoHide }: B
 
   const boardSelect = (
     <select value={selectValue} onChange={(e) => navigate(getBoardSelectTarget(e.target.value, multiboardSelect.savedSlugs, isInCatalogView ? '/catalog' : ''))}>
-      {!currentIsDirectoryBoard && communityAddress && <option value={communityAddress}>{displayCommunityAddress}</option>}
+      {!currentIsDirectoryBoard && communityAddress && !ownBoardOptions.some((option) => option.value === openOwnBoard) && (
+        <option value={communityAddress}>{displayCommunityAddress}</option>
+      )}
+      {ownBoardOptions.length > 0 && (
+        <optgroup label={t('your_boards')}>
+          {ownBoardOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
+      )}
       {multiboardSelect.categoryOptions.map((option) => (
         <option key={option.value} value={option.value}>
           {option.label}

@@ -690,5 +690,6 @@
   "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut.",
   "pass_answer_proceeds_safe": "Jede Zahlung geht direkt vom Vertrag an <safe>{{address}}</safe>, eine Multisig-Wallet auf Ethereum, die von den Hauptentwicklern von Bitsocial kontrolliert wird, nicht von Bitsocial Forge. Alle Bitsocial-Pässe zahlen in dieselbe Wallet ein.",
   "forge_address_limit": "Über diese Verbindung wurde in den letzten 30 Tagen bereits ein kostenloses Board gestartet. Du kannst nach dem {{date}} eines starten oder sofort mit einem Forge-Hosting-Login.",
-  "link_forge_login": "Forge-Hosting-Login verknüpfen"
+  "link_forge_login": "Forge-Hosting-Login verknüpfen",
+  "your_boards": "Deine Boards"
 }

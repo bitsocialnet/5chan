@@ -8,6 +8,7 @@ import { getBoardNameFromDirectoryTitle, getBoardPath, getDirectoryCode } from '
 import { getBoardProposal } from '../../../lib/utils/directory-list-lookup-utils';
 import { BOARD_CATEGORIES, getCustomBoardCategory, getSavedMultiboardSlug, getSearchWithBoardCategory } from '../../../lib/utils/board-category-utils';
 import { useSavedMultiboards } from '../../../hooks/use-saved-multiboards';
+import { getOwnBoardLabel, useOwnBoards } from '../../../hooks/use-own-boards';
 import useDisclaimerModalStore from '../../../stores/use-disclaimer-modal-store';
 import useDirectoryModalStore from '../../../stores/use-directory-modal-store';
 import useCreateBoardModalStore from '../../../stores/use-create-board-modal-store';
@@ -96,6 +97,8 @@ const BoardsList = ({ multisub }: { multisub: DirectoryCommunity[] }) => {
   const useCatalogLinks = useBoardsFilterStore((state) => state.useCatalogLinks);
   const boardFilter = useBoardsFilterStore((state) => state.boardFilter);
   const { error } = useDirectoriesState();
+  // A new board is on no directory's list, so without these its creator finds no link to it here.
+  const ownBoards = useOwnBoards();
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, address: string) => {
     e.preventDefault();
@@ -176,21 +179,37 @@ const BoardsList = ({ multisub }: { multisub: DirectoryCommunity[] }) => {
             </div>
           );
         })}
-        {/* Column 6: Meta */}
-        {boardFilter !== 'worksafe' && (
+        {/* Column 6: Meta. The multiboards mix in NSFW boards, so the worksafe filter hides them; own boards always show. */}
+        {(ownBoards.length > 0 || boardFilter !== 'worksafe') && (
           <div className={styles.boardsColumn}>
-            <h3>Multiboards</h3>
-            <NSFWBadge />
-            <ul>
-              <li>
-                <Link to={useCatalogLinks ? '/all/catalog' : '/all'}>All 5chan Directories</Link>
-              </li>
-              <li>
-                <Link to={useCatalogLinks ? '/subs/catalog' : '/subs'}>Subscriptions</Link>
-              </li>
-              <ModeratedBoardsLink useCatalogLinks={useCatalogLinks} />
-              <SavedMultiboardLinks useCatalogLinks={useCatalogLinks} />
-            </ul>
+            {ownBoards.length > 0 && (
+              <>
+                <h3>{t('your_boards')}</h3>
+                <ul>
+                  {ownBoards.map((board) => (
+                    <li key={board.address}>
+                      <Link to={getBoardLink(board.address)}>{getOwnBoardLabel(board)}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {boardFilter !== 'worksafe' && (
+              <>
+                <h3>Multiboards</h3>
+                <NSFWBadge />
+                <ul>
+                  <li>
+                    <Link to={useCatalogLinks ? '/all/catalog' : '/all'}>All 5chan Directories</Link>
+                  </li>
+                  <li>
+                    <Link to={useCatalogLinks ? '/subs/catalog' : '/subs'}>Subscriptions</Link>
+                  </li>
+                  <ModeratedBoardsLink useCatalogLinks={useCatalogLinks} />
+                  <SavedMultiboardLinks useCatalogLinks={useCatalogLinks} />
+                </ul>
+              </>
+            )}
           </div>
         )}
       </div>
