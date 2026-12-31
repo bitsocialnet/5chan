@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getAllBoardCodes } from '../../constants/board-codes';
 import vendoredManifestSource from '../../data/5chan-directory-criteria.jsonc?raw';
 import {
   __resetDirectoryVoteCriteriaForTests,
@@ -24,12 +25,12 @@ describe('directory-vote-criteria', () => {
     vi.unstubAllGlobals();
   });
 
-  it('derives and indexes all 65 vendored directory contests', () => {
+  it('derives and indexes a contest for every default board', () => {
     const manifest = getVendoredDirectoryVoteCriteria();
 
-    expect(manifest.criteria).toHaveLength(65);
-    expect(manifest.criteriaByDirectoryCode.size).toBe(65);
-    expect(manifest.directoryCodeByContestId.size).toBe(65);
+    expect(manifest.criteria).toHaveLength(getAllBoardCodes().length);
+    expect([...manifest.criteriaByDirectoryCode.keys()].sort()).toEqual(getAllBoardCodes().sort());
+    expect(manifest.directoryCodeByContestId.size).toBe(getAllBoardCodes().length);
     expect(manifest.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-1');
     expect(manifest.criteriaByDirectoryCode.get('r')?.contestId).toBe('5chan-dir-r-vote-1');
     expect(manifest.criteriaByDirectoryCode.has('trash')).toBe(false);
@@ -145,7 +146,7 @@ describe('directory-vote-criteria', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked);
 
-    expect(getCachedDirectoryVoteCriteria().criteria).toHaveLength(65);
+    expect(getCachedDirectoryVoteCriteria().criteria).toHaveLength(getAllBoardCodes().length);
   });
 
   it('falls back to the vendored manifest when the network and cache are unavailable', async () => {
@@ -154,7 +155,7 @@ describe('directory-vote-criteria', () => {
 
     const manifest = await loadDirectoryVoteCriteria();
 
-    expect(manifest.criteria).toHaveLength(65);
+    expect(manifest.criteria).toHaveLength(getAllBoardCodes().length);
     expect(manifest.criteriaByDirectoryCode.get('b')?.contestId).toBe('5chan-dir-b-vote-1');
     expect(getCachedDirectoryVoteCriteria()).toBe(manifest);
   });

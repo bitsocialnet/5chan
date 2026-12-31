@@ -1,0 +1,13 @@
+{
+  "description": "Boards competing to host the /y/ directory on 5chan. The highest-scoring board resolves the directory code; if it goes offline, 5chan rotates to the next-highest. Anyone can open a PR on this file to add their board.\n\nhttps://github.com/bitsocialnet/lists/blob/master/5chan-directories/5chan-y-directory.json",
+  "createdAt": 1798735238,
+  "updatedAt": 1798735238,
+  "boards": [
+    {
+      "address": "yaoi-posting.bso",
+      "publicKey": "12D3KooWQgJ1oQn2EtnLimV7L8vSv7C5YmDxD7yEJKXWKMAjtcUs",
+      "addedAt": 1798735238,
+      "owner": "bitsocialist.bso"
+    }
+  ]
+}

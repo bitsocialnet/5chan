@@ -2,7 +2,7 @@
   "title": "5chan Directory Defaults",
   "description": "Expected 5chan UX defaults by directory code. These defaults apply to the directory, not to individual candidate boards.",
   "createdAt": 1779262179,
-  "updatedAt": 1793786265,
+  "updatedAt": 1798734940,
   "directories": {
     "3": {
       "directoryCode": "3",
@@ -1618,6 +1618,347 @@
         "Discussions about professional sports teams, leagues, and athletes should be posted to /sp/. Discussions about eSports should be posted to /vg/. Discussions about professional wrestling should be posted to /pw/.",
         "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots.",
         "This board is to be considered \"work safe\". Note: Spoilered pornography or other \"not safe for work\" content is NOT allowed."
+      ]
+    },
+    "aco": {
+      "directoryCode": "aco",
+      "title": "/aco/ - Adult Cartoons",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post adult cartoons, comics and 3D art in Western styles. Use /h/ for adult anime and manga.",
+        "Credit the artist and name the work when you know them. Keep requests on /r/.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "cgl": {
+      "directoryCode": "cgl",
+      "title": "/cgl/ - Cosplay & EGL",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": true,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Discuss cosplay, EGL and Japanese street fashion. Costume builds, sewing advice and convention reports are welcome.",
+        "Critique the outfit or technique. Do not target cosplayers, spread personal drama or post photos taken without permission.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots.",
+        "This board is to be considered \"work safe\". Note: Spoilered pornography or other \"not safe for work\" content is NOT allowed."
+      ]
+    },
+    "cm": {
+      "directoryCode": "cm",
+      "title": "/cm/ - Cute/Male",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": true,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post cute illustrations and animation of male characters. Keep the focus on the characters and the artwork.",
+        "No photos of real people. Keep adult material off this board.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots.",
+        "This board is to be considered \"work safe\". Note: Spoilered pornography or other \"not safe for work\" content is NOT allowed."
+      ]
+    },
+    "d": {
+      "directoryCode": "d",
+      "title": "/d/ - Hentai/Alternative",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post alternative adult anime and manga art. Use /h/ for general hentai and /aco/ for Western cartoons.",
+        "No real people, sexual violence, bestiality, gore or scat.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "e": {
+      "directoryCode": "e",
+      "title": "/e/ - Ecchi",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post suggestive, non-explicit anime and manga art featuring adults. Use /h/ for explicit artwork.",
+        "No photos of real people. Give the artist or source when known.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "h": {
+      "directoryCode": "h",
+      "title": "/h/ - Hentai",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post adult anime and manga artwork. Give the artist, character or series when known.",
+        "Use /e/ for suggestive art, /d/ for alternative themes, /u/ for yuri, /y/ for yaoi and /aco/ for Western cartoons. No photos of real people.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "hc": {
+      "directoryCode": "hc",
+      "title": "/hc/ - Hardcore",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post explicit material featuring consenting adults who have agreed to public distribution. All participants must be unidentifiable.",
+        "No hidden cameras, leaks, coercion or stolen private material. Use /h/ for drawn content and /r/ for requests.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "hm": {
+      "directoryCode": "hm",
+      "title": "/hm/ - Handsome Men",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post photography and videos of adult men, including portraits, modeling and physique photography.",
+        "No candid shots taken without permission, private photos or attempts to identify the subject.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "hr": {
+      "directoryCode": "hr",
+      "title": "/hr/ - High Resolution",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post high-resolution artwork, scans and photography with detail worth viewing at full size.",
+        "Use the best available source. No artificial upscales, padded borders or low-quality enlargements.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "lgbt": {
+      "directoryCode": "lgbt",
+      "title": "/lgbt/ - LGBT",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": true,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Discuss LGBT life, culture, relationships and personal experiences. Questions and advice are welcome.",
+        "Respect other posters. No outing, harassment or baiting people over their identity.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots.",
+        "This board is to be considered \"work safe\". Note: Spoilered pornography or other \"not safe for work\" content is NOT allowed."
+      ]
+    },
+    "s": {
+      "directoryCode": "s",
+      "title": "/s/ - Sexy Beautiful Women",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post photography and videos of adult women, including portraits, glamour and modeling.",
+        "No candid shots taken without permission, private photos or attempts to identify the subject.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "u": {
+      "directoryCode": "u",
+      "title": "/u/ - Yuri",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post yuri manga, anime and illustrations about romantic relationships between adult women.",
+        "Keep solo images relevant to the thread. No photos of real people.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
+      ]
+    },
+    "y": {
+      "directoryCode": "y",
+      "title": "/y/ - Yaoi",
+      "features": {
+        "pseudonymityMode": "per-reply",
+        "safeForWork": false,
+        "hasFlags": false,
+        "requirePostLink": true,
+        "requirePostLinkIsMedia": true,
+        "requireReplyLinkIsMedia": true,
+        "bumpLimit": 300,
+        "noSpoilers": true,
+        "noSpoilerReplies": true,
+        "noUpvotes": true,
+        "noDownvotes": true,
+        "postsPerPage": 15
+      },
+      "rules": [
+        "Post yaoi, boys’ love and bara art about relationships between adult men.",
+        "Keep this board to illustrations, comics and animation. No photos of real people.",
+        "No sexualization of minors or anyone who appears under 18, including in drawings, animation and fictional stories.",
+        "No illegal or nonconsensual material. Do not post or request intimate depictions of identifiable real people, including deepfakes.",
+        "No doxxing. Do not post or request private personal information.",
+        "No bots or AI posters. Every post must be written by a person: no automated posting, no AI-generated posts, and no summoning AI reply bots."
       ]
     }
   }

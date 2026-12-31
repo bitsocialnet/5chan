@@ -113,14 +113,11 @@ describe('deriveCommunityNsfw', () => {
 /**
  * The directory codes 5chan.app treats as NSFW today, from `bitsocialnet/lists`. Pinning them
  * keeps a change to the derivation or the vendored data from silently un-NSFW-ing a board.
- * `/r/` is in the upstream lists but is not vendored yet, so the assertion is scoped to the codes
- * this build actually ships.
  */
-const NSFW_DIRECTORY_CODES = ['b', 'bant', 'f', 'gif', 'i', 'pol', 'r', 'r9k', 's5s', 'soc', 't', 'wg'] as const;
+const NSFW_DIRECTORY_CODES = ['aco', 'b', 'bant', 'd', 'e', 'f', 'gif', 'h', 'hc', 'hm', 'hr', 'i', 'pol', 'r', 'r9k', 's', 's5s', 'soc', 't', 'u', 'wg', 'y'] as const;
 
 describe('shipped directory NSFW verdicts', () => {
   const shippedCommunities = vendoredDirectoryLists.directories.map(directoryListToCommunity).filter((community): community is DirectoryCommunity => community !== null);
-  const shippedCodes = new Set(shippedCommunities.map((community) => community.directoryCode));
 
   it('marks exactly the known NSFW directory codes as NSFW', () => {
     const derivedNsfwCodes = shippedCommunities
@@ -128,8 +125,7 @@ describe('shipped directory NSFW verdicts', () => {
       .map((community) => community.directoryCode)
       .sort();
 
-    expect(derivedNsfwCodes).toEqual(NSFW_DIRECTORY_CODES.filter((code) => shippedCodes.has(code)));
-    expect(derivedNsfwCodes.length).toBeGreaterThanOrEqual(11);
+    expect(derivedNsfwCodes).toEqual(NSFW_DIRECTORY_CODES);
   });
 
   it('keeps /b/ and /pol/ NSFW even when a live community claims to be safe for work', () => {

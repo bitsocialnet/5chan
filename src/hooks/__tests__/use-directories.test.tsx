@@ -20,6 +20,12 @@ import { getBoardProposal, getDirectoryCodeForBoardAddress } from '../../lib/uti
 import { getFallbackDirectoriesData } from '../../lib/utils/directories';
 import { TRASH_BOARD_ADDRESS, TRASH_BOARD_CODE, TRASH_BOARD_PUBLIC_KEY, TRASH_BOARD_TITLE } from '../../lib/special-boards';
 
+// Keep testing publication history after all of the original proposals ship.
+vi.mock(import('../../constants/board-codes'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, PROPOSED_BOARDS: { ...actual.PROPOSED_BOARDS, future: { title: 'Future', nsfw: false } } };
+});
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
@@ -822,8 +828,8 @@ describe('use-directories', () => {
     );
     renderHarness();
     await flushEffects();
-    codes = ['mu', 'h'];
-    const key = '5chan-published-proposal:h';
+    codes = ['mu', 'future'];
+    const key = '5chan-published-proposal:future';
     localStorage.setItem(key, '1');
     const event = new StorageEvent('storage', { key, newValue: '1' });
     Object.defineProperty(event, 'storageArea', { value: localStorage });
@@ -831,25 +837,25 @@ describe('use-directories', () => {
       window.dispatchEvent(event);
     });
     await flushEffects();
-    expect(latestSnapshot?.addresses).toContain('h-posting.bso');
-    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+    expect(latestSnapshot?.addresses).toContain('future-posting.bso');
+    expect(getBoardProposal('future', expectLatestSnapshot().directories)).toBeUndefined();
   });
 
   it('remembers a proposal another tab saw published even after an older snapshot overwrites its history', async () => {
-    const key = '5chan-published-proposal:h';
+    const key = '5chan-published-proposal:future';
     mockDirectoryListFetches();
     renderHarness();
     await flushEffects();
-    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeDefined();
+    expect(getBoardProposal('future', expectLatestSnapshot().directories)).toBeDefined();
     const oldSnapshot = localStorage.getItem(LOCALSTORAGE_KEY)!;
-    expect(JSON.parse(oldSnapshot).publishedCodes).not.toContain('h');
+    expect(JSON.parse(oldSnapshot).publishedCodes).not.toContain('future');
     localStorage.setItem(key, '1');
     act(() => {
       const event = new StorageEvent('storage', { key, newValue: '1' });
       Object.defineProperty(event, 'storageArea', { value: localStorage });
       window.dispatchEvent(event);
     });
-    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
+    expect(getBoardProposal('future', expectLatestSnapshot().directories)).toBeUndefined();
     await flushEffects();
     localStorage.setItem(LOCALSTORAGE_KEY, oldSnapshot);
     act(() => root.render(null));
@@ -857,8 +863,8 @@ describe('use-directories', () => {
     fetchMock.mockRejectedValue(new Error('offline'));
     renderHarness();
     await flushEffects();
-    expect(getBoardProposal('h', expectLatestSnapshot().directories)).toBeUndefined();
-    expect(latestSnapshot?.addresses).not.toContain('h-posting.bso');
+    expect(getBoardProposal('future', expectLatestSnapshot().directories)).toBeUndefined();
+    expect(latestSnapshot?.addresses).not.toContain('future-posting.bso');
   });
 
   it('clears invalid recent cache entries and falls back to vendored data when GitHub refresh fails', async () => {
