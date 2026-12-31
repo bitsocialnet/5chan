@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This version puts the 5chan Pass on sale, adds in-app bug reports, lets you retry failed posts in place, and warns board owners before they replace a board name.';
+  'This version lets 5chan Pass holders vote on which board each directory opens, with votes counted from the 5chan Pass on Ethereum mainnet.';
 
 const releaseBody = `${oneLinerDescription}
 
