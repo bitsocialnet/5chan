@@ -688,5 +688,7 @@
   "bug_invalid": "Kontrollo nëse mesazhi përmban çelësa privatë, fjalëkalime ose karaktere që nuk mbështeten.",
   "bug_privacy": "SpamBlocker ruan raportin dhe adresën tënde IP dhe e ndan adresën IP me të tjerë për të kontrolluar nëse ka abuzime. Nëse hyn në llogari, ajo lidhet me raportin.",
   "bug_declined": "Komuniteti e refuzoi këtë raport. Kontrollo mesazhin dhe provo sërish.",
-  "pass_answer_proceeds_safe": "Çdo pagesë shkon drejtpërdrejt nga kontrata te <safe>{{address}}</safe>, një portofol multisig në Ethereum i kontrolluar nga zhvilluesit kryesorë të Bitsocial, jo nga Bitsocial Forge. Të gjitha pass-et e Bitsocial paguajnë në të njëjtin portofol."
+  "pass_answer_proceeds_safe": "Çdo pagesë shkon drejtpërdrejt nga kontrata te <safe>{{address}}</safe>, një portofol multisig në Ethereum i kontrolluar nga zhvilluesit kryesorë të Bitsocial, jo nga Bitsocial Forge. Të gjitha pass-et e Bitsocial paguajnë në të njëjtin portofol.",
+  "forge_address_limit": "Dikush në këtë lidhje ka nisur tashmë një bord falas në 30 ditët e fundit. Mund të nisësh një pas {{date}}, ose tani me një hyrje hostimi në Forge.",
+  "link_forge_login": "Lidh një hyrje hostimi në Forge"
 }

@@ -688,5 +688,7 @@
   "bug_invalid": "메시지에 개인 키, 비밀번호 또는 지원되지 않는 문자가 포함되어 있는지 확인하세요.",
   "bug_privacy": "SpamBlocker는 신고 내용과 IP 주소를 저장하고 악용 여부를 확인하기 위해 IP 주소를 공유합니다. 로그인하면 계정이 신고와 연결됩니다.",
   "bug_declined": "커뮤니티에서 이 신고를 거부했습니다. 메시지를 확인하고 다시 시도하세요.",
-  "pass_answer_proceeds_safe": "모든 결제 금액은 컨트랙트에서 <safe>{{address}}</safe>(으)로 바로 전송됩니다. 이 주소는 Ethereum의 멀티시그 지갑이며, Bitsocial Forge가 아니라 Bitsocial의 핵심 개발자들이 관리합니다. 모든 Bitsocial 패스의 결제 금액이 같은 지갑으로 들어갑니다."
+  "pass_answer_proceeds_safe": "모든 결제 금액은 컨트랙트에서 <safe>{{address}}</safe>(으)로 바로 전송됩니다. 이 주소는 Ethereum의 멀티시그 지갑이며, Bitsocial Forge가 아니라 Bitsocial의 핵심 개발자들이 관리합니다. 모든 Bitsocial 패스의 결제 금액이 같은 지갑으로 들어갑니다.",
+  "forge_address_limit": "이 연결에서 지난 30일 안에 이미 무료 보드가 개설되었습니다. {{date}} 이후에 개설할 수 있으며, Forge 호스팅 로그인이 있으면 지금 바로 개설할 수 있습니다.",
+  "link_forge_login": "Forge 호스팅 로그인 연결"
 }

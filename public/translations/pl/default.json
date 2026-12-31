@@ -688,5 +688,7 @@
   "bug_invalid": "Sprawdź, czy wiadomość zawiera klucze prywatne, hasła lub nieobsługiwane znaki.",
   "bug_privacy": "SpamBlocker przechowuje zgłoszenie i Twój adres IP oraz udostępnia ten adres w celu wykrywania nadużyć. Jeśli się zalogujesz, Twoje konto zostanie powiązane ze zgłoszeniem.",
   "bug_declined": "Społeczność odrzuciła to zgłoszenie. Sprawdź wiadomość i spróbuj ponownie.",
-  "pass_answer_proceeds_safe": "Każda płatność trafia prosto z kontraktu do <safe>{{address}}</safe>, portfela multisig w sieci Ethereum, który kontrolują główni deweloperzy Bitsocial, a nie Bitsocial Forge. Płatności za wszystkie przepustki Bitsocial trafiają do tego samego portfela."
+  "pass_answer_proceeds_safe": "Każda płatność trafia prosto z kontraktu do <safe>{{address}}</safe>, portfela multisig w sieci Ethereum, który kontrolują główni deweloperzy Bitsocial, a nie Bitsocial Forge. Płatności za wszystkie przepustki Bitsocial trafiają do tego samego portfela.",
+  "forge_address_limit": "Ktoś z tego połączenia założył już darmową tablicę w ciągu ostatnich 30 dni. Możesz założyć własną po {{date}} albo od razu, używając logowania do hostingu Forge.",
+  "link_forge_login": "Połącz logowanie do hostingu Forge"
 }

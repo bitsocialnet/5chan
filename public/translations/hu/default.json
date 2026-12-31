@@ -688,5 +688,7 @@
   "bug_invalid": "Ellenőrizd, hogy az üzenet nem tartalmaz-e privát kulcsot, jelszót vagy nem támogatott karaktert.",
   "bug_privacy": "A SpamBlocker tárolja a bejelentésedet és az IP-címedet, és a visszaélések kiszűréséhez megosztja az IP-címedet. Ha bejelentkezel, a fiókod összekapcsolódik a bejelentéssel.",
   "bug_declined": "A közösség elutasította ezt a bejelentést. Ellenőrizd az üzenetedet, és próbáld újra.",
-  "pass_answer_proceeds_safe": "Minden fizetés közvetlenül a szerződésből a(z) <safe>{{address}}</safe> címre kerül. Ez egy multisig tárca az Ethereumon, amelyet a Bitsocial fő fejlesztői kezelnek, nem a Bitsocial Forge. Minden Bitsocial-pass bevétele ugyanabba a tárcába folyik be."
+  "pass_answer_proceeds_safe": "Minden fizetés közvetlenül a szerződésből a(z) <safe>{{address}}</safe> címre kerül. Ez egy multisig tárca az Ethereumon, amelyet a Bitsocial fő fejlesztői kezelnek, nem a Bitsocial Forge. Minden Bitsocial-pass bevétele ugyanabba a tárcába folyik be.",
+  "forge_address_limit": "Erről a kapcsolatról az elmúlt 30 napban már indított valaki ingyenes táblát. {{date}} után indíthatsz egyet, vagy most azonnal egy Forge tárhelyfiókkal.",
+  "link_forge_login": "Forge tárhelyfiók összekapcsolása"
 }
