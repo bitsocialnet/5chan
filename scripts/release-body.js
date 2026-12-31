@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This release previews board challenges before you post, speeds up the catalog, and stops the desktop app from logging your connection key at startup.';
+  'This version puts the 5chan Pass on sale, adds in-app bug reports, lets you retry failed posts in place, and warns board owners before they replace a board name.';
 
 const releaseBody = `${oneLinerDescription}
 
