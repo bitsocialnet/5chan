@@ -36,8 +36,15 @@ vi.mock('react-router-hash-link', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  Trans: ({ components, i18nKey }: { components?: Record<string, React.ReactElement>; i18nKey: string }) =>
-    createElement(Fragment, {}, renderTransTemplate((en as Record<string, string>)[i18nKey] ?? i18nKey, components)),
+  Trans: ({ components, i18nKey, values }: { components?: Record<string, React.ReactElement>; i18nKey: string; values?: Record<string, string> }) =>
+    createElement(
+      Fragment,
+      {},
+      renderTransTemplate(
+        ((en as Record<string, string>)[i18nKey] ?? i18nKey).replace(/{{(\w+)}}/g, (_match, name: string) => values?.[name] ?? ''),
+        components,
+      ),
+    ),
   useTranslation: () => ({
     t: (key: string) => (en as Record<string, string>)[key] ?? key,
   }),
@@ -51,8 +58,7 @@ vi.mock('../../../components/home-logo', () => ({
   default: () => createElement('div', { 'data-testid': 'home-logo' }, 'home-logo'),
 }));
 
-// Set per test: the page before the pass goes on sale, and after.
-const contractMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT: undefined as object | undefined }));
+const contractMocks = vi.hoisted(() => ({ PASS_DEPLOYMENT: { address: '0xpass' } as object | undefined }));
 vi.mock('../../../lib/pass-contract', () => contractMocks);
 vi.mock('../pass-purchase', () => ({ default: () => createElement('div', { 'data-testid': 'purchase' }) }));
 
@@ -68,7 +74,7 @@ const renderPass = async () => {
 describe('Pass', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    contractMocks.PASS_DEPLOYMENT = undefined;
+    contractMocks.PASS_DEPLOYMENT = { address: '0xpass' };
     window.scrollTo = vi.fn();
     document.title = 'before';
 
@@ -82,13 +88,12 @@ describe('Pass', () => {
     container.remove();
   });
 
-  it('renders the placeholder 5chan Pass details and marks the route as coming soon', async () => {
+  it('renders the 5chan Pass details', async () => {
     await renderPass();
 
     expect(container.querySelector('[data-testid="home-logo"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="footer"]')).toBeTruthy();
     expect(container.textContent).toContain((en as Record<string, string>).pass_heading);
-    expect(container.textContent).toContain('not available yet');
     expect(container.textContent).toContain('crypto only');
     expect(container.textContent).toContain('directory voting');
     expect(container.textContent).toContain('BSO-holder alignment');
@@ -111,8 +116,15 @@ describe('Pass', () => {
     expect(document.title).toBe((en as Record<string, string>).pass_document_title);
   });
 
-  it('does not say the pass is unavailable once it is on sale', async () => {
-    contractMocks.PASS_DEPLOYMENT = { address: '0xpass' };
+  it('names the wallet the proceeds go to and who controls it', async () => {
+    await renderPass();
+
+    const safe = '0x442A54b2AFEe1db441Df5aA825059d663c96AA6E';
+    expect(container.querySelector(`a[href="https://etherscan.io/address/${safe}"]`)?.textContent).toBe(safe);
+    expect(container.textContent).toContain("controlled by Bitsocial's core developers, not by Bitsocial Forge");
+  });
+
+  it('does not say the pass is unavailable', async () => {
     await renderPass();
     expect(container.querySelector('[data-testid="purchase"]')).toBeTruthy();
     expect(container.textContent).toContain('on sale now');
@@ -127,5 +139,12 @@ describe('Pass', () => {
     expect(container.querySelector('a[href="https://github.com/bitsocialnet/mintpass"]')?.textContent).toBe('MintPass');
     expect(container.querySelector('a[href="/rules"]')?.textContent).toBe('rules');
     expect(container.querySelector('a[href="/vip"]')?.textContent).toBe('/vip/');
+  });
+
+  it('renders without a purchase box when a development build has no usable deployment', async () => {
+    contractMocks.PASS_DEPLOYMENT = undefined;
+    await renderPass();
+    expect(container.querySelector('[data-testid="purchase"]')).toBeNull();
+    expect(container.textContent).toContain('on sale now');
   });
 });
