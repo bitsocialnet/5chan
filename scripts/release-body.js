@@ -112,7 +112,7 @@ const releaseBody = `${oneLinerDescription}
 
 **Desktop users** should rotate their RPC connection key after upgrading. Older logs may still contain the key, and neither upgrading nor deleting those logs invalidates it. Quit 5chan and all other apps using the shared node, delete only the \`auth-key\` file in the [pkc data directory](https://github.com/bitsocialnet/5chan/blob/master/README.md#downloads), then reopen 5chan to generate a new key. Update any clients that used the old key.
 
-**Directory test voters** who used an external Pass login before this upgrade may have a new built-in voting address. If your old vote is missing, get a free test Pass for the address shown in the directory and vote again.
+**Directory voters** now need a [5chan Pass](https://5chan.app/#/pass) on Ethereum mainnet. Test votes and test Passes do not carry over: get a 5chan Pass, then vote again on the directory's page.
 
 - Web app: https://5chan.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [5chan.eth.limo](https://5chan.eth.limo), [5chan.eth.link](https://5chan.eth.link), [5chan-eth.ipns.dweb.link](https://5chan-eth.ipns.dweb.link)
