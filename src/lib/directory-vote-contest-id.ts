@@ -1,4 +1,4 @@
-// Testnet manifests use `5chan-dir-<code>-vote-test-<n>`; the mainnet manifest may drop `test-`.
+// Testnet manifests use `5chan-dir-<code>-vote-test-<n>`; the mainnet manifest uses `5chan-dir-<code>-vote-<n>`.
 const DIRECTORY_CONTEST_ID_PATTERN = /^5chan-dir-(.+)-vote-(?:test-)?\d+$/;
 
 /**

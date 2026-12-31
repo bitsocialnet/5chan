@@ -1,3 +1,16 @@
+## [0.14.1](https://github.com/bitsocialnet/5chan/compare/v0.14.0...v0.14.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **faq:** say that 5chan Pass holders vote on directories ([be4ce25](https://github.com/bitsocialnet/5chan/commit/be4ce25db2a4fae2445cfde874a2b728bf760bc9))
+* **faq:** say that votes order a directory's page where the FAQ explains directories ([6bfad4d](https://github.com/bitsocialnet/5chan/commit/6bfad4d78d256549b35620bbbab60947066be337))
+
+
+### Features
+
+* **directory-vote:** vote on directories with the mainnet 5chan Pass ([1276dd2](https://github.com/bitsocialnet/5chan/commit/1276dd257e894c27af610a56ad8508d4c5314826))
+
 # [0.14.0](https://github.com/bitsocialnet/5chan/compare/v0.13.2...v0.14.0) (2026-12-31)
 
 

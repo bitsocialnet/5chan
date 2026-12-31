@@ -70,12 +70,13 @@ const FAQ_SECTIONS: FAQSection[] = [
         question: 'What are directories?',
         answer: (
           <>
-            Directories are short paths such as <code>/g/</code>, <code>/biz/</code>, or <code>/mu/</code> that point to featured boards. Today they are handpicked
-            through pull requests to the{' '}
+            Directories are short paths such as <code>/g/</code>, <code>/biz/</code>, or <code>/mu/</code> that point to featured boards. Each one opens the board with
+            the most votes from <Link to='/pass'>5chan Pass</Link> holders, as long as it is online and meets the directory's requirements. Until somebody votes in a
+            directory, it opens the first board of its{' '}
             <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' {...externalLinkProps}>
-              5chan directory files
-            </a>{' '}
-            until directory voting is available. A board does not need a directory slot to exist or be reachable.
+              directory file
+            </a>
+            . A board does not need a directory slot to exist or be reachable.
           </>
         ),
       },
@@ -376,8 +377,9 @@ const FAQ_SECTIONS: FAQSection[] = [
             <a href='https://github.com/bitsocialnet/lists/tree/master/5chan-directories' {...externalLinkProps}>
               5chan-directories folder
             </a>{' '}
-            with the board title, address, and NSFW status. Current expectations include high uptime, active use, relevant topic fit, and responsible moderation. Future
-            directory voting is planned for 5chan Pass holders.
+            with the board title, address, and NSFW status. Current expectations include high uptime, active use, relevant topic fit, and responsible moderation.{' '}
+            <Link to='/pass'>5chan Pass</Link> holders can also submit boards and vote for them on each directory's page. The board with the most votes opens at the
+            directory's path.
           </>
         ),
       },
@@ -526,8 +528,8 @@ const FAQ_SECTIONS: FAQSection[] = [
         answer: (
           <>
             <Link to='/pass'>5chan Pass</Link> is a paid supporter pass. It is on sale now, for crypto only. It is meant for directory voting, posting on{' '}
-            <code>/vip/</code>, and skipping posting challenges on boards whose owners enable the pass challenge. Final directory governance mechanics are still being
-            designed and are expected to include BSO-holder alignment rather than pass-only final control.
+            <code>/vip/</code>, and skipping posting challenges on boards whose owners enable the pass challenge. The board with the most votes from pass holders opens at
+            its directory's path. The current direction is to add BSO-holder alignment and safeguards.
           </>
         ),
       },

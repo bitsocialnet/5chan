@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": "release-0.14.1",
+      "kind": "release",
+      "timestamp": 1798718400,
+      "message": "v0.14.1: 5chan Pass holders vote on which board each directory opens",
+      "version": "0.14.1"
+    },
+    {
       "id": "release-0.14.0",
       "kind": "release",
       "timestamp": 1798718400,
