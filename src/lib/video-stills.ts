@@ -1,4 +1,5 @@
 import { mp4PreviewSrc } from './utils/mp4';
+import { setAudioTracksEnabled } from './utils/safari-webm-utils';
 import { captureVideoFrame, onNextVideoFrame, releaseVideo } from './utils/video-frame-utils';
 
 export interface VideoStill {
@@ -66,12 +67,18 @@ const startLoad = (job: StillJob) => {
   const settleWithFrame = () => settle({ frame: captureVideoFrame(video, getMaxSide()), height: video.videoHeight, width: video.videoWidth });
 
   job.stop = stop;
-  timeout = setTimeout(settle, LOAD_TIMEOUT_MS);
+  // Slow is not broken: the thumbnail stays empty and asks again when it next comes near the screen.
+  timeout = setTimeout(() => {
+    stop();
+    startNextLoads();
+  }, LOAD_TIMEOUT_MS);
   video.onloadedmetadata = () => {
     if (!video.videoWidth || !video.videoHeight) {
       settle({ height: 0, width: 0 });
       return;
     }
+    // Safari never finishes the seek to the start time of a WebM with Vorbis sound while its audio is on.
+    setAudioTracksEnabled(video, false);
     clearTimeout(timeout);
     timeout = setTimeout(settleWithFrame, FRAME_TIMEOUT_MS);
   };

@@ -60,7 +60,7 @@ describe('requestVideoStill', () => {
     expect(videos[0].hasAttribute('src')).toBe(false);
   });
 
-  it('gives the slots of dead hosts and of queued thumbnails scrolled away to the next request', () => {
+  it('gives the slots of slow hosts and of queued thumbnails scrolled away to the next request', () => {
     const dead = vi.fn();
     requestVideoStill('https://dead.example.com/1.mp4', dead);
     requestVideoStill('https://dead.example.com/2.mp4', dead);
@@ -68,7 +68,8 @@ describe('requestVideoStill', () => {
     requestVideoStill('https://cdn.example.com/next.mp4', vi.fn());
     cancelQueued();
     vi.advanceTimersByTime(15_000);
-    expect(dead.mock.calls).toEqual([[undefined], [undefined]]);
+    // A callback without a still means a broken file, which the catalog shows as deleted.
+    expect(dead).not.toHaveBeenCalled();
     expect(videos).toHaveLength(3);
     expect(videos[2].src).toContain('next.mp4');
   });

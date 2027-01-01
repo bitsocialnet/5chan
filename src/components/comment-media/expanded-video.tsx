@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { dropLiveVideo, holdLiveVideo, isVideoDetachedFromPage } from '../../lib/live-videos';
 import { setMediaSuspendHandler } from '../../lib/utils/media-playback-utils';
 import { mp4PreviewSrc } from '../../lib/utils/mp4';
+import { fixSafariWebmPlayback, isWebmUrl } from '../../lib/utils/safari-webm-utils';
 import { captureVideoFrame, onNextVideoFrame, releaseVideo } from '../../lib/utils/video-frame-utils';
 import { getCachedVideoStill } from '../../lib/video-stills';
 import useExpandedMediaStore from '../../stores/use-expanded-media-store';
@@ -47,7 +48,12 @@ const LiveVideo = ({ audio, onMetadata, onPark, resumeFrom, size, url }: LiveVid
   const limit = isMobile ? MAX_LIVE_VIDEOS_MOBILE : MAX_LIVE_VIDEOS_DESKTOP;
   const handlePark = useEffectEvent(onPark);
   const hold = useEffectEvent((video: HTMLVideoElement, park: () => void) => holdLiveVideo(video, park, limit));
-  const getSource = useEffectEvent(() => (resumeFrom ? `${url.split('#')[0]}#t=${resumeFrom.time}` : mp4PreviewSrc(url)));
+  const isKnownVideo = useEffectEvent(() => !!resumeFrom || !!size);
+  const getSource = useEffectEvent(() => {
+    if (resumeFrom) return `${url.split('#')[0]}#t=${resumeFrom.time}`;
+    // A WebM starts without a seek, which Safari can fail to finish.
+    return isWebmUrl(url) ? url : mp4PreviewSrc(url);
+  });
 
   useEffect(() => {
     const video = videoRef.current;
@@ -63,9 +69,12 @@ const LiveVideo = ({ audio, onMetadata, onPark, resumeFrom, size, url }: LiveVid
         frameTimer = setTimeout(keepNextFrame, PARKED_FRAME_REFRESH_MS);
       });
     };
-    const release = () => {
+    const stopKeepingFrames = () => {
       clearTimeout(frameTimer);
       cancelFrame?.();
+    };
+    const release = () => {
+      stopKeepingFrames();
       dropLiveVideo(video);
       releaseVideo(video);
     };
@@ -83,15 +92,26 @@ const LiveVideo = ({ audio, onMetadata, onPark, resumeFrom, size, url }: LiveVid
     };
     const markInUse = () => hold(video, park);
 
+    if (isWebmUrl(url)) fixSafariWebmPlayback(video);
     const clearSuspendHandler = setMediaSuspendHandler(video, park);
     video.addEventListener('play', markInUse);
     markInUse();
     keepNextFrame();
-    video.src = getSource();
+    // A video that kept playing in picture-in-picture while its feed was hidden still has its source.
+    if (!video.hasAttribute('src')) {
+      video.src = getSource();
+      // iOS Safari only starts a video with sound while it handles the press that opened it, not once metadata is in.
+      if (isKnownVideo()) void video.play().catch(() => {});
+    }
 
     return () => {
       video.removeEventListener('play', markInUse);
       clearSuspendHandler();
+      // Still in use outside the page. It stays counted, so opening more videos can park it later.
+      if (isVideoDetachedFromPage(video)) {
+        stopKeepingFrames();
+        return;
+      }
       // A cached feed disconnects effects while hidden and comes back with the frame it left. Strict Mode
       // also reconnects them, before anything has loaded, and must start the same player again.
       if (video.readyState > HTMLMediaElement.HAVE_NOTHING) park();
@@ -115,7 +135,7 @@ const LiveVideo = ({ audio, onMetadata, onPark, resumeFrom, size, url }: LiveVid
         const { videoHeight, videoWidth } = currentTarget;
         onMetadata({ height: videoHeight, width: videoWidth });
         // A file with no video track waits for the reader instead of starting muted.
-        if (videoWidth && videoHeight) void currentTarget.play().catch(() => {});
+        if (videoWidth && videoHeight && currentTarget.paused) void currentTarget.play().catch(() => {});
       }}
     />
   );

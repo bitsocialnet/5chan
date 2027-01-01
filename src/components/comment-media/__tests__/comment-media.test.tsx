@@ -564,6 +564,8 @@ describe('CommentMedia', () => {
     const video = container.querySelector('video')!;
     expect(container.querySelectorAll('video, canvas')).toHaveLength(1);
     expect(video.controls && video.playsInline).toBe(true);
+    // A start time is a seek, which Safari never finishes in a WebM with Vorbis sound.
+    expect(video.getAttribute('src')).toBe(extension === 'webm' ? commentMediaInfo.url : `${commentMediaInfo.url}#t=0.001`);
     await loadMetadata(video);
     expect(video.play).toHaveBeenCalledOnce();
 
@@ -647,10 +649,45 @@ describe('CommentMedia', () => {
     await render('visible');
     expect(container.querySelector('video')).toBeNull();
 
+    vi.mocked(video.play).mockClear();
     await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Play video"]')!.click());
     const resumed = container.querySelector('video')!;
     expect(resumed.src).toBe(`${commentMediaInfo.url}#t=7`);
     expect(resumed.muted).toBe(true);
+    // Before any metadata: iOS Safari refuses sound once the press is over.
+    expect(resumed.play).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a picture-in-picture video alone while its feed is hidden and when the feed comes back', async () => {
+    const commentMediaInfo = { type: 'video', url: 'https://cdn.example.com/pip.mp4' };
+    const render = async (mode: 'visible' | 'hidden') => {
+      await act(async () => {
+        root.render(
+          <React.Activity mode={mode}>
+            <CommentMedia commentMediaInfo={commentMediaInfo} setShowThumbnail={() => {}} showThumbnail={false} disableToggle />
+          </React.Activity>,
+        );
+        await vi.dynamicImportSettled();
+      });
+    };
+    await render('visible');
+    const video = container.querySelector('video')!;
+    await loadMetadata(video);
+    let presentationMode = 'picture-in-picture';
+    Object.defineProperty(video, 'webkitPresentationMode', { get: () => presentationMode });
+    const source = video.src;
+    vi.mocked(video.play).mockClear();
+    vi.mocked(video.load).mockClear();
+    await render('hidden');
+    await render('visible');
+    expect(container.querySelector('video')).toBe(video);
+    expect(video.src).toBe(source);
+    expect(video.load).not.toHaveBeenCalled();
+    expect(video.play).not.toHaveBeenCalled();
+
+    presentationMode = 'inline';
+    await render('hidden');
+    expect(video.hasAttribute('src')).toBe(false);
   });
 
   it('parks the least recently used videos once too many are open', async () => {
@@ -689,12 +726,13 @@ describe('CommentMedia', () => {
         await vi.dynamicImportSettled();
       });
     };
-    for (const opens of [1, 2]) {
+    for (let opens = 0; opens < 2; opens++) {
+      vi.mocked(HTMLMediaElement.prototype.play).mockClear();
       await render(false);
       const video = container.querySelector('video')!;
       expect(video.src).toContain(commentMediaInfo.url);
       await loadMetadata(video);
-      expect(video.play).toHaveBeenCalledTimes(opens);
+      expect(video.play).toHaveBeenCalled();
       await render(true);
       expect(container.querySelector('video')).toBeNull();
     }
