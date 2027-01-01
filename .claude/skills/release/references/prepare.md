@@ -8,7 +8,7 @@ For authorized preparation:
 
 - Update `oneLinerDescription` in `scripts/release-body.js` and the version in `package.json`.
 - Run `corepack yarn install` to synchronize `yarn.lock`, then `corepack yarn changelog` to regenerate `CHANGELOG.md`.
-- Upsert the short message in `src/data/5chan-blotter.json` through the existing script:
+- Upsert the short message in `src/data/5chan-blotter.json` through the existing script, which also rewrites `src/data/5chan-blotter-latest.json` (the entries board pages load). Commit both:
 
 ```bash
 node scripts/update-blotter.js release --message 'USER-FACING HIGHLIGHTS'

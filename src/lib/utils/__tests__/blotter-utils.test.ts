@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLOTTER_PREVIEW_COUNT, formatBlotterDate, getBlotterPreview, isBlotterEntry, sortBlotterEntries } from '../blotter-utils';
+import { formatBlotterDate, isBlotterEntry, sortBlotterEntries } from '../blotter-utils';
 
 describe('blotter-utils', () => {
   it('validates blotter entries and rejects malformed release entries', () => {
@@ -18,7 +18,7 @@ describe('blotter-utils', () => {
     expect(isBlotterEntry({ id: 'manual-2', kind: 'manual', timestamp: -1, message: 'bad time' })).toBe(false);
   });
 
-  it('sorts entries descending by timestamp and slices previews', () => {
+  it('sorts entries descending by timestamp', () => {
     const entries = [
       { id: 'a', timestamp: 10 },
       { id: 'b', timestamp: 30 },
@@ -27,8 +27,6 @@ describe('blotter-utils', () => {
     ];
 
     expect(sortBlotterEntries(entries).map((entry) => entry.id)).toEqual(['b', 'c', 'a', 'd']);
-    expect(getBlotterPreview(entries).length).toBe(BLOTTER_PREVIEW_COUNT);
-    expect(getBlotterPreview(entries, 2).map((entry) => entry.id)).toEqual(['a', 'b']);
   });
 
   it('formats unix timestamps and rejects invalid values', () => {

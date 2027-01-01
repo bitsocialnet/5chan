@@ -5,13 +5,15 @@
 
   Path: src/data/5chan-blotter.json
   Shape: { "entries": BlotterEntry[] }
+  The newest entries are also written to src/data/5chan-blotter-latest.json, in the same shape. Board
+  pages load only that file; the /blotter page loads the full one.
   BlotterEntry: id, kind (release|manual), timestamp (unix seconds), message;
                version required when kind=release.
   Release message format (strict): v{version}: {one-liner}
 
   Modes:
   - check      Validate blotter: required fields, timestamp-desc order,
-               changelog coverage, release format.
+               changelog coverage, release format, latest file up to date.
   - release    Upsert release entry. Version from package.json (or --version).
                Date from CHANGELOG.md heading. One-liner from --message.
   - manual     Add manual entry. Message required, timestamp defaults to now.
@@ -31,14 +33,19 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import readline from 'readline';
 import { fileURLToPath } from 'url';
+import { isDeepStrictEqual } from 'util';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const BLOTTER_PATH = path.join(ROOT, 'src', 'data', '5chan-blotter.json');
+const LATEST_BLOTTER_PATH = path.join(ROOT, 'src', 'data', '5chan-blotter-latest.json');
 const CHANGELOG_PATH = path.join(ROOT, 'CHANGELOG.md');
 const PACKAGE_JSON_PATH = path.join(ROOT, 'package.json');
 
 const RELEASE_PREFIX_RE = /^v[\d.]+: .+$/;
+
+/** Number of entries a board page shows. */
+const LATEST_COUNT = 3;
 
 function parseArgs(argv) {
   const out = { flags: new Set(), positional: [] };
@@ -95,12 +102,13 @@ async function loadBlotter() {
   }
 }
 
+const toBlotterJson = (entries) => JSON.stringify({ entries }, null, 2) + '\n';
+
 async function writeBlotter(entries) {
   const sorted = [...entries].sort((a, b) => b.timestamp - a.timestamp);
-  const payload = { entries: sorted };
-  const json = JSON.stringify(payload, null, 2) + '\n';
   await fs.mkdir(path.dirname(BLOTTER_PATH), { recursive: true });
-  await fs.writeFile(BLOTTER_PATH, json, 'utf8');
+  await fs.writeFile(BLOTTER_PATH, toBlotterJson(sorted), 'utf8');
+  await fs.writeFile(LATEST_BLOTTER_PATH, toBlotterJson(sorted.slice(0, LATEST_COUNT)), 'utf8');
 }
 
 function getPackageVersion() {
@@ -171,6 +179,13 @@ async function runChangelogCoverageCheck(entries) {
 async function modeCheck() {
   const entries = await loadBlotter();
   const errors = runCheck(entries);
+  const latest = await fs
+    .readFile(LATEST_BLOTTER_PATH, 'utf8')
+    .then(JSON.parse)
+    .catch(() => null);
+  if (!isDeepStrictEqual(latest, { entries: entries.slice(0, LATEST_COUNT) })) {
+    errors.push(`5chan-blotter-latest.json must hold the newest ${LATEST_COUNT} entries of 5chan-blotter.json; rerun the release command, which rewrites both files`);
+  }
   if (errors.length) {
     errors.forEach((e) => console.error(`Error: ${e}`));
     process.exit(1);
