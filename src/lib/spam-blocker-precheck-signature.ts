@@ -56,8 +56,10 @@ export const createSignedUploadAuthorizationPayload = ({
   communityAddress: string;
   authorAddress: string;
   authorName?: string;
+  wallets?: Record<string, unknown>;
   precheckSessionId?: string;
   parentCid?: string;
+  postCid?: string;
   upload: { sha256: string; byteLength: number; mimeType: string };
 }): Uint8Array<ArrayBuffer> => {
   const propsToSign = withoutUndefined({ ...properties, nonce: createUuid(), timestamp: Math.floor(Date.now() / 1000) });
