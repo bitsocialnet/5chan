@@ -10,8 +10,10 @@ export const createForgeUploadAuthorizer =
     authorAddress,
     authorName,
     privateKey,
+    wallets,
     precheckSessionId,
     parentCid,
+    postCid,
     onRateLimit,
   }: {
     serverUrl: string;
@@ -19,8 +21,12 @@ export const createForgeUploadAuthorizer =
     authorAddress: string;
     authorName?: string;
     privateKey: string;
+    /** The post's `author.wallets`, only for a board that accepts passes: an older spam blocker refuses the field. */
+    wallets?: Record<string, unknown>;
     precheckSessionId?: string;
     parentCid?: string;
+    /** The thread of a reply, sent with the wallets: a pass can count for one account per thread. */
+    postCid?: string;
     onRateLimit?: (error: SpamBlockerRateLimitError) => Promise<unknown>;
   }): ForgeUploadAuthorizer =>
   async (file) => {
@@ -32,7 +38,17 @@ export const createForgeUploadAuthorizer =
         byteLength: file.size,
         mimeType: file.type || 'application/octet-stream',
       };
-      const body = createSignedUploadAuthorizationPayload({ privateKey, communityAddress, authorAddress, authorName, precheckSessionId, parentCid, upload });
+      const body = createSignedUploadAuthorizationPayload({
+        privateKey,
+        communityAddress,
+        authorAddress,
+        authorName,
+        wallets,
+        precheckSessionId,
+        parentCid,
+        postCid,
+        upload,
+      });
       const { ok, body: result } = await postSignedSpamBlockerRequest({ url: `${serverUrl}/upload/authorize`, body });
       if (!ok || !result || typeof result !== 'object' || !('token' in result) || typeof result.token !== 'string') {
         const message =
