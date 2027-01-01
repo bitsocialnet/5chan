@@ -1,0 +1,1 @@
+All 78 homepage boards open even when the board list is offline

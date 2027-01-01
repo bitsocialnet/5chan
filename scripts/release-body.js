@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This version lets 5chan Pass holders vote on which board each directory opens, with votes counted from the 5chan Pass on Ethereum mainnet.';
+  "This version opens links from a board's challenge as normal tabs, keeps every homepage board available when the online board list cannot be reached, and supports boards that accept a 5chan Pass instead of a check before a file upload.";
 
 const releaseBody = `${oneLinerDescription}
 
