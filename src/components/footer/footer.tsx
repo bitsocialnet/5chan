@@ -24,6 +24,7 @@ import useThreadLiveUpdatesStore from '../../stores/use-thread-live-updates-stor
 import { shouldShowSnow } from '../../stores/use-special-theme-store';
 import useCountLinksInReplies from '../../hooks/use-count-links-in-replies';
 import useOptimisticReplyCount from '../../hooks/use-optimistic-reply-count';
+import { useIsBumpLimitReached } from '../../hooks/use-is-bump-limit-reached';
 import { usePostPageNumber } from '../../hooks/use-post-page-number';
 import { useDirectories, useDirectoryByAddress } from '../../hooks/use-directories';
 import { useCommunityIdentifier } from '../../hooks/use-community-identifiers';
@@ -275,6 +276,7 @@ export const ThreadFooterMobile = ({ postCid, threadNumber, communityAddress, is
   const linkCount = useCountLinksInReplies(post);
   const directoryEntry = useDirectoryByAddress(communityAddress);
   const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;
+  const isBumpLimitReached = useIsBumpLimitReached(communityAddress, replyCount);
   const pageNumber = usePostPageNumber({ communityAddress: communityAddress, postCid, enabled: true });
 
   const handlePostReplyClick = () => {
@@ -305,8 +307,16 @@ export const ThreadFooterMobile = ({ postCid, threadNumber, communityAddress, is
         )}
         <ThreadUpdateStatus isMobile={true} />
         <div className={styles.mobileFooterStats}>
-          {capitalize(t('replies'))}: {replyCount ?? '?'} / {capitalize(requirePostLinkIsMedia ? t('images') : t('links'))}: {linkCount ?? '?'} /{' '}
-          {t('pagination.pageLabel')}: {pageNumber ?? '?'}
+          {/* Spelled out because touch screens have no tooltip to explain the italic count. */}
+          {capitalize(t('replies'))}:{' '}
+          {isBumpLimitReached ? (
+            <>
+              <em>{replyCount}</em> ({t('bump_limit_reached')})
+            </>
+          ) : (
+            (replyCount ?? '?')
+          )}{' '}
+          / {capitalize(requirePostLinkIsMedia ? t('images') : t('links'))}: {linkCount ?? '?'} / {t('pagination.pageLabel')}: {pageNumber ?? '?'}
         </div>
       </div>
     </PageFooterMobile>

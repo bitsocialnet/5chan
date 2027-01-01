@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Laudat kilpailevat.</b> Jokaisesta alla olevan luettelon paikasta voi äänestää, joten huonosti hoidettu lauta voi menettää paikkansa paremmalle.",
   "home_benefit_get_app": "<b>Ei sidottu tähän sivustoon.</b> <1>Lataa sovellus</1>, niin 5chan toimii, vaikka tämä sivusto kaatuisi.",
   "install_web_app": "Asenna verkkosovellus",
-  "install_web_app_manually": "Tämä selain ei voi avata asennusikkunaa tästä. Avaa selaimen valikko, tai iPhonessa ja Macissa Jaa, ja valitse Asenna, Lisää Koti-valikkoon tai Lisää Dockiin."
+  "install_web_app_manually": "Tämä selain ei voi avata asennusikkunaa tästä. Avaa selaimen valikko, tai iPhonessa ja Macissa Jaa, ja valitse Asenna, Lisää Koti-valikkoon tai Lisää Dockiin.",
+  "bump_limit_reached": "bump-raja saavutettu"
 }

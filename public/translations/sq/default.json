@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Bordet konkurrojnë.</b> Çdo vend në listën më poshtë është i hapur për votim, prandaj një bord i drejtuar keq mund ta humbasë vendin ndaj një më të miri.",
   "home_benefit_get_app": "<b>I palidhur me këtë faqe.</b> <1>Shkarkoni aplikacionin</1> dhe 5chan vazhdon të funksionojë edhe nëse kjo faqe bie.",
   "install_web_app": "Instalo aplikacionin web",
-  "install_web_app_manually": "Ky shfletues nuk mund ta hapë dritaren e instalimit nga këtu. Hapni menynë e tij, ose Ndaj në iPhone dhe Mac, dhe zgjidhni Instalo, Shto në ekranin bazë ose Shto në Dock."
+  "install_web_app_manually": "Ky shfletues nuk mund ta hapë dritaren e instalimit nga këtu. Hapni menynë e tij, ose Ndaj në iPhone dhe Mac, dhe zgjidhni Instalo, Shto në ekranin bazë ose Shto në Dock.",
+  "bump_limit_reached": "u arrit kufiri i bump-it"
 }

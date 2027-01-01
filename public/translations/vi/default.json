@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Các bảng cạnh tranh với nhau.</b> Mỗi vị trí trong danh sách bên dưới đều có thể được bỏ phiếu, nên một bảng quản lý kém có thể mất chỗ cho bảng tốt hơn.",
   "home_benefit_get_app": "<b>Không phụ thuộc vào trang web này.</b> <1>Tải ứng dụng</1> và 5chan vẫn hoạt động ngay cả khi trang này ngừng hoạt động.",
   "install_web_app": "Cài đặt ứng dụng web",
-  "install_web_app_manually": "Trình duyệt này không thể mở hộp thoại cài đặt từ đây. Hãy mở menu của trình duyệt, hoặc nút Chia sẻ trên iPhone và Mac, rồi chọn Cài đặt, Thêm vào MH chính hoặc Thêm vào Dock."
+  "install_web_app_manually": "Trình duyệt này không thể mở hộp thoại cài đặt từ đây. Hãy mở menu của trình duyệt, hoặc nút Chia sẻ trên iPhone và Mac, rồi chọn Cài đặt, Thêm vào MH chính hoặc Thêm vào Dock.",
+  "bump_limit_reached": "đã đạt giới hạn bump"
 }

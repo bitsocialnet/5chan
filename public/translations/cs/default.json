@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Desky si konkurují.</b> O každém místě v seznamu níže se dá hlasovat, takže špatně vedená deska může přijít o místo ve prospěch lepší.",
   "home_benefit_get_app": "<b>Nezávisí na tomto webu.</b> <1>Stáhněte si aplikaci</1> a 5chan bude fungovat, i když tento web přestane běžet.",
   "install_web_app": "Nainstalovat webovou aplikaci",
-  "install_web_app_manually": "Tento prohlížeč odsud neumí otevřít okno instalace. Otevřete jeho nabídku, na iPhonu a Macu tlačítko Sdílet, a zvolte Instalovat, Přidat na plochu nebo Přidat do Docku."
+  "install_web_app_manually": "Tento prohlížeč odsud neumí otevřít okno instalace. Otevřete jeho nabídku, na iPhonu a Macu tlačítko Sdílet, a zvolte Instalovat, Přidat na plochu nebo Přidat do Docku.",
+  "bump_limit_reached": "dosažen limit bumpů"
 }

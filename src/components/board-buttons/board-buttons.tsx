@@ -23,6 +23,7 @@ import { useBoardSortType } from '../../hooks/use-board-sort-type';
 import { useCommunityIdentifier } from '../../hooks/use-community-identifiers';
 import { useActiveAccountField } from '../../hooks/use-active-account-field';
 import { useCommunityField } from '../../hooks/use-stable-community';
+import { useIsBumpLimitReached } from '../../hooks/use-is-bump-limit-reached';
 import { canEditBoardSettings } from '../../lib/utils/mod-access';
 import { BUMP_ORDER_SORT_TYPE } from '../../lib/utils/board-sort-utils';
 import type { CatalogSortType } from '../../lib/utils/catalog-sort';
@@ -832,6 +833,7 @@ export const PostPageStats = () => {
   const linkCount = useCountLinksInReplies(post);
   const directoryEntry = useDirectoryByAddress(communityAddress);
   const requirePostLinkIsMedia = directoryEntry?.features?.requirePostLinkIsMedia === true;
+  const isBumpLimitReached = useIsBumpLimitReached(communityAddress, replyCount);
 
   const isThreadView = isPostPageView(location.pathname, params);
   const pageNumber = usePostPageNumber({
@@ -841,14 +843,16 @@ export const PostPageStats = () => {
   });
 
   const displayReplyCount = replyCount !== undefined ? replyCount.toString() : '?';
-  const replyCountTooltip = replyCount !== undefined ? capitalize(t('replies')) : t('loading');
+  const replyCountLabel = isBumpLimitReached ? `${capitalize(t('replies'))} (${t('bump_limit_reached')})` : capitalize(t('replies'));
+  const replyCountTooltip = replyCount !== undefined ? replyCountLabel : t('loading');
 
   return (
     <span>
       {pinned && `${capitalize(t('sticky'))} / `}
       {archived && `${capitalize(t('archived'))} / `}
       {closed && `${capitalize(t('closed'))} / `}
-      <Tooltip content={replyCountTooltip}>{displayReplyCount}</Tooltip> /{' '}
+      {/* Italic past the bump limit, like 4chan's thread stats. */}
+      <Tooltip content={replyCountTooltip}>{isBumpLimitReached ? <em>{displayReplyCount}</em> : displayReplyCount}</Tooltip> /{' '}
       <Tooltip content={capitalize(requirePostLinkIsMedia ? t('images') : t('links'))}>{linkCount?.toString()}</Tooltip>
       {isThreadView && (
         <>

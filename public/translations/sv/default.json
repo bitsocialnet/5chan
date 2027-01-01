@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Tavlor konkurrerar.</b> Det går att rösta om varje plats i listan nedan, så en dåligt skött tavla kan förlora sin plats till en bättre.",
   "home_benefit_get_app": "<b>Inte bunden till den här webbplatsen.</b> <1>Ladda ner appen</1> så fungerar 5chan även om den här sajten går ner.",
   "install_web_app": "Installera webbapp",
-  "install_web_app_manually": "Den här webbläsaren kan inte öppna installationsfönstret härifrån. Öppna dess meny, eller Dela på iPhone och Mac, och välj Installera, Lägg till på hemskärmen eller Lägg till i Dock."
+  "install_web_app_manually": "Den här webbläsaren kan inte öppna installationsfönstret härifrån. Öppna dess meny, eller Dela på iPhone och Mac, och välj Installera, Lägg till på hemskärmen eller Lägg till i Dock.",
+  "bump_limit_reached": "bumpgränsen nådd"
 }

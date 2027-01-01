@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Tablice konkurują ze sobą.</b> Na każde miejsce na poniższej liście można głosować, więc źle prowadzona tablica może stracić swoje na rzecz lepszej.",
   "home_benefit_get_app": "<b>Niezależny od tej strony.</b> <1>Pobierz aplikację</1>, a 5chan będzie działać nawet wtedy, gdy ta strona przestanie działać.",
   "install_web_app": "Zainstaluj aplikację webową",
-  "install_web_app_manually": "Ta przeglądarka nie może stąd otworzyć okna instalacji. Otwórz jej menu, a na iPhonie i Macu Udostępnij, i wybierz Zainstaluj, Do ekranu początkowego lub Dodaj do Docka."
+  "install_web_app_manually": "Ta przeglądarka nie może stąd otworzyć okna instalacji. Otwórz jej menu, a na iPhonie i Macu Udostępnij, i wybierz Zainstaluj, Do ekranu początkowego lub Dodaj do Docka.",
+  "bump_limit_reached": "osiągnięto limit bumpów"
 }

@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Panourile concurează.</b> Fiecare loc din lista de mai jos este deschis votului, așa că un panou prost administrat își poate pierde locul în favoarea unuia mai bun.",
   "home_benefit_get_app": "<b>Nu depinde de acest site.</b> <1>Descarcă aplicația</1> și 5chan funcționează în continuare chiar dacă acest site cade.",
   "install_web_app": "Instalează aplicația web",
-  "install_web_app_manually": "Acest browser nu poate deschide fereastra de instalare de aici. Deschide meniul lui, sau Partajați pe iPhone și Mac, și alege Instalează, Adăugați la ecranul principal sau Adăugați în Dock."
+  "install_web_app_manually": "Acest browser nu poate deschide fereastra de instalare de aici. Deschide meniul lui, sau Partajați pe iPhone și Mac, și alege Instalează, Adăugați la ecranul principal sau Adăugați în Dock.",
+  "bump_limit_reached": "limita de bump a fost atinsă"
 }

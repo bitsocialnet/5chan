@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>A fórumok versenyeznek.</b> Az alábbi lista minden helyéről lehet szavazni, így egy rosszul vezetett fórum elveszítheti a helyét egy jobbal szemben.",
   "home_benefit_get_app": "<b>Nem függ ettől a weboldaltól.</b> <1>Töltsd le az alkalmazást</1>, és az 5chan akkor is működik, ha ez az oldal leáll.",
   "install_web_app": "Webalkalmazás telepítése",
-  "install_web_app_manually": "Ez a böngésző innen nem tudja megnyitni a telepítési ablakot. Nyisd meg a menüjét, iPhone-on és Macen a Megosztást, majd válaszd a Telepítés, a Főképernyőhöz adás vagy a Hozzáadás a Dockhoz lehetőséget."
+  "install_web_app_manually": "Ez a böngésző innen nem tudja megnyitni a telepítési ablakot. Nyisd meg a menüjét, iPhone-on és Macen a Megosztást, majd válaszd a Telepítés, a Főképernyőhöz adás vagy a Hozzáadás a Dockhoz lehetőséget.",
+  "bump_limit_reached": "elérte a bump-korlátot"
 }

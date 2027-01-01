@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Nagpapaligsahan ang mga board.</b> Bukas sa botohan ang bawat puwesto sa listahan sa ibaba, kaya puwedeng mapalitan ng mas maayos ang board na hindi maganda ang pamamalakad.",
   "home_benefit_get_app": "<b>Hindi nakatali sa website na ito.</b> <1>I-download ang app</1> at gagana pa rin ang 5chan kahit mawala ang site na ito.",
   "install_web_app": "I-install ang web app",
-  "install_web_app_manually": "Hindi mabuksan ng browser na ito ang install dialog mula rito. Buksan ang menu nito, o ang Share sa iPhone at Mac, at piliin ang Install, Add to Home Screen o Add to Dock."
+  "install_web_app_manually": "Hindi mabuksan ng browser na ito ang install dialog mula rito. Buksan ang menu nito, o ang Share sa iPhone at Mac, at piliin ang Install, Add to Home Screen o Add to Dock.",
+  "bump_limit_reached": "naabot na ang limitasyon ng bump"
 }
