@@ -15,18 +15,12 @@ Good examples:
 
 ## Blotter message
 
-This is a **separate, shorter** summary used for the in-app blotter banner. **The blotter is read by end users — non-developers — so every highlight must be understandable to someone who has never seen the code.** This rule is non-negotiable even for internal/infrastructure changes that make it into the blotter.
+The blotter is the news box that 5chan users see above every board. It is not a changelog: GitHub releases already list everything. **Most releases get no entry.** Add one only when a user would want to hear the news even if they never read release notes, such as new boards, a new way to post, or a change to how 5chan works for everyone.
 
-Format rules:
-- Comma-separated key highlights, each a short plain-English phrase (not a full sentence)
-- Omit "This version..." prefix — the blotter script prepends `vX.Y.Z: ` automatically
-- Aim for ~45–70 characters after the version prefix
-- **Only genuinely novel or noteworthy items** — things a user would find interesting or exciting
-- Skip regression fixes (restoring something that previously worked), routine bug fixes, invisible security/stability work, minor z-index/modal/layout tweaks, test improvements, CI changes, and anything that isn't a new capability or a significant user-facing improvement
-- If something was already a known feature and just got fixed/restored, it does not belong in the blotter
-- Fewer strong items beat many weak items; 1–3 highlights is ideal
-- If there are no genuinely interesting user-facing changes, do not invent filler highlights
-- Lead with the most impressive item
+- One piece of news per entry. Mention a second only when it is just as big; never pad the line with smaller changes.
+- Write a plain sentence or phrase of about 30–75 characters. The blotter script prepends `vX.Y.Z: ` automatically.
+- No entry for bug fixes, speed or stability work, layout changes, new banners, settings, moderator tools, or improvements to something that already exists.
+- When unsure, leave it out.
 
 Plain-English rules (apply always, no matter what):
 - Write for a user who has never read the code. Each highlight must be self-explanatory to a non-dev reader of 5chan.
@@ -36,15 +30,16 @@ Plain-English rules (apply always, no matter what):
 - Prefer the user-visible *outcome* over the mechanism. Example: "compact account history" (describes the code) → "performant account history" (describes what the user gets).
 - Phrases must read as natural plain English. If a highlight needs a developer to explain it, rewrite it.
 - Avoid broad maintenance labels like "security fixes", "bug fixes", or "stability fixes"; they are usually invisible, redundant, and dull. Only mention security or stability work when the user can perceive the outcome, and phrase it as that outcome.
-- Okay to name concrete user-visible features/areas: "Board pagination", "Video auto-unmute setting", "File upload improvements", "Archive page", "Spoiler tags", "Catalog search".
+- Okay to name concrete user-visible features/areas: "Tripcodes", "Archive search", "Multiboards".
 
 Good examples (the part **you** write, without the `vX.Y.Z:` prefix):
-- "Board pagination, file upload improvements, mod queue redesign, catalog sorting"
-- "Video auto-unmute setting, platform info on homepage, faster board previews"
-- "In-app desktop updates, opt-in thread auto-refresh, performant account history"
-- "Quote references in replies, post backlinks"
+- "The 5chan Pass is now on sale"
+- "New board: /oc/ - Original Content"
+- "Location and camera data is now removed from images before upload"
 
 Bad examples (and why):
+- "All 78 homepage boards now come built into the app" — describes how it works; say "The last 13 homepage boards are now open".
+- "Board challenge previews, faster catalog browsing" — a list of small changes; this release needed no entry.
 - "Pretext feed sizing" — names an internal library; user has no idea what this is.
 - "Mobile scroll perf" — "perf" is dev shorthand; say "smoother mobile scrolling".
 - "Compact account history" — describes the implementation; "performant account history" describes what the user gets.

@@ -16,7 +16,7 @@ test('keeps the newest entries that board pages load in step with the full blott
     mkdirSync(dataDir, { recursive: true });
     copyFileSync(SCRIPT, path.join(root, 'scripts', 'update-blotter.js'));
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ type: 'module', version: '1.0.1' }));
-    writeFileSync(path.join(root, 'CHANGELOG.md'), '## [1.0.1](https://example.com) (2026-01-05)\n');
+    writeFileSync(path.join(root, 'CHANGELOG.md'), '## [1.0.1](https://example.com) (2026-01-05)\n## [1.0.0](https://example.com) (2026-01-04)\n');
     const old = [4, 3, 2, 1].map((n) => ({ id: `manual-${n}`, timestamp: n, message: `note ${n}`, kind: 'manual' }));
     writeFileSync(path.join(dataDir, '5chan-blotter.json'), JSON.stringify({ entries: old }));
 
@@ -29,6 +29,7 @@ test('keeps the newest entries that board pages load in step with the full blott
       latest.entries.map((entry) => entry.id),
       ['release-1.0.1', 'manual-4', 'manual-3'],
     );
+    // 1.0.0 is in the changelog but had nothing worth announcing.
     assert.equal(run('check').status, 0);
 
     writeFileSync(latestPath, JSON.stringify({ entries: latest.entries.slice(1) }));

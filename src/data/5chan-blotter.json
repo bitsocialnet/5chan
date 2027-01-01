@@ -4,638 +4,85 @@
       "id": "release-0.14.2",
       "kind": "release",
       "timestamp": 1798804800,
-      "message": "v0.14.2: All 78 homepage boards now come built into the app",
+      "message": "v0.14.2: The last 13 homepage boards are now open, including /cgl/, /lgbt/ and /y/",
       "version": "0.14.2"
     },
     {
       "id": "release-0.14.1",
       "kind": "release",
       "timestamp": 1798718400,
-      "message": "v0.14.1: 5chan Pass holders vote on which board each directory opens",
+      "message": "v0.14.1: 5chan Pass holders can now vote on which board each directory opens",
       "version": "0.14.1"
     },
     {
       "id": "release-0.14.0",
       "kind": "release",
       "timestamp": 1798718400,
-      "message": "v0.14.0: 5chan Pass on sale, in-app bug reports, retry failed posts in place",
+      "message": "v0.14.0: The 5chan Pass is now on sale",
       "version": "0.14.0"
-    },
-    {
-      "id": "release-0.13.2",
-      "kind": "release",
-      "timestamp": 1797681600,
-      "message": "v0.13.2: Board challenge previews, faster catalog browsing",
-      "version": "0.13.2"
-    },
-    {
-      "id": "release-0.13.1",
-      "kind": "release",
-      "timestamp": 1796644800,
-      "message": "v0.13.1: Updated backups merge into your existing account",
-      "version": "0.13.1"
-    },
-    {
-      "id": "release-0.13.0",
-      "kind": "release",
-      "timestamp": 1796472000,
-      "message": "v0.13.0: Archive links for old replies, 35 new board banners",
-      "version": "0.13.0"
     },
     {
       "id": "release-0.12.0",
       "kind": "release",
       "timestamp": 1795608000,
-      "message": "v0.12.0: Save your own multiboards, (You)s for posts from your other devices",
+      "message": "v0.12.0: You can now combine any boards into your own multiboard and save it",
       "version": "0.12.0"
-    },
-    {
-      "id": "release-0.11.0",
-      "kind": "release",
-      "timestamp": 1795176000,
-      "message": "v0.11.0: Category multiboards, 5chan Pass login, board-specific spoiler images",
-      "version": "0.11.0"
     },
     {
       "id": "release-0.10.4",
       "kind": "release",
       "timestamp": 1794139200,
-      "message": "v0.10.4: Tripcodes, multi-file posts, paste to attach images, 24 new banners",
+      "message": "v0.10.4: Tripcodes, and posts with several files on boards that allow them",
       "version": "0.10.4"
-    },
-    {
-      "id": "release-0.10.3",
-      "kind": "release",
-      "timestamp": 1793448000,
-      "message": "v0.10.3: Updated Halloween and Christmas themes, MD5 image filter, file sizes on posts",
-      "version": "0.10.3"
-    },
-    {
-      "id": "release-0.10.2",
-      "kind": "release",
-      "timestamp": 1792670400,
-      "message": "v0.10.2: Faster home page threads and stats, quicker Safari startup",
-      "version": "0.10.2"
-    },
-    {
-      "id": "release-0.10.1",
-      "kind": "release",
-      "timestamp": 1792411200,
-      "message": "v0.10.1: Desktop and Android uploads, drag-and-drop files, Last reply sort",
-      "version": "0.10.1"
     },
     {
       "id": "release-0.10.0",
       "kind": "release",
       "timestamp": 1792065600,
-      "message": "v0.10.0: Media uploads on the web, board creation in the app, directory voting",
+      "message": "v0.10.0: Upload images and videos straight from your browser, create a board in the app",
       "version": "0.10.0"
     },
     {
       "id": "release-0.9.21",
       "kind": "release",
       "timestamp": 1789819200,
-      "message": "v0.9.21: Thread bumping restored, boards in search results, new /oc/ board",
+      "message": "v0.9.21: New board: /oc/ - Original Content",
       "version": "0.9.21"
     },
     {
       "id": "release-0.9.20",
       "kind": "release",
       "timestamp": 1789214400,
-      "message": "v0.9.20: Location data removed from image uploads, smoother feed scrolling",
+      "message": "v0.9.20: Location and camera data is now removed from images before upload",
       "version": "0.9.20"
     },
     {
       "id": "release-0.9.19",
       "kind": "release",
       "timestamp": 1787054400,
-      "message": "v0.9.19: Archive search across every board, directory winner in board headers",
+      "message": "v0.9.19: Search archived posts across every board",
       "version": "0.9.19"
-    },
-    {
-      "id": "release-0.9.18",
-      "kind": "release",
-      "timestamp": 1786795200,
-      "message": "v0.9.18: Recently posted media alerts without losing your draft",
-      "version": "0.9.18"
-    },
-    {
-      "id": "release-0.9.17",
-      "kind": "release",
-      "timestamp": 1786104000,
-      "message": "v0.9.17: New threads appear instantly, faster board settings",
-      "version": "0.9.17"
-    },
-    {
-      "id": "release-0.9.16",
-      "kind": "release",
-      "timestamp": 1785326400,
-      "message": "v0.9.16: Faster browsing, drafts preserved between boards, new banner",
-      "version": "0.9.16"
-    },
-    {
-      "id": "release-0.9.15",
-      "kind": "release",
-      "timestamp": 1784289600,
-      "message": "v0.9.15: Reliable direct thread links across changed board addresses",
-      "version": "0.9.15"
-    },
-    {
-      "id": "release-0.9.14",
-      "kind": "release",
-      "timestamp": 1784030400,
-      "message": "v0.9.14: Reliable shared settings and catalog search links",
-      "version": "0.9.14"
-    },
-    {
-      "id": "release-0.9.13",
-      "kind": "release",
-      "timestamp": 1783512000,
-      "message": "v0.9.13: Pure P2P loads about 14% faster, corrected post user IDs",
-      "version": "0.9.13"
-    },
-    {
-      "id": "release-0.9.12",
-      "kind": "release",
-      "timestamp": 1783339200,
-      "message": "v0.9.12: Safer trash board moderation",
-      "version": "0.9.12"
-    },
-    {
-      "id": "release-0.9.11",
-      "kind": "release",
-      "timestamp": 1782993600,
-      "message": "v0.9.11: Move posts between boards, hidden trash board, resizable reply previews",
-      "version": "0.9.11"
-    },
-    {
-      "id": "release-0.9.10",
-      "kind": "release",
-      "timestamp": 1782734400,
-      "message": "v0.9.10: Reply forms follow each board's link and file rules",
-      "version": "0.9.10"
-    },
-    {
-      "id": "release-0.9.9",
-      "kind": "release",
-      "timestamp": 1782648000,
-      "message": "v0.9.9: Steadier board loading, code tags on code-enabled boards",
-      "version": "0.9.9"
-    },
-    {
-      "id": "release-0.9.8",
-      "kind": "release",
-      "timestamp": 1782561600,
-      "message": "v0.9.8: Feedback board, smoother videos, moderator self-edits",
-      "version": "0.9.8"
-    },
-    {
-      "id": "release-0.9.7",
-      "kind": "release",
-      "timestamp": 1782475200,
-      "message": "v0.9.7: Flags on alternate /pol/ community pages",
-      "version": "0.9.7"
-    },
-    {
-      "id": "release-0.9.6",
-      "kind": "release",
-      "timestamp": 1782388800,
-      "message": "v0.9.6: Steadier /all loading, smoother video playback",
-      "version": "0.9.6"
     },
     {
       "id": "release-0.9.5",
       "kind": "release",
       "timestamp": 1782388800,
-      "message": "v0.9.5: Pure peer-to-peer browser mode by default, more peer routes",
+      "message": "v0.9.5: 5chan now runs peer-to-peer in your browser by default",
       "version": "0.9.5"
-    },
-    {
-      "id": "release-0.9.4",
-      "kind": "release",
-      "timestamp": 1781784000,
-      "message": "v0.9.4: Desktop .bso addresses, browser posting fallback, empty boards",
-      "version": "0.9.4"
-    },
-    {
-      "id": "release-0.9.3",
-      "kind": "release",
-      "timestamp": 1781784000,
-      "message": "v0.9.3: Pure P2P browser posting hotfix",
-      "version": "0.9.3"
-    },
-    {
-      "id": "release-0.9.2",
-      "kind": "release",
-      "timestamp": 1781352000,
-      "message": "v0.9.2: Signed macOS app, LaTeX in /sci/, sharper YouTube thumbnails",
-      "version": "0.9.2"
-    },
-    {
-      "id": "release-0.9.1",
-      "kind": "release",
-      "timestamp": 1780833600,
-      "message": "v0.9.1: Share links, /g/ code formatting, directory board submissions",
-      "version": "0.9.1"
     },
     {
       "id": "release-0.9.0",
       "kind": "release",
       "timestamp": 1780228800,
-      "message": "v0.9.0: Directory rules page, Flash SWF posts, /i/ drawing, comment flags",
+      "message": "v0.9.0: Flash posts on /f/, drawing on /i/",
       "version": "0.9.0"
-    },
-    {
-      "id": "release-0.8.5",
-      "kind": "release",
-      "timestamp": 1778846400,
-      "message": "v0.8.5: 5chan developer badges, clearer media errors, better app icons",
-      "version": "0.8.5"
-    },
-    {
-      "id": "release-0.8.4",
-      "kind": "release",
-      "timestamp": 1778500800,
-      "message": "v0.8.4: Trusted website permissions, browser P2P stats, safer Android updates",
-      "version": "0.8.4"
-    },
-    {
-      "id": "release-0.8.3",
-      "kind": "release",
-      "timestamp": 1777636800,
-      "message": "v0.8.3: ImgBB uploads, network-aware media providers, direct file links",
-      "version": "0.8.3"
-    },
-    {
-      "id": "release-0.8.2",
-      "kind": "release",
-      "timestamp": 1777550400,
-      "message": "v0.8.2: F-Droid Android build, expanded FAQ, cleaner failed posts",
-      "version": "0.8.2"
-    },
-    {
-      "id": "release-0.8.1",
-      "kind": "release",
-      "timestamp": 1777464000,
-      "message": "v0.8.1: Browser peer-to-peer support, moderation queue improvements, security fix",
-      "version": "0.8.1"
-    },
-    {
-      "id": "release-0.8.0",
-      "kind": "release",
-      "timestamp": 1776945600,
-      "message": "v0.8.0: Faster .bso community loading, 5chan Pass page, expanded multiboard filters",
-      "version": "0.8.0"
-    },
-    {
-      "id": "release-0.7.4",
-      "kind": "release",
-      "timestamp": 1775736000,
-      "message": "v0.7.4: Smoother feed sizing, smoother mobile scrolling, Android USB dev preview",
-      "version": "0.7.4"
-    },
-    {
-      "id": "release-0.7.3",
-      "kind": "release",
-      "timestamp": 1774008000,
-      "message": "v0.7.3: In-app desktop updates, opt-in thread auto-refresh, performant account history",
-      "version": "0.7.3"
-    },
-    {
-      "id": "release-0.7.2",
-      "kind": "release",
-      "timestamp": 1773748800,
-      "message": "v0.7.2: Video auto-unmute setting, platform info on homepage, faster board previews",
-      "version": "0.7.2"
-    },
-    {
-      "id": "release-0.7.1",
-      "kind": "release",
-      "timestamp": 1773662400,
-      "message": "v0.7.1: Archive page, report and delete in post menu, bug fixes",
-      "version": "0.7.1"
-    },
-    {
-      "id": "release-0.7.0",
-      "kind": "release",
-      "timestamp": 1773316800,
-      "message": "v0.7.0: Cross-board quote links, failed post notices, reply window improvements",
-      "version": "0.7.0"
-    },
-    {
-      "id": "release-0.6.10",
-      "kind": "release",
-      "timestamp": 1773144000,
-      "message": "v0.6.10: Post link fixes, back button fix, board info fix, smoother scrolling",
-      "version": "0.6.10"
-    },
-    {
-      "id": "release-0.6.9",
-      "kind": "release",
-      "timestamp": 1773057600,
-      "message": "v0.6.9: Spoiler tags, purge option for mods, better loading messages, posting fixes",
-      "version": "0.6.9"
-    },
-    {
-      "id": "release-0.6.8",
-      "kind": "release",
-      "timestamp": 1772625600,
-      "message": "v0.6.8: Mobile footer, board buttons, board-specific tab icon, posting fixes",
-      "version": "0.6.8"
-    },
-    {
-      "id": "release-0.6.7",
-      "kind": "release",
-      "timestamp": 1772280000,
-      "message": "v0.6.7: Board pagination, file upload improvements, mod queue redesign, catalog sorting",
-      "version": "0.6.7"
-    },
-    {
-      "id": "release-0.6.6",
-      "kind": "release",
-      "timestamp": 1771243200,
-      "message": "v0.6.6: Auto-updating board list, macOS app icon, faster replies",
-      "version": "0.6.6"
-    },
-    {
-      "id": "release-0.6.5",
-      "kind": "release",
-      "timestamp": 1770811200,
-      "message": "v0.6.5: Quote references in replies, post backlinks, security fix",
-      "version": "0.6.5"
-    },
-    {
-      "id": "release-0.6.4",
-      "kind": "release",
-      "timestamp": 1770724800,
-      "message": "v0.6.4: Interactive quote links, backlinks, anonymous posting mode, copy user ID",
-      "version": "0.6.4"
-    },
-    {
-      "id": "release-0.6.3",
-      "kind": "release",
-      "timestamp": 1769774400,
-      "message": "v0.6.3: Desktop app icon, stability fixes",
-      "version": "0.6.3"
-    },
-    {
-      "id": "release-0.6.2",
-      "kind": "release",
-      "timestamp": 1769428800,
-      "message": "v0.6.2: Mod queue compact view, pending approval features",
-      "version": "0.6.2"
-    },
-    {
-      "id": "release-0.6.1",
-      "kind": "release",
-      "timestamp": 1769342400,
-      "message": "v0.6.1: Android fixes, mod queue fixes, navigation fixes",
-      "version": "0.6.1"
-    },
-    {
-      "id": "release-0.5.3",
-      "kind": "release",
-      "timestamp": 1753790400,
-      "message": "v0.5.3: Pending post redirect, challenge verification fix, stability fixes",
-      "version": "0.5.3"
-    },
-    {
-      "id": "release-0.5.2",
-      "kind": "release",
-      "timestamp": 1749038400,
-      "message": "v0.5.2: Board search, shorter board addresses, 5chan links in posts",
-      "version": "0.5.2"
-    },
-    {
-      "id": "release-0.5.1",
-      "kind": "release",
-      "timestamp": 1748952000,
-      "message": "v0.5.1: Android fullscreen fix, desktop clipboard support, reply filtering",
-      "version": "0.5.1"
-    },
-    {
-      "id": "release-0.5.0",
-      "kind": "release",
-      "timestamp": 1747915200,
-      "message": "v0.5.0: Desktop app connection retry, spoiler text, pending post redirect",
-      "version": "0.5.0"
-    },
-    {
-      "id": "release-0.4.0",
-      "kind": "release",
-      "timestamp": 1741348800,
-      "message": "v0.4.0: Catalog filters, mod feed, catalog search",
-      "version": "0.4.0"
-    },
-    {
-      "id": "release-0.3.6",
-      "kind": "release",
-      "timestamp": 1740312000,
-      "message": "v0.3.6: Instant catalog posts, empty feed fix, spoiler visibility",
-      "version": "0.3.6"
-    },
-    {
-      "id": "release-0.3.5",
-      "kind": "release",
-      "timestamp": 1740052800,
-      "message": "v0.3.5: Auto-subscribe new accounts, list formatting fix, topbar links",
-      "version": "0.3.5"
-    },
-    {
-      "id": "release-0.3.4",
-      "kind": "release",
-      "timestamp": 1738756800,
-      "message": "v0.3.4: Redesigned boards list, spoiler text, challenge popup, settings improvements",
-      "version": "0.3.4"
-    },
-    {
-      "id": "release-0.3.3",
-      "kind": "release",
-      "timestamp": 1735128000,
-      "message": "v0.3.3: Snow effect mobile fix",
-      "version": "0.3.3"
-    },
-    {
-      "id": "release-0.3.2",
-      "kind": "release",
-      "timestamp": 1735041600,
-      "message": "v0.3.2: Christmas theme, avatar timestamps, desktop app improvements",
-      "version": "0.3.2"
-    },
-    {
-      "id": "release-0.3.1",
-      "kind": "release",
-      "timestamp": 1731240000,
-      "message": "v0.3.1: Moderation improvements, post quote hover fix",
-      "version": "0.3.1"
-    },
-    {
-      "id": "release-0.3.0",
-      "kind": "release",
-      "timestamp": 1731067200,
-      "message": "v0.3.0: Android file picker, interface settings, reply error display",
-      "version": "0.3.0"
-    },
-    {
-      "id": "release-0.2.9",
-      "kind": "release",
-      "timestamp": 1730203200,
-      "message": "v0.2.9: Catalog bump order, Reddit embeds, time filter for /all/, Android fix",
-      "version": "0.2.9"
-    },
-    {
-      "id": "release-0.2.8",
-      "kind": "release",
-      "timestamp": 1729339200,
-      "message": "v0.2.8: Account storage alert, catalog thumbnails, embed support",
-      "version": "0.2.8"
-    },
-    {
-      "id": "release-0.2.7",
-      "kind": "release",
-      "timestamp": 1726920000,
-      "message": "v0.2.7: Deleted post styling, edit reason display",
-      "version": "0.2.7"
-    },
-    {
-      "id": "release-0.2.6",
-      "kind": "release",
-      "timestamp": 1726833600,
-      "message": "v0.2.6: Anonymous mode fix, saved catalog filters, instant feed posts",
-      "version": "0.2.6"
-    },
-    {
-      "id": "release-0.2.5",
-      "kind": "release",
-      "timestamp": 1725624000,
-      "message": "v0.2.5: Board buttons, catalog, edit menu, markdown fixes",
-      "version": "0.2.5"
-    },
-    {
-      "id": "release-0.2.4",
-      "kind": "release",
-      "timestamp": 1721736000,
-      "message": "v0.2.4: Avatars, board header offline icon, post loading states",
-      "version": "0.2.4"
-    },
-    {
-      "id": "release-0.2.3",
-      "kind": "release",
-      "timestamp": 1720008000,
-      "message": "v0.2.3: Feed description, mod menu fixes, catalog filters",
-      "version": "0.2.3"
-    },
-    {
-      "id": "release-0.2.2",
-      "kind": "release",
-      "timestamp": 1719057600,
-      "message": "v0.2.2: Catalog filter label, large image size fix",
-      "version": "0.2.2"
-    },
-    {
-      "id": "release-0.2.1",
-      "kind": "release",
-      "timestamp": 1718884800,
-      "message": "v0.2.1: Fixed missing images and files",
-      "version": "0.2.1"
     },
     {
       "id": "release-0.2.0",
       "kind": "release",
       "timestamp": 1718884800,
-      "message": "v0.2.0: Major update with /all/ feed, catalog view, multiboards, mod menu",
+      "message": "v0.2.0: Catalog, /all/ and multiboards",
       "version": "0.2.0"
-    },
-    {
-      "id": "release-0.1.17",
-      "kind": "release",
-      "timestamp": 1703073600,
-      "message": "v0.1.17: Desktop connection fixes, settings fix",
-      "version": "0.1.17"
-    },
-    {
-      "id": "release-0.1.16",
-      "kind": "release",
-      "timestamp": 1702900800,
-      "message": "v0.1.16: Settings preview fix",
-      "version": "0.1.16"
-    },
-    {
-      "id": "release-0.1.15",
-      "kind": "release",
-      "timestamp": 1702641600,
-      "message": "v0.1.15: Multi-board setup, share link copy, view on seedit",
-      "version": "0.1.15"
-    },
-    {
-      "id": "release-0.1.14",
-      "kind": "release",
-      "timestamp": 1697976000,
-      "message": "v0.1.14: Anonymous mode per thread, homepage redesign, popular threads",
-      "version": "0.1.14"
-    },
-    {
-      "id": "release-0.1.12",
-      "kind": "release",
-      "timestamp": 1695038400,
-      "message": "v0.1.12: Update notification fix",
-      "version": "0.1.12"
-    },
-    {
-      "id": "release-0.1.10",
-      "kind": "release",
-      "timestamp": 1691668800,
-      "message": "v0.1.10: Refresh button reverted",
-      "version": "0.1.10"
-    },
-    {
-      "id": "release-0.1.8",
-      "kind": "release",
-      "timestamp": 1686312000,
-      "message": "v0.1.8: Maintenance release",
-      "version": "0.1.8"
-    },
-    {
-      "id": "release-0.1.7",
-      "kind": "release",
-      "timestamp": 1686225600,
-      "message": "v0.1.7: Notification fix",
-      "version": "0.1.7"
-    },
-    {
-      "id": "release-0.1.5",
-      "kind": "release",
-      "timestamp": 1683892800,
-      "message": "v0.1.5: Maintenance release",
-      "version": "0.1.5"
-    },
-    {
-      "id": "release-0.1.4",
-      "kind": "release",
-      "timestamp": 1683806400,
-      "message": "v0.1.4: Maintenance release",
-      "version": "0.1.4"
-    },
-    {
-      "id": "release-0.1.3",
-      "kind": "release",
-      "timestamp": 1683374400,
-      "message": "v0.1.3: Maintenance release",
-      "version": "0.1.3"
-    },
-    {
-      "id": "release-0.1.2",
-      "kind": "release",
-      "timestamp": 1682769600,
-      "message": "v0.1.2: Maintenance release",
-      "version": "0.1.2"
-    },
-    {
-      "id": "release-0.1.1",
-      "kind": "release",
-      "timestamp": 1682596800,
-      "message": "v0.1.1: Maintenance release",
-      "version": "0.1.1"
     },
     {
       "id": "release-0.1.0",
