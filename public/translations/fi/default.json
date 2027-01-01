@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Mikä on 5chan?",
   "go": "mennä",
-  "5chan_description": "5chan on se, mikä tulee 4chanin jälkeen. Se on hajautettu ja avoimen lähdekoodin imageboard, jossa kuka tahansa voi luoda ja omistaa rajattomasti lautoja. Lautojen omistajat hallitsevat lautaansa ja asettavat sen <1>Rules</1>. Kaikki data on vain tekstiä ja jaetaan peer-to-peer -verkossa, mukaan lukien linkit upotettaviin kuviin. Lue lisää <2>FAQs</2>-osiosta. Voit vapaasti klikata alla olevaa lautaa, joka kiinnostaa sinua, ja aloittaa!",
-  "no_global_rules_info": "5chan on palvelimeton sovellus, tämä verkkosivusto on vain yksi tapa avata se. Jotta et joutuisi luottamaan verkkosivuston saatavuuteen, <1>lataa sovellus</1>.",
   "boards": "foorumit",
   "popular_threads": "Suositut langat",
   "options": "Vaihtoehdot",
@@ -700,5 +698,13 @@
   "no_peers_permission_denied": "Tämä selain estää pääsyn muihin laitteisiin. Salli se sivuston käyttöoikeuksissa osoiterivin vieressä ja lataa sivu uudelleen. Myös laajennus, VPN tai palomuuri voi estää sen.",
   "no_peers_transports_disabled": "WebSocket ja WebTransport on molemmat poistettu käytöstä tässä selaimessa. Ota toinen käyttöön ja lataa sivu uudelleen.",
   "no_peers_check_browser": "Jos selaimesi pyytää pääsyä muihin laitteisiin, salli se. Myös laajennus, VPN tai palomuuri voi estää sen.",
-  "no_peers_explanation": "5chanilla ei ole palvelimia: foorumit ladataan suoraan muiden ihmisten laitteilta."
+  "no_peers_explanation": "5chanilla ei ole palvelimia: foorumit ladataan suoraan muiden ihmisten laitteilta.",
+  "home_intro": "5chan on se, mikä tulee 4chanin jälkeen. Se on hajautettu ja avoimen lähdekoodin imageboard. Valitse lauta alta ja aloita heti. Jokaisella laudalla on omat <1>Rules</1>, ja loput selitetään kohdassa <2>FAQs</2>.",
+  "home_benefit_no_global_ban": "<b>Ei koko sivuston porttikieltoja.</b> Moderaattorit voivat antaa porttikiellon omalle laudalleen, mutta kukaan ei voi antaa sinulle porttikieltoa koko 5chaniin.",
+  "home_benefit_no_central_server": "<b>Ei keskuspalvelinta.</b> Viestit jaetaan vertaisverkossa, joten yksittäistä suljettavaa palvelinta ei ole.",
+  "home_benefit_own_board": "<b>Kuka tahansa voi luoda laudan.</b> Omistat sen, päätät sen säännöt ja valitset moderaattorit.",
+  "home_benefit_boards_compete": "<b>Laudat kilpailevat.</b> Jokaisesta alla olevan luettelon paikasta voi äänestää, joten huonosti hoidettu lauta voi menettää paikkansa paremmalle.",
+  "home_benefit_get_app": "<b>Ei sidottu tähän sivustoon.</b> <1>Lataa sovellus</1>, niin 5chan toimii, vaikka tämä sivusto kaatuisi.",
+  "install_web_app": "Asenna verkkosovellus",
+  "install_web_app_manually": "Tämä selain ei voi avata asennusikkunaa tästä. Avaa selaimen valikko, tai iPhonessa ja Macissa Jaa, ja valitse Asenna, Lisää Koti-valikkoon tai Lisää Dockiin."
 }

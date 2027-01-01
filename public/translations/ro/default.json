@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Ce este 5chan?",
   "go": "du-te",
-  "5chan_description": "5chan este ceea ce vine după 4chan. Este un imageboard descentralizat și open-source, unde oricine poate crea și deține panouri nelimitate. Proprietarii de panouri își controlează panoul și îi stabilesc <1>Rules</1>. Toate datele sunt doar text și sunt partajate peer-to-peer, inclusiv linkuri pentru imagini încorporate. Consultați <2>FAQs</2> pentru a afla mai multe. Nu ezitați să dați clic pe un panou de mai jos care vă interesează și să începeți!",
-  "no_global_rules_info": "5chan este o aplicație fără server, acest site web este doar o modalitate de a-l deschide. Pentru a nu depinde de disponibilitatea site-ului, <1>descarcă aplicația</1>.",
   "boards": "forumuri",
   "popular_threads": "Threaduri populare",
   "options": "Opțiuni",
@@ -700,5 +698,13 @@
   "no_peers_permission_denied": "Acest browser blochează accesul la alte dispozitive. Permite-l în permisiunile site-ului de lângă bara de adrese, apoi reîncarcă pagina. Și o extensie, un VPN sau un firewall îl poate bloca.",
   "no_peers_transports_disabled": "WebSocket și WebTransport sunt ambele dezactivate în acest browser. Activează unul dintre ele, apoi reîncarcă pagina.",
   "no_peers_check_browser": "Dacă browserul cere acces la alte dispozitive, permite-l. Și o extensie, un VPN sau un firewall îl poate bloca.",
-  "no_peers_explanation": "5chan nu are servere: forumurile se încarcă direct de pe dispozitivele altor persoane."
+  "no_peers_explanation": "5chan nu are servere: forumurile se încarcă direct de pe dispozitivele altor persoane.",
+  "home_intro": "5chan este ceea ce vine după 4chan. Este un imageboard descentralizat și open-source. Alege un panou de mai jos și începe imediat. Fiecare panou are propriile <1>Rules</1>, iar restul este explicat în <2>FAQs</2>.",
+  "home_benefit_no_global_ban": "<b>Fără interdicții pe tot site-ul.</b> Moderatorii te pot bana de pe panoul lor, dar nimeni nu te poate bana de pe tot 5chan.",
+  "home_benefit_no_central_server": "<b>Fără server central.</b> Postările sunt partajate peer-to-peer, așa că nu există un singur server care să poată fi închis.",
+  "home_benefit_own_board": "<b>Oricine poate crea un panou.</b> Este al tău, îi stabilești regulile și îi alegi moderatorii.",
+  "home_benefit_boards_compete": "<b>Panourile concurează.</b> Fiecare loc din lista de mai jos este deschis votului, așa că un panou prost administrat își poate pierde locul în favoarea unuia mai bun.",
+  "home_benefit_get_app": "<b>Nu depinde de acest site.</b> <1>Descarcă aplicația</1> și 5chan funcționează în continuare chiar dacă acest site cade.",
+  "install_web_app": "Instalează aplicația web",
+  "install_web_app_manually": "Acest browser nu poate deschide fereastra de instalare de aici. Deschide meniul lui, sau Partajați pe iPhone și Mac, și alege Instalează, Adăugați la ecranul principal sau Adăugați în Dock."
 }

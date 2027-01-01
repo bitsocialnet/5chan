@@ -5,10 +5,10 @@
 
   Usage examples:
   - Copy value of a key from en to all languages (dry run):
-    node scripts/update-translations.js --key 5chan_description --from en --dry
+    node scripts/update-translations.js --key what_is_5chan --from en --dry
 
   - Set a specific value for all languages (including en):
-    node scripts/update-translations.js --key no_global_rules_info --value "Your value" --include-en --write
+    node scripts/update-translations.js --key what_is_5chan --value "Your value" --include-en --write
 
   - Use a mapping file with per-language values (JSON object of { langCode: value, ... }):
     node scripts/update-translations.js --key my_key --map ./path/to/map.json --write

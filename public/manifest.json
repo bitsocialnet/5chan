@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "short_name": "5chan",
   "name": "5chan — Decentralized Imageboard",
   "description": "Free, open-source, decentralized imageboard built on the Bitsocial protocol, with no global admins.",

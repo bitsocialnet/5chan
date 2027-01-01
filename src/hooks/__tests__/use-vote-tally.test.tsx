@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pubsub-voting';
 import { getVendoredDirectoryVoteCriteria } from '../../lib/directory-vote-criteria';
 import useVotedBoardsStore from '../../stores/use-voted-boards-store';
-import { useVoteTally, watchVotedBoards } from '../use-vote-tally';
+import { holdVoteContest, useVoteTally, watchVotedBoards } from '../use-vote-tally';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -318,6 +318,7 @@ describe('watchVotedBoards', () => {
     const stop = await watch(harness);
     return {
       stop,
+      leave: harness.stop,
       emit: async (next: ContestTally['ranking']) => {
         harness.setTally({ contestId: 'biz-1', ranking: next });
         harness.emitUpdate();
@@ -362,6 +363,37 @@ describe('watchVotedBoards', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(bizHarness.stop).toHaveBeenCalledOnce();
     expect(gHarness.stop).toHaveBeenCalledOnce();
+  });
+
+  it('joins the contests one by one, once the first has found a peer or waited long enough for one', async () => {
+    const harnesses = ['a-1', 'b-1', 'c-1'].map((contestId) => createContestHarness(contest(contestId), { contestId, ranking: [] }));
+    testState.criteriaByDirectoryCode = new Map(harnesses.map(({ contest: { criteria } }) => [criteria.contestId, criteria]));
+    const joined = () => harnesses.filter(({ update }) => update.mock.calls.length).length;
+
+    peers = [];
+    let stop = await watch(...harnesses);
+    expect(joined()).toBe(1);
+    peers = ['peer'];
+    await vi.advanceTimersByTimeAsync(100);
+    expect(joined()).toBe(2);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(joined()).toBe(3);
+    stop();
+    await vi.advanceTimersByTimeAsync(0);
+
+    harnesses.forEach(({ update }) => update.mockClear());
+    peers = [];
+    stop = await watch(...harnesses);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(joined()).toBe(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(joined()).toBeGreaterThan(1);
+
+    // Stopping also cancels the joins that are still waiting.
+    harnesses.forEach(({ update }) => update.mockClear());
+    stop();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(joined()).toBe(0);
   });
 
   it('keeps the last verified order while a vote is not checked on chain', async () => {
@@ -489,6 +521,71 @@ describe('watchVotedBoards', () => {
 
     await vi.advanceTimersByTimeAsync(30_000);
     expect(savedOrder()).toBeUndefined();
+    stop();
+  });
+
+  // A votes node has room for a few hundred tabs.
+  it('leaves a contest once peers had a minute to answer, and keeps its order', async () => {
+    const { stop, leave } = await joinBiz([vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(50_000);
+    expect(leave).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(leave).toHaveBeenCalledOnce();
+    testState.notifyRecords!();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedOrder()).toEqual(['KeyWinner']);
+    stop();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(leave).toHaveBeenCalledOnce();
+  });
+
+  it('stays in a contest without peers until they had a minute to answer', async () => {
+    peers = [];
+    const { stop, leave } = await joinBiz([vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(leave).not.toHaveBeenCalled();
+
+    peers = ['peer'];
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(leave).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  it('stays for votes that are still being checked on chain, but not for longer than three minutes', async () => {
+    const { stop, leave, emit } = await joinBiz([vote('KeyWinner'), vote('KeySlow', 9, false)]);
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(leave).not.toHaveBeenCalled();
+    await emit([vote('KeySlow', 9), vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(leave).toHaveBeenCalledOnce();
+    expect(savedOrder()).toEqual(['KeySlow', 'KeyWinner']);
+    stop();
+
+    const spammed = await joinBiz([vote('KeyWinner'), vote('KeySpam', 9, false)]);
+    await vi.advanceTimersByTimeAsync(170_000);
+    expect(spammed.leave).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(spammed.leave).toHaveBeenCalledOnce();
+    spammed.stop();
+  });
+
+  it('follows the votes again while a directory page has the contest open', async () => {
+    const { stop, leave, emit } = await joinBiz([vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(leave).toHaveBeenCalledOnce();
+    await emit([vote('KeyMissed')]);
+    expect(savedOrder()).toEqual(['KeyWinner']);
+
+    const closePage = holdVoteContest(testState.voter!, testState.criteriaByDirectoryCode.get('biz')!);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(savedOrder()).toEqual(['KeyMissed']);
+    await emit([vote('KeyNew')]);
+    expect(savedOrder()).toEqual(['KeyNew']);
+
+    closePage();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(leave).toHaveBeenCalledTimes(2);
     stop();
   });
 

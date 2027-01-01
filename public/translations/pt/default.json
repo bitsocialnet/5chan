@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "O que é 5chan?",
   "go": "vai",
-  "5chan_description": "5chan é o que vem depois do 4chan. É um imageboard descentralizado e de código aberto, onde qualquer pessoa pode criar e possuir boards ilimitados. Os proprietários de boards controlam seu board e definem suas <1>Rules</1>. Todos os dados são apenas texto e compartilhados peer-to-peer, incluindo links para incorporar imagens. Confira as <2>FAQs</2> para saber mais. Sinta-se à vontade para clicar em um board abaixo que te interessa e comece!",
-  "no_global_rules_info": "5chan é um aplicativo sem servidor, este site é apenas uma forma de abri-lo. Para não depender da disponibilidade do site, <1>baixe o aplicativo</1>.",
   "boards": "fóruns",
   "popular_threads": "Tópicos populares",
   "options": "Opções",
@@ -700,5 +698,13 @@
   "no_peers_permission_denied": "Este navegador está bloqueando o acesso a outros dispositivos. Permita-o nas permissões do site, ao lado da barra de endereço, e recarregue. Uma extensão, uma VPN ou um firewall também pode bloquear isso.",
   "no_peers_transports_disabled": "O WebSocket e o WebTransport estão ambos desativados neste navegador. Ative um deles e recarregue.",
   "no_peers_check_browser": "Se o navegador pedir acesso a outros dispositivos, permita. Uma extensão, uma VPN ou um firewall também pode bloquear isso.",
-  "no_peers_explanation": "O 5chan não tem servidores: os fóruns são carregados diretamente dos dispositivos de outras pessoas."
+  "no_peers_explanation": "O 5chan não tem servidores: os fóruns são carregados diretamente dos dispositivos de outras pessoas.",
+  "home_intro": "5chan é o que vem depois do 4chan. É um imageboard descentralizado e de código aberto. Escolha um board abaixo e comece agora. Cada board define suas próprias <1>Rules</1>, e as <2>FAQs</2> explicam o resto.",
+  "home_benefit_no_global_ban": "<b>Sem banimento do site inteiro.</b> Os moderadores podem banir você do board deles, mas ninguém pode banir você de todo o 5chan.",
+  "home_benefit_no_central_server": "<b>Sem servidor central.</b> As postagens são compartilhadas peer-to-peer, então não existe um único servidor que possa ser derrubado.",
+  "home_benefit_own_board": "<b>Qualquer pessoa pode criar um board.</b> Ele é seu, você define as regras e escolhe os moderadores.",
+  "home_benefit_boards_compete": "<b>Os boards competem.</b> Cada lugar na lista abaixo está aberto a votação, então um board mal administrado pode perder o lugar para um melhor.",
+  "home_benefit_get_app": "<b>Não depende deste site.</b> <1>Baixe o aplicativo</1> e o 5chan continua funcionando mesmo que este site saia do ar.",
+  "install_web_app": "Instalar aplicativo web",
+  "install_web_app_manually": "Este navegador não consegue abrir a janela de instalação daqui. Abra o menu dele, ou Compartilhar no iPhone e no Mac, e escolha Instalar, Adicionar à Tela de Início ou Adicionar ao Dock."
 }

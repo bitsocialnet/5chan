@@ -18,6 +18,7 @@ import useStatsProvidersStore from '../../stores/use-stats-providers-store';
 import { getStatsProviderSnapshot } from '../../lib/stats-provider-snapshot';
 import { getStatsProvider } from '../../lib/stats-providers';
 import { extractDirectoryFromTitle } from '../../lib/utils/route-utils';
+import { installWebApp } from '../../lib/install-web-app';
 import { getSearchSubmitPath } from '../../lib/search-navigation';
 import { isWebRuntime } from '../../lib/media-hosting/show-upload-controls';
 import { useFeedStateString } from '../../hooks/use-state-string';
@@ -62,6 +63,22 @@ const SearchBar = () => {
   );
 };
 
+const BENEFIT_KEYS = ['home_benefit_no_global_ban', 'home_benefit_no_central_server', 'home_benefit_own_board', 'home_benefit_boards_compete'];
+
+const InstallWebAppButton = () => {
+  const { t } = useTranslation();
+
+  const handleClick = async () => {
+    if (!(await installWebApp())) alert(t('install_web_app_manually'));
+  };
+
+  return (
+    <button type='button' className={styles.installWebApp} onClick={handleClick}>
+      {t('install_web_app')}
+    </button>
+  );
+};
+
 const InfoBox = () => {
   const { t } = useTranslation();
   const isWeb = isWebRuntime();
@@ -78,34 +95,37 @@ const InfoBox = () => {
       </div>
       <div className={styles.boxContent}>
         <Trans
-          i18nKey='5chan_description'
+          i18nKey='home_intro'
           shouldUnescape={true}
           components={{
             1: <Link key='rules-link' to='/rules' />,
             2: <Link key='faqs-link' to='/faq' />,
           }}
         />
-        <br />
-        <br />
-        {isWeb ? (
-          <Trans
-            i18nKey='no_global_rules_info'
-            shouldUnescape={true}
-            components={{
-              1: (
-                <a
-                  key='releases-link'
-                  href='https://github.com/bitsocialnet/5chan/releases/latest'
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  aria-label='5chan releases'
-                />
-              ),
-            }}
-          />
-        ) : (
-          t('app_p2p_info')
-        )}
+        <ul className={styles.benefits}>
+          {BENEFIT_KEYS.map((key) => (
+            <li key={key}>
+              <Trans i18nKey={key} shouldUnescape={true} components={{ b: <b /> }} />
+            </li>
+          ))}
+          <li>
+            {isWeb ? (
+              <>
+                <Trans
+                  i18nKey='home_benefit_get_app'
+                  shouldUnescape={true}
+                  components={{
+                    b: <b />,
+                    1: <a key='releases-link' href='https://github.com/bitsocialnet/5chan/releases/latest' target='_blank' rel='noopener noreferrer' />,
+                  }}
+                />{' '}
+                <InstallWebAppButton />
+              </>
+            ) : (
+              t('app_p2p_info')
+            )}
+          </li>
+        </ul>
       </div>
     </div>
   );
