@@ -20,6 +20,7 @@ import usePersistentBoardsBarStore from '../../../stores/use-persistent-boards-b
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
+  bumpLimit: undefined as string | undefined,
   directories: [{ address: 'music-posting.bso', directoryCode: 'mu', title: '/mu/ - Music' }] as Array<{
     address: string;
     directoryCode?: string;
@@ -104,6 +105,11 @@ vi.mock('../../../hooks/use-count-links-in-replies', () => ({
   default: () => testState.linkCount,
 }));
 
+vi.mock('../../../hooks/use-stable-community', () => ({
+  useCommunityField: <T,>(_address: string | undefined, selector: (community: unknown) => T) =>
+    selector({ pageSorts: { posts: { active: { name: '@pkcprotocol/active-page-sort', publicOptions: { bumpLimit: testState.bumpLimit } } } } }),
+}));
+
 vi.mock('../../../hooks/use-post-page-number', () => ({
   usePostPageNumber: () => testState.pageNumber,
 }));
@@ -134,6 +140,7 @@ describe('footer', () => {
     testState.openReplyModalEmptyMock.mockReset();
     testState.pageNumber = 4;
     testState.post = { replyCount: 7 };
+    testState.bumpLimit = undefined;
     testState.useCommentCalls = [];
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -261,6 +268,21 @@ describe('footer', () => {
     });
 
     expect(testState.openReplyModalEmptyMock).toHaveBeenCalledWith('/mu/thread/post-1', 'post-cid', 55, 'music-posting.bso');
+  });
+
+  it('spells out on mobile that the thread reached the bump limit', async () => {
+    const renderThreadFooter = () =>
+      renderWithRouter(createElement(ThreadFooterMobile, { postCid: 'post-cid', communityAddress: 'music-posting.bso', threadNumber: 55 }));
+
+    testState.bumpLimit = '8';
+    await renderThreadFooter();
+    expect(container.querySelector('em')).toBeNull();
+    expect(container.textContent).not.toContain('bump_limit_reached');
+
+    testState.bumpLimit = '7';
+    await renderThreadFooter();
+    expect(container.querySelector('em')?.textContent).toBe('7');
+    expect(container.textContent).toContain('Replies: 7 (bump_limit_reached) / ');
   });
 
   it('falls back to link stats and unknown counts when thread data is unavailable or closed on mobile', async () => {

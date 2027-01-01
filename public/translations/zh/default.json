@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>板块相互竞争。</b>下方列表中的每个位置都开放投票，管理不善的板块可能会被更好的板块取代。",
   "home_benefit_get_app": "<b>不依赖本网站。</b><1>下载应用</1>，即使本网站下线，5chan 也能继续使用。",
   "install_web_app": "安装网页应用",
-  "install_web_app_manually": "此浏览器无法从这里打开安装窗口。请打开浏览器菜单（在 iPhone 和 Mac 上打开“共享”），然后选择“安装”、“添加到主屏幕”或“添加到程序坞”。"
+  "install_web_app_manually": "此浏览器无法从这里打开安装窗口。请打开浏览器菜单（在 iPhone 和 Mac 上打开“共享”），然后选择“安装”、“添加到主屏幕”或“添加到程序坞”。",
+  "bump_limit_reached": "已达顶贴上限"
 }

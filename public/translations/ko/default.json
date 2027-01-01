@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>보드는 경쟁합니다.</b> 아래 목록의 모든 자리는 투표로 바뀔 수 있으므로, 운영이 나쁜 보드는 더 나은 보드에 자리를 내줄 수 있습니다.",
   "home_benefit_get_app": "<b>이 웹사이트에 묶여 있지 않습니다.</b> <1>앱을 다운로드</1>하면 이 사이트가 중단되어도 5chan은 계속 작동합니다.",
   "install_web_app": "웹 앱 설치",
-  "install_web_app_manually": "이 브라우저에서는 여기서 설치 창을 열 수 없습니다. 브라우저 메뉴(iPhone과 Mac에서는 공유)를 열고 설치, 홈 화면에 추가 또는 Dock에 추가를 선택하세요."
+  "install_web_app_manually": "이 브라우저에서는 여기서 설치 창을 열 수 없습니다. 브라우저 메뉴(iPhone과 Mac에서는 공유)를 열고 설치, 홈 화면에 추가 또는 Dock에 추가를 선택하세요.",
+  "bump_limit_reached": "범프 제한 도달"
 }

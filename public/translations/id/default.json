@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Board saling bersaing.</b> Setiap tempat di daftar di bawah terbuka untuk pemungutan suara, jadi board yang dikelola dengan buruk bisa digantikan oleh yang lebih baik.",
   "home_benefit_get_app": "<b>Tidak terikat pada situs web ini.</b> <1>Unduh aplikasinya</1> dan 5chan tetap berfungsi meski situs ini mati.",
   "install_web_app": "Instal aplikasi web",
-  "install_web_app_manually": "Browser ini tidak bisa membuka dialog instalasi dari sini. Buka menunya, atau Bagikan di iPhone dan Mac, lalu pilih Instal, Tambah ke Layar Utama, atau Tambahkan ke Dock."
+  "install_web_app_manually": "Browser ini tidak bisa membuka dialog instalasi dari sini. Buka menunya, atau Bagikan di iPhone dan Mac, lalu pilih Instal, Tambah ke Layar Utama, atau Tambahkan ke Dock.",
+  "bump_limit_reached": "batas bump tercapai"
 }

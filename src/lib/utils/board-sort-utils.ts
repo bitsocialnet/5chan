@@ -47,3 +47,12 @@ export const getBoardNoBumpKeywords = (community: Community | undefined): string
         .filter(Boolean)
     : [];
 };
+
+/**
+ * Replies after which the board's sort stops bumping a thread, which stays open and sinks. Published
+ * as the `bumpLimit` option next to `noBumpKeywords`; a board without it has no bump limit.
+ */
+export const getBoardBumpLimit = (community: Community | undefined): number | undefined => {
+  const bumpLimit = Number(community?.pageSorts?.posts?.[getBoardSortType(community)]?.publicOptions?.bumpLimit);
+  return Number.isInteger(bumpLimit) && bumpLimit > 0 ? bumpLimit : undefined;
+};

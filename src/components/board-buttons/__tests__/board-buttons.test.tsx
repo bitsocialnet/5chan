@@ -26,7 +26,7 @@ const testState = vi.hoisted(() => ({
   account: { blockedCids: {} as Record<string, boolean>, subscriptions: [] as string[] },
   accountAuthorAddress: 'account-address',
   multiboards: [] as Array<{ id: string; name: string; boards: string[] }>,
-  communitiesByAddress: {} as Record<string, { roles?: Record<string, { role: string }>; settings?: Record<string, unknown> }>,
+  communitiesByAddress: {} as Record<string, { pageSorts?: object; roles?: Record<string, { role: string }>; settings?: Record<string, unknown> }>,
   accountCommunityAddresses: [] as string[],
   accountComment: undefined as { communityAddress?: string } | undefined,
   alertThresholdUnit: 'minutes' as 'hours' | 'minutes',
@@ -685,6 +685,24 @@ describe('BoardButtons', () => {
 
     const tooltips = Array.from(container.querySelectorAll<HTMLElement>('[data-testid="tooltip"]'));
     expect(tooltips[0]?.textContent).toBe('12');
+  });
+
+  it('marks the reply count once the thread reaches the bump limit its board publishes', async () => {
+    testState.communitiesByAddress = {
+      'music-posting.bso': { pageSorts: { posts: { active: { name: '@pkcprotocol/active-page-sort', publicOptions: { bumpLimit: '300' } } } } },
+    };
+    const renderReplyCount = async (replyCount: number) => {
+      testState.commentsByCid = { 'comment-1': { cid: 'comment-1', postCid: 'comment-1', replyCount } };
+      await renderWithRoute(createElement(DesktopBoardButtons), '/mu/thread/comment-1');
+      const tooltip = container.querySelector<HTMLElement>('[data-testid="tooltip"]');
+      return { isItalic: tooltip?.querySelector('em') !== null, label: tooltip?.dataset.content, text: tooltip?.textContent };
+    };
+
+    expect(await renderReplyCount(299)).toEqual({ isItalic: false, label: 'Replies', text: '299' });
+    expect(await renderReplyCount(300)).toEqual({ isItalic: true, label: 'Replies (bump_limit_reached)', text: '300' });
+
+    testState.communitiesByAddress = { 'music-posting.bso': {} };
+    expect(await renderReplyCount(300)).toEqual({ isItalic: false, label: 'Replies', text: '300' });
   });
 
   it('drops Update and Auto when the thread dies while open and keeps its status in red text', async () => {

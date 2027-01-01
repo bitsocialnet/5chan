@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getBoardNoBumpKeywords, getBoardSortType, isBoardMissingSortType } from '../board-sort-utils';
+import { getBoardBumpLimit, getBoardNoBumpKeywords, getBoardSortType, isBoardMissingSortType } from '../board-sort-utils';
 
 const makePageSorts = (sortTypes: string[]) => ({ posts: Object.fromEntries(sortTypes.map((sortType) => [sortType, { name: sortType }])) });
 
@@ -53,5 +53,16 @@ describe('board-sort-utils', () => {
     expect(getBoardNoBumpKeywords(makeLargeBoard(['active']))).toEqual([]);
     // keywords configured on a sort the board feed does not use do not apply
     expect(getBoardNoBumpKeywords(makeLargeBoard(['hot', 'new'], { posts: { hot: { name: 'hot' }, new: noBumpActive } }))).toEqual([]);
+  });
+
+  it('reads the bump limit of the sort the board feed uses', () => {
+    const makeActive = (bumpLimit?: string) => ({ name: '@pkcprotocol/active-page-sort', publicOptions: { bumpLimit } });
+    const readBumpLimit = (bumpLimit?: string) => getBoardBumpLimit(makeLargeBoard(['active'], { posts: { active: makeActive(bumpLimit) } }));
+
+    expect(readBumpLimit('300')).toBe(300);
+    for (const noLimit of [undefined, '', '0', 'none']) expect(readBumpLimit(noLimit)).toBeUndefined();
+    expect(getBoardBumpLimit(makeLargeBoard(['active']))).toBeUndefined();
+    expect(getBoardBumpLimit(undefined)).toBeUndefined();
+    expect(getBoardBumpLimit(makeLargeBoard(['hot', 'new'], { posts: { hot: { name: 'hot' }, new: makeActive('300') } }))).toBeUndefined();
   });
 });

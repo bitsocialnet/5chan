@@ -721,5 +721,6 @@
   "no_peers_permission_denied": "This browser is blocking access to other devices. Allow it in the site permissions next to the address bar, then reload. An extension, VPN or firewall can also block this.",
   "no_peers_transports_disabled": "WebSocket and WebTransport are both turned off in this browser. Turn one on, then reload.",
   "no_peers_check_browser": "If your browser asks to access other devices, allow it. An extension, VPN or firewall can also block this.",
-  "no_peers_explanation": "5chan has no servers: boards load directly from other people's devices."
+  "no_peers_explanation": "5chan has no servers: boards load directly from other people's devices.",
+  "bump_limit_reached": "bump limit reached"
 }

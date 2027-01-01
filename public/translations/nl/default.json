@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Boards concurreren.</b> Over elke plek in de lijst hieronder kan worden gestemd, dus een slecht beheerd board kan zijn plek verliezen aan een beter board.",
   "home_benefit_get_app": "<b>Niet gebonden aan deze website.</b> <1>Download de app</1> en 5chan blijft werken, ook als deze site offline gaat.",
   "install_web_app": "Web-app installeren",
-  "install_web_app_manually": "Deze browser kan het installatievenster hier niet openen. Open het menu, of Deel op iPhone en Mac, en kies Installeren, Zet op beginscherm of Voeg toe aan Dock."
+  "install_web_app_manually": "Deze browser kan het installatievenster hier niet openen. Open het menu, of Deel op iPhone en Mac, en kies Installeren, Zet op beginscherm of Voeg toe aan Dock.",
+  "bump_limit_reached": "bumplimiet bereikt"
 }

@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Boardlar yarışır.</b> Aşağıdaki listedeki her yer oylamaya açıktır, bu yüzden kötü yönetilen bir board yerini daha iyisine kaptırabilir.",
   "home_benefit_get_app": "<b>Bu web sitesine bağlı değil.</b> <1>Uygulamayı indirin</1>, bu site çökse bile 5chan çalışmaya devam etsin.",
   "install_web_app": "Web uygulamasını yükle",
-  "install_web_app_manually": "Bu tarayıcı yükleme penceresini buradan açamıyor. Tarayıcı menüsünü, iPhone ve Mac'te Paylaş'ı açın ve Yükle, Ana Ekrana Ekle veya Dock'a Ekle'yi seçin."
+  "install_web_app_manually": "Bu tarayıcı yükleme penceresini buradan açamıyor. Tarayıcı menüsünü, iPhone ve Mac'te Paylaş'ı açın ve Yükle, Ana Ekrana Ekle veya Dock'a Ekle'yi seçin.",
+  "bump_limit_reached": "bump sınırına ulaşıldı"
 }

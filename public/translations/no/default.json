@@ -701,5 +701,6 @@
   "home_benefit_boards_compete": "<b>Boards konkurrerer.</b> Det kan stemmes over hver plass i listen nedenfor, så et dårlig drevet board kan miste plassen til et bedre.",
   "home_benefit_get_app": "<b>Ikke bundet til denne nettsiden.</b> <1>Last ned appen</1>, så fungerer 5chan selv om denne siden går ned.",
   "install_web_app": "Installer nettapp",
-  "install_web_app_manually": "Denne nettleseren kan ikke åpne installasjonsvinduet herfra. Åpne menyen, eller Del på iPhone og Mac, og velg Installer, Legg til på Hjem-skjerm eller Legg til i Dock."
+  "install_web_app_manually": "Denne nettleseren kan ikke åpne installasjonsvinduet herfra. Åpne menyen, eller Del på iPhone og Mac, og velg Installer, Legg til på Hjem-skjerm eller Legg til i Dock.",
+  "bump_limit_reached": "bumpgrensen er nådd"
 }
