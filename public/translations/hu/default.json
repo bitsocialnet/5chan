@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "Minden fizetés közvetlenül a szerződésből a(z) <safe>{{address}}</safe> címre kerül. Ez egy multisig tárca az Ethereumon, amelyet a Bitsocial fő fejlesztői kezelnek, nem a Bitsocial Forge. Minden Bitsocial-pass bevétele ugyanabba a tárcába folyik be.",
   "forge_address_limit": "Erről a kapcsolatról az elmúlt 30 napban már indított valaki ingyenes táblát. {{date}} után indíthatsz egyet, vagy most azonnal egy Forge tárhelyfiókkal.",
   "link_forge_login": "Forge tárhelyfiók összekapcsolása",
-  "no_peers_connected": "A böngésződ egyetlen peerhez sem tudott csatlakozni. Az 5chan decentralizált, és nincsenek szerverei: a fórumok közvetlenül mások eszközeiről töltődnek be, ezért egyik sem tölthető be, amíg a böngésződ nem csatlakozik hozzájuk.",
-  "no_peers_permission_denied": "Ez a böngésző nem engedi, hogy az 5chan más eszközökhöz férjen hozzá. Nyisd meg a webhely engedélyeit a címsor mellett, engedélyezd a helyi hálózat és az ezen az eszközön lévő alkalmazások elérését, majd töltsd újra az oldalt.",
-  "no_peers_transports_disabled": "A WebSocket és a WebTransport is ki van kapcsolva ebben a böngészőben. Kapcsold be legalább az egyiket, majd töltsd újra az oldalt.",
-  "no_peers_check_browser": "Ha a böngésződ megkérdezi, hogy az 5chan hozzáférhet-e más eszközökhöz, engedélyezd. Böngészőbővítmény, VPN vagy tűzfal is blokkolhatja ezeket a kapcsolatokat."
+  "no_peers_connected": "A böngésződ nem tud peerekhez csatlakozni",
+  "no_peers_permission_denied": "Ez a böngésző blokkolja a más eszközökhöz való hozzáférést. Engedélyezd a webhely engedélyeinél a címsor mellett, majd töltsd újra az oldalt.",
+  "no_peers_transports_disabled": "A WebSocket és a WebTransport is ki van kapcsolva ebben a böngészőben. Kapcsold be az egyiket, majd töltsd újra az oldalt.",
+  "no_peers_check_browser": "Ha a böngésződ hozzáférést kér más eszközökhöz, engedélyezd. Bővítmény, VPN vagy tűzfal is blokkolhatja.",
+  "no_peers_explanation": "Az 5channak nincsenek szerverei: a fórumok közvetlenül mások eszközeiről töltődnek be."
 }

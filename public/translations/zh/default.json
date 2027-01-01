@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "每笔付款都会从合约直接转入 <safe>{{address}}</safe>。这是 Ethereum 上的多签钱包，由 Bitsocial 的核心开发者控制，而不是由 Bitsocial Forge 控制。所有 Bitsocial 通行证的付款都进入同一个钱包。",
   "forge_address_limit": "此连接在过去 30 天内已有人创建过免费板块。你可以在 {{date}} 之后创建，或者现在使用 Forge 托管登录创建。",
   "link_forge_login": "关联 Forge 托管登录",
-  "no_peers_connected": "你的浏览器无法连接到任何节点。5chan 是去中心化的，没有服务器：论坛直接从其他人的设备加载，因此在浏览器连接到这些设备之前，任何论坛都无法加载。",
-  "no_peers_permission_denied": "此浏览器正在阻止 5chan 访问其他设备。请打开地址栏旁的网站权限，允许访问本地网络和此设备上的应用，然后重新加载页面。",
-  "no_peers_transports_disabled": "此浏览器中的 WebSocket 和 WebTransport 均已关闭。请至少开启其中一项，然后重新加载页面。",
-  "no_peers_check_browser": "如果浏览器询问是否允许 5chan 访问其他设备，请允许。浏览器扩展、VPN 或防火墙也可能会阻止这些连接。"
+  "no_peers_connected": "你的浏览器无法连接到节点",
+  "no_peers_permission_denied": "此浏览器正在阻止访问其他设备。请在地址栏旁的网站权限中允许访问，然后重新加载。",
+  "no_peers_transports_disabled": "此浏览器中的 WebSocket 和 WebTransport 均已关闭。请开启其中一项，然后重新加载。",
+  "no_peers_check_browser": "如果浏览器请求访问其他设备，请允许。扩展程序、VPN 或防火墙也可能会阻止访问。",
+  "no_peers_explanation": "5chan 没有服务器：论坛直接从其他人的设备加载。"
 }

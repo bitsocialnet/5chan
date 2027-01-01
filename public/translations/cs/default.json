@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "Každá platba jde z kontraktu přímo na <safe>{{address}}</safe>, multisig peněženku na Ethereu, kterou ovládají hlavní vývojáři Bitsocialu, nikoli Bitsocial Forge. Platby za všechny passy Bitsocialu jdou do stejné peněženky.",
   "forge_address_limit": "Někdo z tohoto připojení už za posledních 30 dní založil bezplatnou desku. Další můžete založit po {{date}}, nebo hned s přihlášením k hostingu Forge.",
   "link_forge_login": "Propojit přihlášení k hostingu Forge",
-  "no_peers_connected": "Váš prohlížeč se nedokázal připojit k žádnému peeru. 5chan je decentralizovaný a nemá žádné servery: fóra se načítají přímo ze zařízení jiných lidí, takže se žádné nenačte, dokud se k nim prohlížeč nepřipojí.",
-  "no_peers_permission_denied": "Tento prohlížeč blokuje 5chanu přístup k jiným zařízením. Otevřete oprávnění tohoto webu vedle adresního řádku, povolte přístup k místní síti a k aplikacím v tomto zařízení a znovu načtěte stránku.",
-  "no_peers_transports_disabled": "WebSocket i WebTransport jsou v tomto prohlížeči vypnuté. Zapněte alespoň jeden z nich a znovu načtěte stránku.",
-  "no_peers_check_browser": "Pokud se prohlížeč zeptá, zda má 5chanu povolit přístup k jiným zařízením, povolte ho. Tato připojení může blokovat také rozšíření prohlížeče, VPN nebo firewall."
+  "no_peers_connected": "Váš prohlížeč se nemůže připojit k peerům",
+  "no_peers_permission_denied": "Tento prohlížeč blokuje přístup k jiným zařízením. Povolte ho v oprávněních webu vedle adresního řádku a znovu načtěte stránku.",
+  "no_peers_transports_disabled": "WebSocket i WebTransport jsou v tomto prohlížeči vypnuté. Jeden z nich zapněte a znovu načtěte stránku.",
+  "no_peers_check_browser": "Pokud prohlížeč žádá o přístup k jiným zařízením, povolte ho. Blokovat to může i rozšíření, VPN nebo firewall.",
+  "no_peers_explanation": "5chan nemá žádné servery: fóra se načítají přímo ze zařízení jiných lidí."
 }

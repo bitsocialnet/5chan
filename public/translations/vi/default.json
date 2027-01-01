@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "Mỗi khoản thanh toán đi thẳng từ hợp đồng đến <safe>{{address}}</safe>, một ví đa chữ ký trên Ethereum do các nhà phát triển cốt lõi của Bitsocial kiểm soát, không phải Bitsocial Forge. Tiền từ mọi pass của Bitsocial đều vào cùng một ví này.",
   "forge_address_limit": "Ai đó trên kết nối này đã tạo một bảng miễn phí trong 30 ngày qua. Bạn có thể tạo bảng sau ngày {{date}}, hoặc ngay bây giờ bằng tài khoản lưu trữ Forge.",
   "link_forge_login": "Liên kết tài khoản lưu trữ Forge",
-  "no_peers_connected": "Trình duyệt của bạn không thể kết nối với bất kỳ nút ngang hàng nào. 5chan phi tập trung và không có máy chủ: các diễn đàn được tải trực tiếp từ thiết bị của người khác, nên không diễn đàn nào tải được cho đến khi trình duyệt của bạn kết nối với chúng.",
-  "no_peers_permission_denied": "Trình duyệt này đang chặn 5chan truy cập các thiết bị khác. Mở phần quyền của trang web này bên cạnh thanh địa chỉ, cho phép truy cập mạng cục bộ và các ứng dụng trên thiết bị này, rồi tải lại trang.",
-  "no_peers_transports_disabled": "WebSocket và WebTransport đều đang bị tắt trong trình duyệt này. Hãy bật ít nhất một trong hai, rồi tải lại trang.",
-  "no_peers_check_browser": "Nếu trình duyệt hỏi có cho 5chan truy cập các thiết bị khác không, hãy cho phép. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn các kết nối này."
+  "no_peers_connected": "Trình duyệt của bạn không thể kết nối với các nút ngang hàng",
+  "no_peers_permission_denied": "Trình duyệt này đang chặn quyền truy cập các thiết bị khác. Hãy cho phép trong phần quyền của trang web bên cạnh thanh địa chỉ, rồi tải lại.",
+  "no_peers_transports_disabled": "WebSocket và WebTransport đều đang bị tắt trong trình duyệt này. Hãy bật một trong hai, rồi tải lại.",
+  "no_peers_check_browser": "Nếu trình duyệt yêu cầu truy cập các thiết bị khác, hãy cho phép. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn việc này.",
+  "no_peers_explanation": "5chan không có máy chủ: các diễn đàn được tải trực tiếp từ thiết bị của người khác."
 }

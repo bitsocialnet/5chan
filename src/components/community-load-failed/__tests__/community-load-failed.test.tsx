@@ -100,10 +100,10 @@ describe('CommunityLoadFailed', () => {
     const render = () => act(() => root.render(createElement(CommunityLoadFailed, { communityIdentifier: { name: 'board.bso' }, showOfflineHint: true })));
 
     render();
-    expect(container.textContent).toBe('failed board_may_be_offline');
+    expect(container.textContent).toBe('failedboard_may_be_offline');
 
     testState.peerConnectionProblem = 'permission-denied';
     render();
-    expect(container.textContent).toBe('failed no_peers_connectedno_peers_permission_denied');
+    expect(container.textContent).toBe('no_peers_connectedno_peers_explanationno_peers_permission_denied');
   });
 });

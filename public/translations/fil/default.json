@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "Dumidiretso ang bawat bayad mula sa kontrata papunta sa <safe>{{address}}</safe>, isang multisig wallet sa Ethereum na kontrolado ng mga pangunahing developer ng Bitsocial, hindi ng Bitsocial Forge. Sa iisang wallet napupunta ang bayad sa lahat ng Bitsocial pass.",
   "forge_address_limit": "May nagsimula na ng libreng board sa koneksyong ito sa nakalipas na 30 araw. Makakapagsimula ka ng isa pagkatapos ng {{date}}, o ngayon gamit ang Forge hosting login.",
   "link_forge_login": "Mag-ugnay ng Forge hosting login",
-  "no_peers_connected": "Hindi makakonekta ang browser mo sa kahit anong peer. Desentralisado ang 5chan at wala itong mga server: direktang naglo-load ang mga board mula sa mga device ng ibang tao, kaya walang maglo-load hangga't hindi nakakakonekta sa kanila ang browser mo.",
-  "no_peers_permission_denied": "Hinaharangan ng browser na ito ang 5chan sa pag-access sa ibang mga device. Buksan ang mga pahintulot ng site na ito sa tabi ng address bar, payagan ang access sa iyong lokal na network at sa mga app sa device na ito, pagkatapos ay i-reload ang page.",
-  "no_peers_transports_disabled": "Parehong naka-off ang WebSocket at WebTransport sa browser na ito. I-on ang kahit isa sa mga ito, pagkatapos ay i-reload ang page.",
-  "no_peers_check_browser": "Kung itanong ng browser mo kung papayagan ang 5chan na i-access ang ibang mga device, payagan ito. Maaari ding harangan ng browser extension, VPN o firewall ang mga koneksyong ito."
+  "no_peers_connected": "Hindi makakonekta sa mga peer ang browser mo",
+  "no_peers_permission_denied": "Hinaharangan ng browser na ito ang access sa ibang mga device. Payagan ito sa mga pahintulot ng site sa tabi ng address bar, pagkatapos ay mag-reload.",
+  "no_peers_transports_disabled": "Parehong naka-off ang WebSocket at WebTransport sa browser na ito. I-on ang isa, pagkatapos ay mag-reload.",
+  "no_peers_check_browser": "Kung humiling ang browser mo ng access sa ibang mga device, payagan ito. Maaari din itong harangan ng extension, VPN o firewall.",
+  "no_peers_explanation": "Walang mga server ang 5chan: direktang naglo-load ang mga board mula sa mga device ng ibang tao."
 }

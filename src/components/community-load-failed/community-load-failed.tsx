@@ -3,6 +3,7 @@ import type { CommunityIdentifier } from '@bitsocial/bitsocial-react-hooks';
 import { usePeerConnectionProblem, type PeerConnectionProblem } from '../../hooks/use-peer-connection-problem';
 import CopyErrorLabel from '../copy-error-label';
 import { getCommunityLoadFailureDetails } from './community-load-failure-details';
+import styles from './community-load-failed.module.css';
 
 interface CommunityLoadFailedProps {
   /** The board that failed to load, or every board of a multi-board feed when none of them loaded. */
@@ -17,24 +18,27 @@ const PEER_CONNECTION_FIX_KEYS: Record<PeerConnectionProblem, string> = {
   'no-peers': 'no_peers_check_browser',
 };
 
-/** A board's Failed status; clicking Failed copies everything known about the failure. */
+/** Why a board failed to load; clicking the red title copies everything known about the failure. */
 const CommunityLoadFailed = ({ communityIdentifier, showOfflineHint = false }: CommunityLoadFailedProps) => {
   const { t } = useTranslation();
   const peerConnectionProblem = usePeerConnectionProblem();
   const getError = () =>
     Array.isArray(communityIdentifier) ? communityIdentifier.map(getCommunityLoadFailureDetails) : getCommunityLoadFailureDetails(communityIdentifier);
   return (
-    <div>
-      <CopyErrorLabel label={t('failed')} getError={getError} />
-      {peerConnectionProblem ? (
-        <>
-          {' '}
-          {t('no_peers_connected')}
-          <div>{t(PEER_CONNECTION_FIX_KEYS[peerConnectionProblem])}</div>
-        </>
-      ) : (
-        showOfflineHint && <> {t('board_may_be_offline')}</>
-      )}
+    <div className={styles.loadFailed}>
+      <div className={styles.message}>
+        <div className={styles.title}>
+          <CopyErrorLabel label={peerConnectionProblem ? t('no_peers_connected') : t('failed')} getError={getError} />
+        </div>
+        {peerConnectionProblem ? (
+          <>
+            <p>{t('no_peers_explanation')}</p>
+            <p>{t(PEER_CONNECTION_FIX_KEYS[peerConnectionProblem])}</p>
+          </>
+        ) : (
+          showOfflineHint && <p>{t('board_may_be_offline')}</p>
+        )}
+      </div>
     </div>
   );
 };

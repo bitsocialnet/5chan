@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "Cada pago va directamente del contrato a <safe>{{address}}</safe>, una wallet multisig en Ethereum controlada por los desarrolladores principales de Bitsocial, no por Bitsocial Forge. Todos los pases de Bitsocial pagan a la misma wallet.",
   "forge_address_limit": "Alguien en esta conexión ya creó un tablero gratuito en los últimos 30 días. Podrás crear uno después del {{date}}, o ahora con un inicio de sesión de alojamiento de Forge.",
   "link_forge_login": "Vincular un inicio de sesión de alojamiento de Forge",
-  "no_peers_connected": "Tu navegador no pudo conectarse a ningún par. 5chan es descentralizado y no tiene servidores: los foros se cargan directamente desde los dispositivos de otras personas, así que ninguno puede cargarse hasta que tu navegador se conecte a ellos.",
-  "no_peers_permission_denied": "Este navegador impide que 5chan acceda a otros dispositivos. Abre los permisos de este sitio junto a la barra de direcciones, permite el acceso a tu red local y a las aplicaciones de este dispositivo y vuelve a cargar la página.",
-  "no_peers_transports_disabled": "WebSocket y WebTransport están desactivados en este navegador. Activa al menos uno de los dos y vuelve a cargar la página.",
-  "no_peers_check_browser": "Si tu navegador pregunta si 5chan puede acceder a otros dispositivos, permítelo. Una extensión del navegador, una VPN o un cortafuegos también pueden bloquear estas conexiones."
+  "no_peers_connected": "Tu navegador no puede conectarse a otros pares",
+  "no_peers_permission_denied": "Este navegador bloquea el acceso a otros dispositivos. Permítelo en los permisos del sitio, junto a la barra de direcciones, y recarga la página.",
+  "no_peers_transports_disabled": "WebSocket y WebTransport están desactivados en este navegador. Activa uno de los dos y recarga la página.",
+  "no_peers_check_browser": "Si tu navegador pide acceso a otros dispositivos, permítelo. Una extensión, una VPN o un cortafuegos también pueden bloquearlo.",
+  "no_peers_explanation": "5chan no tiene servidores: los foros se cargan directamente desde los dispositivos de otras personas."
 }

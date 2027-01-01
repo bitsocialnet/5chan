@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "Jokainen maksu menee sopimuksesta suoraan osoitteeseen <safe>{{address}}</safe>. Se on Ethereumin multisig-lompakko, jota hallitsevat Bitsocialin ydinkehittäjät, ei Bitsocial Forge. Kaikkien Bitsocial-passien maksut menevät samaan lompakkoon.",
   "forge_address_limit": "Joku tästä yhteydestä on jo aloittanut ilmaisen taulun viimeisten 30 päivän aikana. Voit aloittaa taulun {{date}} jälkeen tai heti Forgen hosting-tunnuksilla.",
   "link_forge_login": "Yhdistä Forgen hosting-tunnukset",
-  "no_peers_connected": "Selaimesi ei saanut yhteyttä yhteenkään vertaiseen. 5chan on hajautettu eikä sillä ole palvelimia: foorumit ladataan suoraan muiden ihmisten laitteilta, joten yksikään ei lataudu ennen kuin selaimesi saa niihin yhteyden.",
-  "no_peers_permission_denied": "Tämä selain estää 5chania käyttämästä muita laitteita. Avaa tämän sivuston käyttöoikeudet osoiterivin vierestä, salli paikallisverkon ja tämän laitteen sovellusten käyttö ja lataa sivu uudelleen.",
-  "no_peers_transports_disabled": "WebSocket ja WebTransport on molemmat poistettu käytöstä tässä selaimessa. Ota ainakin toinen käyttöön ja lataa sivu uudelleen.",
-  "no_peers_check_browser": "Jos selaimesi kysyy, saako 5chan käyttää muita laitteita, salli se. Myös selainlaajennus, VPN tai palomuuri voi estää nämä yhteydet."
+  "no_peers_connected": "Selaimesi ei saa yhteyttä vertaisiin",
+  "no_peers_permission_denied": "Tämä selain estää pääsyn muihin laitteisiin. Salli se sivuston käyttöoikeuksissa osoiterivin vieressä ja lataa sivu uudelleen.",
+  "no_peers_transports_disabled": "WebSocket ja WebTransport on molemmat poistettu käytöstä tässä selaimessa. Ota toinen käyttöön ja lataa sivu uudelleen.",
+  "no_peers_check_browser": "Jos selaimesi pyytää pääsyä muihin laitteisiin, salli se. Myös laajennus, VPN tai palomuuri voi estää sen.",
+  "no_peers_explanation": "5chanilla ei ole palvelimia: foorumit ladataan suoraan muiden ihmisten laitteilta."
 }

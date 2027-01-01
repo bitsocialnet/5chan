@@ -691,8 +691,9 @@
   "pass_answer_proceeds_safe": "Hver betaling går direkte fra kontrakten til <safe>{{address}}</safe>, en multisig-wallet på Ethereum, som styres af Bitsocials kerneudviklere og ikke af Bitsocial Forge. Alle Bitsocial-pas betaler til den samme wallet.",
   "forge_address_limit": "Nogen på denne forbindelse har allerede startet en gratis tavle inden for de seneste 30 dage. Du kan starte en efter {{date}}, eller nu med et Forge-hostinglogin.",
   "link_forge_login": "Knyt et Forge-hostinglogin",
-  "no_peers_connected": "Din browser kunne ikke oprette forbindelse til nogen peer. 5chan er decentraliseret og har ingen servere: fora indlæses direkte fra andre menneskers enheder, så ingen kan indlæses, før din browser får forbindelse til dem.",
-  "no_peers_permission_denied": "Denne browser blokerer 5chans adgang til andre enheder. Åbn webstedets tilladelser ved siden af adresselinjen, tillad adgang til dit lokale netværk og til apps på denne enhed, og genindlæs derefter siden.",
-  "no_peers_transports_disabled": "WebSocket og WebTransport er begge slået fra i denne browser. Slå mindst én af dem til, og genindlæs derefter siden.",
-  "no_peers_check_browser": "Hvis din browser spørger, om 5chan må få adgang til andre enheder, så tillad det. En browserudvidelse, VPN eller firewall kan også blokere disse forbindelser."
+  "no_peers_connected": "Din browser kan ikke oprette forbindelse til peers",
+  "no_peers_permission_denied": "Denne browser blokerer adgang til andre enheder. Tillad det i webstedets tilladelser ved siden af adresselinjen, og genindlæs.",
+  "no_peers_transports_disabled": "WebSocket og WebTransport er begge slået fra i denne browser. Slå en af dem til, og genindlæs.",
+  "no_peers_check_browser": "Hvis din browser beder om adgang til andre enheder, så tillad det. En udvidelse, VPN eller firewall kan også blokere det.",
+  "no_peers_explanation": "5chan har ingen servere: fora indlæses direkte fra andre menneskers enheder."
 }
