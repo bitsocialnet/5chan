@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 // withBrowser takes its browser through the repository's scripts/pw-session.sh and
 // connects with the driver bundled by @playwright/cli. The fixture repository's
@@ -154,4 +156,21 @@ test('a signal after the run stopped using the browser still fails the run', asy
   assert.equal(closed, opened.replace('open', 'close'));
   assert.notEqual(result.code, 0);
   assert.match(result.output, /Interrupted by SIGINT/);
+});
+
+test('a trace that Chrome takes 20 seconds to finish is still saved', async (t) => {
+  const { startTrace } = await import('../react-perf/browser.mjs');
+  const root = mkdtempSync(path.join(tmpdir(), 'react-perf-trace-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cdp = new EventEmitter();
+  cdp.detach = async () => {};
+  cdp.send = async (method) => (method === 'IO.read' ? { data: 'trace', eof: true } : {});
+  const stopTrace = await startTrace({ context: () => ({ newCDPSession: async () => cdp }) });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const filename = path.join(root, 'trace.json.gz');
+  const saved = stopTrace(filename);
+  t.mock.timers.tick(20000);
+  cdp.emit('Tracing.tracingComplete', { stream: 'stream' });
+  await saved;
+  assert.equal(gunzipSync(readFileSync(filename)).toString(), 'trace');
 });
