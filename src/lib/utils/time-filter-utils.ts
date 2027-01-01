@@ -1,3 +1,4 @@
+import { getBoardCategoryFromSearch } from './board-category-utils';
 import { toReadableSearchString } from './search-string-utils';
 
 const DAY_IN_SECONDS = 24 * 60 * 60;
@@ -5,6 +6,9 @@ const LAST_VISIT_STORAGE_KEY = '5chanLastVisitTimestamp';
 const LAST_VISIT_TIME_FILTER_VALUE = 'last';
 const TIME_FILTER_QUERY_PARAM = 't';
 const FALLBACK_TIME_FILTER_NAME = '24h';
+// A category, board list or saved multiboard shows every live thread, as a single board does. Boards archive by
+// capacity, so that adapts to how active they are, while any fixed window is nearly empty on quiet boards.
+const BOARD_CATEGORY_TIME_FILTER_NAME = 'all';
 const WEEK_IN_SECONDS = 7 * DAY_IN_SECONDS;
 const MONTH_IN_SECONDS = 30 * DAY_IN_SECONDS;
 const YEAR_IN_SECONDS = 365 * DAY_IN_SECONDS;
@@ -134,7 +138,8 @@ export const clearStableLastVisitTimeFilterName = () => {
   delete window._5chanLastVisitTimeFilterSnapshot;
 };
 
-const getExplicitTimeFilterValueFromSearch = (search: string): string | undefined => {
+/** The time filter the URL names, if any. */
+export const getExplicitTimeFilterValueFromSearch = (search: string): string | undefined => {
   const timeFilterValue = new URLSearchParams(search).get(TIME_FILTER_QUERY_PARAM);
   if (timeFilterValue === LAST_VISIT_TIME_FILTER_VALUE) {
     return timeFilterValue;
@@ -143,16 +148,13 @@ const getExplicitTimeFilterValueFromSearch = (search: string): string | undefine
   return isValidTimeFilterName(timeFilterValue) ? timeFilterValue : undefined;
 };
 
-export const getEffectiveTimeFilterName = (search: string, fallbackTimeFilterName = getStableLastVisitTimeFilterName()): string => {
-  const explicitTimeFilterValue = getExplicitTimeFilterValueFromSearch(search);
-  if (explicitTimeFilterValue === LAST_VISIT_TIME_FILTER_VALUE) {
-    return fallbackTimeFilterName;
-  }
+export const getSelectedTimeFilterValue = (search: string): string =>
+  getExplicitTimeFilterValueFromSearch(search) ?? (getBoardCategoryFromSearch(search) ? BOARD_CATEGORY_TIME_FILTER_NAME : LAST_VISIT_TIME_FILTER_VALUE);
 
-  return explicitTimeFilterValue ?? fallbackTimeFilterName;
+export const getEffectiveTimeFilterName = (search: string, lastVisitTimeFilterName = getStableLastVisitTimeFilterName()): string => {
+  const selectedTimeFilterValue = getSelectedTimeFilterValue(search);
+  return selectedTimeFilterValue === LAST_VISIT_TIME_FILTER_VALUE ? lastVisitTimeFilterName : selectedTimeFilterValue;
 };
-
-export const getSelectedTimeFilterValue = (search: string): string => getExplicitTimeFilterValueFromSearch(search) ?? LAST_VISIT_TIME_FILTER_VALUE;
 
 export const getTimeFilterOptionValues = (lastVisitTimeFilterName: string): string[] => {
   const optionValues = [LAST_VISIT_TIME_FILTER_VALUE, ...timeFilterPresetNames];
