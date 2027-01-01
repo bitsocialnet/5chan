@@ -10,7 +10,7 @@ Last reviewed: 2027-01-01.
 
 ### Chans: groups of boards with their own name and look
 
-Let anyone start a chan on 5chan: a signed list of boards with its own front page, look and optional `.bso` name. It needs no website or domain. Its owner can close the front page, but cannot take the other boards or their posts down, and anyone can copy the list and carry on with them. Letting boards set their own look comes first.
+Let anyone start a chan on 5chan: a signed list of boards with its own front page, look and optional `.bso` name. It needs no website or domain. Its owner can close the front page, but cannot take down boards that other people own and host, and anyone can copy the list and carry on with those. Letting boards set their own look comes first.
 
 - **Status:** proposed direction. See [altchans.md](altchans.md).
 - **Start when:** the maintainers agree on the direction and a hand-made example chan works in a prototype.

@@ -6,7 +6,7 @@ Research date: 2027-01-01. Status: proposed direction. Nothing here is built or 
 
 Make starting a chan on 5chan better than starting a new imageboard website.
 
-Today an altchan is a website: one owner, one server, one domain. If any of them goes, so do the boards and every post. The aim is not to copy those sites or host them inside 5chan. On 5chan, no single person should be able to take a chan's boards and posts down with them, and anyone should be able to carry the chan on.
+Today an altchan is a website: one owner, one server, one domain. If any of them goes, so do the boards and every post. The aim is not to copy those sites or host them inside 5chan. On 5chan, running a chan should give nobody control over boards that other people own, and anyone should be able to carry the chan on with the boards that stay online.
 
 ## Proposal
 
@@ -23,8 +23,8 @@ The home board is needed because a list cannot do this alone. A list never chang
 
 | | Altchan website | Chan on 5chan |
 | --- | --- | --- |
-| Who can end it | The owner, the hosting company or the domain registrar | Whoever owns the home board or the name can close the front door, but not the other boards or their posts. Anyone can open a new chan around them. |
-| If the owner turns bad | Users start again elsewhere with no posts | Anyone publishes a new list with the same boards, and the posts stay |
+| Who can end it | The owner, the hosting company or the domain registrar | Whoever owns the home board or the name can close the front door, but not boards owned and hosted by other people. Anyone can open a new chan around those. |
+| If the owner turns bad | Users start again elsewhere with no posts | Anyone publishes a new list. Boards run by other people keep their posts. Boards the owner also runs can go down with them. |
 | Who owns the boards | The site owner | Each board has its own owner |
 | A board in several chans | Not possible | Possible, with the same posts in each |
 | Name | A rented domain that can be seized | A `.bso` name held by a key, in a registry nobody controls |
