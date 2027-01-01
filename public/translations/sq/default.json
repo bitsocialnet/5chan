@@ -692,7 +692,7 @@
   "forge_address_limit": "Dikush në këtë lidhje ka nisur tashmë një bord falas në 30 ditët e fundit. Mund të nisësh një pas {{date}}, ose tani me një hyrje hostimi në Forge.",
   "link_forge_login": "Lidh një hyrje hostimi në Forge",
   "no_peers_connected": "Shfletuesi yt nuk mund të lidhet me peer-at",
-  "no_peers_permission_denied": "Ky shfletues po bllokon qasjen te pajisjet e tjera. Lejoje te lejet e sajtit pranë shiritit të adresave, pastaj ringarko.",
+  "no_peers_permission_denied": "Ky shfletues po bllokon qasjen te pajisjet e tjera. Lejoje te lejet e sajtit pranë shiritit të adresave, pastaj ringarko. Edhe një zgjerim, VPN ose mur mbrojtës mund ta bllokojë.",
   "no_peers_transports_disabled": "WebSocket dhe WebTransport janë që të dy të çaktivizuar në këtë shfletues. Aktivizo njërin, pastaj ringarko.",
   "no_peers_check_browser": "Nëse shfletuesi kërkon qasje te pajisjet e tjera, lejoje. Edhe një zgjerim, VPN ose mur mbrojtës mund ta bllokojë.",
   "no_peers_explanation": "5chan nuk ka serverë: forumet ngarkohen drejtpërdrejt nga pajisjet e njerëzve të tjerë."

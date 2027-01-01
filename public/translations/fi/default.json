@@ -692,7 +692,7 @@
   "forge_address_limit": "Joku tästä yhteydestä on jo aloittanut ilmaisen taulun viimeisten 30 päivän aikana. Voit aloittaa taulun {{date}} jälkeen tai heti Forgen hosting-tunnuksilla.",
   "link_forge_login": "Yhdistä Forgen hosting-tunnukset",
   "no_peers_connected": "Selaimesi ei saa yhteyttä vertaisiin",
-  "no_peers_permission_denied": "Tämä selain estää pääsyn muihin laitteisiin. Salli se sivuston käyttöoikeuksissa osoiterivin vieressä ja lataa sivu uudelleen.",
+  "no_peers_permission_denied": "Tämä selain estää pääsyn muihin laitteisiin. Salli se sivuston käyttöoikeuksissa osoiterivin vieressä ja lataa sivu uudelleen. Myös laajennus, VPN tai palomuuri voi estää sen.",
   "no_peers_transports_disabled": "WebSocket ja WebTransport on molemmat poistettu käytöstä tässä selaimessa. Ota toinen käyttöön ja lataa sivu uudelleen.",
   "no_peers_check_browser": "Jos selaimesi pyytää pääsyä muihin laitteisiin, salli se. Myös laajennus, VPN tai palomuuri voi estää sen.",
   "no_peers_explanation": "5chanilla ei ole palvelimia: foorumit ladataan suoraan muiden ihmisten laitteilta."

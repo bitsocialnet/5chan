@@ -692,7 +692,7 @@
   "forge_address_limit": "Någon på den här anslutningen har redan startat en gratis tavla under de senaste 30 dagarna. Du kan starta en efter {{date}}, eller nu med en Forge-hostinginloggning.",
   "link_forge_login": "Koppla en Forge-hostinginloggning",
   "no_peers_connected": "Din webbläsare kan inte ansluta till peers",
-  "no_peers_permission_denied": "Den här webbläsaren blockerar åtkomst till andra enheter. Tillåt det i webbplatsens behörigheter bredvid adressfältet och ladda om.",
+  "no_peers_permission_denied": "Den här webbläsaren blockerar åtkomst till andra enheter. Tillåt det i webbplatsens behörigheter bredvid adressfältet och ladda om. Ett tillägg, en VPN eller en brandvägg kan också blockera det.",
   "no_peers_transports_disabled": "WebSocket och WebTransport är båda avstängda i den här webbläsaren. Slå på en av dem och ladda om.",
   "no_peers_check_browser": "Om webbläsaren ber om åtkomst till andra enheter, tillåt det. Ett tillägg, en VPN eller en brandvägg kan också blockera det.",
   "no_peers_explanation": "5chan har inga servrar: forum laddas direkt från andra människors enheter."

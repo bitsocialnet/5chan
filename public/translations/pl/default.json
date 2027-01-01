@@ -692,7 +692,7 @@
   "forge_address_limit": "Ktoś z tego połączenia założył już darmową tablicę w ciągu ostatnich 30 dni. Możesz założyć własną po {{date}} albo od razu, używając logowania do hostingu Forge.",
   "link_forge_login": "Połącz logowanie do hostingu Forge",
   "no_peers_connected": "Twoja przeglądarka nie może połączyć się z peerami",
-  "no_peers_permission_denied": "Ta przeglądarka blokuje dostęp do innych urządzeń. Zezwól na niego w uprawnieniach witryny obok paska adresu, a następnie odśwież stronę.",
+  "no_peers_permission_denied": "Ta przeglądarka blokuje dostęp do innych urządzeń. Zezwól na niego w uprawnieniach witryny obok paska adresu, a następnie odśwież stronę. Może to też blokować rozszerzenie, VPN lub zapora sieciowa.",
   "no_peers_transports_disabled": "WebSocket i WebTransport są wyłączone w tej przeglądarce. Włącz jedno z nich, a następnie odśwież stronę.",
   "no_peers_check_browser": "Jeśli przeglądarka poprosi o dostęp do innych urządzeń, zezwól na to. Może to też blokować rozszerzenie, VPN lub zapora sieciowa.",
   "no_peers_explanation": "5chan nie ma serwerów: fora wczytują się bezpośrednio z urządzeń innych osób."

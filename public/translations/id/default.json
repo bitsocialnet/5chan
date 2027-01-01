@@ -692,7 +692,7 @@
   "forge_address_limit": "Seseorang di koneksi ini sudah memulai papan gratis dalam 30 hari terakhir. Anda dapat memulai papan setelah {{date}}, atau sekarang dengan login hosting Forge.",
   "link_forge_login": "Tautkan login hosting Forge",
   "no_peers_connected": "Browser Anda tidak dapat terhubung ke peer",
-  "no_peers_permission_denied": "Browser ini memblokir akses ke perangkat lain. Izinkan di izin situs di samping bilah alamat, lalu muat ulang.",
+  "no_peers_permission_denied": "Browser ini memblokir akses ke perangkat lain. Izinkan di izin situs di samping bilah alamat, lalu muat ulang. Ekstensi, VPN, atau firewall juga dapat memblokirnya.",
   "no_peers_transports_disabled": "WebSocket dan WebTransport sama-sama dinonaktifkan di browser ini. Aktifkan salah satunya, lalu muat ulang.",
   "no_peers_check_browser": "Jika browser Anda meminta akses ke perangkat lain, izinkan. Ekstensi, VPN, atau firewall juga dapat memblokirnya.",
   "no_peers_explanation": "5chan tidak memiliki server: forum dimuat langsung dari perangkat orang lain."

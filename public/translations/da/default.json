@@ -692,7 +692,7 @@
   "forge_address_limit": "Nogen på denne forbindelse har allerede startet en gratis tavle inden for de seneste 30 dage. Du kan starte en efter {{date}}, eller nu med et Forge-hostinglogin.",
   "link_forge_login": "Knyt et Forge-hostinglogin",
   "no_peers_connected": "Din browser kan ikke oprette forbindelse til peers",
-  "no_peers_permission_denied": "Denne browser blokerer adgang til andre enheder. Tillad det i webstedets tilladelser ved siden af adresselinjen, og genindlæs.",
+  "no_peers_permission_denied": "Denne browser blokerer adgang til andre enheder. Tillad det i webstedets tilladelser ved siden af adresselinjen, og genindlæs. En udvidelse, VPN eller firewall kan også blokere det.",
   "no_peers_transports_disabled": "WebSocket og WebTransport er begge slået fra i denne browser. Slå en af dem til, og genindlæs.",
   "no_peers_check_browser": "Hvis din browser beder om adgang til andre enheder, så tillad det. En udvidelse, VPN eller firewall kan også blokere det.",
   "no_peers_explanation": "5chan har ingen servere: fora indlæses direkte fra andre menneskers enheder."

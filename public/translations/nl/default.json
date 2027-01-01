@@ -692,7 +692,7 @@
   "forge_address_limit": "Iemand op deze verbinding heeft in de afgelopen 30 dagen al een gratis bord gestart. Je kunt er een starten na {{date}}, of nu met een Forge-hostinglogin.",
   "link_forge_login": "Een Forge-hostinglogin koppelen",
   "no_peers_connected": "Je browser kan geen verbinding maken met peers",
-  "no_peers_permission_denied": "Deze browser blokkeert de toegang tot andere apparaten. Sta die toe in de sitemachtigingen naast de adresbalk en laad opnieuw.",
+  "no_peers_permission_denied": "Deze browser blokkeert de toegang tot andere apparaten. Sta die toe in de sitemachtigingen naast de adresbalk en laad opnieuw. Ook een extensie, VPN of firewall kan dit blokkeren.",
   "no_peers_transports_disabled": "WebSocket en WebTransport zijn allebei uitgeschakeld in deze browser. Schakel er een in en laad opnieuw.",
   "no_peers_check_browser": "Als je browser om toegang tot andere apparaten vraagt, sta dat toe. Ook een extensie, VPN of firewall kan dit blokkeren.",
   "no_peers_explanation": "5chan heeft geen servers: boards worden rechtstreeks geladen vanaf apparaten van andere mensen."

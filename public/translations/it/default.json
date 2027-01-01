@@ -692,7 +692,7 @@
   "forge_address_limit": "Qualcuno su questa connessione ha già avviato una board gratuita negli ultimi 30 giorni. Potrai avviarne una dopo il {{date}}, oppure subito con un accesso hosting di Forge.",
   "link_forge_login": "Collega un accesso hosting di Forge",
   "no_peers_connected": "Il tuo browser non riesce a connettersi ai peer",
-  "no_peers_permission_denied": "Questo browser blocca l'accesso ad altri dispositivi. Consentilo nelle autorizzazioni del sito accanto alla barra degli indirizzi, poi ricarica.",
+  "no_peers_permission_denied": "Questo browser blocca l'accesso ad altri dispositivi. Consentilo nelle autorizzazioni del sito accanto alla barra degli indirizzi, poi ricarica. Anche un'estensione, una VPN o un firewall può bloccarlo.",
   "no_peers_transports_disabled": "WebSocket e WebTransport sono entrambi disattivati in questo browser. Attivane uno, poi ricarica.",
   "no_peers_check_browser": "Se il browser chiede di accedere ad altri dispositivi, consentilo. Anche un'estensione, una VPN o un firewall può bloccarlo.",
   "no_peers_explanation": "5chan non ha server: le board si caricano direttamente dai dispositivi di altre persone."

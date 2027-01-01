@@ -692,7 +692,7 @@
   "forge_address_limit": "Erről a kapcsolatról az elmúlt 30 napban már indított valaki ingyenes táblát. {{date}} után indíthatsz egyet, vagy most azonnal egy Forge tárhelyfiókkal.",
   "link_forge_login": "Forge tárhelyfiók összekapcsolása",
   "no_peers_connected": "A böngésződ nem tud peerekhez csatlakozni",
-  "no_peers_permission_denied": "Ez a böngésző blokkolja a más eszközökhöz való hozzáférést. Engedélyezd a webhely engedélyeinél a címsor mellett, majd töltsd újra az oldalt.",
+  "no_peers_permission_denied": "Ez a böngésző blokkolja a más eszközökhöz való hozzáférést. Engedélyezd a webhely engedélyeinél a címsor mellett, majd töltsd újra az oldalt. Bővítmény, VPN vagy tűzfal is blokkolhatja.",
   "no_peers_transports_disabled": "A WebSocket és a WebTransport is ki van kapcsolva ebben a böngészőben. Kapcsold be az egyiket, majd töltsd újra az oldalt.",
   "no_peers_check_browser": "Ha a böngésződ hozzáférést kér más eszközökhöz, engedélyezd. Bővítmény, VPN vagy tűzfal is blokkolhatja.",
   "no_peers_explanation": "Az 5channak nincsenek szerverei: a fórumok közvetlenül mások eszközeiről töltődnek be."

@@ -692,7 +692,7 @@
   "forge_address_limit": "May nagsimula na ng libreng board sa koneksyong ito sa nakalipas na 30 araw. Makakapagsimula ka ng isa pagkatapos ng {{date}}, o ngayon gamit ang Forge hosting login.",
   "link_forge_login": "Mag-ugnay ng Forge hosting login",
   "no_peers_connected": "Hindi makakonekta sa mga peer ang browser mo",
-  "no_peers_permission_denied": "Hinaharangan ng browser na ito ang access sa ibang mga device. Payagan ito sa mga pahintulot ng site sa tabi ng address bar, pagkatapos ay mag-reload.",
+  "no_peers_permission_denied": "Hinaharangan ng browser na ito ang access sa ibang mga device. Payagan ito sa mga pahintulot ng site sa tabi ng address bar, pagkatapos ay mag-reload. Maaari din itong harangan ng extension, VPN o firewall.",
   "no_peers_transports_disabled": "Parehong naka-off ang WebSocket at WebTransport sa browser na ito. I-on ang isa, pagkatapos ay mag-reload.",
   "no_peers_check_browser": "Kung humiling ang browser mo ng access sa ibang mga device, payagan ito. Maaari din itong harangan ng extension, VPN o firewall.",
   "no_peers_explanation": "Walang mga server ang 5chan: direktang naglo-load ang mga board mula sa mga device ng ibang tao."
