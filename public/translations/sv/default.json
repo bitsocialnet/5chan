@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Vad är 5chan?",
   "go": "gå",
-  "5chan_description": "5chan är det som kommer efter 4chan. Det är en decentraliserad imageboard med öppen källkod, där vem som helst kan skapa och äga obegränsat med tavlor. Tavelägare styr sin tavla och sätter dess <1>Rules</1>. All data är endast text och delas peer-to-peer, inklusive länkar för inbäddade bilder. Kolla in <2>FAQs</2> för att lära dig mer. Klicka gärna på en tavla nedan som intresserar dig och börja!",
-  "no_global_rules_info": "5chan är en serverlös app, denna webbplats är bara ett sätt att öppna den. För att inte vara beroende av webbplatsens drifttid, <1>ladda ner appen</1>.",
   "boards": "forum",
   "popular_threads": "Populära trådar",
   "options": "Alternativ",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Den här webbläsaren blockerar åtkomst till andra enheter. Tillåt det i webbplatsens behörigheter bredvid adressfältet och ladda om. Ett tillägg, en VPN eller en brandvägg kan också blockera det.",
   "no_peers_transports_disabled": "WebSocket och WebTransport är båda avstängda i den här webbläsaren. Slå på en av dem och ladda om.",
   "no_peers_check_browser": "Om webbläsaren ber om åtkomst till andra enheter, tillåt det. Ett tillägg, en VPN eller en brandvägg kan också blockera det.",
-  "no_peers_explanation": "5chan har inga servrar: forum laddas direkt från andra människors enheter."
+  "no_peers_explanation": "5chan har inga servrar: forum laddas direkt från andra människors enheter.",
+  "home_intro": "5chan är det som kommer efter 4chan. Det är en decentraliserad imageboard med öppen källkod. Välj en tavla nedan och sätt igång. Varje tavla har sina egna <1>Rules</1>, och <2>FAQs</2> förklarar resten.",
+  "home_benefit_no_global_ban": "<b>Inga avstängningar från hela sajten.</b> Moderatorer kan stänga av dig från sin tavla, men ingen kan stänga av dig från hela 5chan.",
+  "home_benefit_no_central_server": "<b>Ingen central server.</b> Inlägg delas peer-to-peer, så det finns ingen enskild server att stänga ner.",
+  "home_benefit_own_board": "<b>Vem som helst kan skapa en tavla.</b> Du äger den, bestämmer reglerna och väljer moderatorerna.",
+  "home_benefit_boards_compete": "<b>Tavlor konkurrerar.</b> Det går att rösta om varje plats i listan nedan, så en dåligt skött tavla kan förlora sin plats till en bättre.",
+  "home_benefit_get_app": "<b>Inte bunden till den här webbplatsen.</b> <1>Ladda ner appen</1> så fungerar 5chan även om den här sajten går ner.",
+  "install_web_app": "Installera webbapp",
+  "install_web_app_manually": "Den här webbläsaren kan inte öppna installationsfönstret härifrån. Öppna dess meny, eller Dela på iPhone och Mac, och välj Installera, Lägg till på hemskärmen eller Lägg till i Dock."
 }

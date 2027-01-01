@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Wat is 5chan?",
   "go": "gaan",
-  "5chan_description": "5chan is wat na 4chan komt. Het is een gedecentraliseerd en open-source imageboard, waar iedereen onbeperkt boards kan aanmaken en bezitten. Board-eigenaren beheren hun board en stellen de <1>Rules</1> in. Alle data is alleen tekst en wordt peer-to-peer gedeeld, inclusief links voor ingesloten afbeeldingen. Bekijk de <2>FAQs</2> voor meer informatie. Klik gerust op een board hieronder dat je interesseert en begin!",
-  "no_global_rules_info": "5chan is een serverloze app, deze website is slechts één manier om deze te openen. Om niet af te hangen van de beschikbaarheid van de website, <1>download de app</1>.",
   "boards": "forums",
   "popular_threads": "Populaire threads",
   "options": "Opties",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Deze browser blokkeert de toegang tot andere apparaten. Sta die toe in de sitemachtigingen naast de adresbalk en laad opnieuw. Ook een extensie, VPN of firewall kan dit blokkeren.",
   "no_peers_transports_disabled": "WebSocket en WebTransport zijn allebei uitgeschakeld in deze browser. Schakel er een in en laad opnieuw.",
   "no_peers_check_browser": "Als je browser om toegang tot andere apparaten vraagt, sta dat toe. Ook een extensie, VPN of firewall kan dit blokkeren.",
-  "no_peers_explanation": "5chan heeft geen servers: boards worden rechtstreeks geladen vanaf apparaten van andere mensen."
+  "no_peers_explanation": "5chan heeft geen servers: boards worden rechtstreeks geladen vanaf apparaten van andere mensen.",
+  "home_intro": "5chan is wat na 4chan komt. Het is een gedecentraliseerd en open-source imageboard. Kies hieronder een board en ga meteen aan de slag. Elk board heeft eigen <1>Rules</1>, en de <2>FAQs</2> leggen de rest uit.",
+  "home_benefit_no_global_ban": "<b>Geen ban voor de hele site.</b> Moderators kunnen je van hun board bannen, maar niemand kan je van heel 5chan bannen.",
+  "home_benefit_no_central_server": "<b>Geen centrale server.</b> Berichten worden peer-to-peer gedeeld, dus er is niet één server die kan worden uitgeschakeld.",
+  "home_benefit_own_board": "<b>Iedereen kan een board maken.</b> Het is van jou, jij bepaalt de regels en kiest de moderators.",
+  "home_benefit_boards_compete": "<b>Boards concurreren.</b> Over elke plek in de lijst hieronder kan worden gestemd, dus een slecht beheerd board kan zijn plek verliezen aan een beter board.",
+  "home_benefit_get_app": "<b>Niet gebonden aan deze website.</b> <1>Download de app</1> en 5chan blijft werken, ook als deze site offline gaat.",
+  "install_web_app": "Web-app installeren",
+  "install_web_app_manually": "Deze browser kan het installatievenster hier niet openen. Open het menu, of Deel op iPhone en Mac, en kies Installeren, Zet op beginscherm of Voeg toe aan Dock."
 }

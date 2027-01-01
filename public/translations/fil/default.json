@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Ano ang 5chan?",
   "go": "pumunta",
-  "5chan_description": "Ang 5chan ang kasunod ng 4chan. Isa itong desentralisado at open-source na imageboard, kung saan sinuman ay maaaring lumikha at magmay-ari ng walang limitasyong mga board. Kontrolado ng mga may-ari ng board ang kanilang board, at sila ang nagtatakda ng <1>Rules</1> nito. Lahat ng data ay text-only at ibinabahagi peer-to-peer, kasama ang mga link para sa embed na mga larawan. Tingnan ang <2>FAQs</2> para matuto pa. Huwag mag-atubiling i-click ang anumang board sa ibaba na interesado ka at sumali na!",
-  "no_global_rules_info": "Ang 5chan ay isang serverless na app, ang website na ito ay isang paraan lamang para buksan ito. Upang hindi umasa sa uptime ng website, <1>i-download ang app</1>.",
   "boards": "mga board",
   "popular_threads": "Mga popular na thread",
   "options": "Mga Opsyon",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Hinaharangan ng browser na ito ang access sa ibang mga device. Payagan ito sa mga pahintulot ng site sa tabi ng address bar, pagkatapos ay mag-reload. Maaari din itong harangan ng extension, VPN o firewall.",
   "no_peers_transports_disabled": "Parehong naka-off ang WebSocket at WebTransport sa browser na ito. I-on ang isa, pagkatapos ay mag-reload.",
   "no_peers_check_browser": "Kung humiling ang browser mo ng access sa ibang mga device, payagan ito. Maaari din itong harangan ng extension, VPN o firewall.",
-  "no_peers_explanation": "Walang mga server ang 5chan: direktang naglo-load ang mga board mula sa mga device ng ibang tao."
+  "no_peers_explanation": "Walang mga server ang 5chan: direktang naglo-load ang mga board mula sa mga device ng ibang tao.",
+  "home_intro": "Ang 5chan ang kasunod ng 4chan. Isa itong desentralisado at open-source na imageboard. Pumili ng board sa ibaba at magsimula na. May sariling <1>Rules</1> ang bawat board, at nasa <2>FAQs</2> ang iba pang paliwanag.",
+  "home_benefit_no_global_ban": "<b>Walang ban sa buong site.</b> Maaari kang i-ban ng mga mod sa kanilang board, pero walang makakapag-ban sa iyo sa buong 5chan.",
+  "home_benefit_no_central_server": "<b>Walang sentral na server.</b> Ibinabahagi ang mga post nang peer-to-peer, kaya walang iisang server na puwedeng isara.",
+  "home_benefit_own_board": "<b>Kahit sino ay puwedeng gumawa ng board.</b> Ikaw ang may-ari, ikaw ang nagtatakda ng mga patakaran at pumipili ng mga mod.",
+  "home_benefit_boards_compete": "<b>Nagpapaligsahan ang mga board.</b> Bukas sa botohan ang bawat puwesto sa listahan sa ibaba, kaya puwedeng mapalitan ng mas maayos ang board na hindi maganda ang pamamalakad.",
+  "home_benefit_get_app": "<b>Hindi nakatali sa website na ito.</b> <1>I-download ang app</1> at gagana pa rin ang 5chan kahit mawala ang site na ito.",
+  "install_web_app": "I-install ang web app",
+  "install_web_app_manually": "Hindi mabuksan ng browser na ito ang install dialog mula rito. Buksan ang menu nito, o ang Share sa iPhone at Mac, at piliin ang Install, Add to Home Screen o Add to Dock."
 }

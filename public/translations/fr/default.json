@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Qu'est-ce que 5chan?",
   "go": "aller",
-  "5chan_description": "5chan, c'est ce qui vient après 4chan. C'est un imageboard décentralisé et open-source, où chacun peut créer et posséder des boards illimités. Les propriétaires de boards contrôlent leur board et définissent ses <1>Rules</1>. Toutes les données sont en texte uniquement et partagées en peer-to-peer, y compris les liens pour intégrer des images. Consultez les <2>FAQs</2> pour en savoir plus. N'hésitez pas à cliquer sur un board ci-dessous qui vous intéresse et à vous lancer !",
-  "no_global_rules_info": "5chan est une application sans serveur, ce site web n'est qu'une façon de l'ouvrir. Pour ne pas dépendre de la disponibilité du site, <1>téléchargez l'application</1>.",
   "boards": "forums",
   "popular_threads": "Fils populaires",
   "options": "Options",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Ce navigateur bloque l'accès aux autres appareils. Autorisez-le dans les autorisations du site, à côté de la barre d'adresse, puis rechargez la page. Une extension, un VPN ou un pare-feu peut aussi le bloquer.",
   "no_peers_transports_disabled": "WebSocket et WebTransport sont tous deux désactivés dans ce navigateur. Activez l'un des deux, puis rechargez la page.",
   "no_peers_check_browser": "Si votre navigateur demande l'accès à d'autres appareils, autorisez-le. Une extension, un VPN ou un pare-feu peut aussi le bloquer.",
-  "no_peers_explanation": "5chan n'a pas de serveurs : les forums se chargent directement depuis les appareils d'autres personnes."
+  "no_peers_explanation": "5chan n'a pas de serveurs : les forums se chargent directement depuis les appareils d'autres personnes.",
+  "home_intro": "5chan, c'est ce qui vient après 4chan. C'est un imageboard décentralisé et open-source. Choisissez un board ci-dessous et lancez-vous. Chaque board fixe ses propres <1>Rules</1>, et les <2>FAQs</2> expliquent le reste.",
+  "home_benefit_no_global_ban": "<b>Pas de bannissement de tout le site.</b> Les modérateurs peuvent vous bannir de leur board, mais personne ne peut vous bannir de tout 5chan.",
+  "home_benefit_no_central_server": "<b>Pas de serveur central.</b> Les messages sont partagés en pair-à-pair, il n'y a donc pas un serveur unique à fermer.",
+  "home_benefit_own_board": "<b>Tout le monde peut créer un board.</b> Il vous appartient, vous fixez ses règles et choisissez ses modérateurs.",
+  "home_benefit_boards_compete": "<b>Les boards sont en concurrence.</b> Chaque place de la liste ci-dessous est ouverte au vote, un board mal géré peut donc perdre la sienne au profit d'un meilleur.",
+  "home_benefit_get_app": "<b>Indépendant de ce site web.</b> <1>Téléchargez l'application</1> et 5chan continuera de fonctionner même si ce site tombe.",
+  "install_web_app": "Installer l'application web",
+  "install_web_app_manually": "Ce navigateur ne peut pas ouvrir la fenêtre d'installation d'ici. Ouvrez son menu, ou Partager sur iPhone et Mac, puis choisissez Installer, Sur l'écran d'accueil ou Ajouter au Dock."
 }

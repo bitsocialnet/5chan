@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "5chan nedir?",
   "go": "git",
-  "5chan_description": "5chan, 4chan'den sonra gelen şeydir. Herkesin sınırsız board oluşturup sahip olabileceği, merkeziyetsiz ve açık kaynaklı bir imageboard'dur. Board sahipleri boardlarını kontrol eder ve <1>Rules</1> ayarlar. Tüm veriler yalnızca metindir ve gömülü resimlerin bağlantıları dahil peer-to-peer paylaşılır. Daha fazla bilgi için <2>FAQs</2> bölümüne bakın. İlginizi çeken bir boarda tıklayıp hemen başlayın!",
-  "no_global_rules_info": "5chan sunucusuz bir uygulamadır, bu web sitesi onu açmanın sadece bir yoludur. Web sitesinin çalışma süresine güvenmemek için <1>uygulamayı indirin</1>.",
   "boards": "forumlar",
   "popular_threads": "Popüler konular",
   "options": "Seçenekler",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Bu tarayıcı diğer cihazlara erişimi engelliyor. Adres çubuğunun yanındaki site izinlerinden izin verin, ardından yeniden yükleyin. Bir eklenti, VPN veya güvenlik duvarı da bunu engelleyebilir.",
   "no_peers_transports_disabled": "Bu tarayıcıda hem WebSocket hem de WebTransport kapalı. Birini açın, ardından yeniden yükleyin.",
   "no_peers_check_browser": "Tarayıcınız diğer cihazlara erişim isterse izin verin. Bir eklenti, VPN veya güvenlik duvarı da bunu engelleyebilir.",
-  "no_peers_explanation": "5chan'in sunucusu yoktur: forumlar doğrudan başkalarının cihazlarından yüklenir."
+  "no_peers_explanation": "5chan'in sunucusu yoktur: forumlar doğrudan başkalarının cihazlarından yüklenir.",
+  "home_intro": "5chan, 4chan'den sonra gelen şeydir. Merkeziyetsiz ve açık kaynaklı bir imageboard'dur. Aşağıdan bir board seçip hemen başlayın. Her board kendi <1>Rules</1> sayfasını belirler, gerisini <2>FAQs</2> açıklar.",
+  "home_benefit_no_global_ban": "<b>Site genelinde ban yok.</b> Moderatörler sizi kendi boardlarından banlayabilir, ama kimse sizi 5chan'in tamamından banlayamaz.",
+  "home_benefit_no_central_server": "<b>Merkezi sunucu yok.</b> Gönderiler eşler arası paylaşılır, bu yüzden kapatılabilecek tek bir sunucu yoktur.",
+  "home_benefit_own_board": "<b>Herkes board oluşturabilir.</b> Sahibi sizsiniz, kurallarını siz koyar, moderatörlerini siz seçersiniz.",
+  "home_benefit_boards_compete": "<b>Boardlar yarışır.</b> Aşağıdaki listedeki her yer oylamaya açıktır, bu yüzden kötü yönetilen bir board yerini daha iyisine kaptırabilir.",
+  "home_benefit_get_app": "<b>Bu web sitesine bağlı değil.</b> <1>Uygulamayı indirin</1>, bu site çökse bile 5chan çalışmaya devam etsin.",
+  "install_web_app": "Web uygulamasını yükle",
+  "install_web_app_manually": "Bu tarayıcı yükleme penceresini buradan açamıyor. Tarayıcı menüsünü, iPhone ve Mac'te Paylaş'ı açın ve Yükle, Ana Ekrana Ekle veya Dock'a Ekle'yi seçin."
 }

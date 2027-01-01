@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Co je 5chan?",
   "go": "jít",
-  "5chan_description": "5chan je to, co přichází po 4chan. Je to decentralizovaný a open-source imageboard, kde kdokoli může vytvářet a vlastnit neomezený počet desek. Majitelé desek ovládají svou desku a nastavují její <1>Rules</1>. Všechna data jsou pouze textová a sdílená peer-to-peer, včetně odkazů na vložené obrázky. Pro více informací se podívejte na <2>FAQs</2>. Klikněte na libovolnou desku níže a můžete začít!",
-  "no_global_rules_info": "5chan je bezserverová aplikace, tento web je jen jeden způsob, jak ji otevřít. Abyste se nebyli závislí na dostupnosti webu, <1>stáhněte si aplikaci</1>.",
   "boards": "nástěnky",
   "popular_threads": "Oblíbená vlákna",
   "options": "Možnosti",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Tento prohlížeč blokuje přístup k jiným zařízením. Povolte ho v oprávněních webu vedle adresního řádku a znovu načtěte stránku. Blokovat to může i rozšíření, VPN nebo firewall.",
   "no_peers_transports_disabled": "WebSocket i WebTransport jsou v tomto prohlížeči vypnuté. Jeden z nich zapněte a znovu načtěte stránku.",
   "no_peers_check_browser": "Pokud prohlížeč žádá o přístup k jiným zařízením, povolte ho. Blokovat to může i rozšíření, VPN nebo firewall.",
-  "no_peers_explanation": "5chan nemá žádné servery: fóra se načítají přímo ze zařízení jiných lidí."
+  "no_peers_explanation": "5chan nemá žádné servery: fóra se načítají přímo ze zařízení jiných lidí.",
+  "home_intro": "5chan je to, co přichází po 4chan. Je to decentralizovaný a open-source imageboard. Vyberte si níže desku a můžete začít. Každá deska má vlastní <1>Rules</1> a zbytek vysvětlují <2>FAQs</2>.",
+  "home_benefit_no_global_ban": "<b>Žádné bany na celém webu.</b> Moderátoři vás mohou zabanovat na své desce, ale nikdo vás nemůže zabanovat na celém 5chanu.",
+  "home_benefit_no_central_server": "<b>Žádný centrální server.</b> Příspěvky se sdílejí peer-to-peer, takže neexistuje jediný server, který by šlo vypnout.",
+  "home_benefit_own_board": "<b>Desku může vytvořit kdokoli.</b> Patří vám, určujete její pravidla a vybíráte moderátory.",
+  "home_benefit_boards_compete": "<b>Desky si konkurují.</b> O každém místě v seznamu níže se dá hlasovat, takže špatně vedená deska může přijít o místo ve prospěch lepší.",
+  "home_benefit_get_app": "<b>Nezávisí na tomto webu.</b> <1>Stáhněte si aplikaci</1> a 5chan bude fungovat, i když tento web přestane běžet.",
+  "install_web_app": "Nainstalovat webovou aplikaci",
+  "install_web_app_manually": "Tento prohlížeč odsud neumí otevřít okno instalace. Otevřete jeho nabídku, na iPhonu a Macu tlačítko Sdílet, a zvolte Instalovat, Přidat na plochu nebo Přidat do Docku."
 }

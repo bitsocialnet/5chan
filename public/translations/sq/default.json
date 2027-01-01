@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Çfarë është 5chan?",
   "go": "shko",
-  "5chan_description": "5chan është ajo që vjen pas 4chan. Është një imageboard i decentralizuar dhe me burim të hapur, ku kushdo mund të krijojë dhe të zotërojë borda të pakufizuara. Pronarët e bordave kontrollojnë bordin e tyre dhe vendosin <1>Rules</1> e tij. Të gjitha të dhënat janë vetëm teksti dhe ndahen peer-to-peer, duke përfshirë lidhjet për imazhe të ngulitura. Shikoni <2>FAQs</2> për të mësuar më shumë. Mos ngurroni të klikoni në një bord më poshtë që ju intereson dhe filloni!",
-  "no_global_rules_info": "5chan është një aplikacion pa server, kjo faqe është vetëm një mënyrë për ta hapur. Për të shmangur varësinë nga disponueshmëria e faqes, <1>shkarkoni aplikacionin</1>.",
   "boards": "forume",
   "popular_threads": "Threadet e njohur",
   "options": "Mundësitë",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Ky shfletues po bllokon qasjen te pajisjet e tjera. Lejoje te lejet e sajtit pranë shiritit të adresave, pastaj ringarko. Edhe një zgjerim, VPN ose mur mbrojtës mund ta bllokojë.",
   "no_peers_transports_disabled": "WebSocket dhe WebTransport janë që të dy të çaktivizuar në këtë shfletues. Aktivizo njërin, pastaj ringarko.",
   "no_peers_check_browser": "Nëse shfletuesi kërkon qasje te pajisjet e tjera, lejoje. Edhe një zgjerim, VPN ose mur mbrojtës mund ta bllokojë.",
-  "no_peers_explanation": "5chan nuk ka serverë: forumet ngarkohen drejtpërdrejt nga pajisjet e njerëzve të tjerë."
+  "no_peers_explanation": "5chan nuk ka serverë: forumet ngarkohen drejtpërdrejt nga pajisjet e njerëzve të tjerë.",
+  "home_intro": "5chan është ajo që vjen pas 4chan. Është një imageboard i decentralizuar dhe me burim të hapur. Zgjidhni një bord më poshtë dhe filloni menjëherë. Çdo bord vendos <1>Rules</1> të vetat, dhe <2>FAQs</2> shpjegojnë pjesën tjetër.",
+  "home_benefit_no_global_ban": "<b>Pa përjashtime nga i gjithë sajti.</b> Moderatorët mund t'ju përjashtojnë nga bordi i tyre, por askush nuk mund t'ju përjashtojë nga i gjithë 5chan.",
+  "home_benefit_no_central_server": "<b>Pa server qendror.</b> Postimet ndahen peer-to-peer, prandaj nuk ka një server të vetëm që mund të mbyllet.",
+  "home_benefit_own_board": "<b>Kushdo mund të krijojë një bord.</b> Është i juaji, ju vendosni rregullat dhe zgjidhni moderatorët.",
+  "home_benefit_boards_compete": "<b>Bordet konkurrojnë.</b> Çdo vend në listën më poshtë është i hapur për votim, prandaj një bord i drejtuar keq mund ta humbasë vendin ndaj një më të miri.",
+  "home_benefit_get_app": "<b>I palidhur me këtë faqe.</b> <1>Shkarkoni aplikacionin</1> dhe 5chan vazhdon të funksionojë edhe nëse kjo faqe bie.",
+  "install_web_app": "Instalo aplikacionin web",
+  "install_web_app_manually": "Ky shfletues nuk mund ta hapë dritaren e instalimit nga këtu. Hapni menynë e tij, ose Ndaj në iPhone dhe Mac, dhe zgjidhni Instalo, Shto në ekranin bazë ose Shto në Dock."
 }

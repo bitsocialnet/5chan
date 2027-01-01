@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Mi az a 5chan?",
   "go": "menni",
-  "5chan_description": "Az 5chan az, ami a 4chan után jön. Ez egy decentralizált és nyílt forráskódú imageboard, ahol bárki létrehozhat és birtokolhat korlátlan számú fórumot. A fórumtulajdonosok irányítják a fórumukat, és beállítják annak <1>Rules</1>. Minden adat csak szöveges és peer-to-peer módon osztozik meg, beleértve a beágyazott képek linkjeit is. Nézd meg a <2>FAQs</2> oldalt, hogy többet tudj meg. Nyugodtan kattints egy alábbi fórumra, ami érdekel, és kezdd el!",
-  "no_global_rules_info": "A 5chan egy szerver nélküli alkalmazás, ez a weboldal csak egy módja annak, hogy megnyisd. Hogy ne a weboldal elérhetőségétől függj, <1>töltsd le az alkalmazást</1>.",
   "boards": "fórumok",
   "popular_threads": "Népszerű szálak",
   "options": "Beállítások",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Ez a böngésző blokkolja a más eszközökhöz való hozzáférést. Engedélyezd a webhely engedélyeinél a címsor mellett, majd töltsd újra az oldalt. Bővítmény, VPN vagy tűzfal is blokkolhatja.",
   "no_peers_transports_disabled": "A WebSocket és a WebTransport is ki van kapcsolva ebben a böngészőben. Kapcsold be az egyiket, majd töltsd újra az oldalt.",
   "no_peers_check_browser": "Ha a böngésződ hozzáférést kér más eszközökhöz, engedélyezd. Bővítmény, VPN vagy tűzfal is blokkolhatja.",
-  "no_peers_explanation": "Az 5channak nincsenek szerverei: a fórumok közvetlenül mások eszközeiről töltődnek be."
+  "no_peers_explanation": "Az 5channak nincsenek szerverei: a fórumok közvetlenül mások eszközeiről töltődnek be.",
+  "home_intro": "Az 5chan az, ami a 4chan után jön. Ez egy decentralizált és nyílt forráskódú imageboard. Válassz egy fórumot lent, és vágj bele. Minden fórumnak saját <1>Rules</1> oldala van, a többit a <2>FAQs</2> magyarázza el.",
+  "home_benefit_no_global_ban": "<b>Nincs az egész oldalra szóló kitiltás.</b> A moderátorok kitilthatnak a saját fórumukról, de senki sem tilthat ki az egész 5chanről.",
+  "home_benefit_no_central_server": "<b>Nincs központi szerver.</b> A bejegyzéseket peer-to-peer módon osztják meg, így nincs egyetlen szerver, amelyet le lehetne állítani.",
+  "home_benefit_own_board": "<b>Bárki létrehozhat fórumot.</b> A tiéd, te szabod meg a szabályait, és te választod a moderátorait.",
+  "home_benefit_boards_compete": "<b>A fórumok versenyeznek.</b> Az alábbi lista minden helyéről lehet szavazni, így egy rosszul vezetett fórum elveszítheti a helyét egy jobbal szemben.",
+  "home_benefit_get_app": "<b>Nem függ ettől a weboldaltól.</b> <1>Töltsd le az alkalmazást</1>, és az 5chan akkor is működik, ha ez az oldal leáll.",
+  "install_web_app": "Webalkalmazás telepítése",
+  "install_web_app_manually": "Ez a böngésző innen nem tudja megnyitni a telepítési ablakot. Nyisd meg a menüjét, iPhone-on és Macen a Megosztást, majd válaszd a Telepítés, a Főképernyőhöz adás vagy a Hozzáadás a Dockhoz lehetőséget."
 }

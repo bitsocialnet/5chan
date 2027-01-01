@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "5chan là gì?",
   "go": "đi",
-  "5chan_description": "5chan là thứ đến sau 4chan. Đây là một imageboard phi tập trung và mã nguồn mở, nơi bất kỳ ai cũng có thể tạo và sở hữu không giới hạn các bảng. Chủ sở hữu bảng kiểm soát bảng của họ và cài đặt <1>Rules</1>. Tất cả dữ liệu chỉ là văn bản và được chia sẻ peer-to-peer, bao gồm cả liên kết nhúng hình ảnh. Xem <2>FAQs</2> để tìm hiểu thêm. Hãy nhấp vào bất kỳ bảng nào bên dưới mà bạn quan tâm và bắt đầu!",
-  "no_global_rules_info": "5chan là ứng dụng không cần máy chủ, trang web này chỉ là một cách để mở nó. Để không phụ thuộc vào thời gian hoạt động của trang web, <1>tải ứng dụng</1>.",
   "boards": "diễn đàn",
   "popular_threads": "Chủ đề phổ biến",
   "options": "Tùy chọn",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Trình duyệt này đang chặn quyền truy cập các thiết bị khác. Hãy cho phép trong phần quyền của trang web bên cạnh thanh địa chỉ, rồi tải lại. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn việc này.",
   "no_peers_transports_disabled": "WebSocket và WebTransport đều đang bị tắt trong trình duyệt này. Hãy bật một trong hai, rồi tải lại.",
   "no_peers_check_browser": "Nếu trình duyệt yêu cầu truy cập các thiết bị khác, hãy cho phép. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn việc này.",
-  "no_peers_explanation": "5chan không có máy chủ: các diễn đàn được tải trực tiếp từ thiết bị của người khác."
+  "no_peers_explanation": "5chan không có máy chủ: các diễn đàn được tải trực tiếp từ thiết bị của người khác.",
+  "home_intro": "5chan là thứ đến sau 4chan. Đây là một imageboard phi tập trung và mã nguồn mở. Chọn một bảng bên dưới và bắt đầu ngay. Mỗi bảng tự đặt <1>Rules</1> riêng, còn <2>FAQs</2> giải thích phần còn lại.",
+  "home_benefit_no_global_ban": "<b>Không có lệnh cấm trên toàn trang.</b> Người kiểm duyệt có thể cấm bạn khỏi bảng của họ, nhưng không ai có thể cấm bạn khỏi toàn bộ 5chan.",
+  "home_benefit_no_central_server": "<b>Không có máy chủ trung tâm.</b> Bài viết được chia sẻ ngang hàng, nên không có một máy chủ duy nhất nào để đánh sập.",
+  "home_benefit_own_board": "<b>Ai cũng có thể tạo bảng.</b> Bảng là của bạn, bạn đặt quy tắc và chọn người kiểm duyệt.",
+  "home_benefit_boards_compete": "<b>Các bảng cạnh tranh với nhau.</b> Mỗi vị trí trong danh sách bên dưới đều có thể được bỏ phiếu, nên một bảng quản lý kém có thể mất chỗ cho bảng tốt hơn.",
+  "home_benefit_get_app": "<b>Không phụ thuộc vào trang web này.</b> <1>Tải ứng dụng</1> và 5chan vẫn hoạt động ngay cả khi trang này ngừng hoạt động.",
+  "install_web_app": "Cài đặt ứng dụng web",
+  "install_web_app_manually": "Trình duyệt này không thể mở hộp thoại cài đặt từ đây. Hãy mở menu của trình duyệt, hoặc nút Chia sẻ trên iPhone và Mac, rồi chọn Cài đặt, Thêm vào MH chính hoặc Thêm vào Dock."
 }

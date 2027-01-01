@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Was ist 5chan?",
   "go": "gehen",
-  "5chan_description": "5chan ist das, was nach 4chan kommt. Es ist ein dezentrales und quelloffenes Imageboard, auf dem jeder unbegrenzt Boards erstellen und besitzen kann. Board-Inhaber kontrollieren ihr Board und legen dessen <1>Rules</1> fest. Alle Daten sind rein textbasiert und werden peer-to-peer geteilt, inklusive Links zu eingebetteten Bildern. Schau dir die <2>FAQs</2> an, um mehr zu erfahren. Klicke einfach auf ein Board unten, das dich interessiert, und leg los!",
-  "no_global_rules_info": "5chan ist eine serverlose App, diese Website ist nur eine Möglichkeit, sie zu öffnen. Um nicht von der Verfügbarkeit der Website abhängig zu sein, <1>lade die App herunter</1>.",
   "boards": "Foren",
   "popular_threads": "Beliebte Threads",
   "options": "Optionen",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Dieser Browser blockiert den Zugriff auf andere Geräte. Erlaube ihn in den Website-Berechtigungen neben der Adressleiste und lade die Seite neu. Auch eine Erweiterung, ein VPN oder eine Firewall kann das blockieren.",
   "no_peers_transports_disabled": "WebSocket und WebTransport sind in diesem Browser beide deaktiviert. Aktiviere eines davon und lade die Seite neu.",
   "no_peers_check_browser": "Wenn dein Browser nach Zugriff auf andere Geräte fragt, erlaube ihn. Auch eine Erweiterung, ein VPN oder eine Firewall kann das blockieren.",
-  "no_peers_explanation": "5chan hat keine Server: Foren werden direkt von den Geräten anderer Leute geladen."
+  "no_peers_explanation": "5chan hat keine Server: Foren werden direkt von den Geräten anderer Leute geladen.",
+  "home_intro": "5chan ist das, was nach 4chan kommt. Es ist ein dezentrales und quelloffenes Imageboard. Such dir unten ein Board aus und leg direkt los. Jedes Board hat eigene <1>Rules</1>, und die <2>FAQs</2> erklären den Rest.",
+  "home_benefit_no_global_ban": "<b>Keine seitenweiten Banns.</b> Mods können dich aus ihrem Board bannen, aber niemand kann dich von ganz 5chan bannen.",
+  "home_benefit_no_central_server": "<b>Kein zentraler Server.</b> Beiträge werden Peer-to-Peer geteilt, daher gibt es keinen einzelnen Server, den man abschalten könnte.",
+  "home_benefit_own_board": "<b>Jeder kann ein Board erstellen.</b> Es gehört dir, du legst die Regeln fest und wählst die Mods aus.",
+  "home_benefit_boards_compete": "<b>Boards konkurrieren.</b> Über jeden Platz in der Liste unten kann abgestimmt werden, ein schlecht geführtes Board kann seinen Platz also an ein besseres verlieren.",
+  "home_benefit_get_app": "<b>Nicht an diese Website gebunden.</b> <1>Lade die App herunter</1>, und 5chan funktioniert auch dann weiter, wenn diese Website ausfällt.",
+  "install_web_app": "Web-App installieren",
+  "install_web_app_manually": "Dieser Browser kann den Installationsdialog von hier aus nicht öffnen. Öffne sein Menü, auf iPhone und Mac „Teilen“, und wähle „Installieren“, „Zum Home-Bildschirm“ oder „Zum Dock hinzufügen“."
 }

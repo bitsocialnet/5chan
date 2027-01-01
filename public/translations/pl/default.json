@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "Co to jest 5chan?",
   "go": "iść",
-  "5chan_description": "5chan to to, co przychodzi po 4chan. To zdecentralizowany i open-source imageboard, gdzie każdy może tworzyć i posiadać nieograniczoną liczbę tablic. Właściciele tablic kontrolują swoje tablice oraz ustalają ich <1>Rules</1>. Wszystkie dane są wyłącznie tekstowe i udostępniane peer-to-peer, w tym linki do osadzania obrazów. Sprawdź <2>FAQs</2>, aby dowiedzieć się więcej. Kliknij dowolną tablicę poniżej, która Cię interesuje, i dołącz!",
-  "no_global_rules_info": "5chan to aplikacja bezserwerowa, ta strona to tylko jeden ze sposobów jej otwarcia. Aby nie polegać na dostępności strony, <1>pobierz aplikację</1>.",
   "boards": "fora",
   "popular_threads": "Popularne wątki",
   "options": "Opcje",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "Ta przeglądarka blokuje dostęp do innych urządzeń. Zezwól na niego w uprawnieniach witryny obok paska adresu, a następnie odśwież stronę. Może to też blokować rozszerzenie, VPN lub zapora sieciowa.",
   "no_peers_transports_disabled": "WebSocket i WebTransport są wyłączone w tej przeglądarce. Włącz jedno z nich, a następnie odśwież stronę.",
   "no_peers_check_browser": "Jeśli przeglądarka poprosi o dostęp do innych urządzeń, zezwól na to. Może to też blokować rozszerzenie, VPN lub zapora sieciowa.",
-  "no_peers_explanation": "5chan nie ma serwerów: fora wczytują się bezpośrednio z urządzeń innych osób."
+  "no_peers_explanation": "5chan nie ma serwerów: fora wczytują się bezpośrednio z urządzeń innych osób.",
+  "home_intro": "5chan to to, co przychodzi po 4chan. To zdecentralizowany i open-source imageboard. Wybierz tablicę poniżej i zaczynaj. Każda tablica ma własne <1>Rules</1>, a resztę wyjaśniają <2>FAQs</2>.",
+  "home_benefit_no_global_ban": "<b>Bez banów na całą stronę.</b> Moderatorzy mogą zbanować cię na swojej tablicy, ale nikt nie może zbanować cię na całym 5chanie.",
+  "home_benefit_no_central_server": "<b>Bez centralnego serwera.</b> Posty są udostępniane peer-to-peer, więc nie ma jednego serwera, który można wyłączyć.",
+  "home_benefit_own_board": "<b>Każdy może utworzyć tablicę.</b> Należy do ciebie, ustalasz jej zasady i wybierasz moderatorów.",
+  "home_benefit_boards_compete": "<b>Tablice konkurują ze sobą.</b> Na każde miejsce na poniższej liście można głosować, więc źle prowadzona tablica może stracić swoje na rzecz lepszej.",
+  "home_benefit_get_app": "<b>Niezależny od tej strony.</b> <1>Pobierz aplikację</1>, a 5chan będzie działać nawet wtedy, gdy ta strona przestanie działać.",
+  "install_web_app": "Zainstaluj aplikację webową",
+  "install_web_app_manually": "Ta przeglądarka nie może stąd otworzyć okna instalacji. Otwórz jej menu, a na iPhonie i Macu Udostępnij, i wybierz Zainstaluj, Do ekranu początkowego lub Dodaj do Docka."
 }

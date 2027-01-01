@@ -1,8 +1,6 @@
 {
   "what_is_5chan": "5chan是什么?",
   "go": "去",
-  "5chan_description": "5chan 是继 4chan 之后的下一代。这是一个去中心化的开源图像板，任何人都可以创建并拥有无限数量的板块。板块所有者掌控自己的板块，并设置其 <1>Rules</1>。所有数据均为纯文本，且以点对点方式共享，包括嵌入图片的链接。查看 <2>FAQs</2> 了解更多。欢迎点击下方任意感兴趣的板块，立即开始！",
-  "no_global_rules_info": "5chan 是一个无服务器应用，本网站只是打开它的方式之一。为避免依赖网站的可用性，请<1>下载应用</1>。",
   "boards": "论坛",
   "popular_threads": "热门主题",
   "options": "选项",
@@ -695,5 +693,13 @@
   "no_peers_permission_denied": "此浏览器正在阻止访问其他设备。请在地址栏旁的网站权限中允许访问，然后重新加载。扩展程序、VPN 或防火墙也可能会阻止访问。",
   "no_peers_transports_disabled": "此浏览器中的 WebSocket 和 WebTransport 均已关闭。请开启其中一项，然后重新加载。",
   "no_peers_check_browser": "如果浏览器请求访问其他设备，请允许。扩展程序、VPN 或防火墙也可能会阻止访问。",
-  "no_peers_explanation": "5chan 没有服务器：论坛直接从其他人的设备加载。"
+  "no_peers_explanation": "5chan 没有服务器：论坛直接从其他人的设备加载。",
+  "home_intro": "5chan 是继 4chan 之后的下一代。这是一个去中心化的开源图像板。在下方选择一个板块，立即开始。每个板块都有自己的 <1>Rules</1>，其余内容请看 <2>FAQs</2>。",
+  "home_benefit_no_global_ban": "<b>没有全站封禁。</b>管理员可以将你封禁出他们的板块，但没有人能将你封禁出整个 5chan。",
+  "home_benefit_no_central_server": "<b>没有中央服务器。</b>帖子以点对点方式共享，因此不存在可以被关停的单一服务器。",
+  "home_benefit_own_board": "<b>任何人都可以创建板块。</b>板块归你所有，由你制定规则并挑选管理员。",
+  "home_benefit_boards_compete": "<b>板块相互竞争。</b>下方列表中的每个位置都开放投票，管理不善的板块可能会被更好的板块取代。",
+  "home_benefit_get_app": "<b>不依赖本网站。</b><1>下载应用</1>，即使本网站下线，5chan 也能继续使用。",
+  "install_web_app": "安装网页应用",
+  "install_web_app_manually": "此浏览器无法从这里打开安装窗口。请打开浏览器菜单（在 iPhone 和 Mac 上打开“共享”），然后选择“安装”、“添加到主屏幕”或“添加到程序坞”。"
 }
