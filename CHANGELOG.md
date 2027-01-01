@@ -3,7 +3,7 @@
 
 ### Bug Fixes
 
-* **challenges:** open links from a challenge as normal tabs ([#1398](https://github.com/bitsocialnet/5chan/issues/1398)) ([817fc18](https://github.com/bitsocialnet/5chan/commit/817fc18209d86d4d64bb67f85488cc847009b131))
+* **challenges:** open links from the spam blocker challenge as normal tabs ([#1398](https://github.com/bitsocialnet/5chan/issues/1398)) ([817fc18](https://github.com/bitsocialnet/5chan/commit/817fc18209d86d4d64bb67f85488cc847009b131))
 * **deps:** remove crypto-browserify and elliptic from the browser build ([#1399](https://github.com/bitsocialnet/5chan/issues/1399)) ([24403ec](https://github.com/bitsocialnet/5chan/commit/24403ec4b8131eb10b77913581ae1096013b8a0e))
 
 

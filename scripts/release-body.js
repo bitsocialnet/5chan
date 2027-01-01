@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  "This version opens links from a board's challenge as normal tabs, keeps every homepage board available when the online board list cannot be reached, and supports boards that accept a 5chan Pass instead of a check before a file upload.";
+  'This version opens links from the spam blocker check as normal tabs, builds all 78 homepage boards into the app, and supports boards that accept a 5chan Pass instead of that check before a file upload.';
 
 const releaseBody = `${oneLinerDescription}
 
