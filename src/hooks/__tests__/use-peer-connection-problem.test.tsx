@@ -12,9 +12,13 @@ vi.mock('../use-active-account-field', () => ({
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => Promise<void>;
 
+const peerWithFailedDial = { metadata: new Map([['last-dial-failure', new Uint8Array()]]) };
+
 class FakeLibp2p extends EventTarget {
   connections: unknown[] = [];
+  peers: unknown[] = [peerWithFailedDial];
   getConnections = () => this.connections;
+  peerStore = { all: async () => this.peers };
 }
 
 class FakePermissionStatus extends EventTarget {
@@ -61,6 +65,19 @@ describe('usePeerConnectionProblem', () => {
     expect(problem).toBeUndefined();
   });
 
+  // A board name that does not resolve fails before the node dials anyone.
+  it('reports nothing until a dial has failed', async () => {
+    libp2p.peers = [{ metadata: new Map() }];
+    await renderHook();
+    expect(problem).toBeUndefined();
+
+    await act(async () => void libp2p.dispatchEvent(new CustomEvent('peer:update', { detail: { peer: { metadata: new Map() } } })));
+    expect(problem).toBeUndefined();
+
+    await act(async () => void libp2p.dispatchEvent(new CustomEvent('peer:update', { detail: { peer: peerWithFailedDial } })));
+    expect(problem).toBe('no-peers');
+  });
+
   it('reports nothing once a peer is connected, even with the permission denied', async () => {
     statuses['local-network'].state = 'denied';
     await renderHook();
@@ -91,6 +108,8 @@ describe('usePeerConnectionProblem', () => {
     await renderHook();
     expect(problem).toBe('no-peers');
 
+    // Without a transport no dial can succeed, so there is none to wait for.
+    libp2p.peers = [];
     vi.stubGlobal('WebSocket', undefined);
     await renderHook();
     expect(problem).toBe('transports-disabled');
