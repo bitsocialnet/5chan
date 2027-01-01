@@ -20,7 +20,7 @@ const testState = vi.hoisted(() => ({
   account: undefined as unknown,
   accountCommunities: {} as Record<string, unknown>,
   liveCommunities: {} as Record<string, unknown>,
-  directories: [] as Array<{ address: string; nsfw?: boolean }>,
+  directories: [] as Array<{ address: string; directoryCode?: string; nsfw?: boolean }>,
   directoryLookup: {} as Record<string, unknown>,
   flattenedReplies: [] as unknown[],
   communitySnapshot: undefined as unknown,
@@ -342,5 +342,23 @@ describe('selector hooks', () => {
       useAllFeedFilterStore.getState().setFilter('sfw');
     });
     expect(renderHookValue(() => useFilteredDirectoryAddresses())).toEqual(['music.bso', 'tech.bso']);
+  });
+
+  it('ignores the all-feed mode in a category whose boards share one rating', () => {
+    testState.directories = [
+      { address: 'random.bso', directoryCode: 'b', nsfw: true },
+      { address: 'games.bso', directoryCode: 'v', nsfw: false },
+      { address: 'retro.bso', directoryCode: 'vr' },
+      { address: 'anime.bso', directoryCode: 'a', nsfw: false },
+      { address: 'flash.bso', directoryCode: 'f', nsfw: true },
+    ];
+
+    act(() => useAllFeedFilterStore.getState().setFilter('sfw'));
+    expect(renderHookValue(() => useFilteredDirectoryAddresses('misc'))).toEqual(['random.bso']);
+    expect(renderHookValue(() => useFilteredDirectoryAddresses('japanese-culture'))).toEqual(['anime.bso']);
+
+    act(() => useAllFeedFilterStore.getState().setFilter('nsfw'));
+    expect(renderHookValue(() => useFilteredDirectoryAddresses('video-games'))).toEqual(['games.bso', 'retro.bso']);
+    expect(renderHookValue(() => useFilteredDirectoryAddresses('v,vr'))).toEqual(['games.bso', 'retro.bso']);
   });
 });
