@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { CommunityIdentifier } from '@bitsocial/bitsocial-react-hooks';
+import { usePeerConnectionProblem, type PeerConnectionProblem } from '../../hooks/use-peer-connection-problem';
 import CopyErrorLabel from '../copy-error-label';
 import { getCommunityLoadFailureDetails } from './community-load-failure-details';
 
@@ -10,15 +11,30 @@ interface CommunityLoadFailedProps {
   showOfflineHint?: boolean;
 }
 
+const PEER_CONNECTION_FIX_KEYS: Record<PeerConnectionProblem, string> = {
+  'permission-denied': 'no_peers_permission_denied',
+  'transports-disabled': 'no_peers_transports_disabled',
+  'no-peers': 'no_peers_check_browser',
+};
+
 /** A board's Failed status; clicking Failed copies everything known about the failure. */
 const CommunityLoadFailed = ({ communityIdentifier, showOfflineHint = false }: CommunityLoadFailedProps) => {
   const { t } = useTranslation();
+  const peerConnectionProblem = usePeerConnectionProblem();
   const getError = () =>
     Array.isArray(communityIdentifier) ? communityIdentifier.map(getCommunityLoadFailureDetails) : getCommunityLoadFailureDetails(communityIdentifier);
   return (
     <div>
       <CopyErrorLabel label={t('failed')} getError={getError} />
-      {showOfflineHint && <> {t('board_may_be_offline')}</>}
+      {peerConnectionProblem ? (
+        <>
+          {' '}
+          {t('no_peers_connected')}
+          <div>{t(PEER_CONNECTION_FIX_KEYS[peerConnectionProblem])}</div>
+        </>
+      ) : (
+        showOfflineHint && <> {t('board_may_be_offline')}</>
+      )}
     </div>
   );
 };

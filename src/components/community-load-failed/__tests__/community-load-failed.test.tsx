@@ -12,7 +12,12 @@ vi.mock('../../../lib/bitsocial-internals/stores', async () => {
   return { communitiesStore: create(() => ({ communities: {}, errors: {}, syncStatuses: {} })) };
 });
 
+vi.mock('../../../hooks/use-peer-connection-problem', () => ({
+  usePeerConnectionProblem: () => testState.peerConnectionProblem,
+}));
+
 const testState = vi.hoisted(() => ({
+  peerConnectionProblem: undefined as string | undefined,
   copyToClipboardMock: vi.fn<(value: string) => Promise<void>>(),
 }));
 
@@ -35,6 +40,7 @@ let root: Root;
 describe('CommunityLoadFailed', () => {
   beforeEach(() => {
     communitiesStore.setState({ communities: {}, errors: {}, syncStatuses: {} });
+    testState.peerConnectionProblem = undefined;
     testState.copyToClipboardMock.mockReset();
     testState.copyToClipboardMock.mockResolvedValue(undefined);
     container = document.createElement('div');
@@ -88,5 +94,16 @@ describe('CommunityLoadFailed', () => {
       expect.objectContaining({ community: { name: 'first-board.bso' }, errors: [expect.objectContaining({ message: 'first board failed' })] }),
       expect.objectContaining({ community: { name: 'second-board.bso' }, errors: [expect.objectContaining({ message: 'second board failed' })] }),
     ]);
+  });
+
+  it('blames the board only when the browser is connected to peers', () => {
+    const render = () => act(() => root.render(createElement(CommunityLoadFailed, { communityIdentifier: { name: 'board.bso' }, showOfflineHint: true })));
+
+    render();
+    expect(container.textContent).toBe('failed board_may_be_offline');
+
+    testState.peerConnectionProblem = 'permission-denied';
+    render();
+    expect(container.textContent).toBe('failed no_peers_connectedno_peers_permission_denied');
   });
 });

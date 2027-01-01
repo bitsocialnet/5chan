@@ -690,5 +690,9 @@
   "bug_declined": "De community heeft deze melding afgewezen. Controleer je bericht en probeer het opnieuw.",
   "pass_answer_proceeds_safe": "Elke betaling gaat rechtstreeks van het contract naar <safe>{{address}}</safe>, een multisig-wallet op Ethereum die wordt beheerd door de kernontwikkelaars van Bitsocial, niet door Bitsocial Forge. Alle Bitsocial-passen betalen aan dezelfde wallet.",
   "forge_address_limit": "Iemand op deze verbinding heeft in de afgelopen 30 dagen al een gratis bord gestart. Je kunt er een starten na {{date}}, of nu met een Forge-hostinglogin.",
-  "link_forge_login": "Een Forge-hostinglogin koppelen"
+  "link_forge_login": "Een Forge-hostinglogin koppelen",
+  "no_peers_connected": "Je browser kon met geen enkele peer verbinding maken. 5chan is gedecentraliseerd en heeft geen servers: boards worden rechtstreeks geladen vanaf apparaten van andere mensen, dus er kan er geen laden totdat je browser er verbinding mee maakt.",
+  "no_peers_permission_denied": "Deze browser blokkeert de toegang van 5chan tot andere apparaten. Open de machtigingen van deze site naast de adresbalk, sta toegang toe tot je lokale netwerk en tot apps op dit apparaat, en laad de pagina opnieuw.",
+  "no_peers_transports_disabled": "WebSocket en WebTransport zijn allebei uitgeschakeld in deze browser. Schakel er minstens één in en laad de pagina opnieuw.",
+  "no_peers_check_browser": "Als je browser vraagt of 5chan toegang mag krijgen tot andere apparaten, sta dat dan toe. Ook een browserextensie, VPN of firewall kan deze verbindingen blokkeren."
 }

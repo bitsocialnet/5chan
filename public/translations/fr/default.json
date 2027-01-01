@@ -690,5 +690,9 @@
   "bug_declined": "La communauté a refusé ce rapport. Vérifiez votre message et réessayez.",
   "pass_answer_proceeds_safe": "Chaque paiement va directement du contrat à <safe>{{address}}</safe>, un portefeuille multisig sur Ethereum contrôlé par les développeurs principaux de Bitsocial, et non par Bitsocial Forge. Tous les pass Bitsocial versent sur ce même portefeuille.",
   "forge_address_limit": "Quelqu’un sur cette connexion a déjà lancé un tableau gratuit au cours des 30 derniers jours. Vous pourrez en lancer un après le {{date}}, ou dès maintenant avec un identifiant d’hébergement Forge.",
-  "link_forge_login": "Associer un identifiant d’hébergement Forge"
+  "link_forge_login": "Associer un identifiant d’hébergement Forge",
+  "no_peers_connected": "Votre navigateur n'a pu se connecter à aucun pair. 5chan est décentralisé et n'a pas de serveurs : les forums se chargent directement depuis les appareils d'autres personnes, donc aucun ne peut se charger tant que votre navigateur ne s'y connecte pas.",
+  "no_peers_permission_denied": "Ce navigateur empêche 5chan d'accéder à d'autres appareils. Ouvrez les autorisations de ce site à côté de la barre d'adresse, autorisez l'accès à votre réseau local et aux applications de cet appareil, puis rechargez la page.",
+  "no_peers_transports_disabled": "WebSocket et WebTransport sont tous deux désactivés dans ce navigateur. Activez au moins l'un des deux, puis rechargez la page.",
+  "no_peers_check_browser": "Si votre navigateur demande si 5chan peut accéder à d'autres appareils, autorisez-le. Une extension de navigateur, un VPN ou un pare-feu peut aussi bloquer ces connexions."
 }

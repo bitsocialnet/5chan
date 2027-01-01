@@ -690,5 +690,9 @@
   "bug_declined": "Gemenskapen avvisade rapporten. Kontrollera ditt meddelande och försök igen.",
   "pass_answer_proceeds_safe": "Varje betalning går direkt från kontraktet till <safe>{{address}}</safe>, en multisig-plånbok på Ethereum som kontrolleras av Bitsocials kärnutvecklare, inte av Bitsocial Forge. Alla Bitsocial-pass betalar till samma plånbok.",
   "forge_address_limit": "Någon på den här anslutningen har redan startat en gratis tavla under de senaste 30 dagarna. Du kan starta en efter {{date}}, eller nu med en Forge-hostinginloggning.",
-  "link_forge_login": "Koppla en Forge-hostinginloggning"
+  "link_forge_login": "Koppla en Forge-hostinginloggning",
+  "no_peers_connected": "Din webbläsare kunde inte ansluta till någon peer. 5chan är decentraliserat och har inga servrar: forum laddas direkt från andra människors enheter, så inget kan laddas förrän din webbläsare ansluter till dem.",
+  "no_peers_permission_denied": "Den här webbläsaren blockerar 5chans åtkomst till andra enheter. Öppna webbplatsens behörigheter bredvid adressfältet, tillåt åtkomst till ditt lokala nätverk och till appar på den här enheten och ladda sedan om sidan.",
+  "no_peers_transports_disabled": "WebSocket och WebTransport är båda avstängda i den här webbläsaren. Slå på minst en av dem och ladda sedan om sidan.",
+  "no_peers_check_browser": "Om webbläsaren frågar om 5chan får åtkomst till andra enheter, tillåt det. Ett webbläsartillägg, en VPN eller en brandvägg kan också blockera dessa anslutningar."
 }
