@@ -29,6 +29,7 @@ const testState = vi.hoisted(() => ({
     { address: 'music-posting.bso', title: '/mu/ - Music', nsfw: false },
     { address: 'tech-posting.bso', title: '/g/ - Technology', nsfw: false },
   ] as Array<{ address: string; title?: string; nsfw?: boolean; directoryCode?: string }>,
+  blotterLoaded: false,
   directoryLoaded: false,
   idlePreloads: [] as Array<() => void>,
   initSnowMock: vi.fn(),
@@ -230,9 +231,10 @@ vi.mock('../views/board', () => ({
   default: makeNamedComponent('board-view'),
 }));
 
-vi.mock('../views/blotter/blotter', () => ({
-  default: makeNamedComponent('blotter-view'),
-}));
+vi.mock('../views/blotter/blotter', () => {
+  testState.blotterLoaded = true;
+  return { default: makeNamedComponent('blotter-view') };
+});
 
 vi.mock('../views/catalog', () => ({
   default: makeNamedComponent('catalog-view'),
@@ -505,6 +507,22 @@ describe('App', () => {
       await vi.dynamicImportSettled();
     });
     expect(container.querySelector('[data-testid="directory-view"]')).toBeTruthy();
+  });
+
+  it('leaves the full blotter out of idle downloads until navigation', async () => {
+    await renderApp('/mu');
+    expect(testState.idlePreloads.length).toBeGreaterThan(0);
+    for (const load of testState.idlePreloads) load();
+    await vi.dynamicImportSettled();
+    expect(testState.blotterLoaded).toBe(false);
+
+    await act(async () => {
+      navigateFromTest!('/blotter');
+    });
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+    expect(container.querySelector('[data-testid="blotter-view"]')).toBeTruthy();
   });
 
   it('renders board layout chrome on multiboard routes', async () => {

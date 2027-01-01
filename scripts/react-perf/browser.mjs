@@ -148,11 +148,6 @@ export async function withBrowser(packageRoot, headed, run) {
   }
 }
 
-// Chrome serializes the whole trace before reporting completion, so this grows with
-// trace size and host slowness, not CPU throttling: ~50 MB traces take 1.5 s on a
-// fast machine but pass 5 s on slow CI runners. The bound only catches a hung browser.
-const traceFinalizeTimeoutMs = 30000;
-
 export async function startTrace(page) {
   const cdp = await bounded(page.context().newCDPSession(page), 'Trace session creation');
   try {
@@ -186,7 +181,8 @@ export async function startTrace(page) {
     let stream;
     let completeHandler;
     const complete = new Promise((resolve, reject) => {
-      timer = setTimeout(() => reject(new Error(`Chrome did not finalize the trace within ${traceFinalizeTimeoutMs} ms`)), traceFinalizeTimeoutMs);
+      // Slower CI machines need more than 5 seconds to hand over the largest traces.
+      timer = setTimeout(() => reject(new Error('Chrome did not finalize the trace')), 30000);
       completeHandler = (data) => resolve(data);
       cdp.once('Tracing.tracingComplete', completeHandler);
     });

@@ -1,19 +1,17 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import blotterData from '../../data/5chan-blotter.json';
+import latestBlotter from '../../data/5chan-blotter-latest.json';
 import BlotterMessage from '../blotter-message';
-import { formatBlotterDate, getBlotterPreview, isBlotterEntry, sortBlotterEntries } from '../../lib/utils/blotter-utils';
+import { formatBlotterDate, type BlotterEntry } from '../../lib/utils/blotter-utils';
 import useBlotterVisibilityStore from '../../stores/use-blotter-visibility-store';
 import styles from './board-blotter.module.css';
+
+// Written by scripts/update-blotter.js. Every board page downloads these, so the older entries load only with /blotter.
+const entries = latestBlotter.entries as BlotterEntry[];
 
 const BoardBlotter = () => {
   const { t } = useTranslation();
   const { isHidden, toggleVisibility } = useBlotterVisibilityStore();
-
-  const entries = (blotterData as { entries?: unknown[] }).entries ?? [];
-  const validEntries = entries.filter(isBlotterEntry);
-  const sorted = sortBlotterEntries(validEntries);
-  const preview = getBlotterPreview(sorted);
 
   return (
     <div className={`${styles.content} ${styles.show}`}>
@@ -27,7 +25,7 @@ const BoardBlotter = () => {
         </thead>
         {!isHidden && (
           <tbody>
-            {preview.map((entry) => (
+            {entries.map((entry) => (
               <tr key={entry.id}>
                 <td>
                   {formatBlotterDate(entry.timestamp)} <BlotterMessage entry={entry} />

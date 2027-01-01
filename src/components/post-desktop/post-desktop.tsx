@@ -742,7 +742,7 @@ const PostMedia = ({
         <div className={styles.fileThumbnail}>
           <CommentMedia
             commentMediaInfo={sourceMedia}
-            onMp4Metadata={setMeasured}
+            onVideoMetadata={setMeasured}
             deleted={deleted}
             purged={purged}
             removed={removed}

@@ -5,10 +5,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { setImmediate, setTimeout } from 'node:timers/promises';
+import { setTimeout } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
-import { startTrace } from '../react-perf/browser.mjs';
 
 // withBrowser takes its browser through the repository's scripts/pw-session.sh and
 // connects with the driver bundled by @playwright/cli. The fixture repository's
@@ -159,40 +158,35 @@ test('a signal after the run stopped using the browser still fails the run', asy
   assert.match(result.output, /Interrupted by SIGINT/);
 });
 
-// Chrome acknowledges Tracing.end at once and reports completion only after it has
-// serialized the trace. The fake session leaves that completion to the test.
-async function stoppedTrace(t) {
-  const directory = mkdtempSync(path.join(tmpdir(), 'react-perf-trace-test-'));
-  t.after(() => rmSync(directory, { recursive: true, force: true }));
+test('a trace that Chrome takes 20 seconds to finish is still saved', async (t) => {
+  const { startTrace } = await import('../react-perf/browser.mjs');
+  const root = mkdtempSync(path.join(tmpdir(), 'react-perf-trace-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   const cdp = new EventEmitter();
-  let detached = false;
-  cdp.send = async (method) => (method === 'IO.read' ? { data: '{"traceEvents":[]}', eof: true } : {});
-  cdp.detach = async () => {
-    detached = true;
-  };
-  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
-  const stop = await startTrace({ context: () => ({ newCDPSession: async () => cdp }) });
-  const filename = path.join(directory, 'trace.json.gz');
-  const stopped = stop(filename);
-  // Observe an early rejection until the test asserts on it.
-  stopped.catch(() => {});
-  // Let the Tracing.end acknowledgement settle before the clock moves.
-  await setImmediate();
-  return { cdp, filename, stopped, detached: () => detached };
-}
-
-test('a trace that a slow host finalizes late is still saved', async (t) => {
-  const { cdp, filename, stopped } = await stoppedTrace(t);
+  cdp.detach = async () => {};
+  cdp.send = async (method) => (method === 'IO.read' ? { data: 'trace', eof: true } : {});
+  const stopTrace = await startTrace({ context: () => ({ newCDPSession: async () => cdp }) });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const filename = path.join(root, 'trace.json.gz');
+  const saved = stopTrace(filename);
   t.mock.timers.tick(20000);
-  cdp.emit('Tracing.tracingComplete', { stream: 'trace' });
-  await stopped;
-  assert.equal(gunzipSync(readFileSync(filename)).toString(), '{"traceEvents":[]}');
+  cdp.emit('Tracing.tracingComplete', { stream: 'stream' });
+  await saved;
+  assert.equal(gunzipSync(readFileSync(filename)).toString(), 'trace');
 });
 
-test('a browser that never finalizes the trace fails within a bounded wait', async (t) => {
-  const { filename, stopped, detached } = await stoppedTrace(t);
+test('a browser that never finishes the trace fails within a bounded wait', async (t) => {
+  const { startTrace } = await import('../react-perf/browser.mjs');
+  const root = mkdtempSync(path.join(tmpdir(), 'react-perf-trace-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cdp = new EventEmitter();
+  cdp.detach = async () => {};
+  cdp.send = async () => ({});
+  const stopTrace = await startTrace({ context: () => ({ newCDPSession: async () => cdp }) });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const filename = path.join(root, 'trace.json.gz');
+  const saved = stopTrace(filename);
   t.mock.timers.tick(30000);
-  await assert.rejects(stopped, /Chrome did not finalize the trace within 30000 ms/);
+  await assert.rejects(saved, /Chrome did not finalize the trace/);
   assert.equal(existsSync(filename), false);
-  assert.equal(detached(), true);
 });

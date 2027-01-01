@@ -1,6 +1,5 @@
 /**
- * Blotter utilities: sorting, preview slicing, date formatting, and entry guards.
- * Board preview count is fixed at 3 entries to preserve compact block height.
+ * Blotter utilities: sorting, date formatting, and entry guards.
  */
 
 type BlotterEntryKind = 'release' | 'manual';
@@ -12,9 +11,6 @@ export interface BlotterEntry {
   message: string;
   version?: string;
 }
-
-/** Number of entries shown in the board blotter preview block. */
-export const BLOTTER_PREVIEW_COUNT = 3;
 
 /**
  * Guards that an entry satisfies the BlotterEntry contract.
@@ -39,14 +35,6 @@ export function isBlotterEntry(entry: unknown): entry is BlotterEntry {
  */
 export function sortBlotterEntries<T extends { timestamp: number }>(entries: T[]): T[] {
   return [...entries].sort((a, b) => b.timestamp - a.timestamp);
-}
-
-/**
- * Returns the first N entries for board preview.
- * Use BLOTTER_PREVIEW_COUNT (3) to preserve compact block height.
- */
-export function getBlotterPreview<T>(entries: T[], count: number = BLOTTER_PREVIEW_COUNT): T[] {
-  return entries.slice(0, count);
 }
 
 /**
