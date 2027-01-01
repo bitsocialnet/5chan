@@ -88,6 +88,16 @@ describe('usePeerConnectionProblem', () => {
     expect(problem).toBeUndefined();
   });
 
+  // A tab on the home page is connected to nobody once it has left the votes.
+  it('reports nothing after the tab closed its only connections', async () => {
+    libp2p.peers = [peerWithFailedDial, { metadata: new Map([['last-dial-success', new Uint8Array()]]) }];
+    await renderHook();
+    expect(problem).toBeUndefined();
+
+    await act(async () => void libp2p.dispatchEvent(new Event('peer:disconnect')));
+    expect(problem).toBeUndefined();
+  });
+
   it('follows the permission when it changes in the browser', async () => {
     await renderHook();
     expect(problem).toBe('no-peers');
