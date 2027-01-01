@@ -7,6 +7,7 @@ Before proposing a change, read:
 - [PRODUCT.md](PRODUCT.md): who 5chan is for and why it stays classic.
 - [DESIGN.md](DESIGN.md): the full visual rules, including the Do's and Don'ts.
 - [README.md](README.md#contributor-setup) for setup, and [AGENTS.md](AGENTS.md) for code conventions.
+- [Roadmap](docs/roadmap.md): features being considered, and what would make us start them.
 
 ## Settled design decisions
 
