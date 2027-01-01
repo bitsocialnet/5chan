@@ -174,3 +174,19 @@ test('a trace that Chrome takes 20 seconds to finish is still saved', async (t) 
   await saved;
   assert.equal(gunzipSync(readFileSync(filename)).toString(), 'trace');
 });
+
+test('a browser that never finishes the trace fails within a bounded wait', async (t) => {
+  const { startTrace } = await import('../react-perf/browser.mjs');
+  const root = mkdtempSync(path.join(tmpdir(), 'react-perf-trace-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cdp = new EventEmitter();
+  cdp.detach = async () => {};
+  cdp.send = async () => ({});
+  const stopTrace = await startTrace({ context: () => ({ newCDPSession: async () => cdp }) });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const filename = path.join(root, 'trace.json.gz');
+  const saved = stopTrace(filename);
+  t.mock.timers.tick(30000);
+  await assert.rejects(saved, /Chrome did not finalize the trace/);
+  assert.equal(existsSync(filename), false);
+});
