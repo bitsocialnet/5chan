@@ -695,5 +695,10 @@
   "create_board_find_it": "你可以随时从每个板块顶部的板块列表，或首页的“你的板块”中打开它。",
   "board_owner_directory_notice": "此消息仅你可见。/{{boardIdentifier}}/ 会打开得票最多的板块，目前还不是你的板块。<1>在 /{{boardIdentifier}}/ 目录中提交它或为它投票</1>。投票需要 <passLink>5chan Pass</passLink>。",
   "forge_connection_restricted": "无法通过 VPN、代理、Tor、iCloud Private Relay 或数据中心连接创建免费板块。请将其关闭后重试，或关联你已有的 Forge 托管登录。",
-  "create_board_share_link": "其他人在首页上找不到它：那里只列出参与目录竞争的板块。分享它的链接，吸引大家加入。"
+  "create_board_share_link": "其他人在首页上找不到它：那里只列出参与目录竞争的板块。分享它的链接，吸引大家加入。",
+  "no_peers_connected": "你的浏览器无法连接到节点",
+  "no_peers_permission_denied": "此浏览器正在阻止访问其他设备。请在地址栏旁的网站权限中允许访问，然后重新加载。扩展程序、VPN 或防火墙也可能会阻止访问。",
+  "no_peers_transports_disabled": "此浏览器中的 WebSocket 和 WebTransport 均已关闭。请开启其中一项，然后重新加载。",
+  "no_peers_check_browser": "如果浏览器请求访问其他设备，请允许。扩展程序、VPN 或防火墙也可能会阻止访问。",
+  "no_peers_explanation": "5chan 没有服务器：论坛直接从其他人的设备加载。"
 }

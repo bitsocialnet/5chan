@@ -695,5 +695,10 @@
   "create_board_find_it": "Mabubuksan mo ito anumang oras mula sa listahan ng mga board sa itaas ng bawat board, o sa ilalim ng “Mga board mo” sa homepage.",
   "board_owner_directory_notice": "Ikaw lang ang nakakakita nito. Binubuksan ng /{{boardIdentifier}}/ ang board na may pinakamaraming boto, at hindi pa iyon ang board mo. <1>Isumite ito o iboto ito sa /{{boardIdentifier}}/ directory</1>. Kailangan ng <passLink>5chan Pass</passLink> para makaboto.",
   "forge_connection_restricted": "Hindi makakapagsimula ng libreng board gamit ang VPN, proxy, Tor, iCloud Private Relay o koneksyon mula sa datacenter. I-off ito at subukang muli, o mag-ugnay ng Forge hosting login na mayroon ka na.",
-  "create_board_share_link": "Hindi ito makikita ng ibang tao sa homepage: ang mga board lang na nakikipagkumpitensya para sa directory ang nakalista roon. Ibahagi ang link nito para makahikayat ng mga tao."
+  "create_board_share_link": "Hindi ito makikita ng ibang tao sa homepage: ang mga board lang na nakikipagkumpitensya para sa directory ang nakalista roon. Ibahagi ang link nito para makahikayat ng mga tao.",
+  "no_peers_connected": "Hindi makakonekta sa mga peer ang browser mo",
+  "no_peers_permission_denied": "Hinaharangan ng browser na ito ang access sa ibang mga device. Payagan ito sa mga pahintulot ng site sa tabi ng address bar, pagkatapos ay mag-reload. Maaari din itong harangan ng extension, VPN o firewall.",
+  "no_peers_transports_disabled": "Parehong naka-off ang WebSocket at WebTransport sa browser na ito. I-on ang isa, pagkatapos ay mag-reload.",
+  "no_peers_check_browser": "Kung humiling ang browser mo ng access sa ibang mga device, payagan ito. Maaari din itong harangan ng extension, VPN o firewall.",
+  "no_peers_explanation": "Walang mga server ang 5chan: direktang naglo-load ang mga board mula sa mga device ng ibang tao."
 }

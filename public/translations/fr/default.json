@@ -695,5 +695,10 @@
   "create_board_find_it": "Vous pouvez l’ouvrir à tout moment depuis la liste des tableaux en haut de chaque tableau, ou sous « Vos tableaux » sur la page d’accueil.",
   "board_owner_directory_notice": "Vous seul voyez ce message. /{{boardIdentifier}}/ ouvre le tableau qui a le plus de votes, et ce n’est pas encore le vôtre. <1>Proposez-le ou votez pour lui dans le répertoire /{{boardIdentifier}}/</1>. Il faut un <passLink>5chan Pass</passLink> pour voter.",
   "forge_connection_restricted": "Les tableaux gratuits ne peuvent pas être lancés via un VPN, un proxy, Tor, iCloud Private Relay ou une connexion de centre de données. Désactivez-le et réessayez, ou associez un identifiant d’hébergement Forge que vous avez déjà.",
-  "create_board_share_link": "Les autres ne le trouveront pas sur la page d’accueil : seuls les tableaux qui concourent pour un répertoire y figurent. Partagez son lien pour faire venir du monde."
+  "create_board_share_link": "Les autres ne le trouveront pas sur la page d’accueil : seuls les tableaux qui concourent pour un répertoire y figurent. Partagez son lien pour faire venir du monde.",
+  "no_peers_connected": "Votre navigateur ne peut pas se connecter aux pairs",
+  "no_peers_permission_denied": "Ce navigateur bloque l'accès aux autres appareils. Autorisez-le dans les autorisations du site, à côté de la barre d'adresse, puis rechargez la page. Une extension, un VPN ou un pare-feu peut aussi le bloquer.",
+  "no_peers_transports_disabled": "WebSocket et WebTransport sont tous deux désactivés dans ce navigateur. Activez l'un des deux, puis rechargez la page.",
+  "no_peers_check_browser": "Si votre navigateur demande l'accès à d'autres appareils, autorisez-le. Une extension, un VPN ou un pare-feu peut aussi le bloquer.",
+  "no_peers_explanation": "5chan n'a pas de serveurs : les forums se chargent directement depuis les appareils d'autres personnes."
 }

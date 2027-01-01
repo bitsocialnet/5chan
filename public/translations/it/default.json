@@ -695,5 +695,10 @@
   "create_board_find_it": "Puoi aprirla in qualsiasi momento dall’elenco delle board in cima a ogni board, oppure in homepage sotto “Le tue board”.",
   "board_owner_directory_notice": "Questo messaggio lo vedi solo tu. /{{boardIdentifier}}/ apre la board con più voti, e per ora non è la tua. <1>Proponila o votala nella directory /{{boardIdentifier}}/</1>. Per votare serve un <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Le board gratuite non possono essere avviate tramite VPN, proxy, Tor, iCloud Private Relay o una connessione da datacenter. Disattiva questo tipo di connessione e riprova, oppure collega un accesso hosting di Forge che hai già.",
-  "create_board_share_link": "Gli altri non la troveranno in homepage: lì compaiono solo le board che competono per una directory. Condividi il suo link per far arrivare gente."
+  "create_board_share_link": "Gli altri non la troveranno in homepage: lì compaiono solo le board che competono per una directory. Condividi il suo link per far arrivare gente.",
+  "no_peers_connected": "Il tuo browser non riesce a connettersi ai peer",
+  "no_peers_permission_denied": "Questo browser blocca l'accesso ad altri dispositivi. Consentilo nelle autorizzazioni del sito accanto alla barra degli indirizzi, poi ricarica. Anche un'estensione, una VPN o un firewall può bloccarlo.",
+  "no_peers_transports_disabled": "WebSocket e WebTransport sono entrambi disattivati in questo browser. Attivane uno, poi ricarica.",
+  "no_peers_check_browser": "Se il browser chiede di accedere ad altri dispositivi, consentilo. Anche un'estensione, una VPN o un firewall può bloccarlo.",
+  "no_peers_explanation": "5chan non ha server: le board si caricano direttamente dai dispositivi di altre persone."
 }

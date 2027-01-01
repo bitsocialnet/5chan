@@ -695,5 +695,10 @@
   "create_board_find_it": "Du kan åpne den når som helst fra tavlelisten øverst på hver tavle, eller under «Dine tavler» på forsiden.",
   "board_owner_directory_notice": "Bare du ser dette. /{{boardIdentifier}}/ åpner tavlen med flest stemmer, og det er ikke din ennå. <1>Send den inn eller stem på den i /{{boardIdentifier}}/-katalogen</1>. For å stemme trenger du et <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Gratis tavler kan ikke startes via VPN, proxy, Tor, iCloud Private Relay eller en datasentertilkobling. Slå det av og prøv igjen, eller knytt til en Forge-hostingpålogging du allerede har.",
-  "create_board_share_link": "Andre finner den ikke på forsiden: Bare tavler som konkurrerer om en katalog, vises der. Del lenken til den for å få folk inn."
+  "create_board_share_link": "Andre finner den ikke på forsiden: Bare tavler som konkurrerer om en katalog, vises der. Del lenken til den for å få folk inn.",
+  "no_peers_connected": "Nettleseren din kan ikke koble til peers",
+  "no_peers_permission_denied": "Denne nettleseren blokkerer tilgang til andre enheter. Tillat det i nettstedstillatelsene ved siden av adressefeltet, og last inn på nytt. En utvidelse, VPN eller brannmur kan også blokkere dette.",
+  "no_peers_transports_disabled": "WebSocket og WebTransport er begge slått av i denne nettleseren. Slå på en av dem, og last inn på nytt.",
+  "no_peers_check_browser": "Hvis nettleseren ber om tilgang til andre enheter, tillat det. En utvidelse, VPN eller brannmur kan også blokkere dette.",
+  "no_peers_explanation": "5chan har ingen servere: forumer lastes direkte fra andre folks enheter."
 }

@@ -695,5 +695,10 @@
   "create_board_find_it": "Du kannst es jederzeit über die Board-Liste oben auf jedem Board oder unter „Deine Boards“ auf der Startseite öffnen.",
   "board_owner_directory_notice": "Nur du siehst das. /{{boardIdentifier}}/ öffnet das Board mit den meisten Stimmen, und das ist deines noch nicht. <1>Reiche es im /{{boardIdentifier}}/-Verzeichnis ein oder stimme dort dafür ab</1>. Zum Abstimmen brauchst du einen <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Kostenlose Boards können nicht über VPN, Proxy, Tor, iCloud Private Relay oder eine Rechenzentrumsverbindung gestartet werden. Schalte das aus und versuche es erneut oder verknüpfe ein Forge-Hosting-Login, das du bereits hast.",
-  "create_board_share_link": "Andere finden es nicht auf der Startseite: Dort werden nur Boards aufgeführt, die um ein Verzeichnis konkurrieren. Teile den Link, um Leute auf dein Board zu bringen."
+  "create_board_share_link": "Andere finden es nicht auf der Startseite: Dort werden nur Boards aufgeführt, die um ein Verzeichnis konkurrieren. Teile den Link, um Leute auf dein Board zu bringen.",
+  "no_peers_connected": "Dein Browser kann sich nicht mit Peers verbinden",
+  "no_peers_permission_denied": "Dieser Browser blockiert den Zugriff auf andere Geräte. Erlaube ihn in den Website-Berechtigungen neben der Adressleiste und lade die Seite neu. Auch eine Erweiterung, ein VPN oder eine Firewall kann das blockieren.",
+  "no_peers_transports_disabled": "WebSocket und WebTransport sind in diesem Browser beide deaktiviert. Aktiviere eines davon und lade die Seite neu.",
+  "no_peers_check_browser": "Wenn dein Browser nach Zugriff auf andere Geräte fragt, erlaube ihn. Auch eine Erweiterung, ein VPN oder eine Firewall kann das blockieren.",
+  "no_peers_explanation": "5chan hat keine Server: Foren werden direkt von den Geräten anderer Leute geladen."
 }

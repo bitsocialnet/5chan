@@ -695,5 +695,10 @@
   "create_board_find_it": "Mund ta hapësh në çdo kohë nga lista e bordeve në krye të çdo bordi ose te «Bordet e tua» në faqen kryesore.",
   "board_owner_directory_notice": "Këtë e sheh vetëm ti. /{{boardIdentifier}}/ hap bordin me më shumë vota dhe ai nuk është ende yti. <1>Dërgoje ose voto për të në drejtorinë /{{boardIdentifier}}/</1>. Për të votuar duhet një <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Bordet falas nuk mund të nisen përmes një VPN-je, proxy-t, Tor, iCloud Private Relay ose një lidhjeje nga një qendër të dhënash. Çaktivizoje dhe provo përsëri, ose lidh një hyrje hostimi në Forge që e ke tashmë.",
-  "create_board_share_link": "Të tjerët nuk do ta gjejnë në faqen kryesore: atje shfaqen vetëm bordet që garojnë për një drejtori. Shpërndaje lidhjen e tij për të sjellë njerëz."
+  "create_board_share_link": "Të tjerët nuk do ta gjejnë në faqen kryesore: atje shfaqen vetëm bordet që garojnë për një drejtori. Shpërndaje lidhjen e tij për të sjellë njerëz.",
+  "no_peers_connected": "Shfletuesi yt nuk mund të lidhet me peer-at",
+  "no_peers_permission_denied": "Ky shfletues po bllokon qasjen te pajisjet e tjera. Lejoje te lejet e sajtit pranë shiritit të adresave, pastaj ringarko. Edhe një zgjerim, VPN ose mur mbrojtës mund ta bllokojë.",
+  "no_peers_transports_disabled": "WebSocket dhe WebTransport janë që të dy të çaktivizuar në këtë shfletues. Aktivizo njërin, pastaj ringarko.",
+  "no_peers_check_browser": "Nëse shfletuesi kërkon qasje te pajisjet e tjera, lejoje. Edhe një zgjerim, VPN ose mur mbrojtës mund ta bllokojë.",
+  "no_peers_explanation": "5chan nuk ka serverë: forumet ngarkohen drejtpërdrejt nga pajisjet e njerëzve të tjerë."
 }

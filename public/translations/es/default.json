@@ -695,5 +695,10 @@
   "create_board_find_it": "Puedes abrirlo en cualquier momento desde la lista de tableros en la parte superior de cada tablero o en «Tus tableros», en la página de inicio.",
   "board_owner_directory_notice": "Solo tú ves esto. /{{boardIdentifier}}/ abre el tablero con más votos, y el tuyo todavía no lo es. <1>Envíalo o vótalo en el directorio /{{boardIdentifier}}/</1>. Para votar se necesita un <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "No se pueden crear tableros gratuitos a través de una VPN, un proxy, Tor, iCloud Private Relay o una conexión de centro de datos. Desactívalo e inténtalo de nuevo, o vincula un inicio de sesión de alojamiento de Forge que ya tengas.",
-  "create_board_share_link": "Los demás no lo encontrarán en la página de inicio: allí solo aparecen los tableros que compiten por un directorio. Comparte su enlace para atraer gente."
+  "create_board_share_link": "Los demás no lo encontrarán en la página de inicio: allí solo aparecen los tableros que compiten por un directorio. Comparte su enlace para atraer gente.",
+  "no_peers_connected": "Tu navegador no puede conectarse a otros pares",
+  "no_peers_permission_denied": "Este navegador bloquea el acceso a otros dispositivos. Permítelo en los permisos del sitio, junto a la barra de direcciones, y recarga la página. Una extensión, una VPN o un cortafuegos también pueden bloquearlo.",
+  "no_peers_transports_disabled": "WebSocket y WebTransport están desactivados en este navegador. Activa uno de los dos y recarga la página.",
+  "no_peers_check_browser": "Si tu navegador pide acceso a otros dispositivos, permítelo. Una extensión, una VPN o un cortafuegos también pueden bloquearlo.",
+  "no_peers_explanation": "5chan no tiene servidores: los foros se cargan directamente desde los dispositivos de otras personas."
 }

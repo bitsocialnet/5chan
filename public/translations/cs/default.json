@@ -695,5 +695,10 @@
   "create_board_find_it": "Desku můžete kdykoli otevřít ze seznamu desek v horní části každé desky nebo v části „Vaše desky“ na hlavní stránce.",
   "board_owner_directory_notice": "Toto vidíte jen vy. Adresa /{{boardIdentifier}}/ otevírá desku s nejvíce hlasy a ta vaše to zatím není. <1>Přidejte ji do adresáře /{{boardIdentifier}}/ nebo pro ni v něm hlasujte</1>. K hlasování je potřeba <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Bezplatné desky nelze zakládat přes VPN, proxy, Tor, iCloud Private Relay ani připojení z datového centra. Vypněte to a zkuste to znovu, nebo propojte přihlášení k hostingu Forge, které už máte.",
-  "create_board_share_link": "Ostatní ji na hlavní stránce nenajdou: jsou tam uvedeny jen desky, které soutěží o adresář. Chcete-li přilákat lidi, sdílejte odkaz na ni."
+  "create_board_share_link": "Ostatní ji na hlavní stránce nenajdou: jsou tam uvedeny jen desky, které soutěží o adresář. Chcete-li přilákat lidi, sdílejte odkaz na ni.",
+  "no_peers_connected": "Váš prohlížeč se nemůže připojit k peerům",
+  "no_peers_permission_denied": "Tento prohlížeč blokuje přístup k jiným zařízením. Povolte ho v oprávněních webu vedle adresního řádku a znovu načtěte stránku. Blokovat to může i rozšíření, VPN nebo firewall.",
+  "no_peers_transports_disabled": "WebSocket i WebTransport jsou v tomto prohlížeči vypnuté. Jeden z nich zapněte a znovu načtěte stránku.",
+  "no_peers_check_browser": "Pokud prohlížeč žádá o přístup k jiným zařízením, povolte ho. Blokovat to může i rozšíření, VPN nebo firewall.",
+  "no_peers_explanation": "5chan nemá žádné servery: fóra se načítají přímo ze zařízení jiných lidí."
 }

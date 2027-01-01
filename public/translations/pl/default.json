@@ -695,5 +695,10 @@
   "create_board_find_it": "Możesz ją otworzyć w każdej chwili z listy tablic u góry każdej tablicy lub w sekcji „Twoje tablice” na stronie głównej.",
   "board_owner_directory_notice": "Widzisz to tylko Ty. /{{boardIdentifier}}/ otwiera tablicę z największą liczbą głosów, a Twoja jeszcze nią nie jest. <1>Zgłoś ją lub zagłosuj na nią w katalogu /{{boardIdentifier}}/</1>. Do głosowania potrzebny jest <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Darmowych tablic nie można zakładać przez VPN, proxy, Tor, iCloud Private Relay ani połączenie z centrum danych. Wyłącz to i spróbuj ponownie albo połącz logowanie do hostingu Forge, które już masz.",
-  "create_board_share_link": "Inni nie znajdą jej na stronie głównej: są tam tylko tablice, które rywalizują o katalog. Udostępnij link do niej, aby przyciągnąć ludzi."
+  "create_board_share_link": "Inni nie znajdą jej na stronie głównej: są tam tylko tablice, które rywalizują o katalog. Udostępnij link do niej, aby przyciągnąć ludzi.",
+  "no_peers_connected": "Twoja przeglądarka nie może połączyć się z peerami",
+  "no_peers_permission_denied": "Ta przeglądarka blokuje dostęp do innych urządzeń. Zezwól na niego w uprawnieniach witryny obok paska adresu, a następnie odśwież stronę. Może to też blokować rozszerzenie, VPN lub zapora sieciowa.",
+  "no_peers_transports_disabled": "WebSocket i WebTransport są wyłączone w tej przeglądarce. Włącz jedno z nich, a następnie odśwież stronę.",
+  "no_peers_check_browser": "Jeśli przeglądarka poprosi o dostęp do innych urządzeń, zezwól na to. Może to też blokować rozszerzenie, VPN lub zapora sieciowa.",
+  "no_peers_explanation": "5chan nie ma serwerów: fora wczytują się bezpośrednio z urządzeń innych osób."
 }

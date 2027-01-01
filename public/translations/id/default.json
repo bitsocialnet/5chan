@@ -695,5 +695,10 @@
   "create_board_find_it": "Anda dapat membukanya kapan saja dari daftar papan di bagian atas setiap papan, atau di bawah “Papan Anda” di beranda.",
   "board_owner_directory_notice": "Hanya Anda yang melihat ini. /{{boardIdentifier}}/ membuka papan dengan suara terbanyak, dan saat ini itu belum papan Anda. <1>Kirim papan Anda atau beri suara untuknya di direktori /{{boardIdentifier}}/</1>. Memberi suara memerlukan <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Papan gratis tidak dapat dimulai melalui VPN, proxy, Tor, iCloud Private Relay, atau koneksi pusat data. Matikan lalu coba lagi, atau tautkan login hosting Forge yang sudah Anda miliki.",
-  "create_board_share_link": "Orang lain tidak akan menemukannya di beranda: hanya papan yang bersaing untuk direktori yang tercantum di sana. Bagikan tautannya untuk mengajak orang masuk."
+  "create_board_share_link": "Orang lain tidak akan menemukannya di beranda: hanya papan yang bersaing untuk direktori yang tercantum di sana. Bagikan tautannya untuk mengajak orang masuk.",
+  "no_peers_connected": "Browser Anda tidak dapat terhubung ke peer",
+  "no_peers_permission_denied": "Browser ini memblokir akses ke perangkat lain. Izinkan di izin situs di samping bilah alamat, lalu muat ulang. Ekstensi, VPN, atau firewall juga dapat memblokirnya.",
+  "no_peers_transports_disabled": "WebSocket dan WebTransport sama-sama dinonaktifkan di browser ini. Aktifkan salah satunya, lalu muat ulang.",
+  "no_peers_check_browser": "Jika browser Anda meminta akses ke perangkat lain, izinkan. Ekstensi, VPN, atau firewall juga dapat memblokirnya.",
+  "no_peers_explanation": "5chan tidak memiliki server: forum dimuat langsung dari perangkat orang lain."
 }

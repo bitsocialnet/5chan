@@ -695,5 +695,10 @@
   "create_board_find_it": "Îl poți deschide oricând din lista de tablouri din partea de sus a fiecărui tablou sau din secțiunea „Tablourile tale” de pe pagina principală.",
   "board_owner_directory_notice": "Doar tu vezi acest mesaj. /{{boardIdentifier}}/ deschide tabloul cu cele mai multe voturi, iar al tău nu este încă acela. <1>Trimite-l sau votează-l în directorul /{{boardIdentifier}}/</1>. Pentru a vota ai nevoie de un <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Tablourile gratuite nu pot fi pornite prin VPN, proxy, Tor, iCloud Private Relay sau o conexiune dintr-un centru de date. Dezactivează conexiunea respectivă și încearcă din nou sau conectează un cont de găzduire Forge pe care îl ai deja.",
-  "create_board_share_link": "Ceilalți nu îl vor găsi pe pagina principală: acolo apar doar tablourile care concurează pentru un director. Distribuie linkul lui ca să atragi oameni."
+  "create_board_share_link": "Ceilalți nu îl vor găsi pe pagina principală: acolo apar doar tablourile care concurează pentru un director. Distribuie linkul lui ca să atragi oameni.",
+  "no_peers_connected": "Browserul tău nu se poate conecta la peeri",
+  "no_peers_permission_denied": "Acest browser blochează accesul la alte dispozitive. Permite-l în permisiunile site-ului de lângă bara de adrese, apoi reîncarcă pagina. Și o extensie, un VPN sau un firewall îl poate bloca.",
+  "no_peers_transports_disabled": "WebSocket și WebTransport sunt ambele dezactivate în acest browser. Activează unul dintre ele, apoi reîncarcă pagina.",
+  "no_peers_check_browser": "Dacă browserul cere acces la alte dispozitive, permite-l. Și o extensie, un VPN sau un firewall îl poate bloca.",
+  "no_peers_explanation": "5chan nu are servere: forumurile se încarcă direct de pe dispozitivele altor persoane."
 }

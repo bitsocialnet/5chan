@@ -695,5 +695,10 @@
   "create_board_find_it": "모든 보드 상단의 보드 목록이나 홈페이지의 ‘내 보드’에서 언제든지 열 수 있습니다.",
   "board_owner_directory_notice": "이 안내는 나에게만 보입니다. /{{boardIdentifier}}/에서는 가장 많은 표를 받은 보드가 열리며, 아직 내 보드가 아닙니다. <1>/{{boardIdentifier}}/ 디렉터리에서 내 보드를 제출하거나 내 보드에 투표하세요</1>. 투표하려면 <passLink>5chan Pass</passLink>가 필요합니다.",
   "forge_connection_restricted": "VPN, 프록시, Tor, iCloud Private Relay 또는 데이터 센터 연결에서는 무료 보드를 개설할 수 없습니다. 이를 끄고 다시 시도하거나 이미 가지고 있는 Forge 호스팅 로그인을 연결하세요.",
-  "create_board_share_link": "다른 사람들은 홈페이지에서 이 보드를 찾을 수 없습니다. 홈페이지에는 디렉터리 경쟁에 참여하는 보드만 표시됩니다. 사람들을 모으려면 보드 링크를 공유하세요."
+  "create_board_share_link": "다른 사람들은 홈페이지에서 이 보드를 찾을 수 없습니다. 홈페이지에는 디렉터리 경쟁에 참여하는 보드만 표시됩니다. 사람들을 모으려면 보드 링크를 공유하세요.",
+  "no_peers_connected": "브라우저가 피어에 연결할 수 없습니다",
+  "no_peers_permission_denied": "이 브라우저가 다른 기기에 대한 접근을 차단하고 있습니다. 주소창 옆의 사이트 권한에서 허용한 다음 새로고침하세요. 확장 프로그램, VPN 또는 방화벽이 차단할 수도 있습니다.",
+  "no_peers_transports_disabled": "이 브라우저에서 WebSocket과 WebTransport가 모두 꺼져 있습니다. 하나를 켠 다음 새로고침하세요.",
+  "no_peers_check_browser": "브라우저가 다른 기기에 대한 접근을 요청하면 허용하세요. 확장 프로그램, VPN 또는 방화벽이 차단할 수도 있습니다.",
+  "no_peers_explanation": "5chan에는 서버가 없습니다. 게시판은 다른 사람들의 기기에서 직접 불러옵니다."
 }

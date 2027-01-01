@@ -695,5 +695,10 @@
   "create_board_find_it": "Bármikor megnyithatod a táblák tetején lévő táblalistából vagy a főoldalon a „Saját tábláid” alatt.",
   "board_owner_directory_notice": "Ezt csak te látod. A /{{boardIdentifier}}/ a legtöbb szavazatot kapott táblát nyitja meg, és ez még nem a tiéd. <1>Küldd be vagy szavazz rá a /{{boardIdentifier}}/ könyvtárban</1>. A szavazáshoz <passLink>5chan Pass</passLink> kell.",
   "forge_connection_restricted": "Ingyenes tábla nem indítható VPN-en, proxyn, Tor-hálózaton, iCloud Private Relay-en vagy adatközponti kapcsolaton keresztül. Kapcsold ki, és próbáld újra, vagy kapcsolj össze egy már meglévő Forge tárhelyfiókot.",
-  "create_board_share_link": "Mások nem találják meg a főoldalon: ott csak azok a táblák szerepelnek, amelyek egy könyvtárért versenyeznek. Oszd meg a linkjét, hogy másokat is idevonzz."
+  "create_board_share_link": "Mások nem találják meg a főoldalon: ott csak azok a táblák szerepelnek, amelyek egy könyvtárért versenyeznek. Oszd meg a linkjét, hogy másokat is idevonzz.",
+  "no_peers_connected": "A böngésződ nem tud peerekhez csatlakozni",
+  "no_peers_permission_denied": "Ez a böngésző blokkolja a más eszközökhöz való hozzáférést. Engedélyezd a webhely engedélyeinél a címsor mellett, majd töltsd újra az oldalt. Bővítmény, VPN vagy tűzfal is blokkolhatja.",
+  "no_peers_transports_disabled": "A WebSocket és a WebTransport is ki van kapcsolva ebben a böngészőben. Kapcsold be az egyiket, majd töltsd újra az oldalt.",
+  "no_peers_check_browser": "Ha a böngésződ hozzáférést kér más eszközökhöz, engedélyezd. Bővítmény, VPN vagy tűzfal is blokkolhatja.",
+  "no_peers_explanation": "Az 5channak nincsenek szerverei: a fórumok közvetlenül mások eszközeiről töltődnek be."
 }

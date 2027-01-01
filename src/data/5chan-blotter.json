@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "id": "release-0.14.2",
+      "kind": "release",
+      "timestamp": 1798804800,
+      "message": "v0.14.2: All 78 homepage boards now come built into the app",
+      "version": "0.14.2"
+    },
+    {
       "id": "release-0.14.1",
       "kind": "release",
       "timestamp": 1798718400,

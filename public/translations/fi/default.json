@@ -695,5 +695,10 @@
   "create_board_find_it": "Voit avata sen milloin tahansa jokaisen taulun yläreunan taululuettelosta tai etusivun kohdasta ”Omat taulut”.",
   "board_owner_directory_notice": "Vain sinä näet tämän. /{{boardIdentifier}}/ avaa taulun, jolla on eniten ääniä, eikä se ole vielä sinun taulusi. <1>Lähetä taulusi hakemistoon /{{boardIdentifier}}/ tai äänestä sitä siellä</1>. Äänestämiseen tarvitaan <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Ilmaisia tauluja ei voi aloittaa VPN:n, välityspalvelimen, Tor-verkon, iCloud Private Relayn tai datakeskusyhteyden kautta. Poista se käytöstä ja yritä uudelleen tai yhdistä Forgen hosting-tunnukset, jotka sinulla jo on.",
-  "create_board_share_link": "Muut eivät löydä sitä etusivulta: siellä luetellaan vain taulut, jotka kilpailevat hakemistosta. Jaa taulun linkki, jotta saat sinne väkeä."
+  "create_board_share_link": "Muut eivät löydä sitä etusivulta: siellä luetellaan vain taulut, jotka kilpailevat hakemistosta. Jaa taulun linkki, jotta saat sinne väkeä.",
+  "no_peers_connected": "Selaimesi ei saa yhteyttä vertaisiin",
+  "no_peers_permission_denied": "Tämä selain estää pääsyn muihin laitteisiin. Salli se sivuston käyttöoikeuksissa osoiterivin vieressä ja lataa sivu uudelleen. Myös laajennus, VPN tai palomuuri voi estää sen.",
+  "no_peers_transports_disabled": "WebSocket ja WebTransport on molemmat poistettu käytöstä tässä selaimessa. Ota toinen käyttöön ja lataa sivu uudelleen.",
+  "no_peers_check_browser": "Jos selaimesi pyytää pääsyä muihin laitteisiin, salli se. Myös laajennus, VPN tai palomuuri voi estää sen.",
+  "no_peers_explanation": "5chanilla ei ole palvelimia: foorumit ladataan suoraan muiden ihmisten laitteilta."
 }

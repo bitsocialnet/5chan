@@ -695,5 +695,10 @@
   "create_board_find_it": "Bạn có thể mở bảng này bất cứ lúc nào từ danh sách bảng ở đầu mỗi bảng, hoặc trong mục “Bảng của bạn” trên trang chủ.",
   "board_owner_directory_notice": "Chỉ bạn thấy thông báo này. /{{boardIdentifier}}/ mở bảng có nhiều phiếu bầu nhất, và đó chưa phải là bảng của bạn. <1>Hãy gửi bảng hoặc bỏ phiếu cho bảng trong thư mục /{{boardIdentifier}}/</1>. Để bỏ phiếu cần có <passLink>5chan Pass</passLink>.",
   "forge_connection_restricted": "Không thể tạo bảng miễn phí qua VPN, proxy, Tor, iCloud Private Relay hoặc kết nối từ trung tâm dữ liệu. Hãy tắt đi rồi thử lại, hoặc liên kết tài khoản lưu trữ Forge mà bạn đã có.",
-  "create_board_share_link": "Người khác sẽ không tìm thấy bảng này trên trang chủ: ở đó chỉ liệt kê các bảng cạnh tranh giành thư mục. Hãy chia sẻ liên kết của bảng để thu hút mọi người."
+  "create_board_share_link": "Người khác sẽ không tìm thấy bảng này trên trang chủ: ở đó chỉ liệt kê các bảng cạnh tranh giành thư mục. Hãy chia sẻ liên kết của bảng để thu hút mọi người.",
+  "no_peers_connected": "Trình duyệt của bạn không thể kết nối với các nút ngang hàng",
+  "no_peers_permission_denied": "Trình duyệt này đang chặn quyền truy cập các thiết bị khác. Hãy cho phép trong phần quyền của trang web bên cạnh thanh địa chỉ, rồi tải lại. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn việc này.",
+  "no_peers_transports_disabled": "WebSocket và WebTransport đều đang bị tắt trong trình duyệt này. Hãy bật một trong hai, rồi tải lại.",
+  "no_peers_check_browser": "Nếu trình duyệt yêu cầu truy cập các thiết bị khác, hãy cho phép. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn việc này.",
+  "no_peers_explanation": "5chan không có máy chủ: các diễn đàn được tải trực tiếp từ thiết bị của người khác."
 }

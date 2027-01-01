@@ -695,5 +695,10 @@
   "create_board_find_it": "Onu istediğiniz zaman her tahtanın üstündeki tahta listesinden veya ana sayfadaki “Tahtalarınız” bölümünden açabilirsiniz.",
   "board_owner_directory_notice": "Bunu yalnızca siz görüyorsunuz. /{{boardIdentifier}}/ en çok oyu alan tahtayı açar ve bu henüz sizin tahtanız değil. <1>Onu /{{boardIdentifier}}/ dizinine gönderin veya orada ona oy verin</1>. Oy vermek için <passLink>5chan Pass</passLink> gerekir.",
   "forge_connection_restricted": "Ücretsiz tahtalar VPN, proxy, Tor, iCloud Private Relay veya veri merkezi bağlantısı üzerinden başlatılamaz. Bunu kapatıp tekrar deneyin ya da zaten sahip olduğunuz bir Forge barındırma girişini bağlayın.",
-  "create_board_share_link": "Başkaları onu ana sayfada bulamaz: orada yalnızca bir dizin için yarışan tahtalar listelenir. İnsanları çekmek için bağlantısını paylaşın."
+  "create_board_share_link": "Başkaları onu ana sayfada bulamaz: orada yalnızca bir dizin için yarışan tahtalar listelenir. İnsanları çekmek için bağlantısını paylaşın.",
+  "no_peers_connected": "Tarayıcınız eşlere bağlanamıyor",
+  "no_peers_permission_denied": "Bu tarayıcı diğer cihazlara erişimi engelliyor. Adres çubuğunun yanındaki site izinlerinden izin verin, ardından yeniden yükleyin. Bir eklenti, VPN veya güvenlik duvarı da bunu engelleyebilir.",
+  "no_peers_transports_disabled": "Bu tarayıcıda hem WebSocket hem de WebTransport kapalı. Birini açın, ardından yeniden yükleyin.",
+  "no_peers_check_browser": "Tarayıcınız diğer cihazlara erişim isterse izin verin. Bir eklenti, VPN veya güvenlik duvarı da bunu engelleyebilir.",
+  "no_peers_explanation": "5chan'in sunucusu yoktur: forumlar doğrudan başkalarının cihazlarından yüklenir."
 }
