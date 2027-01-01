@@ -199,6 +199,36 @@ describe('Home', () => {
     expect(container.querySelector('button[aria-label="close"]')).not.toBeNull();
   });
 
+  it('installs the web app with whatever the browser supports, or explains how to', async () => {
+    const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    await renderHome();
+    const clickInstall = () =>
+      act(async () => {
+        Array.from(container.querySelectorAll('button'))
+          .find((button) => button.textContent === 'install_web_app')!
+          .click();
+      });
+
+    await clickInstall();
+    expect(alertMock).toHaveBeenCalledWith('install_web_app_manually');
+    alertMock.mockClear();
+
+    const prompt = vi.fn(() => Promise.resolve());
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt });
+    window.dispatchEvent(offer);
+    await clickInstall();
+    expect(offer.defaultPrevented).toBe(true);
+    expect(prompt).toHaveBeenCalledTimes(1);
+
+    const install = vi.fn(() => Promise.reject(new DOMException('dismissed', 'AbortError')));
+    Object.defineProperty(navigator, 'install', { configurable: true, value: install });
+    await clickInstall();
+    Reflect.deleteProperty(navigator, 'install');
+    expect(install).toHaveBeenCalledTimes(1);
+    expect(alertMock).not.toHaveBeenCalled();
+    alertMock.mockRestore();
+  });
+
   it('renders the home view chrome, child sections, collectors, and aggregated stats', async () => {
     await renderHome();
 

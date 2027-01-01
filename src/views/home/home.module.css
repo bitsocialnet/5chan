@@ -142,6 +142,39 @@
   color: var(--homepage-infobox-link-text-color);
 }
 
+.benefits {
+  margin: 0.5em 0 0;
+  padding-left: 1.5em;
+  list-style: disc;
+}
+
+.installWebApp {
+  all: unset;
+  color: var(--homepage-infobox-link-text-color);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.installWebApp::before {
+  content: '[';
+}
+
+.installWebApp::after {
+  content: ']';
+}
+
+.installWebApp:focus-visible {
+  outline: 1px solid currentcolor;
+  outline-offset: 1px;
+}
+
+/* Already running as the installed app. */
+@media (display-mode: standalone) {
+  .installWebApp {
+    display: none;
+  }
+}
+
 .searchBar form {
   display: flex;
   text-align: center;
