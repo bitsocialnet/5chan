@@ -4,10 +4,10 @@ import { getBrowserHeliaNode, getBrowserNameResolvers } from '../lib/browser-lib
 import { scheduleIdlePreload } from '../lib/utils/preload-utils';
 
 /**
- * Lets votes choose the board each directory opens, by following every directory's votes while 5chan
- * is open. The voting libraries are imported once the browser is idle, so they stay out of the
- * JavaScript loaded before the first render. Until a tally arrives, and when the account has no
- * peer-to-peer node, directories keep the last saved order or the published one.
+ * Lets votes choose the board each directory opens, by reading every directory's votes once per visit.
+ * The voting libraries are imported once the browser is idle, so they stay out of the JavaScript loaded
+ * before the first render. Until a tally arrives, and when the account has no peer-to-peer node,
+ * directories keep the last saved order or the published one.
  */
 export const useDirectoryVoteWinners = (): void => {
   const account = useAccount();
