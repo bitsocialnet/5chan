@@ -451,7 +451,7 @@ const CommentMedia = (props: MediaProps) => {
     displayHeight = `${maxThumbnailSize}px`;
   }
 
-  // Thumbnails and opened videos measure the same file separately. Keep its track until the URL changes.
+  // A thumbnail unmounts its player, so its measurements are kept until the URL changes.
   const [measured, setMeasured] = useState<CommentMediaInfo>();
   if (commentMediaInfo && (commentMediaInfo.type === 'video' || isMp4Media(commentMediaInfo)) && !(showThumbnail && hiddenThumbnail)) {
     return (
@@ -465,7 +465,6 @@ const CommentMedia = (props: MediaProps) => {
           fileSize={fileSize}
           measured={measured?.url === url ? measured : undefined}
           onVideoMetadata={(info) => {
-            if (measured?.url === url && measured?.type === info.type && measured?.linkWidth === info.linkWidth && measured?.linkHeight === info.linkHeight) return;
             setMeasured(info);
             props.onVideoMetadata?.(info);
           }}

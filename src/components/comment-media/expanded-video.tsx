@@ -9,6 +9,7 @@ import { getCachedVideoStill } from '../../lib/video-stills';
 import useExpandedMediaStore from '../../stores/use-expanded-media-store';
 import useIsMobile from '../../hooks/use-is-mobile';
 import styles from './comment-media.module.css';
+import videoStyles from './video-player.module.css';
 
 // Only one video plays at a time (observeExclusiveVideoPlayback); the rest are paused ones that resume instantly.
 const MAX_LIVE_VIDEOS_MOBILE = 2;
@@ -175,15 +176,15 @@ const ExpandedVideo = ({ audio, onMetadata, size, url }: ExpandedVideoProps) => 
   }
 
   return (
-    <button type='button' className={`${styles.mediaToggleButton} ${styles.parkedVideo}`} aria-label='Play video' onClick={() => setIsLive(true)}>
+    <button type='button' className={`${styles.mediaToggleButton} ${videoStyles.parkedVideo}`} aria-label='Play video' onClick={() => setIsLive(true)}>
       <img src={getSizeImage(knownSize ?? { height: audio ? 54 : 150, width: 300 })} alt='' />
       <span
-        className={styles.parkedFrame}
+        className={videoStyles.parkedFrame}
         ref={(element) => {
           if (parked.frame) element?.replaceChildren(parked.frame);
         }}
       />
-      <span className={styles.parkedPlay} aria-hidden='true' />
+      <span className={videoStyles.parkedPlay} aria-hidden='true' />
     </button>
   );
 };

@@ -7,6 +7,7 @@ import VideoStill from '../video-still';
 import ExpandedVideo from './expanded-video';
 import MobileMediaInfo from './mobile-media-info';
 import styles from './comment-media.module.css';
+import videoStyles from './video-player.module.css';
 
 interface VideoPlayerProps {
   commentMediaInfo: CommentMediaInfo;
@@ -40,7 +41,11 @@ const VideoPlayer = ({
   const fit = useExpandedMediaStore((s) => s.fitExpandedImagesToScreen);
   const mediaClass = `${isMobile ? styles.mediaMobile : isReply ? styles.mediaDesktopReply : styles.mediaDesktopOp} ${fit ? styles.fitToScreen : ''}`;
   const handleMetadata = ({ height: linkHeight, width: linkWidth }: { height: number; width: number }) => {
-    onVideoMetadata({ ...commentMediaInfo, type: linkWidth && linkHeight ? 'video' : 'audio', linkWidth, linkHeight });
+    const type = linkWidth && linkHeight ? 'video' : 'audio';
+    // The thumbnail and the opened video measure the same file separately.
+    if (measured?.type !== type || measured.linkWidth !== linkWidth || measured.linkHeight !== linkHeight) {
+      onVideoMetadata({ ...commentMediaInfo, type, linkWidth, linkHeight });
+    }
     requestMediaFileSize(url);
   };
 
@@ -67,7 +72,7 @@ const VideoPlayer = ({
   return (
     <span className={styles.content}>
       <span className={styles.thumbnail}>
-        <span className={`${previewClass} ${styles.videoPreview}`} style={dimensions}>
+        <span className={`${previewClass} ${videoStyles.videoPreview}`} style={dimensions}>
           {poster ? (
             <img src={poster} alt='' onLoad={() => requestMediaFileSize(url)} />
           ) : audio ? (
@@ -78,7 +83,7 @@ const VideoPlayer = ({
           {(!audio || poster) && (
             <button
               type='button'
-              className={`${styles.mediaToggleButton} ${styles.openVideo}`}
+              className={`${styles.mediaToggleButton} ${videoStyles.openVideo}`}
               aria-label={audio ? 'Open audio' : 'Open video'}
               onClick={() => setShowThumbnail(false)}
             />
