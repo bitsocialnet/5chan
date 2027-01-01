@@ -17,6 +17,7 @@ type DirectoryEntry = {
   directoryCode?: string;
   features?: { requirePostLinkIsMedia?: boolean };
   name?: string;
+  nsfw?: boolean;
   publicKey?: string;
   title?: string;
 };
@@ -452,6 +453,30 @@ describe('BoardButtons', () => {
     expect(testState.navigateMock).toHaveBeenCalledWith({ pathname: '/all/catalog', search: '?t=24h&c=video-games' });
     expect(testState.navigateMock).toHaveBeenCalledWith({ pathname: '/all/catalog', search: '?t=1w' });
     expect(testState.resetMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['/all?c=misc', false],
+    ['/all?c=japanese-culture', true],
+    ['/all', true],
+  ])('offers the NSFW filter only where it can narrow the boards: %s', async (route, isOffered) => {
+    testState.directories = [
+      { address: 'random.bso', directoryCode: 'b', nsfw: true },
+      { address: 'politics.bso', directoryCode: 'pol', nsfw: true },
+      { address: 'anime.bso', directoryCode: 'a', nsfw: false },
+      { address: 'flash.bso', directoryCode: 'f', nsfw: true },
+    ];
+
+    await renderWithRoute(createElement(DesktopBoardButtons), route);
+
+    expect(container.querySelector('option[value="sfw"]') !== null).toBe(isOffered);
+  });
+
+  it('defaults a category to all threads without putting that in links', async () => {
+    await renderWithRoute(createElement(DesktopBoardButtons), '/all?c=misc');
+
+    expect(Array.from(container.querySelectorAll<HTMLSelectElement>('select')).at(-1)?.value).toBe('all');
+    expect(findButtonLink('catalog')?.getAttribute('href')).toBe('/all/catalog?c=misc');
   });
 
   it('opens the board picker from the category select without leaving the current feed', async () => {

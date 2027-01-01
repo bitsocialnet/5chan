@@ -1,3 +1,17 @@
+## [0.14.2](https://github.com/bitsocialnet/5chan/compare/v0.14.1...v0.14.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **challenges:** open links from the spam blocker challenge as normal tabs ([#1398](https://github.com/bitsocialnet/5chan/issues/1398)) ([817fc18](https://github.com/bitsocialnet/5chan/commit/817fc18209d86d4d64bb67f85488cc847009b131))
+* **deps:** remove crypto-browserify and elliptic from the browser build ([#1399](https://github.com/bitsocialnet/5chan/issues/1399)) ([24403ec](https://github.com/bitsocialnet/5chan/commit/24403ec4b8131eb10b77913581ae1096013b8a0e))
+
+
+### Features
+
+* **directories:** include all 78 homepage boards in the offline lists and voting checks ([#1396](https://github.com/bitsocialnet/5chan/issues/1396)) ([b71e363](https://github.com/bitsocialnet/5chan/commit/b71e363a47ec104aa90c054f59b9296a8a133f16))
+* **uploads:** let the 5chan Pass replace the check before a file uploads ([#1400](https://github.com/bitsocialnet/5chan/issues/1400)) ([d660c9c](https://github.com/bitsocialnet/5chan/commit/d660c9c36e2a45f02173e1f45581ea831aa00703))
+
 ## [0.14.1](https://github.com/bitsocialnet/5chan/compare/v0.14.0...v0.14.1) (2026-12-31)
 
 

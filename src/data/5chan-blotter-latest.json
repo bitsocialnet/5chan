@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "release-0.14.2",
+      "kind": "release",
+      "timestamp": 1798804800,
+      "message": "v0.14.2: All 78 homepage boards now come built into the app",
+      "version": "0.14.2"
+    },
+    {
+      "id": "release-0.14.1",
+      "kind": "release",
+      "timestamp": 1798718400,
+      "message": "v0.14.1: 5chan Pass holders vote on which board each directory opens",
+      "version": "0.14.1"
+    },
+    {
+      "id": "release-0.14.0",
+      "kind": "release",
+      "timestamp": 1798718400,
+      "message": "v0.14.0: 5chan Pass on sale, in-app bug reports, retry failed posts in place",
+      "version": "0.14.0"
+    }
+  ]
+}

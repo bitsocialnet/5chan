@@ -10,6 +10,7 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const testState = vi.hoisted(() => ({
   canEmbed: false,
+  stillRequests: new Map<string, (still?: { height: number; width: number }) => void>(),
   fitExpandedImagesToScreen: false,
   getHasThumbnailResult: true,
   gifFrameStatus: 'idle' as 'failed' | 'idle' | 'loading' | 'ready',
@@ -73,6 +74,14 @@ vi.mock('../../../stores/use-expanded-media-store', () => {
   };
 });
 
+vi.mock('../../../lib/video-stills', () => ({
+  getCachedVideoStill: () => undefined,
+  requestVideoStill: (url: string, callback: (still?: { height: number; width: number }) => void) => {
+    testState.stillRequests.set(url, callback);
+    return () => testState.stillRequests.delete(url);
+  },
+}));
+
 vi.mock('../../../hooks/use-fetch-gif-first-frame', () => ({
   default: (url?: string) => {
     testState.gifFrameRequests(url);
@@ -103,6 +112,24 @@ let setShowThumbnailMock: ReturnType<typeof vi.fn>;
 const renderMedia = async (props: Record<string, unknown>) => {
   await act(async () => {
     root.render(createElement(CommentMedia, props as any));
+  });
+  // The video player is a lazy chunk.
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+};
+
+const deliverStill = (url: string, size: { height: number; width: number }) => act(async () => testState.stillRequests.get(url)?.(size));
+
+/** jsdom loads no media, so this stands in for the browser reading the file's header. */
+const loadMetadata = (video: HTMLVideoElement, size = { height: 180, width: 320 }) => {
+  Object.defineProperties(video, {
+    readyState: { configurable: true, value: 1 },
+    videoHeight: { configurable: true, value: size.height },
+    videoWidth: { configurable: true, value: size.width },
+  });
+  return act(async () => {
+    video.dispatchEvent(new Event('loadedmetadata'));
   });
 };
 
@@ -138,6 +165,10 @@ describe('CommentMedia', () => {
     testState.hostname = 'example.com';
     testState.isMobile = false;
     testState.unmuteExpandedVideoSound = false;
+    testState.stillRequests.clear();
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     // Ruffle's frame script and runtime come from ruffle/; anything else is the SWF.
     vi.stubGlobal(
       'fetch',
@@ -262,22 +293,15 @@ describe('CommentMedia', () => {
     expect(container.textContent).toBe('19 KB JPG');
   });
 
-  it('asks for a video file size once its thumbnail metadata loads', async () => {
+  it('asks for a video file size once its thumbnail loads', async () => {
     testState.fetchMediaFileSize.mockResolvedValue(2097152);
-
-    await renderMedia({
-      commentMediaInfo: { type: 'video', url: 'https://files.example.com/clip.webm' },
-      setShowThumbnail: setShowThumbnailMock,
-      showThumbnail: true,
-    });
+    const url = 'https://files.example.com/clip.webm';
+    await renderMedia({ commentMediaInfo: { type: 'video', url }, setShowThumbnail: setShowThumbnailMock, showThumbnail: true });
 
     expect(testState.fetchMediaFileSize).not.toHaveBeenCalled();
-    await act(async () => {
-      container.querySelector('video')?.dispatchEvent(new Event('loadedmetadata'));
-      await Promise.resolve();
-    });
+    await deliverStill(url, { height: 180, width: 320 });
 
-    expect(testState.fetchMediaFileSize).toHaveBeenCalledWith('https://files.example.com/clip.webm');
+    expect(testState.fetchMediaFileSize).toHaveBeenCalledWith(url);
   });
 
   it('asks for an audio file size once its metadata loads and an SWF file size once Ruffle loads it', async () => {
@@ -313,10 +337,7 @@ describe('CommentMedia', () => {
       showThumbnail: false,
       spoiler: true,
     });
-    await act(async () => {
-      container.querySelector('video[src="https://files.example.com/spoiled.webm"]')?.dispatchEvent(new Event('loadedmetadata'));
-      await Promise.resolve();
-    });
+    await loadMetadata(container.querySelector('video')!);
     expect(testState.fetchMediaFileSize).toHaveBeenCalledWith('https://files.example.com/spoiled.webm');
 
     await renderMedia({
@@ -338,10 +359,7 @@ describe('CommentMedia', () => {
     const commentMediaInfo = { type: 'video', url: 'https://files.example.com/reposted.webm' };
 
     await renderMedia({ commentMediaInfo, setShowThumbnail: setShowThumbnailMock, showThumbnail: true });
-    await act(async () => {
-      container.querySelector('video')?.dispatchEvent(new Event('loadedmetadata'));
-      await Promise.resolve();
-    });
+    await deliverStill(commentMediaInfo.url, { height: 180, width: 320 });
     expect(container.textContent).toContain('2 MB WEBM');
 
     await renderMedia({ commentMediaInfo, setShowThumbnail: setShowThumbnailMock, showThumbnail: true, spoiler: true });
@@ -534,21 +552,28 @@ describe('CommentMedia', () => {
     expect(container.querySelector('[aria-label="Open GIF"]')).toBeNull();
   });
 
-  it('opens an inline video with one media element and keeps normal collapse thumbnails available', async () => {
-    const commentMediaInfo = { type: 'video', url: 'https://cdn.example.com/inline.webm' };
-    await renderMedia({ commentMediaInfo, disableToggle: true, setShowThumbnail: setShowThumbnailMock, showThumbnail: false });
-
-    expect(container.querySelectorAll('video')).toHaveLength(1);
-    expect(container.querySelector('video')?.getAttribute('src')).toBe(commentMediaInfo.url);
-
+  it.each(['webm', 'mp4'])('keeps no player behind a %s thumbnail and only one for the opened video', async (extension) => {
+    const commentMediaInfo = { type: 'video', url: `https://cdn.example.com/clip.${extension}` };
     await renderMedia({ commentMediaInfo, setShowThumbnail: setShowThumbnailMock, showThumbnail: true });
-    const thumbnail = container.querySelector('video[aria-label="Video thumbnail"]');
-    expect(thumbnail?.getAttribute('src')).toBe(`${commentMediaInfo.url}#t=0.001`);
+    expect(container.querySelector('canvas[aria-label="Video thumbnail"]')).toBeTruthy();
+    expect(container.querySelector('video')).toBeNull();
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Open video"]')!.click());
+    expect(setShowThumbnailMock).toHaveBeenCalledWith(false);
+
     await renderMedia({ commentMediaInfo, setShowThumbnail: setShowThumbnailMock, showThumbnail: false });
-    expect(container.querySelector('video[aria-label="Video thumbnail"]')).toBe(thumbnail);
+    const video = container.querySelector('video')!;
+    expect(container.querySelectorAll('video, canvas')).toHaveLength(1);
+    expect(video.controls && video.playsInline).toBe(true);
+    // A start time is a seek, which Safari never finishes in a WebM with Vorbis sound.
+    expect(video.getAttribute('src')).toBe(extension === 'webm' ? commentMediaInfo.url : `${commentMediaInfo.url}#t=0.001`);
+    await loadMetadata(video);
+    expect(video.play).toHaveBeenCalledOnce();
+
     await renderMedia({ commentMediaInfo, setShowThumbnail: setShowThumbnailMock, showThumbnail: true });
-    expect(container.querySelector('video[aria-label="Video thumbnail"]')).toBe(thumbnail);
-    expect(container.querySelectorAll('video')).toHaveLength(1);
+    expect(container.querySelector('video')).toBeNull();
+    // iOS keeps the decoder and download of a removed video unless its source is cleared.
+    expect(video.hasAttribute('src')).toBe(false);
+    expect(video.load).toHaveBeenCalled();
   });
 
   it('does not load an unused YouTube thumbnail for an expanded inline embed', async () => {
@@ -563,10 +588,10 @@ describe('CommentMedia', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('keeps the surrounding post visible and offers refresh if the MP4 player chunk fails to download', async () => {
+  it('keeps the surrounding post visible and offers refresh if the video player chunk fails to download', async () => {
     vi.resetModules();
-    vi.doMock('../mp4-player', () => {
-      throw new TypeError('Failed to fetch dynamically imported module: https://5chan.app/assets/mp4-player.js');
+    vi.doMock('../video-player', () => {
+      throw new TypeError('Failed to fetch dynamically imported module: https://5chan.app/assets/video-player.js');
     });
     try {
       const { default: ColdMedia } = await import('../comment-media');
@@ -582,64 +607,25 @@ describe('CommentMedia', () => {
       expect(container.querySelector('[role="alert"] button')?.textContent).toBe('thread_update_connection_error [refresh]');
       expect(container.querySelector('audio, video')).toBeNull();
     } finally {
-      vi.doUnmock('../mp4-player');
+      vi.doUnmock('../video-player');
       vi.resetModules();
     }
   });
 
-  it('keeps one player through MP4 detection, expansion and collapse, and never starts audio as a muted video', async () => {
-    const media = { type: 'audio', url: 'https://cdn.example.com/legacy%2EMP4?share=1#t=10,20', thumbnail: 'https://cdn.example.com/thumb.jpg' };
-    const props = { setShowThumbnail: setShowThumbnailMock, showThumbnail: true };
-    await renderMedia({ ...props, commentMediaInfo: media });
-    await act(async () => {
-      await vi.dynamicImportSettled();
-    });
-    const video = container.querySelector('video')!;
-    expect(video).toBeTruthy();
-    const src = video.src;
-    // Reassigning even the same src restarts a browser load.
-    const sources: MutationRecord[] = [];
-    const observer = new MutationObserver((records) => sources.push(...records));
-    observer.observe(video, { attributes: true, attributeFilter: ['src'] });
-    Object.defineProperties(video, { videoWidth: { value: 480 }, videoHeight: { value: 854 } });
-    const play = vi.spyOn(video, 'play').mockResolvedValue();
-    const pause = vi.spyOn(video, 'pause').mockImplementation(() => {});
-    await act(async () => {
-      video.dispatchEvent(new Event('loadedmetadata'));
-    });
-    expect(video.src).toBe(media.url);
-    expect(container.querySelector('img')).toBeNull();
-    expect(video.controls).toBe(false);
-    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Open video"]')!.click());
-    expect(setShowThumbnailMock).toHaveBeenCalledWith(false);
-    await renderMedia({ ...props, commentMediaInfo: media, showThumbnail: false });
-    expect(container.querySelector('video')).toBe(video);
-    expect(container.querySelectorAll('video, audio')).toHaveLength(1);
-    expect(video.src).toBe(src);
-    expect(video.controls && video.muted).toBe(true);
-    expect(play).toHaveBeenCalledOnce();
-    await renderMedia({ ...props, commentMediaInfo: media });
-    expect(pause).toHaveBeenCalled();
-    expect(container.querySelector('video')).toBe(video);
-    observer.disconnect();
-    expect(sources).toHaveLength(0);
-
+  it('shows an MP4 that holds only sound as a player that never starts by itself', async () => {
     const song = { url: 'https://cdn.example.com/song.mp4', type: 'video' };
-    await renderMedia({ ...props, commentMediaInfo: song });
-    const player = container.querySelector('video')!;
-    expect(player).not.toBe(video);
-    await act(async () => {
-      player.dispatchEvent(new Event('loadedmetadata'));
-    });
-    expect(container.querySelector('[aria-label="Audio preview"]')).toBe(player);
-    expect(player.controls).toBe(true);
-    expect(player.muted || player.autoplay || player.loop).toBe(false);
+    await renderMedia({ commentMediaInfo: song, setShowThumbnail: setShowThumbnailMock, showThumbnail: true });
+    await deliverStill(song.url, { height: 0, width: 0 });
+    const preview = container.querySelector<HTMLAudioElement>('audio[aria-label="Audio preview"]')!;
+    expect(preview.controls).toBe(true);
+    expect(preview.autoplay || preview.muted).toBe(false);
     expect(container.querySelector('[aria-label="Open video"]')).toBeNull();
-    await renderMedia({ ...props, commentMediaInfo: media, spoiler: true });
-    expect(container.querySelector('audio, video')).toBeNull();
+
+    await renderMedia({ commentMediaInfo: song, setShowThumbnail: setShowThumbnailMock, showThumbnail: true, spoiler: true });
+    expect(container.querySelector('audio, video, canvas')).toBeNull();
   });
 
-  it('plays confirmed video according to the sound preference only once across cached feed restores', async () => {
+  it('comes back from a hidden cached feed without loading the video again, and resumes where it was', async () => {
     testState.unmuteExpandedVideoSound = true;
     const commentMediaInfo = { type: 'video', url: 'https://cdn.example.com/inline.mp4' };
     const render = async (mode: 'visible' | 'hidden') => {
@@ -649,29 +635,86 @@ describe('CommentMedia', () => {
             <CommentMedia commentMediaInfo={commentMediaInfo} setShowThumbnail={() => {}} showThumbnail={false} disableToggle />
           </React.Activity>,
         );
+        await vi.dynamicImportSettled();
       });
     };
     await render('visible');
-    await act(async () => {
-      await vi.dynamicImportSettled();
-    });
     const video = container.querySelector('video')!;
-    const play = vi.spyOn(video, 'play').mockResolvedValue();
-    vi.spyOn(video, 'pause').mockImplementation(() => {});
-    expect(video.autoplay || video.muted).toBe(false);
-    Object.defineProperties(video, { videoWidth: { value: 320 }, videoHeight: { value: 180 } });
-    await act(async () => {
-      video.dispatchEvent(new Event('loadedmetadata'));
-    });
-    expect(play).toHaveBeenCalledOnce();
+    await loadMetadata(video);
     expect(video.muted).toBe(false);
+    video.currentTime = 7;
+    video.muted = true;
+    await render('hidden');
+    expect(video.hasAttribute('src')).toBe(false);
+    await render('visible');
+    expect(container.querySelector('video')).toBeNull();
+
+    vi.mocked(video.play).mockClear();
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Play video"]')!.click());
+    const resumed = container.querySelector('video')!;
+    expect(resumed.src).toBe(`${commentMediaInfo.url}#t=7`);
+    expect(resumed.muted).toBe(true);
+    // Before any metadata: iOS Safari refuses sound once the press is over.
+    expect(resumed.play).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a picture-in-picture video alone while its feed is hidden and when the feed comes back', async () => {
+    const commentMediaInfo = { type: 'video', url: 'https://cdn.example.com/pip.mp4' };
+    const render = async (mode: 'visible' | 'hidden') => {
+      await act(async () => {
+        root.render(
+          <React.Activity mode={mode}>
+            <CommentMedia commentMediaInfo={commentMediaInfo} setShowThumbnail={() => {}} showThumbnail={false} disableToggle />
+          </React.Activity>,
+        );
+        await vi.dynamicImportSettled();
+      });
+    };
+    await render('visible');
+    const video = container.querySelector('video')!;
+    await loadMetadata(video);
+    let presentationMode = 'picture-in-picture';
+    Object.defineProperty(video, 'webkitPresentationMode', { get: () => presentationMode });
+    const source = video.src;
+    vi.mocked(video.play).mockClear();
+    vi.mocked(video.load).mockClear();
     await render('hidden');
     await render('visible');
     expect(container.querySelector('video')).toBe(video);
-    expect(play).toHaveBeenCalledOnce();
+    expect(video.src).toBe(source);
+    expect(video.load).not.toHaveBeenCalled();
+    expect(video.play).not.toHaveBeenCalled();
+
+    presentationMode = 'inline';
+    await render('hidden');
+    expect(video.hasAttribute('src')).toBe(false);
   });
 
-  it('does not pause a reopened MP4 spoiler when Strict Mode reconnects the new player', async () => {
+  it('parks the least recently used videos once too many are open', async () => {
+    testState.isMobile = true;
+    const urls = ['a', 'b', 'c'].map((name) => `https://cdn.example.com/${name}.webm`);
+    const render = async (count: number) => {
+      await act(async () => {
+        root.render(
+          urls
+            .slice(0, count)
+            .map((url) => <CommentMedia key={url} commentMediaInfo={{ type: 'video', url }} setShowThumbnail={() => {}} showThumbnail={false} disableToggle />),
+        );
+        await vi.dynamicImportSettled();
+      });
+    };
+    await render(2);
+    const [first, second] = container.querySelectorAll('video');
+    await act(async () => void first.dispatchEvent(new Event('play')));
+    await render(3);
+
+    expect(first.isConnected && first.hasAttribute('src')).toBe(true);
+    expect(second.isConnected || second.hasAttribute('src')).toBe(false);
+    expect(container.querySelectorAll('video')).toHaveLength(2);
+    expect(container.querySelectorAll('button[aria-label="Play video"]')).toHaveLength(1);
+  });
+
+  it('starts a reopened spoiler even though Strict Mode reconnects its player', async () => {
     const commentMediaInfo = { type: 'video', url: 'https://cdn.example.com/hidden.mp4' };
     const render = async (showThumbnail: boolean) => {
       await act(async () => {
@@ -680,29 +723,18 @@ describe('CommentMedia', () => {
             <CommentMedia commentMediaInfo={commentMediaInfo} setShowThumbnail={() => {}} showThumbnail={showThumbnail} spoiler />
           </React.StrictMode>,
         );
-      });
-    };
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
-    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
-    try {
-      await render(false);
-      await act(async () => {
         await vi.dynamicImportSettled();
       });
+    };
+    for (let opens = 0; opens < 2; opens++) {
+      vi.mocked(HTMLMediaElement.prototype.play).mockClear();
+      await render(false);
       const video = container.querySelector('video')!;
-      Object.defineProperties(video, { videoWidth: { value: 320 }, videoHeight: { value: 180 } });
-      await act(async () => {
-        video.dispatchEvent(new Event('loadedmetadata'));
-      });
+      expect(video.src).toContain(commentMediaInfo.url);
+      await loadMetadata(video);
+      expect(video.play).toHaveBeenCalled();
       await render(true);
       expect(container.querySelector('video')).toBeNull();
-      pause.mockClear();
-      await render(false);
-      expect(play).toHaveBeenCalledTimes(2);
-      expect(pause).not.toHaveBeenCalled();
-    } finally {
-      play.mockRestore();
-      pause.mockRestore();
     }
   });
 
@@ -717,15 +749,12 @@ describe('CommentMedia', () => {
     expect(container.querySelector('audio, video')).toBeNull();
     await renderMedia({ ...props, showThumbnail: false });
     const player = container.querySelector('video')!;
-    const play = vi.spyOn(player, 'play').mockResolvedValue();
-    await act(async () => {
-      player.dispatchEvent(new Event('loadedmetadata'));
-    });
+    await loadMetadata(player, { height: 0, width: 0 });
     expect(container.querySelectorAll('video, audio')).toHaveLength(1);
     expect(container.querySelector('[aria-label="Audio preview"]')).toBe(player);
     expect(player.controls).toBe(true);
-    expect(player.muted || player.autoplay || player.loop).toBe(false);
-    expect(play).not.toHaveBeenCalled();
+    expect(player.autoplay || player.loop).toBe(false);
+    expect(player.play).not.toHaveBeenCalled();
   });
 
   it('keeps floating GIF thumbnails and audio preview players available', async () => {
@@ -881,7 +910,7 @@ describe('CommentMedia', () => {
       showThumbnail: false,
     });
 
-    const video = container.querySelector<HTMLVideoElement>('video[src="https://cdn.example.com/video.webm"]');
+    const video = container.querySelector('video');
     expect(video).toBeTruthy();
     expect(video?.muted).toBe(false);
   });
@@ -932,7 +961,7 @@ describe('CommentMedia', () => {
       showThumbnail: false,
     });
 
-    const video = container.querySelector<HTMLVideoElement>('video[src="https://cdn.example.com/video.webm"]');
+    const video = container.querySelector('video');
     expect(video).toBeTruthy();
     expect(video?.muted).toBe(true);
   });

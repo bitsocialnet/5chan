@@ -690,5 +690,10 @@
   "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại.",
   "pass_answer_proceeds_safe": "Mỗi khoản thanh toán đi thẳng từ hợp đồng đến <safe>{{address}}</safe>, một ví đa chữ ký trên Ethereum do các nhà phát triển cốt lõi của Bitsocial kiểm soát, không phải Bitsocial Forge. Tiền từ mọi pass của Bitsocial đều vào cùng một ví này.",
   "forge_address_limit": "Ai đó trên kết nối này đã tạo một bảng miễn phí trong 30 ngày qua. Bạn có thể tạo bảng sau ngày {{date}}, hoặc ngay bây giờ bằng tài khoản lưu trữ Forge.",
-  "link_forge_login": "Liên kết tài khoản lưu trữ Forge"
+  "link_forge_login": "Liên kết tài khoản lưu trữ Forge",
+  "no_peers_connected": "Trình duyệt của bạn không thể kết nối với các nút ngang hàng",
+  "no_peers_permission_denied": "Trình duyệt này đang chặn quyền truy cập các thiết bị khác. Hãy cho phép trong phần quyền của trang web bên cạnh thanh địa chỉ, rồi tải lại. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn việc này.",
+  "no_peers_transports_disabled": "WebSocket và WebTransport đều đang bị tắt trong trình duyệt này. Hãy bật một trong hai, rồi tải lại.",
+  "no_peers_check_browser": "Nếu trình duyệt yêu cầu truy cập các thiết bị khác, hãy cho phép. Tiện ích mở rộng, VPN hoặc tường lửa cũng có thể chặn việc này.",
+  "no_peers_explanation": "5chan không có máy chủ: các diễn đàn được tải trực tiếp từ thiết bị của người khác."
 }

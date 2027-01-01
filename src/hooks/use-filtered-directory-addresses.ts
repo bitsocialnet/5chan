@@ -2,12 +2,12 @@ import { useMemo } from 'react';
 import { useDirectories } from './use-directories';
 import { useBoardCategory } from './use-saved-multiboards';
 import useAllFeedFilterStore from '../stores/use-all-feed-filter-store';
-import { getBoardCategoryCommunities } from '../lib/utils/board-category-communities';
+import { canFilterBoardCategoryByNsfw, getBoardCategoryCommunities } from '../lib/utils/board-category-communities';
 
 /**
  * The /all multiboard's board addresses: the directory boards the filter keeps, narrowed to a category, board
  * list or saved multiboard when one is given. A board outside the directories has no NSFW flag, so only the
- * NSFW-only filter leaves it out.
+ * NSFW-only filter leaves it out. The filter is ignored where it could only keep every board or none.
  */
 export const useFilteredDirectoryAddresses = (categorySlug?: string) => {
   const directories = useDirectories();
@@ -16,7 +16,7 @@ export const useFilteredDirectoryAddresses = (categorySlug?: string) => {
 
   const filteredAddresses = useMemo(() => {
     const categoryDirectories = getBoardCategoryCommunities(directories, category);
-    if (filter === 'all') {
+    if (filter === 'all' || !canFilterBoardCategoryByNsfw(directories, category)) {
       return categoryDirectories.map((community) => community.address);
     }
     if (filter === 'nsfw') {

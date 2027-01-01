@@ -690,5 +690,10 @@
   "bug_declined": "커뮤니티에서 이 신고를 거부했습니다. 메시지를 확인하고 다시 시도하세요.",
   "pass_answer_proceeds_safe": "모든 결제 금액은 컨트랙트에서 <safe>{{address}}</safe>(으)로 바로 전송됩니다. 이 주소는 Ethereum의 멀티시그 지갑이며, Bitsocial Forge가 아니라 Bitsocial의 핵심 개발자들이 관리합니다. 모든 Bitsocial 패스의 결제 금액이 같은 지갑으로 들어갑니다.",
   "forge_address_limit": "이 연결에서 지난 30일 안에 이미 무료 보드가 개설되었습니다. {{date}} 이후에 개설할 수 있으며, Forge 호스팅 로그인이 있으면 지금 바로 개설할 수 있습니다.",
-  "link_forge_login": "Forge 호스팅 로그인 연결"
+  "link_forge_login": "Forge 호스팅 로그인 연결",
+  "no_peers_connected": "브라우저가 피어에 연결할 수 없습니다",
+  "no_peers_permission_denied": "이 브라우저가 다른 기기에 대한 접근을 차단하고 있습니다. 주소창 옆의 사이트 권한에서 허용한 다음 새로고침하세요. 확장 프로그램, VPN 또는 방화벽이 차단할 수도 있습니다.",
+  "no_peers_transports_disabled": "이 브라우저에서 WebSocket과 WebTransport가 모두 꺼져 있습니다. 하나를 켠 다음 새로고침하세요.",
+  "no_peers_check_browser": "브라우저가 다른 기기에 대한 접근을 요청하면 허용하세요. 확장 프로그램, VPN 또는 방화벽이 차단할 수도 있습니다.",
+  "no_peers_explanation": "5chan에는 서버가 없습니다. 게시판은 다른 사람들의 기기에서 직접 불러옵니다."
 }

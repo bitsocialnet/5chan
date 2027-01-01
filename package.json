@@ -1,6 +1,6 @@
 {
   "name": "5chan",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "packageManager": "yarn@4.17.1+sha512.ccbfabf7d7b6b32075088be9386fb9a2e00bb6887ef07fa56effabc890a56d53da1ccc4128d62db245fcbd3961b236d75335bdf7d5320ed6eafb7588b7ad4697",
   "description": "A decentralized 4chan alternative",
   "type": "module",
@@ -220,6 +220,8 @@
     "portless": "0.19.0"
   },
   "resolutions": {
+    "domutils@npm:^3.0.1": "patch:domutils@npm%3A4.1.2#./.yarn/patches/domutils-4.1.2.patch",
+    "domutils@npm:^3.2.2": "patch:domutils@npm%3A4.1.2#./.yarn/patches/domutils-4.1.2.patch",
     "cross-spawn@npm:^6.0.0": "6.0.8",
     "follow-redirects": "1.16.2",
     "@pkcprotocol/pkc-js": "0.0.200",

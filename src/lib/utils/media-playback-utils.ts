@@ -29,6 +29,15 @@ interface RestoreSuspendedMediaPlaybackOptions {
 }
 
 const suspendedIframes = new WeakMap<HTMLIFrameElement, SuspendedIframeState>();
+const suspendHandlers = new WeakMap<HTMLMediaElement, () => void>();
+
+/** Lets a player unload itself when it is suspended; pausing alone keeps its decoder and buffer. */
+export const setMediaSuspendHandler = (media: HTMLMediaElement, handler: () => void) => {
+  suspendHandlers.set(media, handler);
+  return () => {
+    suspendHandlers.delete(media);
+  };
+};
 
 const getPlayableMediaElements = (element: Element): Element[] => [...element.querySelectorAll(PLAYABLE_MEDIA_SELECTOR)];
 
@@ -57,6 +66,7 @@ export const suspendMediaPlayback = (container: ParentNode | null): SuspendedMed
   for (const media of container.querySelectorAll<HTMLMediaElement>('video, audio')) {
     stats.audioVideoCount += 1;
     media.pause();
+    suspendHandlers.get(media)?.();
   }
 
   for (const iframe of container.querySelectorAll<HTMLIFrameElement>(SUSPENDABLE_IFRAME_SELECTOR)) {

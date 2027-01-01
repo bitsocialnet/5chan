@@ -58,7 +58,6 @@ const SettingsModal = lazyImport(loadSettingsModal);
 // preload below).
 const secondaryViewLoaders = {
   archive: () => import('./views/archive'),
-  blotter: () => import('./views/blotter'),
   faq: () => import('./views/faq'),
   modQueue: () => import('./views/mod-queue'),
   pass: () => import('./views/pass'),
@@ -80,7 +79,8 @@ const lazyView = (load: () => Promise<{ default: ComponentType }>) => {
   );
 };
 const Archive = lazyView(secondaryViewLoaders.archive);
-const Blotter = lazyView(secondaryViewLoaders.blotter);
+// The full blotter loads only when opened; a board page already has its newest entries.
+const Blotter = lazyView(() => import('./views/blotter'));
 // The directory shares the post form's verification preview. Both load only when opened.
 const Directory = lazyView(() => import('./views/directory'));
 const Faq = lazyView(secondaryViewLoaders.faq);
