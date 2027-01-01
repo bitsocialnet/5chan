@@ -1,12 +1,21 @@
-import { type SyntheticEvent, useState } from 'react';
+import { lazy, Suspense, type SyntheticEvent, useState } from 'react';
+import { isDownloadFailure } from '../../lib/download-failures';
 import type { CommentMediaInfo } from '../../lib/utils/media-utils';
-import { isMp4Media, mp4PreviewSrc } from '../../lib/utils/mp4';
+import { isMp4Media } from '../../lib/utils/mp4';
 import useCatalogStyleStore from '../../stores/use-catalog-style-store';
 import useImageFiltersStore from '../../stores/use-image-filters-store';
 import useFetchGifFirstFrame from '../../hooks/use-fetch-gif-first-frame';
 import { useYouTubeThumbnailFallback } from '../../hooks/use-youtube-thumbnail-fallback';
 import GifFirstFrameCanvas from '../gif-first-frame-canvas';
 import styles from './catalog-post-media.module.css';
+
+// Kept out of the startup bundle. Without it a card keeps its empty thumbnail box and still opens its thread.
+const VideoStill = lazy(() =>
+  import('../video-still').catch((error: unknown) => {
+    if (!isDownloadFailure(error)) throw error;
+    return { default: () => <></> };
+  }),
+);
 
 interface CatalogPostMediaProps {
   cid: string;
@@ -22,8 +31,9 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
   void cid;
   const { patternThumbnailUrl, thumbnail, type, url } = commentMediaInfo || {};
   const [audioOnly, setAudioOnly] = useState<string>();
-  const mp4 = isMp4Media(commentMediaInfo) && !(type === 'video' && thumbnail);
-  const audio = mp4 ? audioOnly === url : type === 'audio';
+  // An MP4 link can turn out to hold only sound, which its still reports.
+  const isStillVideo = type === 'video' ? !thumbnail : isMp4Media(commentMediaInfo);
+  const audio = isStillVideo ? audioOnly === url : type === 'audio';
   const iframeThumbnail = patternThumbnailUrl || thumbnail;
   const {
     handleThumbnailError: handleIframeThumbnailError,
@@ -118,21 +128,13 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
     thumbnailComponent = (
       <img loading={loading} src={url} alt='' onLoad={handleImageLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
     );
-  } else if ((mp4 || (type === 'video' && !thumbnail)) && !hasError) {
+  } else if (isStillVideo && url && !audio && !hasError) {
     thumbnailComponent = (
-      <video
-        key={url}
-        src={mp4 ? mp4PreviewSrc(commentMediaInfo.url) : `${url}#t=0.001`}
-        aria-label={audio ? 'Audio preview' : 'Video thumbnail'}
-        controls={audio}
-        width={audio ? 300 : undefined}
-        height={audio ? 54 : undefined}
-        playsInline
-        onLoadedMetadata={mp4 ? ({ currentTarget }) => setAudioOnly(currentTarget.videoWidth && currentTarget.videoHeight ? undefined : url) : undefined}
-        onError={handleError}
-      />
+      <Suspense fallback={null}>
+        <VideoStill key={url} onError={handleError} onStill={(still) => setAudioOnly(still.width ? undefined : url)} url={url} />
+      </Suspense>
     );
-  } else if ((type === 'video' || type === 'webpage') && !hasError) {
+  } else if (((type === 'video' && !isStillVideo) || type === 'webpage') && !hasError) {
     thumbnailComponent = (
       <img loading={loading} src={thumbnail} alt='' onLoad={handleLoad} onError={handleError} style={loadingStyle} width={numericWidth} height={numericHeight} />
     );
@@ -149,8 +151,8 @@ export const CatalogPostMedia = ({ cid, commentMediaInfo, isOutOfFeed = false, l
         height={numericHeight}
       />
     );
-  } else if (type === 'audio') {
-    thumbnailComponent = <audio src={url} aria-label='Audio preview' controls />;
+  } else if (audio) {
+    thumbnailComponent = <audio src={url} aria-label='Audio preview' controls preload='metadata' />;
   }
 
   return (
