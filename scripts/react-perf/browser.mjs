@@ -181,7 +181,8 @@ export async function startTrace(page) {
     let stream;
     let completeHandler;
     const complete = new Promise((resolve, reject) => {
-      timer = setTimeout(() => reject(new Error('Chrome did not finalize the trace')), 5000);
+      // Slower CI machines need more than 5 seconds to hand over the largest traces.
+      timer = setTimeout(() => reject(new Error('Chrome did not finalize the trace')), 30000);
       completeHandler = (data) => resolve(data);
       cdp.once('Tracing.tracingComplete', completeHandler);
     });

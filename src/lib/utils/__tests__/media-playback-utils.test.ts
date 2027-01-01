@@ -3,6 +3,7 @@ import {
   observeExclusiveVideoPlayback,
   observeOffscreenMediaPlayback,
   restoreSuspendedMediaPlayback,
+  setMediaSuspendHandler,
   SKIP_MEDIA_SUSPENSION_ATTRIBUTE,
   suspendMediaPlayback,
 } from '../media-playback-utils';
@@ -172,6 +173,17 @@ describe('media-playback-utils', () => {
 
     cleanup();
     root.remove();
+  });
+
+  it('lets a player unload itself when it is suspended', () => {
+    const { container, video } = createExpandedMedia();
+    const order: string[] = [];
+    vi.spyOn(video, 'pause').mockImplementation(() => void order.push('pause'));
+    const clear = setMediaSuspendHandler(video, () => order.push('unload'));
+    suspendMediaPlayback(container);
+    clear();
+    suspendMediaPlayback(container);
+    expect(order).toEqual(['pause', 'unload', 'pause']);
   });
 
   it('leaves frames marked to skip suspension alone, and does not observe a container with only such a frame', () => {

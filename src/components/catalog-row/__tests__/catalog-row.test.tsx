@@ -48,6 +48,8 @@ type TestComment = {
   title?: string;
 };
 
+const stillRequests = vi.hoisted(() => new Map<string, (still?: { height: number; width: number }) => void>());
+
 const testState = vi.hoisted(() => ({
   crosspostSources: {} as Record<string, Record<string, unknown>>,
   directories: [{ address: 'music-posting.bso', features: {}, title: '/mu/ - Music' }] as Array<{
@@ -181,6 +183,13 @@ vi.mock('../../../hooks/use-comment-media-info', () => ({
 
 vi.mock('../../../hooks/use-count-links-in-replies', () => ({
   default: () => testState.linkCount,
+}));
+
+vi.mock('../../../lib/video-stills', () => ({
+  requestVideoStill: (url: string, callback: (still?: { height: number; width: number }) => void) => {
+    stillRequests.set(url, callback);
+    return () => stillRequests.delete(url);
+  },
 }));
 
 vi.mock('../../../hooks/use-fetch-gif-first-frame', () => ({
@@ -455,21 +464,28 @@ describe('CatalogRow', () => {
         }),
       );
     });
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
 
-    expect(container.querySelector<HTMLVideoElement>('video[src="https://example.com/file.mp4#t=0.001"]')).toBeTruthy();
+    expect(container.querySelector('canvas[aria-label="Video thumbnail"]')).toBeTruthy();
+    expect(container.querySelector('video')).toBeNull();
+    await act(async () => stillRequests.get('https://example.com/file.mp4')?.());
+    expect(container.querySelector('img[src="assets/filedeleted-res.gif"]')).toBeTruthy();
   });
 
-  it('uses one catalog player for MP4 tracks and keeps an audio-only recording paused and unmuted', async () => {
+  it('swaps the still of an MP4 that holds only sound for an audio player', async () => {
     const url = 'https://example.com/track.mp4';
     await act(async () => root.render(createElement(CatalogPostMedia, { cid: 'mp4-post', commentMediaInfo: { type: 'video', url } })));
-    const player = container.querySelector('video')!;
-    expect(player.controls).toBe(false);
     await act(async () => {
-      player.dispatchEvent(new Event('loadedmetadata'));
+      await vi.dynamicImportSettled();
     });
-    expect(container.querySelector('[aria-label="Audio preview"]')).toBe(player);
+    await act(async () => stillRequests.get(url)?.({ height: 0, width: 0 }));
+    const player = container.querySelector<HTMLAudioElement>('audio[aria-label="Audio preview"]')!;
+    expect(player.getAttribute('src')).toBe(url);
     expect(player.controls).toBe(true);
     expect(player.muted || player.autoplay || player.loop).toBe(false);
+    expect(container.querySelector('canvas')).toBeNull();
     await act(async () =>
       root.render(createElement(CatalogPostMedia, { cid: 'mp4-post', commentMediaInfo: { type: 'audio', url: 'https://example.com/live?name=clip.mp4' } })),
     );

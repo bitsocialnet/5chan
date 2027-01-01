@@ -20,7 +20,7 @@ import MobileMediaInfo from './mobile-media-info';
 import RufflePlayer from './ruffle-player';
 
 interface MediaProps {
-  onMp4Metadata?: (media: CommentMediaInfo) => void;
+  onVideoMetadata?: (media: CommentMediaInfo) => void;
   commentMediaInfo?: CommentMediaInfo;
   deleted?: boolean;
   disableToggle?: boolean;
@@ -147,15 +147,6 @@ const Thumbnail = ({
           )}
         </button>
       );
-  } else if (type === 'video') {
-    thumbnailComponent = thumbnail ? (
-      <img src={thumbnail} alt='Video thumbnail' onLoad={() => requestMediaFileSize(url)} />
-    ) : (
-      // show first frame of the video, as a workaround for Safari not loading thumbnails
-      <button type='button' className={styles.mediaToggleButton} aria-label='Open video' onClick={handleOpenMedia}>
-        <video src={`${url}#t=0.001`} aria-label='Video thumbnail' onLoadedMetadata={() => requestMediaFileSize(url)} />
-      </button>
-    );
   } else if (type === 'webpage') {
     thumbnailComponent = (
       <button type='button' className={styles.mediaToggleButton} aria-label='Open webpage preview' onClick={handleOpenMedia}>
@@ -228,11 +219,9 @@ const Thumbnail = ({
 };
 
 const Media = ({ commentMediaInfo, disableToggle, fileSize, isReply, setShowThumbnail }: MediaProps & { fileSize?: number }) => {
-  const { t } = useTranslation();
   const { alt, thumbnail, type, url } = commentMediaInfo || {};
   const isMobile = useIsMobile();
   const fitExpandedImagesToScreen = useExpandedMediaStore((s) => s.fitExpandedImagesToScreen);
-  const unmuteExpandedVideoSound = useExpandedMediaStore((s) => s.unmuteExpandedVideoSound);
   const mediaClass = `${isMobile ? styles.mediaMobile : isReply ? styles.mediaDesktopReply : styles.mediaDesktopOp} ${
     fitExpandedImagesToScreen ? styles.fitToScreen : ''
   }`;
@@ -251,8 +240,6 @@ const Media = ({ commentMediaInfo, disableToggle, fileSize, isReply, setShowThum
             <img src={url} alt={alt ?? ''} onLoad={handleMediaLoad} />
           </button>
         )
-      ) : type === 'video' ? (
-        <video src={url} aria-label={t('video')} controls autoPlay loop muted={!unmuteExpandedVideoSound} onLoadedMetadata={handleMediaLoad} />
       ) : type === 'swf' && url ? (
         <RufflePlayer url={url} onLoad={handleMediaLoad} />
       ) : type === 'webpage' ? (
@@ -392,14 +379,14 @@ const Image = ({
 };
 
 // A failed player download must leave the surrounding thread and file link available.
-const Mp4Player = React.lazy(() =>
-  import('./mp4-player').catch((error: unknown) => {
+const VideoPlayer = React.lazy(() =>
+  import('./video-player').catch((error: unknown) => {
     if (!isDownloadFailure(error)) throw error;
-    return { default: Mp4LoadFailure };
+    return { default: VideoPlayerLoadFailure };
   }),
 );
 
-const Mp4LoadFailure = () => {
+const VideoPlayerLoadFailure = () => {
   const { t } = useTranslation();
   return (
     <span role='alert'>
@@ -464,12 +451,12 @@ const CommentMedia = (props: MediaProps) => {
     displayHeight = `${maxThumbnailSize}px`;
   }
 
-  // A spoiler unmounts the player on collapse. Remember its track until the URL changes.
+  // A thumbnail unmounts its player, so its measurements are kept until the URL changes.
   const [measured, setMeasured] = useState<CommentMediaInfo>();
-  if (isMp4Media(commentMediaInfo) && !(showThumbnail && hiddenThumbnail)) {
+  if (commentMediaInfo && (commentMediaInfo.type === 'video' || isMp4Media(commentMediaInfo)) && !(showThumbnail && hiddenThumbnail)) {
     return (
       <Suspense fallback={null}>
-        <Mp4Player
+        <VideoPlayer
           key={url}
           {...props}
           commentMediaInfo={commentMediaInfo}
@@ -477,9 +464,9 @@ const CommentMedia = (props: MediaProps) => {
           displayHeight={displayHeight}
           fileSize={fileSize}
           measured={measured?.url === url ? measured : undefined}
-          onMp4Metadata={(info) => {
+          onVideoMetadata={(info) => {
             setMeasured(info);
-            props.onMp4Metadata?.(info);
+            props.onVideoMetadata?.(info);
           }}
         />
       </Suspense>
@@ -556,7 +543,7 @@ export default memo(CommentMedia, (prev, next) => {
     prev.linkHeight === next.linkHeight &&
     prev.linkWidth === next.linkWidth &&
     prev.onMediaLoadFailureChange === next.onMediaLoadFailureChange &&
-    prev.onMp4Metadata === next.onMp4Metadata &&
+    prev.onVideoMetadata === next.onVideoMetadata &&
     prev.parentCid === next.parentCid &&
     prev.purged === next.purged &&
     prev.removed === next.removed &&
