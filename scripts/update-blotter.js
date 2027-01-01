@@ -13,7 +13,7 @@
 
   Modes:
   - check      Validate blotter: required fields, timestamp-desc order,
-               changelog coverage, release format, latest file up to date.
+               release format, latest file up to date.
   - release    Upsert release entry. Version from package.json (or --version).
                Date from CHANGELOG.md heading. One-liner from --message.
   - manual     Add manual entry. Message required, timestamp defaults to now.
@@ -25,7 +25,7 @@
     node scripts/update-blotter.js manual --message "Manual dev message" [--timestamp 1739721600]
     node scripts/update-blotter.js [interactive]
 
-  Release coverage ignores manual entries.
+  The blotter is news for users, not a changelog: a release with nothing worth announcing gets no entry.
 */
 
 import fs from 'fs/promises';
@@ -164,18 +164,6 @@ function runCheck(entries) {
   return errors;
 }
 
-async function runChangelogCoverageCheck(entries) {
-  const releaseEntries = entries.filter((e) => e.kind === 'release');
-  const releaseVersions = new Set();
-  for (const e of releaseEntries) {
-    const v = e.version || (e.message && e.message.match(/^v([\d.]+):/)?.[1]);
-    if (v) releaseVersions.add(v);
-  }
-  const changelogVersions = await getChangelogVersions();
-  const missing = changelogVersions.filter((v) => !releaseVersions.has(v.version)).map((v) => v.version);
-  return missing;
-}
-
 async function modeCheck() {
   const entries = await loadBlotter();
   const errors = runCheck(entries);
@@ -188,11 +176,6 @@ async function modeCheck() {
   }
   if (errors.length) {
     errors.forEach((e) => console.error(`Error: ${e}`));
-    process.exit(1);
-  }
-  const missingVersions = await runChangelogCoverageCheck(entries);
-  if (missingVersions.length) {
-    console.error(`Changelog versions missing release entries: ${missingVersions.join(', ')}`);
     process.exit(1);
   }
   console.log('Blotter check passed.');
