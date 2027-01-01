@@ -261,6 +261,9 @@ describe('feed cache helpers', () => {
     expect(getFeedCacheKey('/all')).toBe('/all?t=24h');
     expect(getFeedCacheKey('/all/catalog', '?t=last')).toBe('/all/catalog?t=24h');
     expect(getFeedCacheKey('/all/catalog', '?t=1w&q=cats')).toBe('/all/catalog?t=1w');
+    expect(getFeedCacheKey('/all', '?c=misc')).toBe('/all?c=misc&t=all');
+    expect(getFeedCacheKey('/all', '?c=misc&t=24h')).toBe('/all?c=misc&t=24h');
+    expect(getFeedCacheKey('/all', '?c=misc&t=last')).toBe('/all?c=misc&t=24h');
     expect(getFeedCacheKey('/all', '?c=video-games&t=1w')).toBe('/all?c=video-games&t=1w');
     expect(getFeedCacheKey('/all/catalog', '?c=not-a-category&t=1w')).toBe('/all/catalog?t=1w');
     expect(getFeedCacheKey('/all', '?c=G,sci&t=1w')).toBe('/all?c=g,sci&t=1w');

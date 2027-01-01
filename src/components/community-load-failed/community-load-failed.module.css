@@ -1,0 +1,23 @@
+/* The views show this above their gray loading status, whose color and size it must not inherit. */
+.loadFailed {
+  margin-bottom: 20px;
+  font-size: 11pt;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--body-font-color);
+}
+
+/* inline-block keeps a readable line length while following the alignment of the surrounding view */
+.message {
+  display: inline-block;
+  max-width: 700px;
+}
+
+.title {
+  font-size: 13pt;
+  font-weight: 700;
+}
+
+.message p {
+  margin-top: 8px;
+}

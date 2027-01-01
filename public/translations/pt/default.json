@@ -690,5 +690,10 @@
   "bug_declined": "A comunidade recusou este relato. Verifique a mensagem e tente novamente.",
   "pass_answer_proceeds_safe": "Cada pagamento vai direto do contrato para <safe>{{address}}</safe>, uma carteira multisig na Ethereum controlada pelos principais desenvolvedores do Bitsocial, e não pela Bitsocial Forge. Todos os passes do Bitsocial pagam para a mesma carteira.",
   "forge_address_limit": "Alguém nesta conexão já iniciou um quadro gratuito nos últimos 30 dias. Você poderá iniciar um depois de {{date}}, ou agora com um login de hospedagem do Forge.",
-  "link_forge_login": "Vincular um login de hospedagem do Forge"
+  "link_forge_login": "Vincular um login de hospedagem do Forge",
+  "no_peers_connected": "O seu navegador não consegue conectar-se aos pares",
+  "no_peers_permission_denied": "Este navegador está bloqueando o acesso a outros dispositivos. Permita-o nas permissões do site, ao lado da barra de endereço, e recarregue. Uma extensão, uma VPN ou um firewall também pode bloquear isso.",
+  "no_peers_transports_disabled": "O WebSocket e o WebTransport estão ambos desativados neste navegador. Ative um deles e recarregue.",
+  "no_peers_check_browser": "Se o navegador pedir acesso a outros dispositivos, permita. Uma extensão, uma VPN ou um firewall também pode bloquear isso.",
+  "no_peers_explanation": "O 5chan não tem servidores: os fóruns são carregados diretamente dos dispositivos de outras pessoas."
 }

@@ -15,6 +15,7 @@ import {
   getSavedMultiboardSlug,
   getSearchWithBoardCategory,
 } from '../../lib/utils/board-category-utils';
+import { canFilterBoardCategoryByNsfw } from '../../lib/utils/board-category-communities';
 import { useBoardCategoryFromSearch, useSavedMultiboards } from '../../hooks/use-saved-multiboards';
 import { useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import { useBoardHasArchive } from '../../hooks/use-board-has-archive';
@@ -47,7 +48,7 @@ import CopyErrorLabel from '../copy-error-label';
 import Tooltip from '../tooltip';
 import { ModQueueButton } from '../mod-queue-button';
 import { isCommentArchived } from '../../lib/utils/comment-moderation-utils';
-import { getSearchWithTimeFilter, getTimeFilterOptionLabel } from '../../lib/utils/time-filter-utils';
+import { getExplicitTimeFilterValueFromSearch, getSearchWithTimeFilter, getTimeFilterOptionLabel } from '../../lib/utils/time-filter-utils';
 import { shouldShowCatalogButton } from './catalog-button-utils';
 import styles from './board-buttons.module.css';
 import capitalize from 'lodash/capitalize';
@@ -88,7 +89,6 @@ export const CatalogButton = ({ address, isInAllView, isInSubscriptionsView, isI
   const location = useLocation();
   const params = useParams();
   const directories = useDirectories();
-  const { timeFilterValue } = useTimeFilter();
 
   if (!shouldShowCatalogButton(params.boardIdentifier, directories, { isInAllView, isInSubscriptionsView, isInModView })) {
     return null;
@@ -99,7 +99,8 @@ export const CatalogButton = ({ address, isInAllView, isInSubscriptionsView, isI
     if (multiboardPath) {
       return {
         pathname: multiboardPath,
-        search: getSearchWithTimeFilter(location.search, timeFilterValue),
+        // A default window stays out of the URL, so it can change with the category.
+        search: getSearchWithTimeFilter(location.search, getExplicitTimeFilterValueFromSearch(location.search)),
       };
     }
     let boardPath = '';
@@ -216,7 +217,6 @@ export const ReturnButton = ({ address, isInAllView, isInSubscriptionsView, isIn
   const location = useLocation();
   const params = useParams();
   const directories = useDirectories();
-  const { timeFilterValue } = useTimeFilter();
 
   const createReturnLink = () => {
     if (isInModQueueView) {
@@ -230,7 +230,7 @@ export const ReturnButton = ({ address, isInAllView, isInSubscriptionsView, isIn
     if (multiboardPath) {
       return {
         pathname: multiboardPath,
-        search: getSearchWithTimeFilter(location.search, timeFilterValue, { removeKeys: ['q'] }),
+        search: getSearchWithTimeFilter(location.search, getExplicitTimeFilterValueFromSearch(location.search), { removeKeys: ['q'] }),
       };
     }
     let boardPath = '';
@@ -622,6 +622,7 @@ const AllFeedFilter = () => {
   const { filter, setFilter } = useAllFeedFilterStore();
   const openMultiboardEditor = useMultiboardModalStore((state) => state.openMultiboardEditor);
   const savedMultiboards = useSavedMultiboards();
+  const directories = useDirectories();
   const category = useBoardCategoryFromSearch(location.search);
   // An unsaved board list shows as Add Custom…; [Edit] under the title reopens its picker.
   const categoryValue = category?.custom ? CUSTOM_CATEGORY_OPTION : (category?.slug ?? '');
@@ -629,11 +630,15 @@ const AllFeedFilter = () => {
   return (
     <>
       <span>{t('show')}:</span>&nbsp;
-      <select className='capitalize' value={filter} onChange={(e) => setFilter(e.target.value as 'all' | 'nsfw' | 'sfw')}>
-        <option value='all'>{t('all_boards')}</option>
-        <option value='nsfw'>{t('nsfw_boards_only')}</option>
-        <option value='sfw'>{t('worksafe_boards_only')}</option>
-      </select>{' '}
+      {canFilterBoardCategoryByNsfw(directories, category) && (
+        <>
+          <select className='capitalize' value={filter} onChange={(e) => setFilter(e.target.value as 'all' | 'nsfw' | 'sfw')}>
+            <option value='all'>{t('all_boards')}</option>
+            <option value='nsfw'>{t('nsfw_boards_only')}</option>
+            <option value='sfw'>{t('worksafe_boards_only')}</option>
+          </select>{' '}
+        </>
+      )}
       <select
         aria-label='Board category'
         value={categoryValue}
