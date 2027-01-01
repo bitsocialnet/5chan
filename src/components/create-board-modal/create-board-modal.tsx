@@ -26,7 +26,7 @@ type CreatedCommunity = { address?: string; startError?: string; start?: () => P
 type CreateCommunityAction = (createCommunityOptions: Record<string, unknown>, accountName?: string) => Promise<CreatedCommunity | undefined>;
 type SubscribeAction = (communityAddress: string, accountName?: string) => Promise<void>;
 
-type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string; limitReached?: boolean; addressLimited?: boolean };
+type CreateStatus = { type: 'idle' } | { type: 'creating' } | { type: 'error'; message: string; limitReached?: boolean; loginHelps?: boolean };
 type CreatedBoardResult = { address: string; startError?: string; hostedOnForge?: boolean; directoryCode?: string };
 
 type BoardType = 'directory' | 'own';
@@ -85,6 +85,24 @@ const CreatedBoard = ({ address, startError, hostedOnForge, directoryCode }: Cre
         <strong>{t('create_board_created')}</strong> <span className={styles.address}>{address}</span>
       </p>
       {startError && <p className={styles.error}>{t('create_board_start_failed', { error: startError, interpolation: { escapeValue: false } })}</p>}
+      {/* Subscriptions are hidden from the boards bar by default, so say where the board's own link is. */}
+      <p>{t('create_board_find_it')}</p>
+      {/* A directory without a page to vote on takes boards through the directories list instead. */}
+      {directoryCode && isDirectoryRoute(directoryCode, directories) ? (
+        <p>
+          <Trans
+            i18nKey='create_board_submit_to_directory'
+            values={{ boardIdentifier: directoryCode }}
+            components={{
+              // The app closes the dialog on a new page, but not when only the query changes, as on that directory's page.
+              1: <Link to={`/${directoryCode}/directory?submit=${encodeURIComponent(address)}`} onClick={closeCreateBoardModal} />,
+              passLink: <Link to='/pass' />,
+            }}
+          />
+        </p>
+      ) : (
+        !directoryCode && <p>{t('create_board_share_link')}</p>
+      )}
       {hostedOnForge ? (
         <ForgeBoardManagement communityAddress={address} />
       ) : (
@@ -96,17 +114,6 @@ const CreatedBoard = ({ address, startError, hostedOnForge, directoryCode }: Cre
           {/* The app already applied (or the user declined) the 5chan defaults; without a defaults flag `board add` fails outside a TTY. */}
           <pre className={styles.command}>5chan board add {address} --skip-apply-defaults</pre>
         </>
-      )}
-      {/* A directory without a page to vote on takes boards through the directories list instead. */}
-      {directoryCode && isDirectoryRoute(directoryCode, directories) && (
-        <p>
-          <Trans
-            i18nKey='create_board_submit_to_directory'
-            values={{ boardIdentifier: directoryCode }}
-            // The app closes the dialog on a new page, but not when only the query changes, as on that directory's page.
-            components={{ 1: <Link to={`/${directoryCode}/directory?submit=${encodeURIComponent(address)}`} onClick={closeCreateBoardModal} /> }}
-          />
-        </p>
       )}
       <p>
         [<Link to={`/${getBoardPath(address, directories)}`}>{t('go_to_board')}</Link>]
@@ -461,7 +468,12 @@ const CreateBoardForm = ({
       const roomAt = isDefaultHost && error instanceof ForgeRefusalError && error.code === 'address_limit' && error.retryAt ? new Date(error.retryAt * 1000) : undefined;
       if (roomAt && !isNaN(roomAt.getTime())) {
         const date = roomAt.toLocaleDateString(i18n.language, { dateStyle: 'long' });
-        setStatus({ type: 'error', message: t('forge_address_limit', { date, interpolation: { escapeValue: false } }), addressLimited: true });
+        setStatus({ type: 'error', message: t('forge_address_limit', { date, interpolation: { escapeValue: false } }), loginHelps: true });
+        return;
+      }
+      // Forge starts no free board for a new key over these connections, but a login the user already has may host one.
+      if (isDefaultHost && error instanceof ForgeRefusalError && error.code === 'connection_restricted') {
+        setStatus({ type: 'error', message: t('forge_connection_restricted'), loginHelps: true });
         return;
       }
       const message = error instanceof Error ? error.message : String(error);
@@ -640,7 +652,7 @@ const CreateBoardForm = ({
           </span>
         )}
         {status.type === 'error' && status.limitReached && <ForgeBoardManagement />}
-        {status.type === 'error' && status.addressLimited && <ForgeBoardManagement forNewKey />}
+        {status.type === 'error' && status.loginHelps && <ForgeBoardManagement forNewKey />}
         <button type='submit' disabled={isCreating || (isDirectoryBoard && !directoryEntry)}>
           {t('create_board')}
         </button>

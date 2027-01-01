@@ -18,12 +18,17 @@ const testState = vi.hoisted(() => ({
   openDirectoryModal: vi.fn(),
   framesAvailable: true,
   multiboards: [] as Array<{ id: string; name: string; boards: string[] }>,
+  ownBoards: [] as Array<{ address: string; title?: string; aliases: string[] }>,
 }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../../../hooks/use-frames', () => ({ useFramesAvailable: () => testState.framesAvailable }));
 vi.mock('../../../../hooks/use-account-community-addresses', () => ({
   useAccountCommunityAddresses: () => testState.accountCommunityAddresses,
+}));
+vi.mock('../../../../hooks/use-own-boards', async () => ({
+  ...(await vi.importActual<typeof import('../../../../hooks/use-own-boards')>('../../../../hooks/use-own-boards')),
+  useOwnBoards: () => testState.ownBoards,
 }));
 vi.mock('../../../../hooks/use-directories', () => ({ useDirectoriesState: () => ({ error: null }) }));
 vi.mock('../../../../hooks/use-saved-multiboards', () => ({ useSavedMultiboards: () => testState.multiboards }));
@@ -79,6 +84,7 @@ describe('homepage board catalog links', () => {
     testState.framesAvailable = true;
     testState.accountCommunityAddresses = ['moderated.bso'];
     testState.multiboards = [];
+    testState.ownBoards = [];
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -168,6 +174,25 @@ describe('homepage board catalog links', () => {
 
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe(`${path}/catalog`);
     expect(testState.showDisclaimerModal).not.toHaveBeenCalled();
+  });
+
+  it('lists the boards the account owns under their own heading, with any board filter', () => {
+    renderBoards();
+    expect(container.textContent).not.toContain('your_boards');
+
+    testState.ownBoards = [
+      { address: '12D3KooWForgeBoard', title: 'Retro Computing', aliases: ['12D3KooWForgeBoard'] },
+      { address: 'self-hosted.bso', aliases: ['self-hosted.bso'] },
+    ];
+    renderBoards();
+    expect(Array.from(container.querySelectorAll('h3')).map((heading) => heading.textContent)).toContain('your_boards');
+    expect(getLink('Retro Computing').getAttribute('href')).toBe('/12D3KooWForgeBoard');
+    expect(getLink('self-hosted.bso').getAttribute('href')).toBe('/self-hosted.bso');
+
+    // The worksafe filter drops the multiboards that share the column, not the user's own boards.
+    act(() => useBoardsFilterStore.setState({ boardFilter: 'worksafe' }));
+    expect(container.textContent).not.toContain('Multiboards');
+    expect(getLink('Retro Computing').getAttribute('href')).toBe('/12D3KooWForgeBoard');
   });
 
   it('keeps the moderated multiboard hidden when the account moderates no boards', () => {

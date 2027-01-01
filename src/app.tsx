@@ -8,6 +8,7 @@ import { preloadThemeAssets, preloadUiIcons } from './lib/utils/preload-utils';
 import { createStartupPreloader } from './startup-preloads';
 import { hasModQueueAccessRole } from './lib/utils/mod-access';
 import type { PostProps } from './lib/utils/post-props';
+import OwnBoardsLoader from './components/own-boards-loader';
 import { BugReportProvider } from './components/bug-report';
 import useCreateBoardModalStore from './stores/use-create-board-modal-store';
 import useImageFiltersStore from './stores/use-image-filters-store';
@@ -210,6 +211,7 @@ const GlobalLayout = () => {
   return (
     <>
       <ExternalQuoteStatus />
+      <OwnBoardsLoader />
       {hasImageFilterNotice && (
         <ImportErrorBoundary floating>
           <Suspense fallback={null}>

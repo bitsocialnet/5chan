@@ -72,6 +72,22 @@ export const getDirectoryBoardEligibility = (requirements: DirectoryBoardRequire
   return getUnmetDirectoryBoardRequirements(requirements, record).length === 0 ? 'eligible' : 'ineligible';
 };
 
+/**
+ * The directories a board is set up to compete for: it lists their rules first and publishes their settings.
+ * A directory without rules of its own is left out, since any board with the common settings would match it.
+ */
+export const getCandidateDirectoryCodes = (
+  record: DirectoryBoardRecord | undefined,
+  directories: Record<string, { features?: DirectoryFeatures; rules?: string[] } | undefined>,
+): string[] =>
+  record
+    ? Object.entries(directories).flatMap(([code, directory]) =>
+        directory?.rules?.length && getUnmetDirectoryBoardRequirements(getDirectoryBoardRequirements(directory.features, directory.rules), record).length === 0
+          ? [code]
+          : [],
+      )
+    : [];
+
 /** The setting an owner changes to meet a requirement, as named in the community record. */
 export const getDirectoryBoardRequirementSetting = (requirement: DirectoryBoardRequirement): string => {
   switch (requirement.type) {

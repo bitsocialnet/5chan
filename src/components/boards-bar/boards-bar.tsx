@@ -6,12 +6,13 @@ import getShortAddress from '../../lib/get-short-address';
 import { accountsStore as useAccountsStore } from '../../lib/bitsocial-internals/stores';
 import { isAllView, isCatalogView, isModView, isSearchView, isSubscriptionsView } from '../../lib/utils/view-utils';
 import { useAccountCommunityAddresses } from '../../hooks/use-account-community-addresses';
+import { getOwnBoardLabel, isOwnBoard, useOwnBoards } from '../../hooks/use-own-boards';
 import { useDirectories, DirectoryCommunity } from '../../hooks/use-directories';
 import { useBoardPath, useResolvedCommunityAddress } from '../../hooks/use-resolved-community-address';
 import useIsMobile from '../../hooks/use-is-mobile';
 import { normalizeAccountCommentIndex } from '../../lib/utils/account-comment-index-utils';
 import { getPendingPostRoutePost } from '../../lib/utils/pending-post-route-state';
-import { getBoardPath, extractDirectoryFromTitle, getDirectoryCode } from '../../lib/utils/route-utils';
+import { getBoardPath, extractDirectoryFromTitle, getDirectoryCode, isDirectoryRoute } from '../../lib/utils/route-utils';
 import { SEARCH_PATH } from '../../lib/search-navigation';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import useCreateBoardModalStore from '../../stores/use-create-board-modal-store';
@@ -174,8 +175,11 @@ const BoardsBarDesktop = memo(({ persistent, autoHide }: { persistent: boolean; 
 
   const accountCommunityAddresses = useAccountCommunityAddresses();
 
+  // A board's creator must not lose it, so own boards show whatever the subscriptions setting, which is off by default.
+  const ownBoards = useOwnBoards();
+
   // Show all subscriptions when enabled; no separate per-address tracking (avoids drift when subscribing from board-buttons)
-  const visibleSubscriptionAddresses = showSubscriptionsInBoardsBar ? subscriptions : [];
+  const visibleSubscriptionAddresses = showSubscriptionsInBoardsBar ? subscriptions.filter((address) => !isOwnBoard(ownBoards, address)) : [];
 
   const isBoardCodeVisible = useMemo(
     () => createBoardCodeVisibility(visibleDirectories, boardCodeGroups.publishedCodes),
@@ -261,6 +265,20 @@ const BoardsBarDesktop = memo(({ persistent, autoHide }: { persistent: boolean; 
           </>
         )}
         ]{' '}
+        {ownBoards.length > 0 && (
+          <>
+            [
+            {ownBoards.map((board, index) => (
+              <span key={board.address}>
+                <Link to={`/${board.address}${catalogSuffix}`} title={t('your_boards')}>
+                  {getOwnBoardLabel(board)}
+                </Link>
+                {index !== ownBoards.length - 1 && ' / '}
+              </span>
+            ))}
+            ]{' '}
+          </>
+        )}
         {savedMultiboards.length > 0 && (
           <>
             [
@@ -404,6 +422,13 @@ const BoardsBarMobile = memo(({ communityAddress, pinnedOnDesktop, autoHide }: B
   const isInSearchView = isSearchView(location.pathname);
   const boardPath = useBoardPath(communityAddress);
   const multiboardSelect = useMultiboardSelect(isInAllView, location.search);
+  // Each own board keeps its own option, by address. A directory's option opens whichever board hosts the
+  // directory right now, which is not always the own board ranked first in it.
+  const ownBoards = useOwnBoards();
+  const ownBoardOptions = ownBoards.map((board) => ({ value: board.address, label: getOwnBoardLabel(board) }));
+  // An own board can be open under its key while its option carries its name.
+  const openOwnBoard = ownBoards.find((board) => isOwnBoard([board], communityAddress))?.address;
+  const isOnDirectoryRoute = !!params.boardIdentifier && isDirectoryRoute(params.boardIdentifier, directories);
   const selectValue = isInAllView
     ? multiboardSelect.allValue
     : isInSubscriptionsView
@@ -412,7 +437,7 @@ const BoardsBarMobile = memo(({ communityAddress, pinnedOnDesktop, autoHide }: B
         ? 'mod'
         : isInSearchView
           ? 'search'
-          : boardPath || communityAddress;
+          : (!isOnDirectoryRoute && ownBoardOptions.find((option) => option.value === openOwnBoard)?.value) || boardPath || communityAddress;
 
   const accountCommunityAddresses = useAccountCommunityAddresses();
 
@@ -444,7 +469,16 @@ const BoardsBarMobile = memo(({ communityAddress, pinnedOnDesktop, autoHide }: B
 
   const boardSelect = (
     <select value={selectValue} onChange={(e) => navigate(getBoardSelectTarget(e.target.value, multiboardSelect.savedSlugs, isInCatalogView ? '/catalog' : ''))}>
-      {!currentIsDirectoryBoard && communityAddress && <option value={communityAddress}>{displayCommunityAddress}</option>}
+      {!currentIsDirectoryBoard && communityAddress && !openOwnBoard && <option value={communityAddress}>{displayCommunityAddress}</option>}
+      {ownBoardOptions.length > 0 && (
+        <optgroup label={t('your_boards')}>
+          {ownBoardOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
+      )}
       {multiboardSelect.categoryOptions.map((option) => (
         <option key={option.value} value={option.value}>
           {option.label}

@@ -300,6 +300,10 @@ describe('CreateBoardModal', () => {
     expect(container.textContent).toContain('create_board_backup_notice');
     expect(container.textContent).not.toContain('5chan board add');
     expect(container.textContent).not.toContain('create_board_submit_to_directory');
+    // Says where the board's link is, and that other people only reach a board of its own through that link.
+    expect(container.textContent).toContain('create_board_find_it');
+    expect(container.textContent).toContain('create_board_share_link');
+    expect(container.querySelector('a[href="/pass"]')).toBeNull();
     expect(container.textContent).toContain('manage_on_forge');
     expect(container.querySelector('a[href="/12D3KooWForgeBoard/settings?section=advanced-settings"]')).not.toBeNull();
     expect(container.querySelector('a[href*="delegated-ipns.md"]')).not.toBeNull();
@@ -338,6 +342,21 @@ describe('CreateBoardModal', () => {
     expect(container.querySelector('form')).toBeTruthy();
     expect(testState.subscribeMock).not.toHaveBeenCalled();
   });
+  it('tells someone on a VPN or proxy what to do, in their language, and offers to link a Forge login', async () => {
+    const { ForgeRefusalError } = await import('../../../lib/forge-hosting');
+    testState.pkcRpcClientsOptions = undefined;
+    testState.rpcState = 'initializing';
+    testState.forgeHosting.enabled = true;
+    testState.forgeHosting.createBoard.mockRejectedValueOnce(new ForgeRefusalError('Free boards are not available over a VPN.', 'connection_restricted'));
+    await render();
+    await selectOwnBoard();
+    await submitForm();
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('forge_connection_restricted');
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'link_forge_login')).toBe(true);
+    expect(container.querySelector('form')).toBeTruthy();
+  });
+
   it('shows the day a refused connection has room again and offers to link a Forge login', async () => {
     const { ForgeRefusalError } = await import('../../../lib/forge-hosting');
     testState.pkcRpcClientsOptions = undefined;
@@ -358,7 +377,7 @@ describe('CreateBoardModal', () => {
     expect(container.querySelector('form')).toBeTruthy();
   });
 
-  it.each(['connection_restricted', 'connection_check_unavailable'])("shows Forge's own reason for %s", async (code) => {
+  it.each(['connection_check_unavailable', 'antispam_failed'])("shows Forge's own reason for %s", async (code) => {
     const { ForgeRefusalError } = await import('../../../lib/forge-hosting');
     testState.pkcRpcClientsOptions = undefined;
     testState.rpcState = 'initializing';
@@ -485,6 +504,10 @@ describe('CreateBoardModal', () => {
     expect(container.textContent).toContain('create_board_backup_notice');
     const submitLink = container.querySelector<HTMLAnchorElement>('a[href="/biz/directory?submit=12D3KooWForgeBoard"]');
     expect(submitLink).not.toBeNull();
+    // Submitting is a vote, which needs a pass, so the sentence links where to get one.
+    expect(container.querySelector('a[href="/pass"]')).not.toBeNull();
+    expect(container.textContent).toContain('create_board_find_it');
+    expect(container.textContent).not.toContain('create_board_share_link');
     // On that directory's own page only the query changes, so the link closes the dialog itself.
     const { default: useCreateBoardModalStore } = await import('../../../stores/use-create-board-modal-store');
     await act(async () => {
