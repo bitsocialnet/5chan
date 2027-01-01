@@ -297,13 +297,18 @@ describe('BoardsBar', () => {
     expect(Array.from(select.options).filter((option) => /12D3KooWForgeBoard|retro\.bso/.test(option.value))).toHaveLength(1);
   });
 
-  it('leaves an own board that opens a directory out of the own boards in the mobile board select', async () => {
+  it('keeps the direct option and link of an own board that is ranked first in a directory', async () => {
+    // The directory can open another board while this one is offline, so its own option and link go by address.
     testState.ownBoards = [{ address: 'music-posting.bso', title: 'Music', aliases: ['music-posting.bso'] }];
     await renderBoardsBar('/mu');
 
     const select = container.querySelector('select')!;
-    expect(select.querySelector('optgroup[label="your_boards"]')).toBeNull();
+    const ownOptions = Array.from(select.querySelectorAll('optgroup[label="your_boards"] option')).map((option) => option.getAttribute('value'));
+    expect(ownOptions).toEqual(['music-posting.bso']);
+    // On the directory's own address the directory stays selected.
     expect(select.value).toBe('mu');
+    const ownLink = Array.from(container.querySelectorAll('a')).find((link) => link.getAttribute('title') === 'your_boards');
+    expect(ownLink?.getAttribute('href')).toBe('/music-posting.bso');
   });
 
   it('lists saved multiboards as a group after all, subs and mod', async () => {

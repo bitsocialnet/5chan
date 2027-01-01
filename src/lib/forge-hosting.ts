@@ -19,7 +19,8 @@ import { getTurnstileToken } from './utils/turnstile-utils';
 export type ForgePkc = Awaited<ReturnType<typeof PKC>>;
 type ForgeRpcSettings = NonNullable<ForgePkc['clients']['pkcRpcClients'][string]['settings']>;
 
-export type ForgeHostedBoard = { forgeRpcUrl: string; anchorPrivateKey: string; createdAt: number };
+/** `created` is set once Forge has created the board. The key is saved before that, and kept when creating fails. */
+export type ForgeHostedBoard = { forgeRpcUrl: string; anchorPrivateKey: string; createdAt: number; created?: boolean };
 
 /** Kept on the account, so account export backs up the anchor keys. */
 export type ForgeHosting = { authKeys: Record<string, string>; boards: Record<string, ForgeHostedBoard> };

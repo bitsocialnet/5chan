@@ -15,6 +15,8 @@ const testState = vi.hoisted(() => ({
   communities: {} as Record<string, unknown>,
   directories: [] as Array<{ address: string; directoryCode?: string; title?: string }>,
   directoryDefaults: {} as Record<string, unknown>,
+  // The board each directory opens right now.
+  hosts: {} as Record<string, string | undefined>,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -39,6 +41,10 @@ vi.mock('../../../hooks/use-directories', async () => ({
   useDirectoryDefaults: () => ({ directories: testState.directoryDefaults }),
 }));
 
+vi.mock('../../../hooks/use-resolved-community-address', () => ({
+  useResolvedCommunityAddress: (directoryCode?: string) => (directoryCode ? testState.hosts[directoryCode] : undefined),
+}));
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -51,6 +57,7 @@ describe('OwnerDirectoryNotice', () => {
     testState.directoryDefaults = { biz: { features: { pseudonymityMode: 'per-post' }, rules: ['Stay on topic.'] }, g: { rules: ['Technology only.'] } };
     // Another board holds /biz/, so this one opens at its own address.
     testState.directories = [{ address: 'business-and-finance.bso', directoryCode: 'biz', title: '/biz/ - Business & Finance' }];
+    testState.hosts = { biz: 'business-and-finance.bso' };
     testState.communities = {
       [BOARD]: {
         address: BOARD,
@@ -97,7 +104,21 @@ describe('OwnerDirectoryNotice', () => {
     expect(container.textContent).toBe('');
 
     (testState.communities[BOARD] as { rules: string[] }).rules = ['Stay on topic.'];
+    testState.hosts = { biz: BOARD };
+    render();
+    expect(container.textContent).toBe('');
+  });
+
+  it('goes by the board the directory opens now, not by the board ranked first in it', () => {
+    // Ranked first, but offline or short of the requirements: the directory opens another board.
     testState.directories = [{ address: BOARD, directoryCode: 'biz', title: '/biz/ - Business & Finance' }];
+    testState.hosts = { biz: 'business-and-finance.bso' };
+    render();
+    expect(container.textContent).toContain('board_owner_directory_notice:biz');
+
+    // Ranked second, but the first board is offline: the directory already opens this one.
+    testState.directories = [{ address: 'business-and-finance.bso', directoryCode: 'biz', title: '/biz/ - Business & Finance' }];
+    testState.hosts = { biz: BOARD };
     render();
     expect(container.textContent).toBe('');
   });

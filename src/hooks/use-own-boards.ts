@@ -6,7 +6,7 @@ import { getCommunityByAddress } from './use-stable-community';
 type AccountWithBoards = {
   communities?: Record<string, { role?: { role?: string } } | undefined>;
   // Read here without lib/forge-hosting, which loads pkc-js: this hook runs on every page.
-  forgeHosting?: { boards?: Record<string, unknown> };
+  forgeHosting?: { boards?: Record<string, { created?: boolean } | undefined> };
   subscriptions?: string[];
 };
 
@@ -26,9 +26,10 @@ const getOwnBoardAddresses = (state: AccountsStoreState): string[] => {
   // The owner role is known only once the board's record has loaded, which is too late for a board just created.
   const owned = Object.entries(account.communities ?? {}).flatMap(([address, community]) => (community?.role?.role === 'owner' ? [address] : []));
   // A board's key is saved before Forge creates the board and kept when that fails, so the key alone does not show
-  // that the board exists. The app subscribes to the board only once Forge has created it.
+  // that the board exists. Forge's answer is recorded as `created`. Boards made before that was recorded count
+  // when subscribed, because the app subscribes to a board only once Forge has created it.
   const subscriptions = new Set(account.subscriptions);
-  const created = Object.keys(account.forgeHosting?.boards ?? {}).filter((address) => subscriptions.has(address));
+  const created = Object.entries(account.forgeHosting?.boards ?? {}).flatMap(([address, board]) => (board?.created || subscriptions.has(address) ? [address] : []));
   const addresses = [...new Set([...created, ...owned])].sort();
   return addresses.length > 0 ? addresses : NO_BOARDS;
 };

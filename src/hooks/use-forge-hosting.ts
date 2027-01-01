@@ -69,6 +69,11 @@ export const useForgeHosting = (enabled: boolean) => {
         }
         throw error;
       });
+      // The board exists from here on, whatever happens to starting it or subscribing to it.
+      await updateForgeHosting(accountId, (hosting) => {
+        const saved = hosting.boards[anchorSigner.address];
+        return saved ? { ...hosting, boards: { ...hosting.boards, [anchorSigner.address]: { ...saved, created: true } } } : hosting;
+      }).catch(() => {});
       try {
         await board.start();
         return { address: board.address };

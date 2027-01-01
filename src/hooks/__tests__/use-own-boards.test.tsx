@@ -73,6 +73,12 @@ describe('useOwnBoards', () => {
     expect(renderHookValue(useOwnBoardAddresses)).toEqual(['12D3KooWForgeBoard']);
   });
 
+  it('lists a board Forge confirmed it created even when subscribing to it failed', () => {
+    // Forge's answer is recorded with the key, so the list does not depend on the subscription that follows.
+    testState.account = { forgeHosting: { boards: { '12D3KooWFailedAttempt': {}, '12D3KooWForgeBoard': { created: true } } }, subscriptions: [] };
+    expect(renderHookValue(useOwnBoardAddresses)).toEqual(['12D3KooWForgeBoard']);
+  });
+
   it('gives each board its title once the record has one', () => {
     testState.account = { forgeHosting: { boards: { '12D3KooWForgeBoard': {}, '12D3KooWNewBoard': {} } }, subscriptions: ['12D3KooWForgeBoard', '12D3KooWNewBoard'] };
     testState.communities = { '12D3KooWForgeBoard': { address: '12D3KooWForgeBoard', publicKey: '12D3KooWForgeBoard', title: ' Retro Computing ' } };

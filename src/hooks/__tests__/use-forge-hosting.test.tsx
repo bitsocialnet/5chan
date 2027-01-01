@@ -105,7 +105,8 @@ describe('useForgeHosting', () => {
     await expect(latest?.({})).rejects.toBeInstanceOf(ForgeBoardLimitError);
     expect(testState.account.forgeHosting).toEqual({ authKeys: { 'wss://host.example': 'saved-key' }, boards: {} });
     await expect(latest?.({})).resolves.toEqual({ address: 'anchor', startError: 'offline' });
-    expect(testState.account.forgeHosting).toMatchObject({ boards: { anchor: { anchorPrivateKey: 'private' } } });
+    // Creation is recorded, so the board is listed as the account's even if subscribing to it fails.
+    expect(testState.account.forgeHosting).toMatchObject({ boards: { anchor: { anchorPrivateKey: 'private', created: true } } });
     expect(testState.destroy).toHaveBeenCalledTimes(2);
   });
 

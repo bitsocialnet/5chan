@@ -188,7 +188,7 @@ const BoardsList = ({ multisub }: { multisub: DirectoryCommunity[] }) => {
                 <ul>
                   {ownBoards.map((board) => (
                     <li key={board.address}>
-                      <Link to={getBoardLink(board.address)}>{getOwnBoardLabel(board)}</Link>
+                      <Link to={`/${board.address}${useCatalogLinks ? '/catalog' : ''}`}>{getOwnBoardLabel(board)}</Link>
                     </li>
                   ))}
                 </ul>
