@@ -459,6 +459,20 @@ describe('ChallengeModal', () => {
     expect(container.querySelector('iframe')?.getAttribute('src')).toContain('https://spamblocker.bitsocial.net/api/v1/iframe/session-123?theme=dark');
   });
 
+  it.each([
+    ['https://spamblocker.bitsocial.net/api/v1/iframe/session-123', true],
+    // In Firefox such a page could send this tab to another site.
+    ['https://spamblocker.bitsocial.net.example.com/api/v1/iframe/session-123', false],
+  ])('opens the links of %s in an unrestricted tab: %s', async (challenge, unrestricted) => {
+    const { origin, hostname } = new URL(challenge);
+    useTrustedBoardUrlPermissionsStore.getState().trustOrigin(origin, hostname);
+    testState.challenges = [createStoredChallenge({ challenge, type: 'url/iframe' })];
+
+    await renderModal();
+
+    expect(container.querySelector('iframe')?.getAttribute('sandbox')?.split(' ').includes('allow-popups-to-escape-sandbox')).toBe(unrestricted);
+  });
+
   it('allows localhost http iframe challenges for local spam blocker testing', async () => {
     const publication = createPublication();
     testState.challenges = [
