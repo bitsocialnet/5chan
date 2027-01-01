@@ -3,10 +3,11 @@ import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pu
 import { accountsStore, communitiesStore } from '../lib/bitsocial-internals/stores';
 import { getDirectoryBoardRequirements } from '../lib/directory-board-requirements';
 import { getCachedDirectoryVoteCriteria, subscribeDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
-import { getPendingDirectoryVotePublishes } from '../lib/directory-vote-publishing';
+import { getPendingDirectoryVotePublishes, hasPublishedDirectoryVote } from '../lib/directory-vote-publishing';
 import { getVotedBoards } from '../lib/directory-vote-ranking';
 import { getOrCreateBrowserPubsubVoter, isTestnetVotingChain } from '../lib/pubsub-voter';
 import type { DirectoryList, DirectoryListBoard } from '../lib/utils/directory-list-utils';
+import { hangUpVotePeers } from '../lib/vote-peers';
 import type { VotedBoards } from '../lib/voted-boards';
 import useVotedBoardsStore from '../stores/use-voted-boards-store';
 import { getPublishedDirectories } from './use-directories';
@@ -36,6 +37,7 @@ const JOIN_RETRY_DELAY_MS = 60_000;
 class VoteTallyEntry {
   readonly #criteria: Criteria;
   readonly #listeners = new Set<() => void>();
+  readonly #observers = new Set<() => void>();
   readonly #voter: PubsubVoter;
   #contest: Contest | undefined;
   #contestPromise: Promise<Contest> | undefined;
@@ -72,11 +74,19 @@ class VoteTallyEntry {
     };
   };
 
+  /** Hear every tally, like a subscriber, without keeping the contest joined. */
+  observe = (listener: () => void) => {
+    this.#observers.add(listener);
+    return () => {
+      this.#observers.delete(listener);
+    };
+  };
+
   #setSnapshot(snapshot: VoteTallySnapshot) {
     this.#snapshot = snapshot;
     clearTimeout(this.#retryTimer);
     if (snapshot.state === 'failed') this.#retryTimer = setTimeout(() => this.#queueStart(), JOIN_RETRY_DELAY_MS);
-    for (const listener of this.#listeners) listener();
+    for (const listener of [...this.#listeners, ...this.#observers]) listener();
   }
 
   #attachContestListeners(contest: Contest) {
@@ -136,8 +146,10 @@ class VoteTallyEntry {
         void publishes.then(() => this.#queueStop());
         return;
       }
+      if (hasPublishedDirectoryVote(this.#contest)) return;
       try {
         await this.#contest.stop();
+        hangUpVotePeers(this.#voter, this.#contest.topic);
       } catch (error) {
         console.error(`Failed to stop vote tally for '${this.#criteria.contestId}'`, error);
       }
@@ -162,10 +174,15 @@ const getVoteTallyEntry = (voter: PubsubVoter, criteria: Criteria): VoteTallyEnt
   return entry;
 };
 
+/** Keep a contest joined, for a ballot sent without its directory page open, until the returned function is called. */
+export const holdVoteContest = (voter: PubsubVoter, criteria: Criteria): (() => void) => getVoteTallyEntry(voter, criteria).subscribe(() => {});
+
 const VOTED_BOARDS_SAVE_DELAY_MS = 250;
 /** How long an empty or partly checked tally counts as still loading. */
 const TALLY_SETTLE_MS = 60_000;
 const PEER_CHECK_MS = 10_000;
+/** How long votes that are not checked on chain can keep a contest joined. */
+const MAX_READ_MS = 3 * 60_000;
 const BOARD_RETRY_MS = 60_000;
 const MAX_BOARD_LOADS = 5;
 
@@ -181,9 +198,10 @@ interface WatchedContest {
 }
 
 /**
- * Join every directory contest that counts and keep the saved order of the voted boards, which decides
- * the board each directory opens, up to date until the returned function is called. Testnet contests
- * never count.
+ * Read the votes of every directory contest that counts and save the order of the voted boards, which decides
+ * the board each directory opens. Each contest is left once it is read, because a votes node has room for a few
+ * hundred tabs; while a directory page has one joined again, its votes still update the saved order. Testnet
+ * contests never count.
  */
 export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPubsubVoter>[0]): (() => void) => {
   const voter = getOrCreateBrowserPubsubVoter(options);
@@ -278,7 +296,11 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
       contest.isSettled = true;
       contest.isAnswered = now - peersSince >= TALLY_SETTLE_MS;
       readTally(directoryCode, contest);
-      if (contest.tally || contest.isAnswered) clearInterval(contest.settleTimer);
+      const snapshot = contest.entry.getSnapshot();
+      const isChecked = snapshot.state === 'ready' && snapshot.tally.ranking.every(({ chainVerified }) => chainVerified);
+      if (!contest.isAnswered || (!isChecked && now - joinedAt < MAX_READ_MS)) return;
+      stopContest(contest);
+      contest.unsubscribe = contest.entry.observe(() => readTally(directoryCode, contest));
     }, PEER_CHECK_MS);
   };
 
