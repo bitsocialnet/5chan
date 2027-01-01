@@ -183,6 +183,10 @@ const TALLY_SETTLE_MS = 60_000;
 const PEER_CHECK_MS = 10_000;
 /** How long votes that are not checked on chain can keep a contest joined. */
 const MAX_READ_MS = 3 * 60_000;
+/** Time between joining one contest and the next. */
+const JOIN_GAP_MS = 100;
+/** How long the other contests wait for the first one to find a peer. */
+const FIRST_PEER_WAIT_MS = 5_000;
 const BOARD_RETRY_MS = 60_000;
 const MAX_BOARD_LOADS = 5;
 
@@ -192,6 +196,7 @@ interface WatchedContest {
   /** Peers had a whole settle time to answer, so a tally without checked votes means there are none. */
   isAnswered?: boolean;
   settleTimer?: ReturnType<typeof setInterval>;
+  /** Missing until the contest's turn to be joined. */
   unsubscribe?: () => void;
   /** The last tally that counts, with checked votes only. */
   tally?: ContestTally;
@@ -208,6 +213,7 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
   const requestedBoards = new Set<string>();
   let watched = new Map<string, WatchedContest>();
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  let joinTimer: ReturnType<typeof setTimeout> | undefined;
   let isStopped = false;
 
   const loadBoard = (board: DirectoryListBoard, attempt = 1) => {
@@ -332,6 +338,30 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
     unsubscribe?.();
   };
 
+  /**
+   * Join the waiting contests one by one. Each join asks every router for peers, so joining all of them at once kept
+   * the main thread busy for seconds. A connected votes peer names every contest it serves, and a contest that already
+   * has a peer skips half of those requests, so the others also wait for the first one to find a peer.
+   */
+  const joinNext = (firstPeerDeadline = Date.now() + FIRST_PEER_WAIT_MS) => {
+    joinTimer = undefined;
+    const waiting = [...watched].find(([, { unsubscribe }]) => !unsubscribe);
+    if (!waiting) return;
+
+    const joined = [...watched.values()].filter(({ unsubscribe }) => unsubscribe);
+    const hasPeer = joined.some(({ entry }) => {
+      const snapshot = entry.getSnapshot();
+      return snapshot.state === 'ready' && hasPeers(snapshot.contest.topic);
+    });
+    if (!joined.length || hasPeer || Date.now() >= firstPeerDeadline) {
+      const [directoryCode, contest] = waiting;
+      contest.unsubscribe = contest.entry.subscribe(() => readTally(directoryCode, contest));
+      // An open directory page may have joined this contest already.
+      readTally(directoryCode, contest);
+    }
+    joinTimer = setTimeout(() => joinNext(firstPeerDeadline), JOIN_GAP_MS);
+  };
+
   const watchContests = () => {
     const previous = watched;
     watched = new Map();
@@ -344,13 +374,10 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
         previous.delete(directoryCode);
         continue;
       }
-      const contest: WatchedContest = { entry };
-      contest.unsubscribe = entry.subscribe(() => readTally(directoryCode, contest));
-      watched.set(directoryCode, contest);
-      // An open directory page may have joined this contest already.
-      readTally(directoryCode, contest);
+      watched.set(directoryCode, { entry });
     }
     previous.forEach(stopContest);
+    if (!joinTimer) joinNext();
     scheduleSave();
   };
 
@@ -362,6 +389,7 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
     unsubscribeCriteria();
     unsubscribeRecords();
     clearTimeout(saveTimer);
+    clearTimeout(joinTimer);
     watched.forEach(stopContest);
   };
 };

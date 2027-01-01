@@ -365,6 +365,37 @@ describe('watchVotedBoards', () => {
     expect(gHarness.stop).toHaveBeenCalledOnce();
   });
 
+  it('joins the contests one by one, once the first has found a peer or waited long enough for one', async () => {
+    const harnesses = ['a-1', 'b-1', 'c-1'].map((contestId) => createContestHarness(contest(contestId), { contestId, ranking: [] }));
+    testState.criteriaByDirectoryCode = new Map(harnesses.map(({ contest: { criteria } }) => [criteria.contestId, criteria]));
+    const joined = () => harnesses.filter(({ update }) => update.mock.calls.length).length;
+
+    peers = [];
+    let stop = await watch(...harnesses);
+    expect(joined()).toBe(1);
+    peers = ['peer'];
+    await vi.advanceTimersByTimeAsync(100);
+    expect(joined()).toBe(2);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(joined()).toBe(3);
+    stop();
+    await vi.advanceTimersByTimeAsync(0);
+
+    harnesses.forEach(({ update }) => update.mockClear());
+    peers = [];
+    stop = await watch(...harnesses);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(joined()).toBe(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(joined()).toBeGreaterThan(1);
+
+    // Stopping also cancels the joins that are still waiting.
+    harnesses.forEach(({ update }) => update.mockClear());
+    stop();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(joined()).toBe(0);
+  });
+
   it('keeps the last verified order while a vote is not checked on chain', async () => {
     const biz = contest('biz-1');
     testState.criteriaByDirectoryCode = new Map([['biz', biz]]);
