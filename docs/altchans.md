@@ -6,7 +6,7 @@ Research date: 2027-01-01. Status: proposed direction. Nothing here is built or 
 
 Make starting a chan on 5chan better than starting a new imageboard website.
 
-Today an altchan is a website: one owner, one server, one domain. If any of them goes, so do the boards and every post. The aim is not to copy those sites or host them inside 5chan. A chan on 5chan should be as hard to take down as the boards it is made of, and no single person should be able to end it.
+Today an altchan is a website: one owner, one server, one domain. If any of them goes, so do the boards and every post. The aim is not to copy those sites or host them inside 5chan. On 5chan, no single person should be able to take a chan's boards and posts down with them, and anyone should be able to carry the chan on.
 
 ## Proposal
 
@@ -23,12 +23,12 @@ The home board is needed because a list cannot do this alone. A list never chang
 
 | | Altchan website | Chan on 5chan |
 | --- | --- | --- |
-| Who can end it | The owner, the hosting company or the domain registrar | Nobody on their own. The boards keep running without the chan. |
+| Who can end it | The owner, the hosting company or the domain registrar | Whoever owns the home board or the name can close the front door, but not the other boards or their posts. Anyone can open a new chan around them. |
 | If the owner turns bad | Users start again elsewhere with no posts | Anyone publishes a new list with the same boards, and the posts stay |
 | Who owns the boards | The site owner | Each board has its own owner |
 | A board in several chans | Not possible | Possible, with the same posts in each |
 | Name | A rented domain that can be seized | A `.bso` name held by a key, in a registry nobody controls |
-| Cost to start | Server, domain and upkeep | A signed file. The name is optional. |
+| Cost to start | Server, domain and upkeep | A signed list, and a home board on a node that stays online, yours or a hosting service's. No domain, and the name is optional. |
 | Where it opens | One website | 5chan, and any Bitsocial client that adds support |
 
 The second row matters most. Many altchans began as a split from another chan, and each split started empty. Here a split copies a list.
