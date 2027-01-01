@@ -171,6 +171,7 @@ async function runCase(browser, target, scenario, origin, sample) {
     } catch (error) {
       result.ok = false;
       result.traceError = error.message;
+      process.stderr.write(`[perf] ${target.name}/${scenario.name} sample ${sample} trace failed: ${error.message}\n`);
     }
     try {
       await bounded(context.close(), 'Case context close');
