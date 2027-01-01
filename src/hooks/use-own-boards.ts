@@ -51,26 +51,33 @@ export interface OwnBoard {
  */
 export const useOwnBoards = (): OwnBoard[] => {
   const addresses = useOwnBoardAddresses();
-  // Two strings per address (key, title), so a board's routine updates do not rerender the boards bar.
+  // Three strings per address (key, title, name), so a board's routine updates do not rerender the boards bar.
   const records = useCommunitiesStore((state: { communities: Record<string, unknown> }) => {
     if (addresses.length === 0) return NO_BOARDS;
     return addresses.flatMap((address) => {
-      const community = getCommunityByAddress(state.communities, address) as { publicKey?: unknown; title?: unknown } | undefined;
-      return [typeof community?.publicKey === 'string' ? community.publicKey : '', typeof community?.title === 'string' ? community.title.trim() : ''];
+      const community = getCommunityByAddress(state.communities, address) as { name?: unknown; nameResolved?: unknown; publicKey?: unknown; title?: unknown } | undefined;
+      return [
+        typeof community?.publicKey === 'string' ? community.publicKey : '',
+        typeof community?.title === 'string' ? community.title.trim() : '',
+        // A record can claim a name that points at another board.
+        typeof community?.name === 'string' && community.nameResolved !== false ? community.name : '',
+      ];
     });
   }, areStringArraysEqual);
 
   return useMemo(() => {
     const boards = new Map<string, OwnBoard>();
     addresses.forEach((address, index) => {
-      const publicKey = records[index * 2];
-      const title = records[index * 2 + 1];
+      const publicKey = records[index * 3];
+      const title = records[index * 3 + 1];
+      const name = records[index * 3 + 2];
       // Forge hosting saves a board under its key and the owner role under its name, which is one board.
+      // The owner role can be missing or late, so the record's own name counts too.
       const known = boards.get(publicKey || address);
       boards.set(publicKey || address, {
         address: [known?.address, address].find((candidate) => candidate?.includes('.')) ?? known?.address ?? address,
         title: title || known?.title,
-        aliases: [...new Set([...(known?.aliases ?? []), address, ...(publicKey ? [publicKey] : [])])],
+        aliases: [...new Set([...(known?.aliases ?? []), address, ...(publicKey ? [publicKey] : []), ...(name ? [name] : [])])],
       });
     });
     return [...boards.values()];

@@ -103,6 +103,23 @@ describe('useOwnBoards', () => {
     expect(isOwnBoard(boards, 'other.bso')).toBe(false);
     expect(isOwnBoard(boards, undefined)).toBe(false);
   });
+
+  it('knows a board by the name in its record when only its key is saved', () => {
+    // No owner role under the name: the role is written only once the record lists this account.
+    testState.account = { forgeHosting: { boards: { '12D3KooWForgeBoard': { created: true } } }, subscriptions: ['retro.bso'] };
+    testState.communities = { '12D3KooWForgeBoard': { address: 'retro.bso', name: 'retro.bso', publicKey: '12D3KooWForgeBoard', title: 'Retro Computing' } };
+    const boards = renderHookValue(useOwnBoards) as ReturnType<typeof useOwnBoards>;
+    expect(boards).toEqual([{ address: '12D3KooWForgeBoard', title: 'Retro Computing', aliases: ['12D3KooWForgeBoard', 'retro.bso'] }]);
+    expect(isOwnBoard(boards, 'retro.bso')).toBe(true);
+  });
+
+  it('leaves out a name that does not point at the board', () => {
+    testState.account = { forgeHosting: { boards: { '12D3KooWForgeBoard': { created: true } } }, subscriptions: [] };
+    testState.communities = { '12D3KooWForgeBoard': { name: 'someone-elses.bso', nameResolved: false, publicKey: '12D3KooWForgeBoard' } };
+    const boards = renderHookValue(useOwnBoards) as ReturnType<typeof useOwnBoards>;
+    expect(boards).toEqual([{ address: '12D3KooWForgeBoard', title: undefined, aliases: ['12D3KooWForgeBoard'] }]);
+    expect(isOwnBoard(boards, 'someone-elses.bso')).toBe(false);
+  });
 });
 
 describe('getOwnBoardLabel', () => {
