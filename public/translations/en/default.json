@@ -2,7 +2,7 @@
   "what_is_5chan": "What is 5chan?",
   "go": "go",
   "5chan_description": "5chan is what comes after 4chan. It's a decentralized and open-source imageboard where anyone can create and own unlimited boards. Board owners control their board, and set its <1>Rules</1>. Posts are text-only and shared peer-to-peer, with images embedded from links. Check out the <2>FAQs</2> to learn more. Feel free to click on a board below that interests you and jump right in!",
-  "home_intro": "5chan looks and works like 4chan, but no admin controls the whole site. Pick a board below and jump right in. Each board sets its own <1>Rules</1>, and the <2>FAQs</2> explain the rest.",
+  "home_intro": "5chan is what comes after 4chan. It's a decentralized and open-source imageboard. Pick a board below and jump right in. Each board sets its own <1>Rules</1>, and the <2>FAQs</2> explain the rest.",
   "home_benefit_no_global_ban": "<b>No site-wide bans.</b> Mods can ban you from their board, but nobody can ban you from all of 5chan.",
   "home_benefit_no_central_server": "<b>No central server.</b> Posts are shared peer-to-peer, so there is no single server to shut down.",
   "home_benefit_own_board": "<b>Anyone can create a board.</b> You own it, set its rules and pick its mods.",
