@@ -104,7 +104,7 @@ const downloads = [macSection, winSection, linuxSection, androidSection, htmlSec
 
 // One-liner summary of what changed in this release. Update before each release.
 const oneLinerDescription =
-  'This version opens links from the spam blocker check as normal tabs, builds all 78 homepage boards into the app, and supports boards that accept a 5chan Pass instead of that check before a file upload.';
+  'This version makes room for many more visitors in directory voting, keeps threads with many videos fast on iPhone, shows every live thread in category feeds, marks threads that reached their bump limit, explains when your browser is what stops boards from loading, and adds a clearer home page introduction with a button to install the web app.';
 
 const releaseBody = `${oneLinerDescription}
 

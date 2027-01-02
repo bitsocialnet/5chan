@@ -1,3 +1,30 @@
+## [0.14.3](https://github.com/bitsocialnet/5chan/compare/v0.14.2...v0.14.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **boards:** say when the browser, not the board, is why nothing loads ([#1403](https://github.com/bitsocialnet/5chan/issues/1403)) ([795ca72](https://github.com/bitsocialnet/5chan/commit/795ca72af26fedca9b3c690dae4f44e7f99784d3))
+* **deps:** upgrade domutils without breaking Open Graph parsing ([#1407](https://github.com/bitsocialnet/5chan/issues/1407)) ([34f265d](https://github.com/bitsocialnet/5chan/commit/34f265da72cae860c0173bf1aabb40ed19af215f))
+* **directories:** wait for the name of a voted board before leaving its votes ([f9d930f](https://github.com/bitsocialnet/5chan/commit/f9d930f8348cc6b96da90265576802848bff0aba))
+* **multiboards:** keep filters from emptying category feeds ([#1408](https://github.com/bitsocialnet/5chan/issues/1408)) ([34e5eb6](https://github.com/bitsocialnet/5chan/commit/34e5eb66795eb5f27d8b6170897cd829a9b061ac))
+* **scripts:** print trace errors in the React perf job log ([#1410](https://github.com/bitsocialnet/5chan/issues/1410)) ([9086d8b](https://github.com/bitsocialnet/5chan/commit/9086d8b6a3bbc35e1524c0e24f4b8dde74df2963))
+
+
+### Features
+
+* **home:** explain 5chan in plain words and offer the web app install ([1a94a1d](https://github.com/bitsocialnet/5chan/commit/1a94a1dfb1e0b13efbb23bad781a6200c66fc587))
+* **home:** open the introduction with what 5chan's name means ([8ea07f6](https://github.com/bitsocialnet/5chan/commit/8ea07f68b46df2ceec0235cd7b5799b20a030487))
+* **home:** translate the new introduction and drop the old one ([675cb45](https://github.com/bitsocialnet/5chan/commit/675cb45e587f538716cfe74cb5ea1a7d25b66dcf))
+* **thread stats:** mark threads that reached the bump limit ([#1414](https://github.com/bitsocialnet/5chan/issues/1414)) ([5753231](https://github.com/bitsocialnet/5chan/commit/57532312c802a60968a4b4dfc50126897758cc4d))
+
+
+### Performance Improvements
+
+* **blotter:** load only the newest entries on board pages ([#1409](https://github.com/bitsocialnet/5chan/issues/1409)) ([999d6b3](https://github.com/bitsocialnet/5chan/commit/999d6b36da162382d7f35682631d0f87a4125204))
+* **directories:** join the vote contests one by one ([#1411](https://github.com/bitsocialnet/5chan/issues/1411)) ([738da99](https://github.com/bitsocialnet/5chan/commit/738da998f53e1b9f7129327fd3f6d232fbf1043e))
+* **directories:** leave the votes once they are read ([#1404](https://github.com/bitsocialnet/5chan/issues/1404)) ([af59316](https://github.com/bitsocialnet/5chan/commit/af593162cbcf4307345ae90155f285f178ac1b68))
+* **media:** stop videos from exhausting mobile Safari ([#1405](https://github.com/bitsocialnet/5chan/issues/1405)) ([638e7f4](https://github.com/bitsocialnet/5chan/commit/638e7f4880407fd1b8dd70a27cb1618586e4ccd4))
+
 ## [0.14.2](https://github.com/bitsocialnet/5chan/compare/v0.14.1...v0.14.2) (2027-01-01)
 
 
