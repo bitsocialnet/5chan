@@ -570,6 +570,26 @@ describe('watchVotedBoards', () => {
     spammed.stop();
   });
 
+  it('stays until the name of a submitted board resolves, but not for longer than three minutes', async () => {
+    const named = (nameResolved: boolean) => ({ ...vote('KeyNamed'), community: { publicKey: 'KeyNamed', name: 'named.bso' }, nameResolved });
+    saveOrder({ address: 'KeyNamed', publicKey: 'KeyNamed' });
+    const { stop, leave, emit } = await joinBiz([named(false)]);
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(leave).not.toHaveBeenCalled();
+    await emit([named(true)]);
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(leave).toHaveBeenCalledOnce();
+    expect(savedOrder()).toEqual(['named.bso']);
+    stop();
+
+    const unresolved = await joinBiz([named(false)]);
+    await vi.advanceTimersByTimeAsync(170_000);
+    expect(unresolved.leave).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(unresolved.leave).toHaveBeenCalledOnce();
+    unresolved.stop();
+  });
+
   it('follows the votes again while a directory page has the contest open', async () => {
     const { stop, leave, emit } = await joinBiz([vote('KeyWinner')]);
     await vi.advanceTimersByTimeAsync(61_000);

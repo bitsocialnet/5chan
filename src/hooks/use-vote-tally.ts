@@ -181,7 +181,7 @@ const VOTED_BOARDS_SAVE_DELAY_MS = 250;
 /** How long an empty or partly checked tally counts as still loading. */
 const TALLY_SETTLE_MS = 60_000;
 const PEER_CHECK_MS = 10_000;
-/** How long votes that are not checked on chain can keep a contest joined. */
+/** How long votes that are not checked on chain, or whose board name is not resolved, can keep a contest joined. */
 const MAX_READ_MS = 3 * 60_000;
 /** Time between joining one contest and the next. */
 const JOIN_GAP_MS = 100;
@@ -303,7 +303,8 @@ export const watchVotedBoards = (options: Parameters<typeof getOrCreateBrowserPu
       contest.isAnswered = now - peersSince >= TALLY_SETTLE_MS;
       readTally(directoryCode, contest);
       const snapshot = contest.entry.getSnapshot();
-      const isChecked = snapshot.state === 'ready' && snapshot.tally.ranking.every(({ chainVerified }) => chainVerified);
+      // A name counts too: it is no longer looked up once the contest is left, and the board would be saved under its key.
+      const isChecked = snapshot.state === 'ready' && snapshot.tally.ranking.every(({ chainVerified, nameResolved }) => chainVerified && nameResolved !== false);
       if (!contest.isAnswered || (!isChecked && now - joinedAt < MAX_READ_MS)) return;
       stopContest(contest);
       contest.unsubscribe = contest.entry.observe(() => readTally(directoryCode, contest));
